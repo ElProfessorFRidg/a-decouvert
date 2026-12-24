@@ -856,6 +856,18 @@ async function doSave() {
       ok = true;
       msg = '';
     } catch (e) {
+      if (!msg && window.nativeVault) {
+        // Sans réseau, l'iPhone garde tout : la fusion se fera à la prochaine connexion.
+        bootBase = baseOf(saved) || bootBase;
+        col = null;
+        storeMode = 'local';
+        remoteLoaded = false;
+        dirtyBeforeRemote = true;
+        saving = false;
+        setSave('ok');
+        vaultFailed(e);
+        return true;
+      }
       ok = false;
       msg = 'Enregistrement sur ton compte impossible (' + (e?.message || 'erreur') + ').';
     }

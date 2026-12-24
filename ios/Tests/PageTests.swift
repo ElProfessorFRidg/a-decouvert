@@ -217,4 +217,91 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(code as? String, "rate_limited")
         try await check("await claude.use('db') === null")
     }
+
+    func testVaultOnlySendsSealedBlocks() async throws {
+        let server = FakeVault()
+        let network = page.vault.send
+        page.vault.unlink()
+        page.vault.send = server.answer
+        defer {
+            page.vault.send = network
+            page.vault.unlink()
+            page.load()
+        }
+        let address = "https://coffre.test"
+        let insecure = await page.vault.link(address: "http://coffre.test", code: "c", key: "")
+        XCTAssertNotNil(insecure, "une adresse sans https est refusée")
+        let first = await page.vault.link(address: address, code: "c", key: "")
+        XCTAssertNil(first)
+        let key = try XCTUnwrap(page.vault.key)
+        XCTAssertEqual(key.count, 64)
+        page.load()
+        try await wait("coffre relié") {
+            try await js("return !!(window.claude && await claude.use('db'))") as? Bool == true
+        }
+        try await usable()
+        try await check("await claude.use('sample') === null")
+
+        let mine = "const c = (await claude.use('db')).collection('data/users/moi');"
+        let read = try await js(
+            """
+            \(mine)
+            await c.doc('settings').set({ x: 'Carrefour été', at: 20 });
+            await c.doc('tx').set({ x: 'b' });
+            await c.doc('tx').delete();
+            const one = await c.doc('settings').get(), none = await c.doc('tx').get();
+            const all = await c.get();
+            return [one.data().x, one.data().at, none.exists, all.docs.length, all.docs[0].id].join()
+            """) as? String
+        XCTAssertEqual(read, "Carrefour été,20,false,1,settings")
+        XCTAssertFalse(server.received.contains("settings"))
+        XCTAssertFalse(server.received.contains("Carrefour"))
+        XCTAssertFalse(server.received.contains(key))
+
+        let reuse = await page.vault.link(address: address, code: "c", key: "")
+        XCTAssertNotNil(reuse, "une clé neuve rendrait les données illisibles")
+        let wrong = await page.vault.link(
+            address: address, code: "c", key: String(repeating: "0", count: 64))
+        XCTAssertNotNil(wrong)
+        XCTAssertEqual(page.vault.key, key)
+
+        let list = "\(mine) try { return (await c.get()).docs.length } catch (e) { return e.message }"
+        let old = server.docs
+        _ = try await js("\(mine) await c.doc('settings').set({ x: 'c', at: 30 })")
+        let recent = server.docs
+        server.docs = old
+        let rollback = try await js(list) as? String
+        XCTAssertEqual(rollback, "le coffre a rendu une ancienne version")
+        server.docs = [String(repeating: "a", count: 64): recent.values.first!]
+        let swapped = try await js(list) as? String
+        XCTAssertEqual(swapped, "coffre altéré ou mauvaise clé")
+
+        server.docs = recent
+        page.vault.unlink()
+        let again = await page.vault.link(address: address, code: "c", key: key.uppercased())
+        XCTAssertNil(again, "la clé notée rouvre le coffre")
+    }
+}
+
+private final class FakeVault {
+    var docs: [String: String] = [:]
+    var received = ""
+
+    func answer(_ request: URLRequest) async throws -> (Data, URLResponse) {
+        let body = request.httpBody ?? Data()
+        received += String(decoding: body, as: UTF8.self)
+        let input = try JSONDecoder().decode([String: String].self, from: body)
+        let id = input["id"] ?? ""
+        var reply: [String: Any] = ["ok": true]
+        switch request.url!.path {
+        case "/check": reply["coffre"] = 1
+        case "/list": reply["docs"] = docs.map { ["id": $0.key, "data": $0.value] }
+        case "/get": reply["doc"] = docs[id].map { ["id": id, "data": $0] as Any } ?? NSNull()
+        case "/put": docs[id] = input["data"]
+        default: docs[id] = nil
+        }
+        let response = HTTPURLResponse(
+            url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+        return (try JSONSerialization.data(withJSONObject: reply), response)
+    }
 }

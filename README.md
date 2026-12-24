@@ -57,6 +57,20 @@ Le serveur est dans `server/` (Dockerfile, port 3000, volume sur `/data`, HTTPS 
 
 Dans l'app : Plus, Réglages, « Connecter Claude », puis l'adresse et le code.
 
+## Copie chiffrée sur ton serveur
+
+Facultatif. Sans coffre, tout reste dans l'iPhone. Avec, l'app garde une copie sur ton serveur et la partage entre tes appareils. Le coffre est dans `vault/` : une base SQLite, aucune dépendance, à installer à part du relais (Dockerfile, port 3000, volume sur `/data`, HTTPS obligatoire). Une seule variable : `ACCESS_CODE`, au moins 32 caractères au hasard.
+
+Dans l'app : Plus, Réglages, « Copie chiffrée sur ton serveur… », puis l'adresse et le code. L'app crée une clé et l'affiche : note-la hors de l'iPhone. Sur un autre appareil, colle cette clé.
+
+Lire ce code n'aide pas à lire les données. Ce que chacun a :
+
+- Le serveur ne reçoit que des blocs chiffrés (AES-256-GCM) avec une clé au hasard qui reste dans le trousseau de l'iPhone. Il voit leur nombre, leur taille et l'heure des envois, pas leur nom ni leur contenu.
+- Sans `ACCESS_CODE`, le serveur refuse tout avant de lire l'envoi. Avec ce code seul, on peut effacer ou remplir le coffre, pas le lire. L'app refuse un bloc modifié, échangé, ou des réglages plus anciens que ceux déjà vus.
+- Clé perdue et iPhone perdu : la copie est irrécupérable.
+
+Le coffre garde les quatorze derniers jours d'écriture dans `/data/copies`, chiffrés eux aussi, sur le même disque. « Tout effacer » vide la base mais pas ces copies. Pour revenir à l'une d'elles : arrêter le coffre, la copier sur `/data/coffre.db`, redémarrer, puis dans l'app se déconnecter et se reconnecter avec la clé.
+
 ## Le code
 
 - `src/engine.js` : lecture des relevés, doublons, soldes, abonnements. Ne touche pas à la page.
@@ -64,6 +78,7 @@ Dans l'app : Plus, Réglages, « Connecter Claude », puis l'adresse et le code.
 - `src/styles/` : le CSS
 - `build.mjs` : assemble le tout dans un seul fichier HTML
 - `server/` : le relais facultatif entre l'app iPhone et Claude. Tests : `npm ci && npm test` dans ce dossier.
+- `vault/` : le coffre facultatif pour la copie chiffrée. Tests : `npm test` dans ce dossier.
 - `ios/` : l'app iPhone, une vue web autour de ce fichier. Compilée et testée par GitHub Actions, aucun Mac nécessaire.
 
 Les fichiers de `src/app` ne sont pas des modules : ils partagent la même portée et sont mis bout à bout dans l'ordre donné par `build.mjs`.

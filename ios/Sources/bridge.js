@@ -29,10 +29,13 @@
     input.dispatchEvent(new Event('change'));
   };
 
-  // Même contrat que window.claude sur claude.ai, par le relais. Le code d'accès reste côté Swift.
+  // Même contrat que window.claude sur claude.ai, par le relais et le coffre. Les codes et la clé
+  // restent côté Swift.
   const relay = message => webkit.messageHandlers.claude.postMessage(message);
-  window.nativeClaude = { linked: LINKED, connect: () => void relay({ action: 'connect' }) };
-  if (!LINKED) return;
+  window.nativeClaude = { linked: CLAUDE_LINKED, connect: () => void relay({ action: 'connect' }) };
+  const vault = message => webkit.messageHandlers.vault.postMessage(message);
+  window.nativeVault = { linked: VAULT_LINKED, connect: () => void vault({ action: 'connect' }) };
+  if (!nativeClaude.linked && !nativeVault.linked) return;
 
   const fail = code => Object.assign(new Error(code), { code });
 
@@ -105,6 +108,38 @@
     }),
   };
 
-  // Pas de synchro ici : les autres services restent absents.
-  window.claude = { use: async name => ({ sample, mcp })[name] || null };
+  const store = async (op, id, value) => {
+    const answer = JSON.parse(
+      await vault({ op, id: id || '', json: value === undefined ? 'null' : JSON.stringify(value) }),
+    );
+    if (answer.error) throw new Error(answer.error);
+    return answer.docs.map(doc => {
+      const data = JSON.parse(doc.json);
+      return { id: doc.id, exists: true, data: () => data };
+    });
+  };
+  // Un seul utilisateur : la base commune de claude.ai n'existe pas ici.
+  const none = {
+    get: async () => ({ docs: [] }),
+    doc: () => ({ set: async () => {}, delete: async () => {} }),
+  };
+  const mine = {
+    get: async () => ({ docs: await store('list') }),
+    doc: id => ({
+      get: async () => (await store('get', id))[0] || { exists: false, data: () => undefined },
+      set: value => store('set', id, value),
+      delete: () => store('delete', id),
+    }),
+  };
+  const db = {
+    collection: path => (path === 'data/users/moi' ? mine : none),
+    doc: () => none.doc(),
+  };
+  const user = { id: async () => 'moi', isOwner: async () => false };
+
+  const services = {
+    ...(nativeClaude.linked && { sample, mcp }),
+    ...(nativeVault.linked && { db, user }),
+  };
+  window.claude = { use: async name => services[name] || null };
 })();

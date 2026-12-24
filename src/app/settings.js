@@ -128,7 +128,7 @@ function renderSet() {
            .join('')}</select></div>`
        : ''
    }</div>${
-     dbNs
+     dbNs && !window.nativeVault
        ? `<div class="card" style="margin-top:12px" id="commC"><h2>Base commune</h2><label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><span class="sp">Partager mes commerçants<small class="sm mut" style="display:block">Nom, type de lieu, ville et catégorie, jamais de montant ni de date. Visible par les autres utilisateurs, lié à ton compte.</small></span><span class="sw"><input type="checkbox" id="shareC" ${S.share === true ? 'checked' : ''} aria-label="Partager mes commerçants"><i></i></span></label><p class="sm mut" style="margin:10px 0 0">${commErr && S.share ? '<span style="color:var(--dan)">Partage refusé pour ton compte pour l\'instant</span> · ' : ''}${COMM ? `${COMM.size} commerçant${COMM.size > 1 ? 's' : ''} · ${COMMDOCS.filter(d => d.id !== myUid).length} contributeur${COMMDOCS.filter(d => d.id !== myUid).length > 1 ? 's' : ''}` : 'Chargement…'}</p>${
            amOwner && COMM && COMM.size
              ? `<details class="adv"><summary>Modérer</summary><div class="cmod">${commTop()
@@ -153,7 +153,7 @@ function renderSet() {
        : ''
    }
     <h2 style="margin-top:16px">Sauvegarde</h2>
-    <div class="bkg"><button data-act="backup">Sauvegarde complète (JSON)</button><button id="rsBtn">Restaurer…</button><input type="file" id="rsF" accept=".json,application/json" hidden><button id="csvAll">Exporter en CSV</button></div>
+    <div class="bkg"><button data-act="backup">Sauvegarde complète (JSON)</button><button id="rsBtn">Restaurer…</button><input type="file" id="rsF" accept=".json,application/json" hidden><button id="csvAll">Exporter en CSV</button>${window.nativeVault ? `<button onclick="nativeVault.connect()">${nativeVault.linked ? 'Copie sur ton serveur : reliée' : 'Copie chiffrée sur ton serveur…'}</button>` : ''}</div>
     <h2 style="margin-top:16px">Corbeille (${S.trash.length})</h2>${
       S.trash
         .slice(0, 8)

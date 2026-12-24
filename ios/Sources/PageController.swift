@@ -8,6 +8,7 @@ final class PageController: UIViewController {
 
     private(set) var webView: WKWebView!
     let relay = Relay()
+    let vault = Vault()
     var openExternally: (URL) -> Void = { UIApplication.shared.open($0) }
 
     /// Pour les tests, qui surveillent les erreurs de la page.
@@ -33,6 +34,8 @@ final class PageController: UIViewController {
         config.userContentController.add(WeakHandler(self), name: "vibrate")
         config.userContentController.addScriptMessageHandler(
             WeakHandler(self), contentWorld: .page, name: "claude")
+        config.userContentController.addScriptMessageHandler(
+            WeakHandler(self), contentWorld: .page, name: "vault")
 
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -59,7 +62,8 @@ final class PageController: UIViewController {
         let scripts = webView.configuration.userContentController
         scripts.removeAllUserScripts()
         let bridge = Self.resource("bridge", "js")
-            .replacingOccurrences(of: "LINKED", with: relay.isLinked ? "true" : "false")
+            .replacingOccurrences(of: "CLAUDE_LINKED", with: String(relay.isLinked))
+            .replacingOccurrences(of: "VAULT_LINKED", with: String(vault.isLinked))
         for source in [bridge] + extraScripts {
             scripts.addUserScript(
                 WKUserScript(
@@ -205,49 +209,13 @@ extension PageController: WKScriptMessageHandlerWithReply {
         guard let request = message.body as? [String: String] else { return replyHandler(nil, "?") }
         if request["action"] == "connect" {
             replyHandler(nil, nil)
-            return askForRelay()
+            return message.name == "vault" ? showVault() : askForRelay()
         }
         Task { @MainActor in
+            if message.name == "vault" { return replyHandler(await vault.perform(request), nil) }
             let path = request["action"] == "search" ? "/search" : "/sample"
             replyHandler(await relay.ask(path, request["body"] ?? ""), nil)
         }
-    }
-
-    private func askForRelay(error: String? = nil, address: String? = nil) {
-        let alert = UIAlertController(
-            title: "Connecter Claude", message: error, preferredStyle: .alert)
-        alert.addTextField {
-            $0.placeholder = "https://…"
-            $0.keyboardType = .URL
-            $0.autocapitalizationType = .none
-            $0.autocorrectionType = .no
-            $0.text = address ?? self.relay.address
-        }
-        alert.addTextField {
-            $0.placeholder = "Code d'accès"
-            $0.isSecureTextEntry = true
-        }
-        alert.addAction(UIAlertAction(title: "Annuler", style: .cancel))
-        if relay.isLinked {
-            alert.addAction(
-                UIAlertAction(title: "Déconnecter", style: .destructive) { [weak self] _ in
-                    self?.relay.unlink()
-                    self?.load()
-                })
-        }
-        alert.addAction(
-            UIAlertAction(title: "Connecter", style: .default) { [weak self, weak alert] _ in
-                let fields = alert?.textFields?.map { $0.text ?? "" } ?? ["", ""]
-                Task { @MainActor in
-                    guard let self else { return }
-                    if let error = await self.relay.link(address: fields[0], code: fields[1]) {
-                        self.askForRelay(error: error, address: fields[0])
-                    } else {
-                        self.load()
-                    }
-                }
-            })
-        present(alert, animated: true)
     }
 }
 

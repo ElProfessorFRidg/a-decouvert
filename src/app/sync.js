@@ -458,7 +458,9 @@ async function connectRemote0() {
       localAt = S.updatedAt || 0,
       seen = syncSeen(),
       mine = !demo && (TX.length || S.imports.length || S.wiped),
-      unsent = mine && (dirtyBeforeRemote || localAt > (seen || remoteAt));
+      // Un coffre neuf reçoit tout, même ce qui était déjà sur l'ancien.
+      fresh = window.nativeVault && !got,
+      unsent = mine && (dirtyBeforeRemote || fresh || localAt > (seen || remoteAt));
     if (got && unsent && remoteAt !== seen) {
       swapStateMerged({ S: rs, TX: rtx });
       dirtyBeforeRemote = false;
@@ -493,5 +495,11 @@ async function connectRemote0() {
     storeMode = 'local';
     remoteLoaded = false;
     setSave(demo ? 'demo' : 'ok');
+    vaultFailed(e);
   }
+}
+// Une coupure de réseau se rattrape toute seule ; le reste demande une action.
+function vaultFailed(e) {
+  if (window.nativeVault?.linked && !/injoignable|délai/.test(e?.message))
+    toast('Copie sur ton serveur impossible : ' + (e?.message || 'erreur'));
 }
