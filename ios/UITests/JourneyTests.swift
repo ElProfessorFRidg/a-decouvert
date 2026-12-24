@@ -138,9 +138,18 @@ final class JourneyTests: XCTestCase {
         XCTAssert(file.waitForExistence(timeout: 15), app.debugDescription)
         file.tap()
         let open = any(app.buttons, ["Ouvrir", "Open"])
-        // Le sélecteur ignore parfois un appui pendant qu'il coche le fichier.
-        for _ in 0..<5 where open.waitForExistence(timeout: 5) && open.isHittable {
-            open.tap()
+        // Le sélecteur ignore parfois l'appui sur le bouton : on alterne avec un appui à sa place,
+        // puis on recoche le fichier.
+        for attempt in 0..<9 where open.waitForExistence(timeout: 5) {
+            if attempt % 3 == 2 {
+                file.tap()
+                if !open.isEnabled { file.tap() }
+            }
+            if attempt % 3 == 0, open.isHittable {
+                open.tap()
+            } else {
+                open.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
             sleep(3)
         }
     }

@@ -169,9 +169,11 @@ final class PageTests: XCTestCase {
     }
 
     func testThePageRunsNothingElseAndReachesNothing() async throws {
-        let result = try await js(
+        _ = try await js(
             """
             window.ran = [];
+            window.blocked = [];
+            addEventListener('securitypolicyviolation', e => blocked.push(e.effectiveDirective));
             const box = document.createElement('div');
             box.innerHTML = '<img src=x onerror="ran.push(1)"><button onclick="ran.push(2)">x</button>';
             document.body.append(box);
@@ -179,15 +181,19 @@ final class PageTests: XCTestCase {
             const script = document.createElement('script');
             script.textContent = 'ran.push(3)';
             document.body.append(script);
-            await fetch('https://example.com/').then(() => ran.push(4), () => {});
-            const blocked = [];
-            addEventListener('securitypolicyviolation', e => blocked.push(e.effectiveDirective));
+            fetch('https://example.com/').then(() => ran.push(4), () => {});
             new Image().src = 'https://example.com/x.png';
-            await new Promise(r => setTimeout(r, 1500));
-            box.remove();
-            return ran.join() + '|' + blocked.join();
-            """) as? String
-        XCTAssertEqual(result, "|img-src")
+            """)
+        let expected = ["connect-src", "img-src", "script-src-attr", "script-src-elem"]
+        for _ in 0..<20 {
+            let seen = try await js("return [...new Set(blocked)]") as? [String] ?? []
+            if Set(expected).isSubset(of: seen) { break }
+            try await Task.sleep(nanoseconds: 250_000_000)
+        }
+        let seen = try await js("return [...new Set(blocked)].sort()") as? [String]
+        XCTAssertEqual(seen, expected)
+        let ran = try await js("return ran.join()") as? String
+        XCTAssertEqual(ran, "")
     }
 
     func testClaudeGoesThroughTheRelay() async throws {
