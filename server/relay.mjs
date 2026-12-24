@@ -236,7 +236,7 @@ export function createRelay({
           new Date(now()).toISOString(),
           refused.status,
           refused.code,
-          error === refused ? '' : (error?.status ?? ''),
+          error === refused ? refused.detail : (error?.status ?? ''),
         );
       if (!res.headersSent) reply(refused.status, { code: refused.code });
     }

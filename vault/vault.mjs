@@ -126,7 +126,7 @@ export function createVault({
           new Date(now()).toISOString(),
           refused.status,
           refused.code,
-          error.errcode ?? '',
+          error.detail || (error.errcode ?? ''),
         );
       if (!res.headersSent) reply(refused.status, { code: refused.code });
     }

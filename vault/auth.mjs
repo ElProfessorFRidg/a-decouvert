@@ -17,8 +17,10 @@ const SPKI = Buffer.from('3059301306072a8648ce3d020106082a8648ce3d030107034200',
 const CLOCK = 5 * 60_000;
 
 export class Refused extends Error {
-  constructor(status, code) {
+  /** `detail` va dans le journal, jamais dans la réponse. */
+  constructor(status, code, detail = '') {
     super(code);
+    this.detail = detail;
     this.status = status;
     this.code = code;
   }
@@ -69,18 +71,18 @@ export function createGate({ audience, accessCode, file, maxDevices = 5, now = D
     renameSync(file + '.new', file);
   }
 
-  function fail(reason = 'not_granted') {
+  function fail(reason = 'not_granted', detail = '') {
     while (failures.length && now() - failures[0] > 60_000) failures.shift();
     if (failures.length >= 10) throw new Refused(429, 'rate_limited');
     failures.push(now());
-    throw new Refused(401, reason);
+    throw new Refused(401, reason, detail);
   }
 
   function checkSignature(req, key) {
     const h = name => String(req.headers[name] || '');
     const [time, nonce, hash] = [h('x-time'), h('x-nonce'), h('x-body')];
     if (!/^\d{13}$/.test(time) || !/^[0-9a-f]{32}$/.test(nonce) || !/^[0-9a-f]{64}$/.test(hash))
-      fail();
+      fail('not_granted', 'en-têtes');
     const data = message(audience, req.method, req.url, time, nonce, hash);
     let ok = false;
     try {
@@ -92,7 +94,7 @@ export function createGate({ audience, accessCode, file, maxDevices = 5, now = D
       const signature = Buffer.from(h('x-signature'), 'base64');
       ok = verify('sha256', data, { key: publicKey, dsaEncoding: 'ieee-p1363' }, signature);
     } catch {}
-    if (!ok) fail();
+    if (!ok) fail('not_granted', 'signature');
     // Les nonces vivent en mémoire : ce qui date d'avant le démarrage pourrait être rejoué.
     if (Math.abs(now() - time) > CLOCK || time < started - 5_000) fail('clock');
     for (const [old, at] of nonces) {
@@ -105,7 +107,7 @@ export function createGate({ audience, accessCode, file, maxDevices = 5, now = D
   }
 
   const sameBody = (body, hash) => {
-    if (sha(body).toString('hex') !== hash) fail();
+    if (sha(body).toString('hex') !== hash) fail('not_granted', 'corps');
     return body;
   };
 
@@ -113,14 +115,15 @@ export function createGate({ audience, accessCode, file, maxDevices = 5, now = D
     /** Vérifie la signature sur les en-têtes, puis seulement lit l'envoi. */
     async read(req, max) {
       const id = String(req.headers['x-device'] || '');
-      if (!Object.hasOwn(devices, id)) fail();
+      if (!Object.hasOwn(devices, id)) fail('not_granted', 'appareil inconnu');
       const hash = checkSignature(req, Buffer.from(devices[id].key, 'base64'));
       devices[id].at = now();
       return { device: id, body: sameBody(await readBody(req, max), hash) };
     },
     async pair(req) {
       const given = String(req.headers.authorization || '').replace(/^Bearer /, '');
-      if (!timingSafeEqual(sha(given), sha(accessCode))) fail();
+      if (!timingSafeEqual(sha(given), sha(accessCode)))
+        fail('not_granted', `code faux, ${given.length} caractères reçus`);
       const body = await readBody(req, 1000);
       const key = Buffer.from(String(toJSON(body).key || ''), 'base64');
       if (key.length !== 65) throw new Refused(400, 'bad_request');
