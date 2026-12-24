@@ -208,7 +208,8 @@ extension PageController: WKScriptMessageHandlerWithReply {
             return askForRelay()
         }
         Task { @MainActor in
-            replyHandler(await relay.sample(request["body"] ?? ""), nil)
+            let path = request["action"] == "search" ? "/search" : "/sample"
+            replyHandler(await relay.ask(path, request["body"] ?? ""), nil)
         }
     }
 

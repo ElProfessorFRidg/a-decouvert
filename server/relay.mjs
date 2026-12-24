@@ -15,6 +15,7 @@ const MODEL = /^claude-(haiku|sonnet|opus)-[\d-]+$/;
 const EFFORTS = ['low', 'medium', 'high'];
 const MAX_BODY = 6 * 1024 * 1024;
 
+const listOf = (value, max) => Array.isArray(value) && value.length <= max;
 const sha = text => createHash('sha256').update(text).digest();
 
 class Refused extends Error {
@@ -28,8 +29,16 @@ class Refused extends Error {
 /**
  * @param client client Anthropic, ou null tant que la clé n'est pas réglée
  * @param ledger dépense du mois : { total(), add(dollars) }
+ * @param searchUrl adresse interne de SearXNG, vide sans recherche internet
  */
-export function createRelay({ client, accessCode, monthlyBudget, ledger, now = Date.now }) {
+export function createRelay({
+  client,
+  accessCode,
+  monthlyBudget,
+  ledger,
+  searchUrl = '',
+  now = Date.now,
+}) {
   const failures = [];
   let running = 0;
 
@@ -58,8 +67,15 @@ export function createRelay({ client, accessCode, monthlyBudget, ledger, now = D
     }
   }
 
-  function toRequest({ prompt, model, modelTier, effort, images = [] }) {
-    if (typeof prompt !== 'string' || !prompt || !Array.isArray(images) || images.length > 4)
+  function toRequest({ prompt, model, modelTier, effort, images = [], tools = [], turns = [] }) {
+    if (
+      typeof prompt !== 'string' ||
+      !prompt ||
+      !Array.isArray(images) ||
+      images.length > 4 ||
+      !listOf(tools, 4) ||
+      !listOf(turns, 20)
+    )
       throw new Refused(400, 'bad_request');
     const chosen = MODEL.test(model) ? model : TIERS[modelTier] || TIERS.quick;
     return {
@@ -79,7 +95,17 @@ export function createRelay({ client, accessCode, monthlyBudget, ledger, now = D
             { type: 'text', text: prompt },
           ],
         },
+        ...turns.map(({ role, content }) => ({ role, content })),
       ],
+      // Les outils s'exécutent dans l'app : chaque tour renvoie toute la conversation.
+      ...(tools.length && {
+        cache_control: { type: 'ephemeral' },
+        tools: tools.map(({ name, description, inputSchema }) => ({
+          name,
+          description,
+          input_schema: inputSchema,
+        })),
+      }),
       // Haiku n'a pas de modèle de secours côté serveur.
       ...(/haiku/.test(chosen)
         ? {}
@@ -108,12 +134,49 @@ export function createRelay({ client, accessCode, monthlyBudget, ledger, now = D
     }
     const [read, written] = PRICES[MODEL.exec(request.model)[1]];
     const u = message.usage;
-    ledger.add((u.input_tokens * read + u.output_tokens * written) / 1e6);
+    const cached =
+      (u.cache_creation_input_tokens || 0) * 1.25 + (u.cache_read_input_tokens || 0) * 0.1;
+    ledger.add(((u.input_tokens + cached) * read + u.output_tokens * written) / 1e6);
+    if (message.stop_reason === 'tool_use')
+      return { content: message.content, modelApplied: message.model };
     if (message.stop_reason !== 'end_turn') throw new Refused(502, 'incomplete');
     return {
       text: message.content.map(b => (b.type === 'text' ? b.text : '')).join(''),
       modelApplied: message.model,
     };
+  }
+
+  async function search(req) {
+    const { queries } = (await body(req)) || {};
+    if (!listOf(queries, 3) || !queries.length) throw new Refused(400, 'bad_request');
+    if (!searchUrl) throw new Refused(503, 'server_not_connected');
+    const lists = await Promise.allSettled(
+      queries.map(async q => {
+        const params = new URLSearchParams({
+          q: String(q).slice(0, 100),
+          format: 'json',
+          language: 'fr',
+        });
+        const answer = await fetch(`${searchUrl}/search?${params}`, {
+          signal: AbortSignal.timeout(12_000),
+        });
+        if (!answer.ok) throw new Error('recherche ' + answer.status);
+        return (await answer.json()).results;
+      }),
+    );
+    const found = lists.filter(l => l.status === 'fulfilled').map(l => l.value);
+    if (!found.length) throw new Refused(502, 'upstream');
+    // Le premier de chaque requête, puis les deuxièmes : l'app ne garde que le début.
+    const results = new Map();
+    for (let i = 0; i < 6; i++)
+      for (const list of found)
+        if (list[i] && !results.has(list[i].url))
+          results.set(list[i].url, {
+            title: list[i].title,
+            url: list[i].url,
+            content: list[i].content,
+          });
+    return { results: [...results.values()].slice(0, 8) };
   }
 
   function toError(error) {
@@ -135,11 +198,11 @@ export function createRelay({ client, accessCode, monthlyBudget, ledger, now = D
     };
     try {
       if (req.method === 'GET' && req.url === '/health') return reply(200, { ok: true });
-      if (req.method !== 'POST' || !['/sample', '/check'].includes(req.url))
+      if (req.method !== 'POST' || !['/sample', '/search', '/check'].includes(req.url))
         return reply(404, { code: 'not_found' });
       authorize(req);
       if (req.url === '/check') return reply(200, { ok: true, ready: !!client });
-      reply(200, await sample(req));
+      reply(200, await (req.url === '/search' ? search(req) : sample(req)));
     } catch (error) {
       const refused = toError(error);
       // Jamais le contenu des requêtes : ce sont des dépenses.

@@ -45,9 +45,9 @@ final class Relay {
     }
 
     /// Réponse du relais telle quelle, ou `{"code": …}`.
-    func sample(_ body: String) async -> String {
+    func ask(_ path: String, _ body: String) async -> String {
         guard let access else { return #"{"code":"not_granted"}"# }
-        guard let (_, answer) = try? await post("/sample", body, access), answer.hasPrefix("{")
+        guard let (_, answer) = try? await post(path, body, access), answer.hasPrefix("{")
         else { return #"{"code":"upstream"}"# }
         return answer
     }

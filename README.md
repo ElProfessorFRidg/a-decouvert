@@ -42,17 +42,18 @@ npm run build
 
 Puis ouvrir `dist/index.html`. Tout reste dans le navigateur.
 
-L'app est faite pour tourner comme artefact sur claude.ai. En dehors, la recherche internet et la synchro entre appareils sont désactivées, et Claude aussi, sauf dans l'app iPhone reliée à un relais. Le reste marche.
+L'app est faite pour tourner comme artefact sur claude.ai. En dehors, la synchro entre appareils est désactivée. Claude et la recherche internet aussi, sauf dans l'app iPhone reliée à un relais. Le reste marche.
 
 ## Claude sur iPhone
 
 Facultatif. Sans relais, l'app iPhone n'envoie rien. Avec, elle envoie à Claude ce qu'annonce la carte « Claude » des réglages (libellés masqués, montants, dates) et les photos de ticket à lire, en passant par un petit serveur à toi, qui garde la clé API et n'enregistre que la dépense du mois.
 
-Le serveur est dans `server/` (Dockerfile, port 3000, volume sur `/data`, HTTPS obligatoire). Trois variables :
+Le serveur est dans `server/` (Dockerfile, port 3000, volume sur `/data`, HTTPS obligatoire). Variables :
 
 - `ANTHROPIC_API_KEY` : la clé, créée sur platform.claude.com. Elle ne va ni dans l'app ni dans le repo.
 - `ACCESS_CODE` : au moins 20 caractères au hasard. Qui a ce code dépense ton crédit.
 - `MONTHLY_BUDGET_USD` : plafond par mois, 5 par défaut. Au-delà, le relais refuse. Une réponse déjà en route peut le dépasser un peu.
+- `SEARCH_URL` : adresse interne d'un SearXNG avec le format JSON activé, pour trouver le vrai nom d'un commerçant. Vide, pas de recherche internet. Google, Bing et DuckDuckGo ne voient que des libellés nettoyés, sans numéro ni nom de personne.
 
 Dans l'app : Plus, Réglages, « Connecter Claude », puis l'adresse et le code.
 

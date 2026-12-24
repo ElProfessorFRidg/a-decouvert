@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { test } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
 import { createRelay } from '../relay.mjs';
 
 const CODE = 'un-code-de-test-assez-long';
 
-async function start(t, { reply, budget = 1, client } = {}) {
+async function start(t, { reply, budget = 1, client, searchUrl } = {}) {
   const sent = [];
   let spent = 0;
   const fake = {
@@ -36,6 +37,7 @@ async function start(t, { reply, budget = 1, client } = {}) {
     accessCode: CODE,
     monthlyBudget: budget,
     ledger: { total: () => spent, add: d => (spent += d) },
+    searchUrl,
   }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => server.close());
@@ -117,4 +119,47 @@ test('remplace un modèle inconnu par celui du niveau, et le dit', async t => {
   const { post } = await start(t);
   const r = await post('/sample', { prompt: 'x', model: 'claude-opus-9-9', modelTier: 'quick' });
   assert.deepEqual([r.status, r.modelApplied], [200, 'claude-haiku-5-5']);
+});
+
+test('transmet les outils et la suite de la conversation', async t => {
+  const call = { type: 'tool_use', id: 'a', name: 'web_search', input: { queries: ['x'] } };
+  const { post, sent } = await start(t, { reply: { stop_reason: 'tool_use', content: [call] } });
+  const tools = [{ name: 'web_search', description: 'd', inputSchema: { type: 'object' } }];
+  const turns = [
+    { role: 'assistant', content: [call] },
+    { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'a', content: 'ok' }] },
+  ];
+  const r = await post('/sample', { prompt: 'x', modelTier: 'complex', tools, turns });
+  assert.deepEqual(r.content, [call]);
+  assert.deepEqual(sent[0].messages.slice(1), turns);
+  assert.deepEqual(sent[0].tools[0].input_schema, { type: 'object' });
+});
+
+test('cherche sur internet et mélange les requêtes', async t => {
+  const engine = createServer((req, res) => {
+    const q = new URL(req.url, 'http://x').searchParams.get('q');
+    if (q === 'panne') return res.writeHead(500).end();
+    const results = [1, 2].map(n => ({
+      title: q + n,
+      url: `https://${q}/${n}`,
+      content: 'c',
+      x: 1,
+    }));
+    res.end(JSON.stringify({ results }));
+  }).listen(0, '127.0.0.1');
+  await once(engine, 'listening');
+  t.after(() => engine.close());
+  const { post } = await start(t, { searchUrl: `http://127.0.0.1:${engine.address().port}` });
+  const r = await post('/search', { queries: ['a', 'panne', 'b'] });
+  assert.deepEqual(
+    r.results.map(x => x.title),
+    ['a1', 'b1', 'a2', 'b2'],
+  );
+  assert.deepEqual(Object.keys(r.results[0]), ['title', 'url', 'content']);
+  assert.equal((await post('/search', { queries: ['panne'] })).status, 502);
+  assert.equal((await post('/search', { queries: ['a'] }, 'faux')).status, 401);
+  assert.equal(
+    (await (await start(t)).post('/search', { queries: ['a'] })).code,
+    'server_not_connected',
+  );
 });

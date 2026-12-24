@@ -46,12 +46,29 @@
     return canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
   };
 
-  const sample = async (prompt, { model, modelTier, effort, images = [], signal } = {}) => {
+  const ask = async (action, body) => {
+    const answer = JSON.parse(await relay({ action, body: JSON.stringify(body) }));
+    if (answer.code) throw fail(answer.code);
+    return answer;
+  };
+
+  const runTool = async (tools, { id, name, input }) => {
+    const result = { type: 'tool_result', tool_use_id: id };
+    try {
+      const output = await tools.find(tool => tool.name === name).execute(input);
+      return { ...result, content: typeof output === 'string' ? output : JSON.stringify(output) };
+    } catch (error) {
+      return { ...result, content: String(error?.message || error), is_error: true };
+    }
+  };
+
+  const sample = async (prompt, options = {}) => {
+    const { model, modelTier, effort, images = [], tools = [], signal } = options;
     const cancelled = new Promise((_, reject) => {
       if (signal?.aborted) reject(fail('cancelled'));
       signal?.addEventListener('abort', () => reject(fail('cancelled')));
     });
-    const send = async () => {
+    const converse = async () => {
       const body = {
         prompt,
         model,
@@ -59,14 +76,35 @@
         effort,
         images: await Promise.all(images.map(jpeg)),
       };
-      const answer = JSON.parse(await relay({ action: 'sample', body: JSON.stringify(body) }));
-      if (answer.code) throw fail(answer.code);
-      return answer;
+      body.tools = tools.map(({ name, description, inputSchema }) => ({
+        name,
+        description,
+        inputSchema,
+      }));
+      body.turns = [];
+      for (let turn = 0; turn < 8 && !signal?.aborted; turn++) {
+        const answer = await ask('sample', body);
+        if (!answer.content) return answer;
+        const calls = answer.content.filter(block => block.type === 'tool_use');
+        body.turns.push(
+          { role: 'assistant', content: answer.content },
+          { role: 'user', content: await Promise.all(calls.map(call => runTool(tools, call))) },
+        );
+      }
+      throw fail('incomplete');
     };
-    return Promise.race([send(), cancelled]);
+    return Promise.race([converse(), cancelled]);
   };
   sample.limits = async () => ({ images: true, modelTiers: ['quick', 'default', 'complex'] });
 
-  // Ni synchro ni recherche internet : ces services-là restent absents.
-  window.claude = { use: async name => (name === 'sample' ? sample : null) };
+  // La recherche passe par le relais ; la page croit parler à son connecteur habituel.
+  const mcp = {
+    listTools: async server => ({ servers: [{ server, tools: [{ name: 'web_search' }] }] }),
+    callTool: async (server, name, { search_queries: queries }) => ({
+      payload: await ask('search', { queries }),
+    }),
+  };
+
+  // Pas de synchro ici : les autres services restent absents.
+  window.claude = { use: async name => ({ sample, mcp })[name] || null };
 })();

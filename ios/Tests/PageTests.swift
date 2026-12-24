@@ -202,6 +202,15 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(requests.last?.url?.absoluteString, "https://relais.test/sample")
         XCTAssertEqual(requests.last?.value(forHTTPHeaderField: "Authorization"), "Bearer abc")
 
+        answer = (200, #"{"results":[{"title":"KFC","url":"https://kfc.fr","content":"c"}]}"#)
+        let title = try await js(
+            """
+            const mcp = await claude.use('mcp');
+            return (await mcp.callTool('x', 'web_search', { search_queries: ['kfc'] })).payload.results[0].title
+            """)
+        XCTAssertEqual(title as? String, "KFC")
+        XCTAssertEqual(requests.last?.url?.path, "/search")
+
         answer = (429, #"{"code":"rate_limited"}"#)
         let code = try await js(
             "try { await (await claude.use('sample'))('x') } catch (e) { return e.code }")

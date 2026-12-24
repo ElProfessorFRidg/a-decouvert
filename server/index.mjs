@@ -33,4 +33,5 @@ createRelay({
   accessCode: ACCESS_CODE,
   monthlyBudget: Number(MONTHLY_BUDGET_USD) || 0,
   ledger,
+  searchUrl: process.env.SEARCH_URL,
 }).listen(process.env.PORT || 3000);
