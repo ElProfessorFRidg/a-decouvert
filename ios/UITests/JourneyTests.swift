@@ -46,6 +46,8 @@ final class JourneyTests: XCTestCase {
     func test2CreateCode() {
         app.launch()
         closeSheets()
+        // Sur l'exemple, l'app n'a rien à protéger et ne demande jamais le code.
+        XCTAssertFalse(text("Exemple, rien").exists, "aucun relevé importé")
         tap(link("Plus"))
         tap(button("Réglages"))
         let enable = button("Activer")
@@ -136,7 +138,11 @@ final class JourneyTests: XCTestCase {
         XCTAssert(file.waitForExistence(timeout: 15), app.debugDescription)
         file.tap()
         let open = any(app.buttons, ["Ouvrir", "Open"])
-        if open.waitForExistence(timeout: 5) { open.tap() }
+        // Le sélecteur ignore parfois un appui pendant qu'il coche le fichier.
+        for _ in 0..<5 where open.waitForExistence(timeout: 5) && open.isHittable {
+            open.tap()
+            sleep(3)
+        }
     }
 
     private func browseLocalFiles(in host: XCUIApplication) {
