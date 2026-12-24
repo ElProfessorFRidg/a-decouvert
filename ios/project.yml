@@ -1,0 +1,92 @@
+name: BudgetPerso
+options:
+  bundleIdPrefix: com.elprofessorfridg
+  developmentLanguage: fr
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "0.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  BudgetPerso:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Assets.xcassets
+      - path: ../dist/index.html
+        buildPhase: resources
+    settings:
+      base:
+        # Ne change plus jamais : iOS range les données de l'app sous cet identifiant.
+        PRODUCT_BUNDLE_IDENTIFIER: com.elprofessorfridg.budgetperso
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: false
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: false
+    info:
+      path: build/Info.plist
+      properties:
+        CFBundleDisplayName: Budget perso
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [fr]
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: Fond
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        # Les domaines déclarés ici échappent à l'effacement automatique de WebKit, qui vide le
+        # stockage d'un site resté sept jours d'usage sans interaction.
+        WKAppBoundDomains: [budgetperso.invalid]
+        # Exigé par iOS pour « Enregistrer l'image » dans la feuille de partage.
+        NSPhotoLibraryAddUsageDescription: Pour enregistrer ton récap dans Photos.
+        LSSupportsOpeningDocumentsInPlace: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Relevé bancaire
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.comma-separated-values-text
+              - public.zip-archive
+              - com.pkware.zip-archive
+  Tests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: BudgetPerso
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.elprofessorfridg.budgetperso.tests
+        GENERATE_INFOPLIST_FILE: true
+  # Sans app cible : le script installe lui-même l'ancienne puis la nouvelle version.
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.elprofessorfridg.budgetperso.uitests
+        GENERATE_INFOPLIST_FILE: true
+schemes:
+  BudgetPerso:
+    build:
+      targets:
+        BudgetPerso: all
+        Tests: [test]
+    test:
+      targets: [Tests]
+  UITests:
+    build:
+      targets:
+        UITests: [test]
+    test:
+      targets: [UITests]

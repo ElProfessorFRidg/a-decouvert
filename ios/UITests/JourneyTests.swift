@@ -1,0 +1,162 @@
+import XCTest
+
+/// Parcours lancés un par un par `ios/test.sh`, qui remplace l'app entre deux.
+final class JourneyTests: XCTestCase {
+    private let app = XCUIApplication(bundleIdentifier: "com.elprofessorfridg.budgetperso")
+    private var web: XCUIElement { app.webViews.firstMatch }
+
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    // MARK: Parcours
+
+    func test1ImportFromFilesSurvivesRelaunch() {
+        app.launch()
+        tap(button("Importer un relevé"))
+        tap(button("Choisir des fichiers"))
+        pickFile("riche")
+        tap(button("Importer 1132"))
+        closeSheets()
+        app.terminate()
+
+        app.launch()
+        closeSheets()
+        capture("accueil")
+        openOperations()
+        capture("operations")
+        tap(link("Plus"))
+        tap(button("Devine tes dépenses"))
+        XCTAssert(app.buttons["Valider"].waitForExistence(timeout: 5) || app.buttons.count > 2)
+        sleep(2)
+        capture("devine")
+    }
+
+    func test2CreateCode() {
+        app.launch()
+        closeSheets()
+        tap(link("Plus"))
+        tap(button("Réglages"))
+        let enable = button("Activer")
+        for _ in 0..<12 where !enable.isHittable { app.swipeUp() }
+        tap(enable)
+        type("246810")
+        tap(button("Suivant"))
+        XCTAssert(text("Confirme ton code").waitForExistence(timeout: 10))
+        let remember = app.switches.firstMatch
+        XCTAssert(remember.waitForExistence(timeout: 5))
+        remember.tap()
+        type("246810")
+        XCTAssert(text("Données chiffrées").waitForExistence(timeout: 20))
+        sleep(1)
+    }
+
+    func test3CodeStillOpensTheData() {
+        app.launch()
+        XCTAssert(text("Entre ton code").waitForExistence(timeout: 20))
+        XCTAssertFalse(button("Importer un relevé").isHittable)
+        capture("verrou")
+        type("111111")
+        XCTAssert(text("Code incorrect").waitForExistence(timeout: 15))
+        sleep(1)
+        type("246810")
+        closeSheets()
+        openOperations()
+    }
+
+    func test4ShareFromFiles() {
+        let files = XCUIApplication(bundleIdentifier: "com.apple.DocumentsApp")
+        files.launch()
+        browseLocalFiles(in: files)
+        let file = fileCell("mini", in: files)
+        XCTAssert(file.waitForExistence(timeout: 15), files.debugDescription)
+        file.press(forDuration: 1.5)
+        let share = any(files.buttons, ["Partager", "Share", "Partager…", "Share…"])
+        XCTAssert(share.waitForExistence(timeout: 10), files.debugDescription)
+        share.tap()
+        let target = files.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'Budget perso'")).firstMatch
+        XCTAssert(target.waitForExistence(timeout: 20), files.debugDescription)
+        capture("partager")
+        target.tap()
+        XCTAssert(app.wait(for: .runningForeground, timeout: 20))
+        if text("Entre ton code").waitForExistence(timeout: 10) { type("246810") }
+        XCTAssert(button("Importer 12 nouvelles").waitForExistence(timeout: 20), app.debugDescription)
+    }
+
+    // MARK: Gestes
+
+    private func openOperations() {
+        tap(link("Opérations"))
+        XCTAssert(text("1132").waitForExistence(timeout: 15), app.debugDescription)
+    }
+
+    private func type(_ code: String) {
+        for digit in code { tap(app.buttons[String(digit)]) }
+    }
+
+    /// Ferme les feuilles qui s'ouvrent seules : rapport d'import, première configuration.
+    private func closeSheets() {
+        let close = app.buttons["Fermer"]
+        var quiet = 0
+        while quiet < 2 {
+            if close.waitForExistence(timeout: 3), close.isHittable {
+                close.tap()
+                quiet = 0
+                sleep(1)
+            } else {
+                quiet += 1
+            }
+        }
+    }
+
+    private func pickFile(_ name: String) {
+        let file = fileCell(name, in: app)
+        if !file.waitForExistence(timeout: 10) { browseLocalFiles(in: app) }
+        XCTAssert(file.waitForExistence(timeout: 15), app.debugDescription)
+        file.tap()
+        let open = any(app.buttons, ["Ouvrir", "Open"])
+        if open.waitForExistence(timeout: 5) { open.tap() }
+    }
+
+    private func browseLocalFiles(in host: XCUIApplication) {
+        let browse = any(host.buttons, ["Explorer", "Parcourir", "Browse"])
+        if browse.waitForExistence(timeout: 10) { browse.tap() }
+        let local = host.descendants(matching: .any).matching(
+            NSPredicate(format: "label IN {'Sur mon iPhone', 'On My iPhone'}")).firstMatch
+        if local.waitForExistence(timeout: 8), local.isHittable { local.tap() }
+    }
+
+    private func fileCell(_ name: String, in host: XCUIApplication) -> XCUIElement {
+        host.cells.matching(NSPredicate(format: "label BEGINSWITH %@ OR identifier BEGINSWITH %@", name, name))
+            .firstMatch
+    }
+
+    private func any(_ query: XCUIElementQuery, _ labels: [String]) -> XCUIElement {
+        query.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
+    }
+
+    private func button(_ label: String) -> XCUIElement { starting(app.buttons, label) }
+    private func link(_ label: String) -> XCUIElement { starting(app.links, label) }
+
+    private func starting(_ query: XCUIElementQuery, _ label: String) -> XCUIElement {
+        query.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+    }
+
+    private func text(_ part: String) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+    }
+
+    private func tap(_ element: XCUIElement, line: UInt = #line) {
+        XCTAssert(
+            element.waitForExistence(timeout: 15), "introuvable : \(element)\n\(app.debugDescription)",
+            line: line)
+        element.tap()
+    }
+
+    private func capture(_ name: String) {
+        let shot = XCUIScreen.main.screenshot()
+        let folder = ProcessInfo.processInfo.environment["CAPTURES"] ?? NSTemporaryDirectory()
+        try? shot.pngRepresentation.write(to: URL(fileURLWithPath: "\(folder)/\(name).png"))
+    }
+}
