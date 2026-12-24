@@ -40,6 +40,7 @@
   const fail = code => Object.assign(new Error(code), { code });
 
   const jpeg = async blob => {
+    if (blob.size > 25e6) throw fail('bad_request');
     const image = await createImageBitmap(blob, { imageOrientation: 'from-image' });
     const scale = Math.min(1, 1568 / Math.max(image.width, image.height));
     const canvas = document.createElement('canvas');
