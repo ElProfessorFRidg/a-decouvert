@@ -1,0 +1,43 @@
+{
+  "name": "Budget perso",
+  "subtitle": "Ton budget, sur ton iPhone et nulle part ailleurs",
+  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-1/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+  "website": "https://github.com/ElProfessorFRidg/a-decouvert",
+  "tintColor": "#2f5bff",
+  "apps": [
+    {
+      "name": "Budget PR 1",
+      "bundleIdentifier": "com.elprofessorfridg.budgetperso.pr1",
+      "developerName": "ElProfessorFRidg",
+      "subtitle": "Importe tes relevés, vois où part ton argent",
+      "localizedDescription": "Tu importes ton relevé bancaire, elle trie tes dépenses et te chambre dessus.\n\nImport CSV ou ZIP sans doublon, abonnements détectés, budgets, espèces, voyages, un jeu sur tes propres chiffres et un bilan par année.\n\nTout reste sur ton iPhone, chiffré si tu crées un code. L'app marche sans réseau.",
+      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-1/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+      "tintColor": "#2f5bff",
+      "category": "utilities",
+      "screenshots": [
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-1/docs/iphone/accueil.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-1/docs/iphone/operations.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-1/docs/iphone/devine.jpg"
+      ],
+      "versions": [
+        {
+          "version": "0.1.1",
+          "buildVersion": "1",
+          "date": "2026-12-24T22:06:39Z",
+          "localizedDescription": "App iPhone : IPA, releases et source AltStore\n\nPR 1, commit 8349e31",
+          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-1/BudgetPerso-0.1.1.ipa",
+          "size": 718582,
+          "sha256": "2b124b27cdfa4e938d8e973686bdf1545503cfbc61bd9bdfca31ab2f6927296d",
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "Pour lire un ticket de caisse en photo.",
+          "NSPhotoLibraryAddUsageDescription": "Pour enregistrer ton récap dans Photos."
+        }
+      }
+    }
+  ]
+}
