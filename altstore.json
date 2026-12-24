@@ -1,7 +1,7 @@
 {
   "name": "Budget perso",
   "subtitle": "Ton budget, sur ton iPhone et nulle part ailleurs",
-  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-2/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-3/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
   "website": "https://github.com/ElProfessorFRidg/a-decouvert",
   "tintColor": "#2f5bff",
   "apps": [
@@ -11,23 +11,23 @@
       "developerName": "ElProfessorFRidg",
       "subtitle": "Importe tes relevés, vois où part ton argent",
       "localizedDescription": "Tu importes ton relevé bancaire, elle trie tes dépenses et te chambre dessus.\n\nImport CSV ou ZIP sans doublon, abonnements détectés, budgets, espèces, voyages, un jeu sur tes propres chiffres et un bilan par année.\n\nTout reste sur ton iPhone, chiffré si tu crées un code. L'app marche sans réseau.",
-      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-2/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-3/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
       "tintColor": "#2f5bff",
       "category": "utilities",
       "screenshots": [
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-2/docs/iphone/accueil.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-2/docs/iphone/operations.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-2/docs/iphone/devine.jpg"
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-3/docs/iphone/accueil.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-3/docs/iphone/operations.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-3/docs/iphone/devine.jpg"
       ],
       "versions": [
         {
-          "version": "0.1.2",
-          "buildVersion": "2",
-          "date": "2026-12-24T22:23:08Z",
-          "localizedDescription": "App iPhone : IPA, releases et source AltStore\n\nPR 1, commit e1aeb95",
-          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-2/BudgetPerso-0.1.2.ipa",
-          "size": 718581,
-          "sha256": "a84c832f4bf641fdafe2a00cce787fa301daf7568c17b38f75a8e8afaae1436a",
+          "version": "0.1.3",
+          "buildVersion": "3",
+          "date": "2026-12-24T22:31:25Z",
+          "localizedDescription": "App iPhone : IPA, releases et source AltStore\n\nPR 1, commit 905632b",
+          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-3/BudgetPerso-0.1.3.ipa",
+          "size": 718582,
+          "sha256": "5b31c20c707d07f4047c910bb612b6af9257430e2eb3ba8779327f403879e70f",
           "minOSVersion": "16.0"
         }
       ],
