@@ -50,13 +50,14 @@ final class PageTests: XCTestCase {
     }
 
     func testLoadsWithoutErrorNorNetwork() async throws {
-        let spy = WKUserScript(
-            source: """
-                window.errors = [];
-                addEventListener('error', e => errors.push(e.message || String(e.target?.src)), true);
-                addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
-                """, injectionTime: .atDocumentStart, forMainFrameOnly: true)
-        page.webView.configuration.userContentController.addUserScript(spy)
+        page.extraScripts = [
+            """
+            window.errors = [];
+            addEventListener('error', e => errors.push(e.message || String(e.target?.src)), true);
+            addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
+            """
+        ]
+        defer { page.extraScripts = [] }
         page.load()
         try await wait("rechargement") { try await js("return !!window.errors") as? Bool == true }
         try await usable()
@@ -164,5 +165,47 @@ final class PageTests: XCTestCase {
         try await check("document.getElementById('commit').textContent.includes('Importer 1')")
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
         page.load()
+    }
+
+    func testClaudeGoesThroughTheRelay() async throws {
+        page.relay.unlink()
+        page.load()
+        try await usable()
+        try await check("!window.claude && nativeClaude.linked === false")
+
+        var requests: [URLRequest] = []
+        var answer = (200, #"{"ok":true,"ready":true}"#)
+        let network = page.relay.send
+        page.relay.send = { request in
+            requests.append(request)
+            let response = HTTPURLResponse(
+                url: request.url!, statusCode: answer.0, httpVersion: nil, headerFields: nil)!
+            return (Data(answer.1.utf8), response)
+        }
+        defer {
+            page.relay.send = network
+            page.relay.unlink()
+            page.load()
+        }
+        let refused = await page.relay.link(address: "http://relais.test", code: "abc")
+        XCTAssertNotNil(refused, "une adresse sans https est refusée")
+        let error = await page.relay.link(address: "https://relais.test/", code: "abc")
+        XCTAssertNil(error)
+        page.load()
+        try await wait("Claude relié") { try await js("return !!window.claude") as? Bool == true }
+        try await usable()
+
+        answer = (200, #"{"text":"bonjour","modelApplied":"claude-haiku-5-5"}"#)
+        let text = try await js(
+            "return (await (await claude.use('sample'))('x', { modelTier: 'quick' })).text")
+        XCTAssertEqual(text as? String, "bonjour")
+        XCTAssertEqual(requests.last?.url?.absoluteString, "https://relais.test/sample")
+        XCTAssertEqual(requests.last?.value(forHTTPHeaderField: "Authorization"), "Bearer abc")
+
+        answer = (429, #"{"code":"rate_limited"}"#)
+        let code = try await js(
+            "try { await (await claude.use('sample'))('x') } catch (e) { return e.code }")
+        XCTAssertEqual(code as? String, "rate_limited")
+        try await check("await claude.use('db') === null")
     }
 }

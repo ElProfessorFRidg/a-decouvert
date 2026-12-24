@@ -42,7 +42,19 @@ npm run build
 
 Puis ouvrir `dist/index.html`. Tout reste dans le navigateur.
 
-L'app est faite pour tourner comme artefact sur claude.ai. En dehors, le classement par Claude, la recherche internet et la synchro entre appareils sont désactivés, le reste marche.
+L'app est faite pour tourner comme artefact sur claude.ai. En dehors, la recherche internet et la synchro entre appareils sont désactivées, et Claude aussi, sauf dans l'app iPhone reliée à un relais. Le reste marche.
+
+## Claude sur iPhone
+
+Facultatif. Sans relais, l'app iPhone n'envoie rien. Avec, elle envoie à Claude ce qu'annonce la carte « Claude » des réglages (libellés masqués, montants, dates) et les photos de ticket à lire, en passant par un petit serveur à toi, qui garde la clé API et n'enregistre que la dépense du mois.
+
+Le serveur est dans `server/` (Dockerfile, port 3000, volume sur `/data`, HTTPS obligatoire). Trois variables :
+
+- `ANTHROPIC_API_KEY` : la clé, créée sur platform.claude.com. Elle ne va ni dans l'app ni dans le repo.
+- `ACCESS_CODE` : au moins 20 caractères au hasard. Qui a ce code dépense ton crédit.
+- `MONTHLY_BUDGET_USD` : plafond par mois, 5 par défaut. Au-delà, le relais refuse. Une réponse déjà en route peut le dépasser un peu.
+
+Dans l'app : Plus, Réglages, « Connecter Claude », puis l'adresse et le code.
 
 ## Le code
 
@@ -50,6 +62,7 @@ L'app est faite pour tourner comme artefact sur claude.ai. En dehors, le classem
 - `src/app/` : les écrans, en JavaScript sans framework
 - `src/styles/` : le CSS
 - `build.mjs` : assemble le tout dans un seul fichier HTML
+- `server/` : le relais facultatif entre l'app iPhone et Claude. Tests : `npm ci && npm test` dans ce dossier.
 - `ios/` : l'app iPhone, une vue web autour de ce fichier. Compilée et testée par GitHub Actions, aucun Mac nécessaire.
 
 Les fichiers de `src/app` ne sont pas des modules : ils partagent la même portée et sont mis bout à bout dans l'ordre donné par `build.mjs`.

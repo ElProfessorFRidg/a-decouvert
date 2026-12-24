@@ -7,7 +7,11 @@ final class PageController: UIViewController {
     static let address = URL(string: "https://budgetperso.invalid/")!
 
     private(set) var webView: WKWebView!
+    let relay = Relay()
     var openExternally: (URL) -> Void = { UIApplication.shared.open($0) }
+
+    /// Pour les tests, qui surveillent les erreurs de la page.
+    var extraScripts: [String] = []
 
     private var pending: [URL] = []
     private var delivering = false
@@ -26,11 +30,9 @@ final class PageController: UIViewController {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
         config.limitsNavigationsToAppBoundDomains = true
-        config.userContentController.addUserScript(
-            WKUserScript(
-                source: Self.resource("bridge", "js"), injectionTime: .atDocumentStart,
-                forMainFrameOnly: true))
         config.userContentController.add(WeakHandler(self), name: "vibrate")
+        config.userContentController.addScriptMessageHandler(
+            WeakHandler(self), contentWorld: .page, name: "claude")
 
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -54,6 +56,15 @@ final class PageController: UIViewController {
     func load() {
         loaded = false
         needsReload = false
+        let scripts = webView.configuration.userContentController
+        scripts.removeAllUserScripts()
+        let bridge = Self.resource("bridge", "js")
+            .replacingOccurrences(of: "LINKED", with: relay.isLinked ? "true" : "false")
+        for source in [bridge] + extraScripts {
+            scripts.addUserScript(
+                WKUserScript(
+                    source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         webView.loadSimulatedRequest(
             URLRequest(url: Self.address), responseHTML: Self.resource("index", "html"))
     }
@@ -186,15 +197,76 @@ extension PageController: WKScriptMessageHandler {
     }
 }
 
-/// `WKUserContentController` garde ses destinataires en vie : on passe par une référence faible.
-private final class WeakHandler: NSObject, WKScriptMessageHandler {
-    private weak var target: WKScriptMessageHandler?
+extension PageController: WKScriptMessageHandlerWithReply {
+    func userContentController(
+        _ controller: WKUserContentController, didReceive message: WKScriptMessage,
+        replyHandler: @escaping (Any?, String?) -> Void
+    ) {
+        guard let request = message.body as? [String: String] else { return replyHandler(nil, "?") }
+        if request["action"] == "connect" {
+            replyHandler(nil, nil)
+            return askForRelay()
+        }
+        Task { @MainActor in
+            replyHandler(await relay.sample(request["body"] ?? ""), nil)
+        }
+    }
 
-    init(_ target: WKScriptMessageHandler) { self.target = target }
+    private func askForRelay(error: String? = nil, address: String? = nil) {
+        let alert = UIAlertController(
+            title: "Connecter Claude", message: error, preferredStyle: .alert)
+        alert.addTextField {
+            $0.placeholder = "https://…"
+            $0.keyboardType = .URL
+            $0.autocapitalizationType = .none
+            $0.autocorrectionType = .no
+            $0.text = address ?? self.relay.address
+        }
+        alert.addTextField {
+            $0.placeholder = "Code d'accès"
+            $0.isSecureTextEntry = true
+        }
+        alert.addAction(UIAlertAction(title: "Annuler", style: .cancel))
+        if relay.isLinked {
+            alert.addAction(
+                UIAlertAction(title: "Déconnecter", style: .destructive) { [weak self] _ in
+                    self?.relay.unlink()
+                    self?.load()
+                })
+        }
+        alert.addAction(
+            UIAlertAction(title: "Connecter", style: .default) { [weak self, weak alert] _ in
+                let fields = alert?.textFields?.map { $0.text ?? "" } ?? ["", ""]
+                Task { @MainActor in
+                    guard let self else { return }
+                    if let error = await self.relay.link(address: fields[0], code: fields[1]) {
+                        self.askForRelay(error: error, address: fields[0])
+                    } else {
+                        self.load()
+                    }
+                }
+            })
+        present(alert, animated: true)
+    }
+}
+
+/// `WKUserContentController` garde ses destinataires en vie : on passe par une référence faible.
+private final class WeakHandler: NSObject, WKScriptMessageHandler, WKScriptMessageHandlerWithReply {
+    private weak var target: PageController?
+
+    init(_ target: PageController) { self.target = target }
 
     func userContentController(
         _ controller: WKUserContentController, didReceive message: WKScriptMessage
     ) {
         target?.userContentController(controller, didReceive: message)
+    }
+
+    func userContentController(
+        _ controller: WKUserContentController, didReceive message: WKScriptMessage,
+        replyHandler: @escaping (Any?, String?) -> Void
+    ) {
+        guard let target else { return replyHandler(nil, "?") }
+        target.userContentController(controller, didReceive: message, replyHandler: replyHandler)
     }
 }

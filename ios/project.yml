@@ -48,6 +48,7 @@ targets:
         WKAppBoundDomains: [budgetperso.invalid]
         # Exigé par iOS pour « Enregistrer l'image » dans la feuille de partage.
         NSPhotoLibraryAddUsageDescription: Pour enregistrer ton récap dans Photos.
+        NSCameraUsageDescription: Pour lire un ticket de caisse en photo.
         LSSupportsOpeningDocumentsInPlace: false
         CFBundleDocumentTypes:
           - CFBundleTypeName: Relevé bancaire
