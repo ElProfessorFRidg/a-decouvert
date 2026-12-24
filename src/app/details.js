@@ -1,0 +1,708 @@
+let detId = null,
+  editing = false,
+  dirty = false;
+function openDetail(id) {
+  const t = BYID.get(id);
+  if (!t) return;
+  if (editing && dirty && id !== detId) {
+    askDiscard(() => openDetail(id));
+    return;
+  }
+  editing = false;
+  dirty = false;
+  detId = id;
+  document
+    .querySelectorAll('#list .tx[aria-current=true]')
+    .forEach(r => r.setAttribute('aria-current', 'false'));
+  document
+    .querySelector(`#list .tx[data-id="${CSS.escape(id)}"]`)
+    ?.setAttribute('aria-current', 'true');
+  const d = $('det');
+  d.classList.add('open');
+  $('app').classList.add('has-det');
+  if (matchMedia('(max-width:1023px)').matches) {
+    $('dscrim').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  renderDetail();
+  $('dClose').focus({ preventScroll: true });
+}
+function closeDetail(silent) {
+  if (!detId) return;
+  if (!silent && editing && dirty) {
+    askDiscard(() => closeDetail(true));
+    return;
+  }
+  const id = detId;
+  detId = null;
+  editing = false;
+  dirty = false;
+  $('det').classList.remove('open', 'full');
+  $('app').classList.remove('has-det');
+  $('dscrim').hidden = true;
+  document.body.style.overflow = '';
+  const r = document.querySelector(`#list .tx[data-id="${CSS.escape(id)}"]`);
+  if (r) {
+    r.setAttribute('aria-current', 'false');
+    if (!silent) r.focus({ preventScroll: true });
+  }
+}
+function askDiscard(fn) {
+  confirmBox(
+    'Modifications non enregistrées',
+    '<p>Tu as changé des champs sans enregistrer.</p>',
+    'Abandonner',
+    () => {
+      dirty = false;
+      editing = false;
+      fn();
+    },
+    true,
+  );
+}
+function step(dir) {
+  const i = FL.findIndex(t => t.id === detId);
+  const n = FL[i + dir];
+  if (!n) return;
+  const go = () => {
+    openDetail(n.id);
+    while ((DLpos.get(n.id) ?? 0) >= shown && shown < DL.length) more();
+    const gr = document.querySelector(`#list .tx[data-id="${CSS.escape(n.id)}"]`)?.closest('.txg');
+    if (gr && !gr.classList.contains('open')) gToggle(gr.querySelector('.gh'));
+    document
+      .querySelector(`#list .tx[data-id="${CSS.escape(n.id)}"]`)
+      ?.scrollIntoView({ block: 'nearest' });
+  };
+  if (editing && dirty) askDiscard(go);
+  else go();
+}
+$('dPrev').onclick = () => step(-1);
+$('dNext').onclick = () => step(1);
+$('dClose').onclick = () => closeDetail();
+$('dscrim').onclick = () => closeDetail();
+$('dFull').onclick = () => $('det').classList.toggle('full');
+const srcName = {
+  import: 'Import de relevé',
+  manuel: 'Saisie manuelle',
+  ticket: 'Ticket',
+  demo: 'Exemple',
+};
+function refSection(t) {
+  return (t.amt < 0 && !isTr(t.cat) ? owedRow(t) : '') + refSection0(t);
+}
+function owedRow(t) {
+  const o = t.owed;
+  if (!o)
+    return `<div class="dsec"><button class="soft" data-owe="${esc(t.id)}"><svg class="i" style="vertical-align:-4px"><use href="#i-user"/></svg> On me doit…</button></div>`;
+  const left = Math.max(0, o.amt - refundShare(t));
+  return `<div class="dsec"><button class="owed ${left ? '' : 'ok'}" data-owe="${esc(t.id)}"><span class="sp"><small>${left ? 'On te doit' : 'Réglé'}</small><b>${esc(o.who)}</b></span><b class="tn">${esc(fm(left || o.amt))}</b></button></div>`;
+}
+function refSection0(t) {
+  const line = (o, amt, act) =>
+    `<div class="lkln"><button class="lkop" data-open="${esc(o.id)}" title="Ouvrir l'opération">${mono(o, 's')}<span class="sp"><b>${esc(disp(o))}</b><small>${esc(dShort(o.d))}${CAT[o.cat] ? ' · ' + esc(CAT[o.cat].n) : ''}</small></span><b class="tn ${amt > 0 ? 'pos' : ''}">${esc(fms(amt))}</b><svg class="i"><use href="#i-r"/></svg></button>${act}</div>`;
+  const unl = (rid, eid) =>
+    `<button class="ib ghost" data-unref="${esc(rid)}|${esc(eid)}" aria-label="Délier" style="width:30px;min-height:30px"><svg class="i" style="width:16px;height:16px"><use href="#i-x"/></svg></button>`;
+  if (t.amt < 0) {
+    const rs = (t.refundedBy || []).map(id => BYID.get(id)).filter(Boolean),
+      sug = TX.find(r => r.sugCover?.includes(t.id) && !r.covers);
+    if (rs.length)
+      return `<div class="dsec"><h3>Remboursée</h3><div class="lkl">${rs.map(r => line(r, allocOf(r).get(t.id) || 0, unl(r.id, t.id))).join('')}<div class="lkln tot"><span>Pour moi</span><b class="tn">${esc(fm(Math.max(0, -t.amt - refundShare(t))))}</b></div></div></div>`;
+    if (sug)
+      return `<div class="dsec"><h3>Remboursée ?${sug.sugBy === 'claude' ? ' <span class="sm mut">· Claude</span>' : ''}</h3><div class="lkl">${line(sug, sug.amt, `<button class="soft" data-acceptref="${esc(sug.id)}" style="min-height:32px;padding:4px 12px">Associer</button>`)}</div>${sug.sugWhy ? `<p class="sm mut">${esc(sug.sugWhy)}</p>` : ''}</div>`;
+    return '';
+  }
+  if (!isRefundable(t)) return '';
+  const cs = (t.covers || []).map(id => BYID.get(id)).filter(Boolean),
+    al = allocOf(t);
+  if (cs.length)
+    return `<div class="dsec"><h3>Rembourse</h3><div class="lkl">${cs.map(e => line(e, -(al.get(e.id) || 0), '')).join('')}</div><div class="row" style="margin-top:6px"><button class="soft" data-linkpick>Modifier</button><button class="ghost" data-unref="${esc(t.id)}">Délier</button></div></div>`;
+  if (t.sugCover?.length) {
+    const es = t.sugCover.map(id => BYID.get(id)).filter(Boolean);
+    if (es.length)
+      return `<div class="dsec"><h3>Rembourse ?${t.sugBy === 'claude' ? ' <span class="sm mut">· Claude</span>' : ''}</h3><div class="lkl">${es.map(e => line(e, e.amt, '')).join('')}</div>${t.sugWhy ? `<p class="sm mut">${esc(t.sugWhy)}</p>` : ''}<div class="row" style="margin-top:6px"><button class="soft" data-acceptref="${esc(t.id)}">Associer</button><button class="ghost" data-rejref="${esc(t.id)}">Non</button><button class="ghost" data-linkpick>Autre</button></div></div>`;
+  }
+  return `<div class="dsec"><button class="soft" data-linkpick><svg class="i" style="vertical-align:-4px"><use href="#i-link"/></svg> Associer à une dépense</button></div>`;
+}
+function renderDetail() {
+  const t = BYID.get(detId);
+  if (!t) {
+    closeDetail(true);
+    return;
+  }
+  const i = FL.findIndex(x => x.id === t.id);
+  $('dPos').textContent = i >= 0 ? `${i + 1} sur ${FL.length}` : '';
+  $('dPrev').disabled = i <= 0;
+  $('dNext').disabled = i < 0 || i >= FL.length - 1;
+  if (editing) {
+    renderEdit(t);
+    return;
+  }
+  const c = CAT[t.cat],
+    g = grp(t.cat),
+    pr = parts(t),
+    my = t.amt < 0 ? -pr.reduce((s, p) => s + p.v, 0) : t.amt;
+  const kv = rows =>
+    `<div class="kv">${rows
+      .filter(r => r && r[1] !== '' && r[1] != null)
+      .map(r => `<div><span>${esc(r[0])}</span><span>${r[2] ? r[1] : esc(r[1])}</span></div>`)
+      .join('')}</div>`;
+  const pdateTxt = t.ud
+    ? 'saisie par toi'
+    : t.pdate
+      ? 'lue dans le libellé'
+      : t.legacyDate && !t.bd
+        ? 'ancien import'
+        : 'date bancaire';
+  const merch = TX.filter(x => mkey(x) === mkey(t)),
+    mt = merch.reduce((s, x) => s + x.amt, 0),
+    lastM = merch.reduce((m, x) => (x.d > m ? x.d : m), '');
+  const chk = toCheck(t) && !t.userCat;
+  const status = [
+    chk ? '<span class="pill w">À trier</span>' : '',
+    t.exc ? '<span class="pill">Exceptionnelle</span>' : '',
+    t.orphan ? '<span class="pill w">Import annulé</span>' : '',
+    t.linked ? '<span class="pill a">Saisie rattachée au relevé</span>' : '',
+    tripOf(t)
+      ? `<button class="pill a tpp" data-trip="op"><svg class="i"><use href="#i-pin"/></svg>${esc((tripOf(t).day ? 'Journée à ' : 'Voyage à ') + tripOf(t).place)}</button>`
+      : '',
+  ].join(' ');
+  const okSign = x =>
+    t.amt > 0 ? ['revenus', 'transferts'].includes(grp(x)) : grp(x) !== 'revenus';
+  const quick = [
+    proposed(t),
+    t.sugCat,
+    ...recentCats(),
+    ...(t.amt > 0
+      ? ['rev_job', 'rev_remb', 'rev_poche', 'rev_ventes', 'rev_autre', 'transfert']
+      : ['courses', 'fastfood', 'resto', 'bar', 'sorties', 'divers']),
+  ]
+    .filter((x, k, a) => x && CAT[x] && a.indexOf(x) === k && x !== t.cat && okSign(x))
+    .slice(0, 6);
+  const srcTxt = t.userCat
+    ? 'Choisie par toi'
+    : srcLbl(t) +
+      (t.csrc === 'Claude' && t.why ? ' · ' + t.why : '') +
+      (t.csrc === 'banque' && t.bc ? ' · ' + t.bc : '');
+  $('dBody').innerHTML =
+    `<div class="dhero">${mono(t, 'l')}<div class="amt ${t.amt > 0 ? 'p' : ''}">${esc(fms(t.amt))}</div><h2>${esc(disp(t))}${sample && !merName(t) && !interOf(t)?.blind && !(t.ai?.name && (t.ai.nc ?? 1) >= 0.7) && t.src !== 'manuel' ? `<button class="ib ghost nmf" data-nmfind aria-label="Trouver le vrai nom avec Claude"><svg class="i"><use href="#i-spark"/></svg></button>` : ''}</h2>
+    <div class="sm mut" style="margin-top:4px">${esc(mtype(t))}${whereOf(t) ? ' · ' + esc(whereOf(t)) : ''} · ${esc(dFull(E.effDate(t)))}${t.noTime ? '' : ' à ' + esc(t.d.slice(11, 16))}</div>${status.trim() ? `<div class="row" style="justify-content:center;margin-top:10px">${status}</div>` : ''}</div>
+   <button class="catbtn" data-pickcat>${cic(t.cat === 'a_classer' && t.sugCat ? t.sugCat : t.cat)}<span class="sp"><b>${esc(t.cat === 'a_classer' && t.sugCat ? 'Idée : ' + CAT[t.sugCat].n : c.n)}</b><small>${esc(GROUPS[g][0])} · ${esc(srcTxt)}</small></span><svg class="i"><use href="#i-r"/></svg></button><div id="recat">${recatHTML(t)}</div>
+   ${chk && proposed(t) ? `<button class="pri" data-c="__ok" style="width:100%;margin-top:8px;min-height:48px"><svg class="i" style="vertical-align:-4px"><use href="#i-check"/></svg> C'est bien ${esc(CAT[proposed(t)].n)}</button>` : ''}
+   <div class="qcs" id="qc">${quick.map(q => `<button data-c="${q}">${cic(q, 's')}${esc(CAT[q].n)}</button>`).join('')}</div><div id="ruleBox"></div>${refSection(t)}
+   ${t.part != null || t.splits?.length ? `<div class="dsec"><h3>Montants</h3>${kv([['Montant de la banque', fms(t.amt)], t.part != null ? ['Ma part', fm(t.part)] : null, ['Pour moi', fm(Math.abs(my))], ...(t.splits || []).map(s => ['Dont ' + (CAT[s.c]?.n || ''), fm(s.v)])])}</div>` : ''}
+   <div class="dsec"><h3>Note</h3><textarea id="dNote" placeholder="Ajouter une note (avec qui, pourquoi…)">${esc(t.note || '')}</textarea><div class="sm mut" id="noteState" aria-live="polite" style="margin:4px 4px 0"></div></div>
+   <div class="dsec"><h3>Chez ${esc(disp(t))}</h3>${kv([['Opérations', String(merch.length)], ['Total', fms(mt)], merch.length > 1 ? ['En moyenne', fm(Math.abs(Math.round(mt / merch.length)))] : null, ['Dernière', lastM ? dFull(lastM.slice(0, 10)) : '']])}<button class="ghost" data-hist style="margin-top:4px">Voir tout l'historique</button></div>
+   <details class="more"><summary><span class="sp">Infos de la banque et dates</span><svg class="i"><use href="#i-down"/></svg></summary><div>${kv(
+     [
+       ["Date d'achat", dFull(E.effDate(t)) + ' (' + pdateTxt + ')'],
+       t.dOverride ? ['Date affichée', 'corrigée par toi'] : null,
+       t.bd ? ['Passée en banque le', dFull(t.bd)] : null,
+       t.vd ? ['Date de valeur', dFull(t.vd)] : null,
+       ['Heure', t.noTime ? 'non fournie' : t.d.slice(11, 16)],
+       t.src === 'import' || t.linked
+         ? [
+             'Libellé de la banque',
+             `<span style="font-family:ui-monospace,monospace;font-size:12.5px">${esc(t.lbl)}</span> <button class="ghost" data-copy="lbl" style="min-height:26px;padding:0 4px" aria-label="Copier"><svg class="i" style="width:15px;height:15px"><use href="#i-copy"/></svg></button>`,
+             1,
+           ]
+         : null,
+       t.sug ? ['Nom proposé par la banque', t.sug] : null,
+       t.bc ? ['Catégorie de la banque', t.bc] : null,
+       t.src === 'import' || t.acct ? ['Compte', acctName(t.acct)] : null,
+       t.ref
+         ? [
+             'Référence',
+             `<span id="refv">${esc(mask(t.ref))}</span> <button class="ghost" data-reveal style="min-height:26px;padding:0 6px">afficher</button>`,
+             1,
+           ]
+         : null,
+       t.src === 'import' ? ['Devise', t.cur || 'non indiquée (affichée en €)'] : null,
+       ['Type', mtype(t)],
+     ],
+   )}</div></details>
+   <details class="more"><summary><span class="sp">Provenance et liens</span><svg class="i"><use href="#i-down"/></svg></summary><div>${kv([['Origine', srcName[t.src] || t.src], ...(t.prov || []).map((p, k) => [k ? 'Aussi dans' : 'Fichier', `${esc(p.f || 'inconnu')}${p.row ? ' · ligne ' + p.row : ''} · ${esc(impDate(p.imp))}`, 1]), t.bankHist?.length ? ['Versions bancaires', t.bankHist.length + ' précédente(s) gardée(s)'] : null, ['Identifiant', `<span style="font-family:ui-monospace,monospace;font-size:12px">${esc(t.id)}</span>`, 1]])}
+     ${t.amt < 0 ? `<div style="margin-top:10px"><button data-linkpick><svg class="i" style="vertical-align:-4px"><use href="#i-link"/></svg> Associer un remboursement</button></div>` : ''}</div></details>
+   <div class="dact"><button data-edit><svg class="i"><use href="#i-edit"/></svg>Modifier</button><button data-exc><svg class="i"><use href="#i-flag"/></svg>${t.exc ? 'Normale' : 'Exception'}</button><button data-copy="all"><svg class="i"><use href="#i-copy"/></svg>Copier</button><button class="dan" data-del><svg class="i"><use href="#i-trash"/></svg>Supprimer</button></div>`;
+  recatQc(t);
+  $('dBody').scrollTop = 0;
+}
+const impDate = id => {
+  const m = S.imports.find(x => x.id === id);
+  return m
+    ? new Date(m.at).toLocaleDateString('fr-FR') + (m.status === 'annulé' ? ' (annulé)' : '')
+    : 'import inconnu';
+};
+function recentCats() {
+  const l = TX.filter(t => t.userCat)
+    .sort((a, b) => (b.edited || 0) - (a.edited || 0))
+    .map(t => t.cat);
+  return [...new Set(l)].slice(0, 4);
+}
+function setCat(t, c) {
+  t.cat = c;
+  t.userCat = true;
+  t.csrc = 'toi';
+  t.conf = 1;
+  t.why = '';
+  t.sugCat = null;
+  t.edited = Date.now();
+  S.mem[mkey(t)] = c;
+  if (t.amt < 0) {
+    const pk = placeKey(t);
+    if (pk) {
+      S.memP = S.memP || {};
+      S.memP[pk] = c;
+    }
+  }
+}
+let noteT = null;
+$('dBody').addEventListener('input', e => {
+  if (e.target.id === 'dNote') {
+    $('noteState').textContent = 'Non enregistrée…';
+    clearTimeout(noteT);
+    noteT = setTimeout(saveNote, 600);
+  }
+  if (editing) {
+    dirty = true;
+    const s = $('dirtyS');
+    if (s) s.textContent = 'Modifications non enregistrées';
+  }
+});
+$('dBody').addEventListener('focusout', e => {
+  if (e.target.id === 'dNote') {
+    clearTimeout(noteT);
+    saveNote();
+  }
+});
+function saveNote() {
+  const t = BYID.get(detId),
+    el = $('dNote');
+  if (!t || !el) return;
+  const v = el.value.trim();
+  if ((t.note || '') === v) {
+    $('noteState').textContent = '';
+    return;
+  }
+  t.note = v || undefined;
+  if (!v) delete t.note;
+  t.edited = Date.now();
+  save().then(ok => {
+    const s = $('noteState');
+    if (s)
+      s.textContent = ok ? 'Note enregistrée' : "Note gardée à l'écran, enregistrement en échec";
+  });
+  hayCache.delete(t.id);
+}
+$('dBody').addEventListener('change', e => {
+  if (e.target.id === 'qcSel' && e.target.value) quickCat(e.target.value);
+});
+$('dBody').addEventListener('click', e => {
+  const t = BYID.get(detId);
+  if (!t) return;
+  const b = e.target.closest('button,a');
+  if (!b) return;
+  if ('pickcat' in b.dataset) {
+    catPick(t.cat, c => quickCat(c), { inc: t.amt > 0, title: disp(t) });
+    return;
+  }
+  if (b.dataset.c) {
+    if (b.dataset.c === '__ok') {
+      setCat(t, proposed(t));
+      save();
+      refreshRow(t);
+      renderDetail();
+      badges();
+      return;
+    }
+    quickCat(b.dataset.c);
+  } else if ('edit' in b.dataset) {
+    editing = true;
+    dirty = false;
+    renderDetail();
+  } else if ('exc' in b.dataset) {
+    t.exc = t.exc ? false : true;
+    t.edited = Date.now();
+    save();
+    refreshRow(t);
+    renderDetail();
+  } else if ('del' in b.dataset)
+    confirmBox(
+      'Supprimer cette opération',
+      `<p>${esc(disp(t))} ${esc(fms(t.amt))}. Elle va dans la corbeille (Réglages).${t.src === 'import' ? ' Si tu réimportes ce relevé, elle reviendra comme nouvelle.' : ''}</p>`,
+      'Supprimer',
+      () => {
+        const id = t.id;
+        closeDetail(true);
+        animOut(rowsOf([id])).then(() => {
+          trashTx([id]);
+          renderTx();
+        });
+      },
+      true,
+    );
+  else if (b.dataset.copy) {
+    const txt =
+      b.dataset.copy === 'lbl'
+        ? t.lbl
+        : [disp(t), fms(t.amt), dFull(E.effDate(t)), CAT[t.cat].n, t.lbl, acctName(t.acct), t.note]
+            .filter(Boolean)
+            .join('\n');
+    navigator.clipboard?.writeText(txt).then(
+      () => {
+        okFlash(b);
+      },
+      () => toast('Copie refusée par le navigateur'),
+    );
+  } else if ('reveal' in b.dataset) {
+    $('refv').textContent = t.ref;
+    b.remove();
+  } else if ('hist' in b.dataset) {
+    closeDetail(true);
+    showList({ q: disp(t) });
+  } else if (b.dataset.open) {
+    e.preventDefault();
+    openDetail(b.dataset.open);
+  } else if (b.dataset.unref) {
+    const [rid, eid] = b.dataset.unref.split('|');
+    const r = BYID.get(rid);
+    if (r) {
+      const gone = eid ? [eid] : (r.covers || []).slice();
+      learnLink(r, gone, false);
+      const keep = (r.covers || []).filter(x => !gone.includes(x));
+      if (keep.length) linkRefund(r, keep, r.coverAuto);
+      else unlinkRefund(r);
+      r.edited = Date.now();
+      save();
+      refreshRow(t);
+      renderDetail();
+      renderTx(true);
+    }
+  } else if (b.dataset.rejref) {
+    const r = BYID.get(b.dataset.rejref);
+    if (r) {
+      learnLink(r, r.sugCover || [], false);
+      delete r.sugCover;
+      delete r.sugBy;
+      delete r.sugWhy;
+      r.noAuto = true;
+      save();
+      renderDetail();
+    }
+  } else if (b.dataset.acceptref) {
+    const [rid, eid] = b.dataset.acceptref.split('|');
+    const r = BYID.get(rid);
+    if (r && (eid || r.sugCover?.length)) {
+      linkRefund(r, eid ? [...(r.covers || []), eid] : r.sugCover, false);
+      r.edited = Date.now();
+      save();
+      renderTx();
+      renderDetail();
+    }
+  } else if (b.dataset.recat) recatClick(t, b);
+  else if ('nmfind' in b.dataset) nameFind(t, b);
+  else if (b.dataset.owe) owedSheet(b.dataset.owe);
+  else if ('linkpick' in b.dataset) linkPicker(t);
+  else if (b.dataset.rule) {
+    const r = JSON.parse(b.dataset.rule);
+    applyRule(r);
+  } else if ('cancel' in b.dataset) {
+    if (dirty)
+      askDiscard(() => {
+        editing = false;
+        renderDetail();
+      });
+    else {
+      editing = false;
+      renderDetail();
+    }
+  } else if ('save' in b.dataset) saveEdit(t);
+  else if ('addspl' in b.dataset) {
+    $('splits').insertAdjacentHTML('beforeend', splRow());
+    dirty = true;
+    kbHints($('dBody'));
+  } else if ('dreset' in b.dataset) {
+    const d = $('eD');
+    d.value = d.dataset.orig;
+    d.dispatchEvent(new Event('input'));
+    b.remove();
+    dirty = true;
+    const st = $('dirtyS');
+    if (st) st.textContent = 'Modifications non enregistrées';
+  } else if ('rmspl' in b.dataset) {
+    b.closest('.spl').remove();
+    dirty = true;
+  }
+});
+function refreshRow(t) {
+  const r = document.querySelector(`#list .tx[data-id="${CSS.escape(t.id)}"]`);
+  if (r) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = rowHTML(t, S.imports.filter(m => m.status !== 'annulé').slice(-1)[0]?.id);
+    r.replaceWith(tmp.firstElementChild);
+  }
+  hayCache.delete(t.id);
+}
+function quickCat(c) {
+  const t = BYID.get(detId);
+  setTimeout(badges, 0);
+  const old = [t.cat, t.userCat, t.csrc, t.conf];
+  setCat(t, c);
+  save();
+  refreshRow(t);
+  renderDetail();
+  const m = mkey(t).slice(1);
+  const scope = { m, c, s: t.amt < 0 ? '-' : '+' };
+  const n = TX.filter(
+    o =>
+      o !== t &&
+      !o.split &&
+      !o.covers?.length &&
+      ctext(o).includes(m) &&
+      o.amt < 0 === t.amt < 0 &&
+      o.cat !== c,
+  ).length;
+  $('ruleBox').innerHTML =
+    m && !(interOf(t)?.blind && !merName(t))
+      ? `<div class="ri" style="margin-top:10px"><div class="sm">Toujours classer « ${esc(m)} » en ${esc(CAT[c].n)} ? ${n ? `${n} autre${n > 1 ? 's' : ''} opération${n > 1 ? 's' : ''} changera${n > 1 ? 'ont' : ''}.` : "Aucune autre opération ne change pour l'instant."}</div><div class="row" style="margin-top:6px"><button class="pri" data-rule='${esc(JSON.stringify(scope))}'>Créer la règle</button>${t.acct ? `<button data-rule='${esc(JSON.stringify({ ...scope, acct: t.acct }))}'>Seulement ce compte</button>` : ''}<button class="ghost" id="undoCat">Annuler</button></div></div>`
+      : '';
+  const u = $('undoCat');
+  if (u)
+    u.onclick = () => {
+      [t.cat, t.userCat, t.csrc, t.conf] = old;
+      save();
+      refreshRow(t);
+      renderDetail();
+    };
+}
+function applyRule(r) {
+  S.rules = S.rules.filter(x => !(x.m === r.m && x.s === r.s && x.acct === r.acct));
+  r.at = Date.now();
+  S.rules.push(r);
+  let n = 0;
+  TX.forEach(o => {
+    const b = o.cat;
+    classify(o);
+    if (o.cat !== b) n++;
+  });
+  save();
+  renderTx();
+  renderDetail();
+  toast(`Règle créée, ${n} opération${n > 1 ? 's' : ''} reclassée${n > 1 ? 's' : ''}`);
+}
+function linkPicker(t) {
+  const d0 = E.pYMD(t.d.slice(0, 10)).getTime();
+  if (t.amt > 0) {
+    const c = TX.filter(
+      o =>
+        o.amt < 0 &&
+        !isTr(o.cat) &&
+        o.id !== t.id &&
+        E.pYMD(o.d.slice(0, 10)).getTime() >= d0 - 60 * DAY &&
+        E.pYMD(o.d.slice(0, 10)).getTime() <= d0 + 3 * DAY,
+    )
+      .sort((a, b) => Math.abs(-a.amt - t.amt) - Math.abs(-b.amt - t.amt) || b.d.localeCompare(a.d))
+      .slice(0, 40);
+    const cur = new Set(t.covers || []);
+    openSheet(
+      `${HEAD('Ce que rembourse ' + esc(fms(t.amt)))}<div class="menu" id="lpL">${c.map(o => `<label class="ri row" style="flex-wrap:nowrap;cursor:pointer;margin:0"><input type="checkbox" value="${esc(o.id)}" ${cur.has(o.id) ? 'checked' : ''}>${mono(o, 's')}<span class="sp">${esc(disp(o))}<br><span class="sm mut">${esc(dShort(o.d))}</span></span><b class="tn">${esc(fms(o.amt))}</b></label>`).join('') || '<p class="mut">Aucune dépense proche.</p>'}</div><div class="sfoot"><span class="sm" id="lpS"></span><button class="pri" id="lpOk">Associer</button></div>`,
+      'Associer',
+    );
+    const upd = () => {
+      const s = [...sh.querySelectorAll('#lpL input:checked')].reduce(
+        (x, i) => x - BYID.get(i.value).amt,
+        0,
+      );
+      $('lpS').textContent = s ? `${fm(s)} sélectionnés` : '';
+    };
+    sh.querySelectorAll('#lpL input').forEach(i => (i.onchange = upd));
+    upd();
+    $('lpOk').onclick = () => {
+      const ids = [...sh.querySelectorAll('#lpL input:checked')].map(i => i.value);
+      learnLink(
+        t,
+        (t.covers || []).concat(t.sugCover || []).filter(x => !ids.includes(x)),
+        false,
+      );
+      if (ids.length) linkRefund(t, ids, false);
+      else unlinkRefund(t);
+      t.edited = Date.now();
+      autoLink();
+      closeSheet(true);
+      save();
+      renderTx();
+      renderDetail();
+    };
+    return;
+  }
+  const c = TX.filter(
+    o =>
+      isRefundable(o) &&
+      E.pYMD(o.d.slice(0, 10)).getTime() >= d0 - 3 * DAY &&
+      E.pYMD(o.d.slice(0, 10)).getTime() <= d0 + 60 * DAY,
+  )
+    .sort((a, b) => Math.abs(a.amt + t.amt) - Math.abs(b.amt + t.amt))
+    .slice(0, 30);
+  openSheet(
+    `${HEAD('Remboursée par')}<div class="menu">${c.map(o => `<button data-pick="${esc(o.id)}">${mono(o, 's')}<span class="sp">${esc(disp(o))}<br><span class="sm mut">${esc(dShort(o.d))}${o.covers?.length ? ' · déjà associé' : ''}</span></span><b class="tn pos">${esc(fms(o.amt))}</b></button>`).join('') || '<p class="mut">Aucune entrée proche.</p>'}</div>`,
+    'Associer',
+  );
+  sh.querySelectorAll('[data-pick]').forEach(
+    b =>
+      (b.onclick = () => {
+        const r = BYID.get(b.dataset.pick);
+        linkRefund(r, [...(r.covers || []).filter(x => x !== t.id), t.id], false);
+        r.edited = Date.now();
+        closeSheet(true);
+        save();
+        renderTx();
+        renderDetail();
+      }),
+  );
+}
+const splRow = s =>
+  `<div class="spl row" style="flex-wrap:nowrap;margin-top:6px"><select class="sc" aria-label="Catégorie de la part">${catOptions(s?.c || 'alcool_mag')}</select><input class="sv" inputmode="decimal" style="width:7em" value="${s ? (s.v / 100).toFixed(2).replace('.', ',') : ''}" placeholder="€" aria-label="Montant de la part"><button class="ib ghost" data-rmspl aria-label="Retirer"><svg class="i"><use href="#i-x"/></svg></button></div>`;
+function renderEdit(t) {
+  const man = t.src !== 'import' && !t.linked;
+  // Date pré-remplie : la date de la banque, ou celle que tu as corrigée
+  const orig = (
+      man ? t.ud || t.d : (t.pdate || t.bd || t.legacyDate || '') + 'T' + (t.time || '12:00')
+    ).slice(0, 16),
+    cur = (man ? orig : t.dOverride || orig).slice(0, 16);
+  // La banque n'a pas donné d'heure : on ne montre que le jour, pas une heure inventée
+  const dOnly = !man && !t.time && !t.dOverride,
+    dType = dOnly ? 'date' : 'datetime-local',
+    dVal = dOnly ? cur.slice(0, 10) : cur,
+    dOrig = dOnly ? orig.slice(0, 10) : orig;
+  const eur = v => (v / 100).toFixed(2).replace('.', ',');
+  $('dBody').innerHTML =
+    `<div class="row"><h2 class="sp">Modifier</h2><span class="dirty" id="dirtyS" aria-live="polite"></span></div>
+   <div class="g2"><div><label class="f" for="eM">Commerçant</label><input id="eM" value="${esc(merName(t))}" placeholder="${esc(t.sug || pretty(t.lbl))}" autocomplete="off"></div>
+   ${man ? `<div><label class="f" for="eA">Montant (€)</label><input id="eA" inputmode="decimal" value="${esc(eur(t.amt))}" autocomplete="off"></div>` : ''}
+   <div><div class="dlab"><label class="f" for="eD">Date</label>${!man && t.dOverride ? '<button type="button" class="ghost" data-dreset>Date de la banque</button>' : ''}</div><input id="eD" type="${dType}" value="${esc(dVal)}"${man ? '' : ` data-dflt="${esc(dOrig)}"`}></div>
+   <div><label class="f" for="eC">Catégorie</label><select id="eC">${catOptions(t.cat)}</select></div>
+   <div><label class="f" for="eP">Ma part (€)</label><input id="eP" inputmode="decimal" value="${t.part != null ? esc(eur(t.part)) : ''}" placeholder="${esc(eur(Math.abs(t.amt)))}" autocomplete="off"></div></div>
+   <label class="f">Ventilation</label><div id="splits">${(t.splits || []).map(splRow).join('')}</div><button class="soft addspl" data-addspl><svg class="i"><use href="#i-plus"/></svg>Ajouter une part</button>
+   <label class="f" for="eN">Note</label><textarea id="eN" placeholder="Avec qui, pourquoi…">${esc(t.note || '')}</textarea>
+   <p class="sm" id="eErr" style="color:var(--dan)" role="alert"></p>
+   <div class="sfoot"><button data-cancel>Annuler</button><button class="pri" data-save>Enregistrer</button></div>`;
+  $('eD').dataset.orig = dOrig;
+  kbHints($('dBody'));
+  dflt($('dBody'));
+  kbFocus($('eM'));
+}
+function saveEdit(t) {
+  const err = m => {
+    $('eErr').textContent = m;
+  };
+  const man = t.src !== 'import' && !t.linked;
+  const tot = Math.abs(t.amt);
+  let amt = t.amt;
+  if (man) {
+    const raw = $('eA').value;
+    amt = cents(raw);
+    if (amt == null || amt === 0) return err('Montant invalide');
+    if (t.amt < 0 && amt > 0 && !/^\s*\+/.test(raw)) amt = -amt;
+  }
+  const pv = $('eP').value.trim(),
+    part = pv === '' ? null : cents(pv);
+  if (pv !== '' && (part == null || part < 0 || part > Math.abs(amt)))
+    return err('Ma part doit être entre 0 et ' + fm(Math.abs(amt)));
+  const sp = [...$('dBody').querySelectorAll('.spl')].map(r => ({
+    c: r.querySelector('.sc').value,
+    v: cents(r.querySelector('.sv').value),
+  }));
+  if (sp.some(s => s.v == null || s.v <= 0))
+    return err('Chaque part doit avoir un montant positif');
+  if (sp.reduce((s, x) => s + x.v, 0) > Math.abs(amt)) return err('Les parts dépassent le montant');
+  let dv = $('eD').value;
+  if (dv && !/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?/.test(dv)) return err('Date invalide');
+  const before = JSON.stringify(t);
+  const c = $('eC').value;
+  if (c !== t.cat) setCat(t, c);
+  const mer = $('eM').value.trim(),
+    m0 = merName(t);
+  if (mer !== m0) {
+    delete t.merOne;
+    delete t.merNo;
+    if (mer) t.mer = mer;
+    else {
+      if (!t.mer) t.merNo = 1;
+      delete t.mer;
+    }
+    nmReset();
+  }
+  const od = $('eD').dataset.orig || '';
+  if (dv && dv.length === 10) {
+    if (dv === od) dv = '';
+    else dv = dv + 'T' + (t.time || '12:00');
+  }
+  if (man) {
+    t.amt = amt;
+    if (dv && dv.slice(0, 16) !== od) t.ud = dv.slice(0, 16);
+  } else {
+    if (dv && dv.slice(0, 16) !== od) t.dOverride = dv.slice(0, 16);
+    else delete t.dOverride;
+  }
+  if (part == null) delete t.part;
+  else t.part = part;
+  if (sp.length) t.splits = sp;
+  else delete t.splits;
+  const n = $('eN').value.trim();
+  if (n) t.note = n;
+  else delete t.note;
+  if (JSON.stringify(t) !== before) t.edited = Date.now();
+  E.derive(t);
+  if (mer !== m0 || t.userCat) sameFollow(t);
+  editing = false;
+  dirty = false;
+  save();
+  renderTx();
+  renderDetail();
+  const sib =
+    mer && mer !== m0 && t.src === 'import'
+      ? TX.filter(x => x !== t && memName(x) === mer).length
+      : 0;
+  toast(
+    sib ? `Nom retenu, aussi pour ${sib} autre${sib > 1 ? 's' : ''}` : 'Enregistré',
+    sib
+      ? {
+          label: 'Seulement celle-ci',
+          fn: () => {
+            t.merOne = 1;
+            nmReset();
+            save();
+            renderTx();
+            renderDetail();
+          },
+        }
+      : undefined,
+  );
+}
+addEventListener('keydown', e => {
+  if (e.target.matches('input,textarea,select') && e.key !== 'Escape') return;
+  if (e.key === 'Escape') {
+    if (!ov.hidden) {
+      closeSheet();
+      return;
+    }
+    if (detId) {
+      closeDetail();
+      return;
+    }
+  }
+  if (!ov.hidden) return;
+  if (detId && (e.key === 'j' || e.key === 'ArrowRight') && !editing) {
+    step(1);
+    e.preventDefault();
+  }
+  if (detId && (e.key === 'k' || e.key === 'ArrowLeft') && !editing) {
+    step(-1);
+    e.preventDefault();
+  }
+  if (e.key === '/' && view === 'operations') {
+    e.preventDefault();
+    $('q').focus();
+  }
+  if (e.key === 'i' && !e.metaKey && !e.ctrlKey) startImport();
+  if (e.key === 'n' && !e.metaKey && !e.ctrlKey) addSheet();
+});

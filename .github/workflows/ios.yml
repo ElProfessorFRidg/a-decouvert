@@ -1,0 +1,125 @@
+name: ios
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            tag=${GITHUB_REF_NAME#v}
+            if [ "${tag%%-*}" != "$version" ]; then
+              echo "::error::Le tag dit ${tag%%-*}, package.json dit $version"
+              exit 1
+            fi
+          fi
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: dist/index.html
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  ipa:
+    needs: web
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: dist
+      - run: brew install --quiet xcodegen
+      - run: ios/package.sh "${{ needs.web.outputs.version }}" "$GITHUB_RUN_NUMBER"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: ios/build/*.ipa
+          if-no-files-found: error
+
+  simulator:
+    needs: web
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: dist
+      - run: brew install --quiet xcodegen
+      - run: ios/test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures
+          path: ios/build/captures
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [web, e2e, ipa, simulator]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+      BRANCH: ${{ github.event.repository.default_branch }}
+      IPA: BudgetPerso-${{ needs.web.outputs.version }}.ipa
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ipa
+          path: ipa
+      # Les notes de version sont le message du tag annoté.
+      - run: |
+          git fetch --quiet --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          git tag -l --format='%(contents:subject)%0a%0a%(contents:body)' "$TAG" > notes.md
+          flags=()
+          case "$TAG" in *-*) flags=(--prerelease) ;; esac
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" "ipa/$IPA" --verify-tag --title "Budget perso ${TAG#v}" \
+              --notes-file notes.md "${flags[@]}"
+      - if: ${{ !contains(github.ref_name, '-') }}
+        run: |
+          url=https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$IPA
+          curl -fsSL --retry 5 --retry-all-errors -o published.ipa "$url"
+          node ios/altstore.mjs published.ipa "$url" notes.md "$GITHUB_REPOSITORY" "$BRANCH"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add altstore.json
+          git diff --cached --quiet || git commit -m "Source AltStore : ${TAG#v}"
+          # Un push fait avec GITHUB_TOKEN ne relance aucun workflow.
+          git pull --rebase origin "$BRANCH"
+          git push origin "HEAD:$BRANCH"

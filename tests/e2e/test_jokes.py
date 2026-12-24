@@ -1,0 +1,163 @@
+# Vannes : chiffres vrais, jamais sur un sujet sensible, réglage respecté, Claude ne reçoit que des totaux par catégorie. Données synthétiques, Claude simulé.
+import sys, re, json
+from playwright.sync_api import sync_playwright
+from common import TMP_URL
+
+ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
+fails = []
+
+
+def ok(n, c, i=''):
+    print(('OK ' if c else 'ÉCHEC ') + n, '' if c else str(i)[:600], flush=True)
+    if not c:
+        fails.append(n)
+
+
+open('.tmp/tva.html', 'w').write(
+    open('dist/index.html')
+    .read()
+    .replace(
+        'selWatch();\nboot();',
+        "selWatch();window.__T={TX:()=>TX,S:()=>S,VAN,vanHome,vanFacts,vanQuiz,vanEnd,vanAdd,vanCheck,vanData,vanBias,quizOpen,quizAnswer,quizStep,qz:()=>QZ,render,save,E,f0,stats,disp,quizDraw,setQ:q=>{QZ.q=q}};boot();",
+        1,
+    )
+)
+MOCK = r"""window.__P=[];window.__R=()=>({bilan:"Tu crois tout savoir et ta carte rigole.",accueil:["Ton frigo a demandé une médiation.","Tu dépenses 999 euros en frites.","Ta carte dort mal à cause de toi.","court","Le barman a mis ta photo au mur."]});window.__F=false;const sample=async(p,o)=>{const r=await sample.json(p,o);return{text:JSON.stringify(r)}};sample.json=async(p,o)=>{if(!/vannes d'une app/.test(p))return[];__P.push(p);await new Promise(r=>setTimeout(r,250));if(__F)throw Object.assign(new Error('x'),{code:'rate_limited'});return __R()};window.claude={use:async n=>{if(n==='sample')return sample;return null}};"""
+with sync_playwright() as p:
+    b = getattr(p, ENG).launch()
+
+    def page(ai=True):
+        pg = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme='dark').new_page()
+        pg.errs = []
+        pg.on('pageerror', lambda e: pg.errs.append(str(e)))
+        if ai:
+            pg.add_init_script(MOCK)
+        pg.add_init_script(
+            'setInterval(()=>{const s=document.querySelector("#sheet .onb");if(s)document.querySelector("#sheet [data-close]").click()},100)'
+        )
+        pg.goto(TMP_URL + '/tva.html')
+        pg.wait_for_timeout(1200)
+        pg.click('#demoClear')
+        pg.set_input_files('#fileIn', 'tests/fixtures/riche.csv')
+        pg.wait_for_selector('#commit')
+        pg.wait_for_timeout(500)
+        pg.click('#commit')
+        pg.wait_for_timeout(1500)
+        pg.click('#sheet [data-close]')
+        pg.wait_for_timeout(600)
+        return pg
+
+    pg = page()
+    v = pg.query_selector('.vanne')
+    ok('accueil : une vanne en arrivant', v and len(v.inner_text()) > 10)
+    t0 = v.inner_text()
+    pg.screenshot(path='.tmp/va1.png')
+    print('   ', t0)
+    pg.click('.vanne')
+    pg.wait_for_timeout(500)
+    ok('toucher : une autre', pg.inner_text('.vanne') != t0)
+    r = pg.evaluate(
+        r"""()=>{const T=__T,L=new Set(),F=T.vanFacts(),seq=[];T.S().vq=[];for(let i=0;i<300;i++){const x=T.vanHome();L.add(x);seq.push(x)}T.S().vannes='soft';const G=new Set();for(let i=0;i<150;i++)G.add(T.vanHome());T.S().vannes='trash';
+      let alc=0,n=0,ff=0;T.TX().forEach(t=>{const d=T.E.effDate(t),s=T.stats(0);});const s=T.stats(0);s.cur.forEach(t=>{if(t.amt<0&&['bar','boite','alcool_mag'].includes(t.cat)){alc-=t.amt;n++}if(t.amt<0&&['fastfood','livraison'].includes(t.cat))ff-=t.amt});return{L:[...L],G:[...G],F:{alc:F.alc,n:F.alcN,ff:F.ff},V:{alc,n,ff},rep:seq.slice(1).filter((x,i)=>x===seq[i]).length}}"""
+    )
+    print('   ', len(r['L']), 'phrases possibles,', len(r['G']), 'en gentil')
+    [print('     ·', x) for x in r['L'][:40]]
+    ok('assez de variété', len(r['L']) >= 12 and len(r['G']) >= 6, r)
+    ok('totaux justes', r['F'] == r['V'], [r['F'], r['V']])
+    ok('jamais deux fois la même d\'affilée', r['rep'] == 0)
+    bad = [x for x in r['L'] if re.search(r'undefined|NaN|null|—|\b0 €|foiss', x) or len(x) > 130]
+    ok('phrases propres', not bad, bad)
+    r = pg.evaluate(
+        "()=>{const T=__T,L=new Set(),K=T.TX().filter(t=>/KFC|MCDO|MC DO/i.test(t.lbl)),old=K.map(t=>t.cat);K.forEach(t=>t.cat='bar');T.S().vq=[];for(let i=0;i<300;i++)L.add(T.vanHome());K.forEach((t,i)=>t.cat=old[i]);return[...L].filter(x=>/alcool|bar |fois|patron/.test(x))}"
+    )
+    print('\n'.join('     · ' + x for x in r))
+    ok(
+        'alcool : ses propres vannes',
+        len(r) >= 6 and not any(re.search('undefined|NaN|foiss', x) for x in r),
+        r,
+    )
+    # réactions dans Devine
+    r = pg.evaluate(
+        """()=>{const T=__T,mk=(top,real,unit='€',k='est')=>({k,topic:top,real,unit,ids:[{g:'soiree',c:'bar'}],opts:[{},{}]}),o={sens:0,dir:0,n:0,all:new Set()};for(let i=0;i<200;i++){for(const c of['g:sante','c:psy','g:famille','g:logement','g:admin','g:business'])if(T.vanQuiz(mk(c,9000),1000,0))o.sens++;const u=T.vanQuiz(mk('g:soiree',9000),1000,0),d=T.vanQuiz(mk('g:soiree',1000),9000,0);if(/moins fêtard|légende|pire image|flagelles/.test(u)||/grattés|plus en état|déni/.test(d))o.dir++;o.n+=!!u;o.all.add(u);o.all.add(d)}return{...o,all:[...o.all]}}"""
+    )
+    ok('Devine : rien sur la santé, la famille, le logement, les impôts', r['sens'] == 0, r)
+    ok('Devine : la vanne va dans le bon sens', r['dir'] == 0 and r['n'] > 150, r)
+    r = pg.evaluate(
+        "()=>{const c=__T.vanCheck,D={a:'50 €',b:'1 234 €'};return[c('Tu pensais 50 €, c\\'est 1 234 €. La honte.',D),c('T\\'as claqué 777 € au bar.',D),c('Va voir https://x.fr maintenant',D),c('Ton compte — il pleure en silence.',D)]}"
+    )
+    ok(
+        'Claude : chiffre inventé ou lien = jeté, tiret long remplacé',
+        r[0] and not r[1] and not r[2] and '—' not in r[3] and r[3],
+        r,
+    )
+
+    def partie(pg):
+        pg.evaluate("__T.quizOpen()")
+        pg.wait_for_timeout(400)
+        while not pg.evaluate("!!__T.qz().end"):
+            k = pg.evaluate("__T.qz().q.k")
+            if k == 'est':
+                pg.click('#qz [data-qz=ok]')
+            elif k == 'order':
+                for i in range(3):
+                    pg.click(f'#qz [data-qi="{i}"]')
+            else:
+                pg.click('#qz [data-qi="0"]')
+            pg.wait_for_selector('#qz .qvd')
+            pg.click('#qz [data-qz=next]')
+            pg.wait_for_timeout(420)
+
+    partie(pg)
+    ok('bilan : attente visible', pg.query_selector('#qzV') is not None)
+    pg.wait_for_function("!document.querySelector('#qzV.wait')")
+    ok(
+        'bilan : la vanne de Claude',
+        "ta carte rigole" in pg.inner_text('#qzV'),
+        pg.inner_text('#qz'),
+    )
+    pg.screenshot(path='.tmp/va2.png')
+    P = pg.evaluate("__P")
+    D = P[0].split('Données : ')[1]
+    noms = pg.evaluate("[...new Set(__T.TX().map(t=>__T.disp(t)))]")
+    fuite = [n for n in noms if len(n) > 3 and n.lower() in D.lower()]
+    ok(
+        'Claude ne reçoit ni commerçant, ni libellé, ni solde',
+        not fuite and 'CARTE' not in D and 'olde' not in D,
+        [fuite, D[:500]],
+    )
+    r = pg.evaluate("__T.S().vIA.L")
+    ok(
+        'accueil : vannes de Claude gardées, sans chiffre inventé',
+        len(r) == 3 and not any('999' in x for x in r),
+        r,
+    )
+    pg.evaluate("window.__F=true")
+    pg.click('#qz [data-qz=again]')
+    pg.wait_for_timeout(300)
+    partie(pg)
+    pg.wait_for_function("!document.querySelector('#qzV.wait')")
+    ok(
+        'Claude en panne : une vanne locale à la place',
+        len(pg.inner_text('#qzV')) > 15 and pg.query_selector('#qzV svg') is None,
+    )
+    pg.click('#qz [data-qz=x]')
+    pg.evaluate("__T.S().vannes='non';__T.render()")
+    pg.wait_for_timeout(200)
+    n = len(pg.evaluate("__P"))
+    partie(pg)
+    ok(
+        '« Aucune » : plus une seule vanne, aucun appel',
+        pg.query_selector('.vanne') is None
+        and pg.query_selector('.qia') is None
+        and pg.query_selector('.vq') is None
+        and len(pg.evaluate("__P")) == n,
+    )
+    pg.click('#qz [data-qz=x]')
+    pg.evaluate("location.hash='#reglages'")
+    pg.wait_for_timeout(400)
+    pg.select_option('#sVa', 'soft')
+    ok('réglage enregistré', pg.evaluate("__T.S().vannes") == 'soft')
+    ok('aucune erreur', not pg.errs, pg.errs)
+    b.close()
+print('ÉCHECS', fails)
+sys.exit(bool(fails))
