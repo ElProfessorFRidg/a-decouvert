@@ -147,7 +147,7 @@ final class JourneyTests: XCTestCase {
             } else {
                 open.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             }
-            if open.waitForNonExistence(withTimeout: 12) { return }
+            if open.waitForNonExistence(timeout: 12) { return }
         }
     }
 
