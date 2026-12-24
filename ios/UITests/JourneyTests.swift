@@ -17,10 +17,15 @@ final class JourneyTests: XCTestCase {
     // MARK: Parcours
 
     func test1ImportFromFilesSurvivesRelaunch() {
-        app.launch()
-        tap(button("Importer un relevé"), opens: button("Choisir des fichiers"))
-        tap(button("Choisir des fichiers"))
-        pickFile("riche")
+        // Le sélecteur d'Apple reste parfois ouvert sans plus répondre : seul un nouveau départ
+        // le débloque, et rien n'est encore importé.
+        for _ in 0..<4 {
+            app.launch()
+            tap(button("Importer un relevé"), opens: button("Choisir des fichiers"))
+            tap(button("Choisir des fichiers"))
+            if pickFile("riche") { break }
+            app.terminate()
+        }
         tap(button("Importer 1132"))
         closeSheets()
         app.terminate()
@@ -132,7 +137,7 @@ final class JourneyTests: XCTestCase {
         }
     }
 
-    private func pickFile(_ name: String) {
+    private func pickFile(_ name: String) -> Bool {
         let file = fileCell(name, in: app)
         if !file.waitForExistence(timeout: 10) { browseLocalFiles(in: app) }
         XCTAssert(file.waitForExistence(timeout: 15), app.debugDescription)
@@ -141,14 +146,15 @@ final class JourneyTests: XCTestCase {
         XCTAssert(open.waitForExistence(timeout: 15), app.debugDescription)
         // Le sélecteur ignore parfois l'appui sur le bouton : le suivant vise sa place à l'écran.
         // Il met aussi du temps à se fermer, et chercher un bouton disparu ferait échouer l'essai.
-        for attempt in 0..<5 {
-            if attempt % 2 == 0 {
+        for attempt in 0..<2 {
+            if attempt == 0 {
                 open.tap()
             } else {
                 open.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             }
-            if open.waitForNonExistence(timeout: 12) { return }
+            if open.waitForNonExistence(timeout: 12) { return true }
         }
+        return false
     }
 
     private func browseLocalFiles(in host: XCUIApplication) {
