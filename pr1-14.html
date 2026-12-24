@@ -31961,7 +31961,7 @@ function phoneGo(target) {
     document.body.append(b);
     b.click();
     b.remove();
-  } else if (VIEWS[target]) {
+  } else if (Object.hasOwn(VIEWS, target)) {
     if (target === view) scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' });
     else location.hash = '#' + target;
   }
@@ -32036,7 +32036,7 @@ function wLeft(s, i, ups) {
     circular: w$(
       'ring',
       { open: 'accueil', value: over ? 1 : 1 - part, size: 5, secret: true },
-      wText(value, 13, { weight: 'bold' }),
+      wText(value, 13, { weight: 'bold', secret: true }),
     ),
     rectangular: w$(
       'column',
