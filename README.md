@@ -98,6 +98,7 @@ Un relevé est lu dans le téléphone, et refusé avec un message s'il n'est pas
 - `build.mjs` : assemble le tout dans un seul fichier HTML
 - `server/` : le relais facultatif entre l'app iPhone et Claude. Tests : `npm ci && npm test` dans ce dossier.
 - `vault/` : le coffre facultatif pour la copie chiffrée. Tests : `npm test` dans ce dossier.
+- `ota/` : le serveur qui signe et donne les mises à jour de l'app iPhone. Tests : `npm test` dans ce dossier.
 - `src/app/iphone.js` : ce qui n'existe que dans l'app iPhone : connexions, synchro, mises à jour
 - `ios/` : l'app iPhone, une vue web autour de ce fichier. Compilée et testée par GitHub Actions, aucun Mac nécessaire.
 
@@ -126,13 +127,13 @@ L'app iPhone se teste sur un Mac avec `npm run build && ios/test.sh`. Pour publi
 | Consignes et modèles de Claude, recherche | déploiement du relais |
 | Swift, icône de l'app, autorisations iOS, `ios/ota.pem` | nouvel IPA |
 
-GitHub Actions signe la page avec le secret `OTA_SIGNING_KEY` et la range sur la branche `ota`, un canal pour la version publique et un par pull request. Sans ce secret, rien n'est publié et les IPA continuent comme avant. L'app n'accepte qu'une page signée par la clé de `ios/ota.pem`, faite pour son canal et plus récente que la sienne. Si elle ne s'affiche pas en vingt secondes, ou n'arrive jamais jusqu'aux données en cinq ouvertures, l'app revient à celle de l'IPA.
+GitHub Actions range la page sur la branche `ota`, un canal pour la version publique et un par pull request. Le serveur de `ota/` relit cette branche toutes les minutes, signe chaque page avec sa variable `OTA_SIGNING_KEY` et la donne aux iPhone. GitHub n'a aucun secret. Si ce serveur s'arrête, l'app garde sa page. L'app n'accepte qu'une page signée par la clé de `ios/ota.pem`, faite pour son canal et plus récente que la sienne. Si elle ne s'affiche pas en vingt secondes, ou n'arrive jamais jusqu'aux données en cinq ouvertures, l'app revient à celle de l'IPA.
 
 Qui peut pousser sur ce repo peut donc changer l'app installée, sans que tu aies à accepter un IPA. Protège ton compte GitHub en conséquence.
 
 - Revenir en arrière : annuler le commit sur `main`, ce qui publie l'ancien code comme une nouveauté.
 - Page qui a besoin d'un nouveau Swift : augmenter `OtaNative` dans `ios/project.yml`. Les anciens IPA la refusent et annoncent une version à installer.
-- Changer de clé : `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out cle.pem`, puis `openssl pkey -in cle.pem -pubout -out ios/ota.pem`, le contenu de `cle.pem` dans le secret, et un nouvel IPA.
+- Changer de clé : `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out cle.pem`, puis `openssl pkey -in cle.pem -pubout -out ios/ota.pem`, le contenu de `cle.pem` dans la variable du serveur, et un nouvel IPA.
 
 Toutes les données de test sont inventées.
 

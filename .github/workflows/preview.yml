@@ -30,8 +30,6 @@ jobs:
       contents: write
     outputs:
       ipa: ${{ steps.route.outputs.ipa }}
-    env:
-      OTA_SIGNING_KEY: ${{ secrets.OTA_SIGNING_KEY }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -46,14 +44,13 @@ jobs:
           last=$(gh release list --limit 200 --json tagName --jq '.[].tagName' |
             { grep -E "^pr-$PR-[0-9]+$" || true; } | sort -t- -k3 -n | tail -1)
           ipa=true
-          if [ -n "$last" ] && [ -n "$OTA_SIGNING_KEY" ]; then
+          if [ -n "$last" ]; then
             git fetch --quiet --depth 1 origin "refs/tags/$last"
             if git diff --quiet FETCH_HEAD HEAD -- 'ios/Sources/*.swift' ios/Assets.xcassets \
               ios/project.yml ios/package.sh ios/ota.pem; then ipa=false; fi
           fi
           echo "ipa=$ipa" | tee -a "$GITHUB_OUTPUT"
       - run: |
-          if [ -z "$OTA_SIGNING_KEY" ]; then echo '::notice::OTA_SIGNING_KEY absent'; exit 0; fi
           ios/push.sh ota "pr$PR $VERSION" \
             node ios/ota.mjs {} add "pr$PR" "$GITHUB_RUN_NUMBER" "$VERSION"
 

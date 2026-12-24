@@ -39,7 +39,7 @@ targets:
         CFBundleLocalizations: [fr]
         LSRequiresIPhoneOS: true
         OtaChannel: $(OTA_CHANNEL)
-        OtaAddress: https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/ota/
+        OtaAddress: https://budget-ota.57.128.183.60.sslip.io/
         # À augmenter quand la page a besoin d'un nouveau Swift : les IPA plus anciens refusent
         # alors ses mises à jour au lieu de casser.
         OtaNative: "1"

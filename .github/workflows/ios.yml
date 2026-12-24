@@ -33,6 +33,8 @@ jobs:
         working-directory: server
       - run: npm test
         working-directory: vault
+      - run: npm test
+        working-directory: ota
       - run: npm run build
       - uses: actions/upload-artifact@v6
         with:
@@ -94,7 +96,6 @@ jobs:
     permissions:
       contents: write
     env:
-      OTA_SIGNING_KEY: ${{ secrets.OTA_SIGNING_KEY }}
       VERSION: ${{ needs.web.outputs.version }}
     steps:
       - uses: actions/checkout@v6
@@ -103,7 +104,6 @@ jobs:
           name: web
           path: dist
       - run: |
-          if [ -z "$OTA_SIGNING_KEY" ]; then echo '::notice::OTA_SIGNING_KEY absent'; exit 0; fi
           ios/push.sh ota "public $VERSION ($GITHUB_RUN_NUMBER)" \
             node ios/ota.mjs {} add public "$GITHUB_RUN_NUMBER" "$VERSION"
 
