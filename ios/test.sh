@@ -39,7 +39,8 @@ build . BudgetPerso "$out/BudgetPerso" "$version" 2
 build . UITests "$out/UITests" "$version" 2
 new=$out/BudgetPerso/Build/Products/Debug-iphonesimulator/BudgetPerso.app
 
-run BudgetPerso
+failed=0
+run BudgetPerso || failed=1
 
 # L'ancienne version est la dernière release, ou ce même code avant la toute première.
 tag=$(git describe --tags --abbrev=0 --match 'v*' --exclude '*-*' HEAD^ 2>/dev/null || true)
@@ -80,5 +81,6 @@ block drop all' | sudo pfctl -q -f - 2>/dev/null
   status=0
   journey test3CodeStillOpensTheData || status=$?
   sudo pfctl -q -d || true
-  exit $status
+  [ $status = 0 ] || failed=1
 fi
+exit $failed

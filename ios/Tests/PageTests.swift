@@ -80,7 +80,8 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(page.view.bounds, page.view.window?.bounds)
         XCTAssertEqual(page.webView.scrollView.adjustedContentInset, .zero)
         XCTAssertFalse(page.webView.scrollView.bounces)
-        XCTAssertEqual(page.webView.scrollView.maximumZoomScale, 1)
+        try await check(
+            "document.querySelector('meta[name=viewport]').content.includes('user-scalable=no')")
         try await check("innerHeight === \(Int(page.view.bounds.height))")
     }
 

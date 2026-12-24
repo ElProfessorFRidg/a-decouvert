@@ -23,6 +23,10 @@ final class JourneyTests: XCTestCase {
         app.launch()
         closeSheets()
         capture("accueil")
+        let place = link("Plus").frame
+        web.pinch(withScale: 3, velocity: 2)
+        sleep(1)
+        XCTAssertEqual(link("Plus").frame, place, "la page a zoomé")
         openOperations()
         capture("operations")
         tap(link("Plus"))
