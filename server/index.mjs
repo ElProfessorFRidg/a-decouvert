@@ -35,3 +35,13 @@ createRelay({
   ledger,
   searchUrl: process.env.SEARCH_URL,
 }).listen(process.env.PORT || 3000);
+
+const { SEARCH_URL } = process.env;
+const search = !SEARCH_URL
+  ? 'non réglée'
+  : await fetch(`${SEARCH_URL}/search?q=meteo&format=json`, { signal: AbortSignal.timeout(15_000) })
+      .then(async r =>
+        r.ok ? `${(await r.json()).results.length} résultats` : `erreur ${r.status}`,
+      )
+      .catch(error => `injoignable (${error.cause?.code || error.name})`);
+console.log(`Clé API : ${ANTHROPIC_API_KEY ? 'présente' : 'absente'}. Recherche : ${search}.`);
