@@ -1,4 +1,6 @@
 import CryptoKit
+import SwiftUI
+import UserNotifications
 import WebKit
 import XCTest
 
@@ -85,6 +87,104 @@ final class PageTests: XCTestCase {
         try await check(
             "document.querySelector('meta[name=viewport]').content.includes('user-scalable=no')")
         try await check("innerHeight === \(Int(page.view.bounds.height))")
+    }
+
+    func testNativeBarFollowsThePage() async throws {
+        let bar = page.native.bar
+        try await wait("barre") { !bar.isHidden && bar.items?.count == 5 }
+        XCTAssertEqual(bar.frame.maxY, page.view.bounds.maxY)
+        XCTAssertTrue(bar.items?.allSatisfy { $0.image != nil } == true)
+        page.native.tabBar(bar, didSelect: try XCTUnwrap(bar.items?[3]))
+        try await wait("analyse") { try await js("return view === 'analyse'") as? Bool == true }
+        try await wait("onglet choisi") { bar.selectedItem === bar.items?[3] }
+        page.native.tabBar(bar, didSelect: try XCTUnwrap(bar.items?[2]))
+        XCTAssertTrue(bar.selectedItem === bar.items?[3], "un bouton ne reste pas choisi")
+        try await wait("cachée sous le menu") { bar.isHidden }
+        _ = try await js("closeSheet(true)")
+        try await wait("revenue") { !bar.isHidden }
+        page.open("accueil")
+        try await wait("accueil") { try await js("return view === 'accueil'") as? Bool == true }
+
+        // Une page plus récente ajoute un onglet et en retire deux, sans nouvel IPA.
+        _ = try await js(
+            """
+            await nativeApp.tell('bar', { selected: 'b', items: [
+              { id: 'a', title: 'Un', symbol: 'star' }, { id: 'b', title: 'Deux', symbol: 'inconnu' },
+              { id: 'c', title: 'Trois', symbol: 'gear', badge: '7' } ] })
+            """)
+        XCTAssertEqual(bar.items?.map(\.title), ["Un", "Deux", "Trois"])
+        XCTAssertEqual(bar.items?[2].badgeValue, "7")
+        XCTAssertTrue(bar.selectedItem === bar.items?[1])
+        page.loadPage()
+        try await usable()
+        try await wait("barre d'origine") { !bar.isHidden && bar.items?.count == 5 }
+    }
+
+    func testAnyWidgetComesFromThePage() async throws {
+        defer { _ = WidgetStore.write(nil) }
+        let made = try await js(
+            """
+            const day = n => dkey(addD(new Date(), n)), tx = [];
+            const op = (n, lbl, amt, cat) => tx.push({ id: 'w' + tx.length, src: 'import', lbl, amt,
+              d: day(n) + 'T12:00', bd: day(n), acct: 'A', cat, conf: 1 });
+            for (let i = 0; i < 30; i++)
+              op(-i, 'CAFE DES TILLEULS ' + i, -500 - (i * 733) % 4000, ['courses', 'fastfood', 'abo_video'][i % 3]);
+            demo = false; onbShown = true; TX = tx; S.rev = 150000; S.revSet = true; reindex();
+            const book = phoneWidgets();
+            return (await nativeApp.tell('widgets', book)).saved && JSON.stringify(book);
+            """) as? String
+        XCTAssertNotNil(made)
+        let widgets = WidgetBook.load().widgets
+        XCTAssertEqual(widgets.map(\.id), ["reste", "depense", "avenir", "categories"])
+        let sizes = [
+            "small": CGSize(width: 162, height: 162), "medium": CGSize(width: 342, height: 162),
+            "large": CGSize(width: 342, height: 358), "circular": CGSize(width: 72, height: 72),
+            "rectangular": CGSize(width: 162, height: 72),
+        ]
+        for widget in widgets {
+            for (name, size) in sizes {
+                guard let node = widget.entries[0].views[name] else { continue }
+                try draw(node, size, "widget_\(widget.id)_\(name)")
+            }
+        }
+
+        // Des éléments d'une page plus récente, ou faux, ne cassent rien.
+        let odd = """
+            {"type":"column","gap":"large","items":[{"type":"hologramme"},{"type":"text","text":"ok"},
+            {"type":"path","points":[[0,1],[0.5,0,1,1],[]],"color":"#ff0000","width":40,"height":40},
+            {"type":"path","points":[[0],[1,2,3]]},{"type":"live","date":5,"until":1},
+            {"type":"ring","value":9},{"type":"symbol","text":"star.fill","rotate":20,"shift":[3]}]}
+            """
+        let node = try JSONDecoder().decode(Node.self, from: Data(odd.utf8))
+        XCTAssertEqual(node.items.count, 7)
+        try draw(node, CGSize(width: 162, height: 162), "widget_libre")
+
+        _ = try await js("await nativeApp.tell('widgets', null)")
+        XCTAssertNil(WidgetStore.read(), "éteints, il n'en reste rien")
+        page.loadPage()
+        try await usable()
+    }
+
+    private func draw(_ node: Node, _ size: CGSize, _ name: String) throws {
+        let view = NodeView(node: node, page: "0") { _, content in content }
+            .frame(width: size.width, height: size.height)
+            .background { if node.fill.isEmpty { Color(uiColor: .systemBackground) } else { Fill(colors: node.fill) } }
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        let image = try XCTUnwrap(renderer.uiImage, name)
+        XCTAssertEqual(image.size, size, name)
+        guard let folder = ProcessInfo.processInfo.environment["CAPTURES"] else { return }
+        try image.pngData()?.write(to: URL(fileURLWithPath: "\(folder)/\(name).png"))
+    }
+
+    func testMenuShortcutsAndRefusals() async throws {
+        _ = try await js(
+            "window.pick = nativeApp.tell('menu', { title: 'Choix', items: [{ id: 'x', title: 'X' }] }); return true")
+        try await wait("menu") { page.presentedViewController is UIAlertController }
+        page.dismiss(animated: false)
+        try await wait("raccourcis") { UIApplication.shared.shortcutItems?.count == 3 }
+        try await check("await nativeApp.tell('teleporter', {}).then(() => false, () => true)")
+        try await check("await nativeApp.tell('bar', { items: 'faux' }).then(() => false, () => true)")
     }
 
     func testVibrate() async throws {

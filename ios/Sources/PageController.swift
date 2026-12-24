@@ -11,12 +11,14 @@ final class PageController: UIViewController {
     let relay = Relay()
     let vault = Vault()
     var updates = Updates()
+    let native = Native()
     var openExternally: (URL) -> Void = { UIApplication.shared.open($0) }
 
     /// Pour les tests, qui surveillent les erreurs de la page.
     var extraScripts: [String] = []
 
     private var pending: [URL] = []
+    private var target: String?
     private var delivering = false
     private var loaded = false
     private var needsReload = false
@@ -56,6 +58,7 @@ final class PageController: UIViewController {
         webView.scrollView.bounces = false
         webView.allowsLinkPreview = false
         view.addSubview(webView)
+        native.attach(to: self)
 
         // Le thème choisi dans l'app peut contredire celui de l'iPhone : l'heure reste lisible.
         backgroundObservation = webView.observe(\.underPageBackgroundColor) { [weak self] _, _ in
@@ -64,7 +67,13 @@ final class PageController: UIViewController {
         loadPage()
     }
 
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        native.layout()
+    }
+
     func loadPage() {
+        native.reset()
         loaded = false
         needsReload = false
         shown = false
@@ -91,6 +100,36 @@ final class PageController: UIViewController {
     func receive(_ files: [URL]) {
         pending += files.filter(\.isFileURL)
         deliver()
+    }
+
+    /// Un widget, un rappel ou un raccourci touché : la page sait où aller.
+    func open(_ target: String) {
+        guard !target.isEmpty else { return }
+        self.target = String(target.prefix(200))
+        arrive()
+    }
+
+    private func arrive() {
+        guard loaded, let target else { return }
+        self.target = nil
+        Task { @MainActor in
+            do {
+                _ = try await webView.callAsyncJavaScript(
+                    "await nativeUsable(); window.nativeOpen?.(target); return true",
+                    arguments: ["target": target], contentWorld: .page)
+            } catch {
+                // Rechargée pendant l'attente : `didFinish` recommence.
+                if self.target == nil { self.target = target }
+            }
+        }
+    }
+
+    func call(_ function: String, with value: String) {
+        Task { @MainActor in
+            _ = try? await webView.callAsyncJavaScript(
+                "window[name]?.(value); return true", arguments: ["name": function, "value": value],
+                contentWorld: .page)
+        }
     }
 
     /// Si la page est rechargée pendant l'attente, l'appel échoue et `didFinish` recommence.
@@ -169,6 +208,7 @@ final class PageController: UIViewController {
             "version": [
                 "version": page.version, "build": String(page.build), "updated": page.updated,
             ],
+            "can": Native.abilities,
         ])
     }
 
@@ -218,6 +258,7 @@ extension PageController: WKNavigationDelegate, WKUIDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         loaded = true
         deliver()
+        arrive()
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -322,7 +363,10 @@ extension PageController: WKScriptMessageHandlerWithReply {
             updates.prove()
         case "copy": Self.copy(request["text"] ?? "", briefly: request["short"] == "true")
         case "check": error = await updates.check(now: true)
-        default: break
+        case "state": break
+        default:
+            let done = await native.perform(request["action"] ?? "", request["json"] ?? "")
+            return Self.json(done ?? ["error": "inconnu"])
         }
         return Self.json([
             "pending": updates.isPending, "needsIPA": updates.needsIPA, "error": error ?? "",

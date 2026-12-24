@@ -55,7 +55,7 @@
       () => '',
       error => error.message,
     );
-  const { claude, coffre, version } = NATIVE_STATE;
+  const { claude, coffre, version, can = [] } = NATIVE_STATE;
   window.nativeClaude = {
     ...claude,
     link: (address, code) => link(relay, { address, code }),
@@ -73,6 +73,10 @@
   };
   window.nativeApp = {
     ...version,
+    // Barre, menus, widgets, rappels… : ce que cet IPA sait faire, voir Native.swift.
+    can: name => can.includes(name),
+    tell: async (action, value) =>
+      read(app({ action, json: JSON.stringify(value === undefined ? null : value) })),
     check: async now => JSON.parse(await app({ action: now ? 'check' : 'state' })),
     restart: () => void app({ action: 'restart' }),
     copy: (text, short) => app({ action: 'copy', text, short: String(!!short) }),

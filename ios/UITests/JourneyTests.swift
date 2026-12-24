@@ -33,13 +33,13 @@ final class JourneyTests: XCTestCase {
         app.launch()
         closeSheets()
         capture("accueil")
-        let place = link("Plus").frame
+        let place = text("dépensés").frame
         web.pinch(withScale: 3, velocity: 2)
         sleep(1)
-        XCTAssertEqual(link("Plus").frame, place, "la page a zoomé")
+        XCTAssertEqual(text("dépensés").frame, place, "la page a zoomé")
         openOperations()
         capture("operations")
-        tap(link("Plus"))
+        tap(tab("Plus"))
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Devine tes'")).firstMatch)
         let quiz = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS 'Devine tes dépenses, web dialog'")).firstMatch
@@ -53,7 +53,7 @@ final class JourneyTests: XCTestCase {
         closeSheets()
         // Sur l'exemple, l'app n'a rien à protéger et ne demande jamais le code.
         XCTAssertFalse(text("Exemple, rien").exists, "aucun relevé importé")
-        tap(link("Plus"))
+        tap(tab("Plus"))
         tap(button("Réglages"))
         let enable = button("Activer")
         for _ in 0..<12 where !enable.isHittable { app.swipeUp() }
@@ -107,7 +107,7 @@ final class JourneyTests: XCTestCase {
     // MARK: Gestes
 
     private func openOperations() {
-        tap(link("Opérations"))
+        tap(tab("Opérations"))
         XCTAssert(text("1132").waitForExistence(timeout: 15), app.debugDescription)
     }
 
@@ -175,7 +175,7 @@ final class JourneyTests: XCTestCase {
     }
 
     private func button(_ label: String) -> XCUIElement { starting(app.buttons, label) }
-    private func link(_ label: String) -> XCUIElement { starting(app.links, label) }
+    private func tab(_ label: String) -> XCUIElement { starting(app.tabBars.buttons, label) }
 
     private func starting(_ query: XCUIElementQuery, _ label: String) -> XCUIElement {
         query.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch

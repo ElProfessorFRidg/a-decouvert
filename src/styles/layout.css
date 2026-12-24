@@ -215,3 +215,7 @@
     display: none !important;
   }
 }
+/* La vraie barre de l'iPhone est dessinée par-dessus, à la même place. */
+.nbar .bnav {
+  opacity: 0;
+}

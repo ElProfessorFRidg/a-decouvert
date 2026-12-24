@@ -42,7 +42,7 @@ build . UITests "$out/UITests" "$version" 2
 new=$out/BudgetPerso/Build/Products/Debug-iphonesimulator/BudgetPerso.app
 
 failed=0
-run BudgetPerso || failed=1
+TEST_RUNNER_CAPTURES=$captures run BudgetPerso || failed=1
 
 # L'ancienne version est la dernière release, ou ce même code avant la toute première.
 tag=$(git describe --tags --abbrev=0 --match 'v*' --exclude '*-*' HEAD^ 2>/dev/null || true)

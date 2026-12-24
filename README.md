@@ -100,6 +100,7 @@ Un relevé est lu dans le téléphone, et refusé avec un message s'il n'est pas
 - `vault/` : le coffre facultatif pour la copie chiffrée. Tests : `npm test` dans ce dossier.
 - `ota/` : le serveur qui signe et donne les mises à jour de l'app iPhone. Tests : `npm test` dans ce dossier.
 - `src/app/iphone.js` : ce qui n'existe que dans l'app iPhone : connexions, synchro, mises à jour
+- `src/app/iphone-native.js` : barre du bas, widgets, rappels et raccourcis de l'iPhone
 - `ios/` : l'app iPhone, une vue web autour de ce fichier. Compilée et testée par GitHub Actions, aucun Mac nécessaire.
 
 Les fichiers de `src/app` ne sont pas des modules : ils partagent la même portée et sont mis bout à bout dans l'ordre donné par `build.mjs`.
@@ -123,11 +124,16 @@ L'app iPhone se teste sur un Mac avec `npm run build && ios/test.sh`. Pour publi
 
 | Modification | Livraison |
 |---|---|
-| Écrans, textes, calculs, style, icônes de l'app, `ios/Sources/bridge.js` | mise à jour, dès que `main` est testée |
+| Écrans, textes, calculs, style, `ios/Sources/bridge.js` | mise à jour, dès que `main` est testée |
+| Onglets de la barre du bas, widgets, rappels, raccourcis de l'icône : `src/app/iphone-native.js` | mise à jour, dès que `main` est testée |
 | Consignes et modèles de Claude, recherche | déploiement du relais |
-| Swift, icône de l'app, autorisations iOS, `ios/ota.pem` | nouvel IPA |
+| Swift, icône de l'app, autorisations iOS, nouveau genre d'élément de widget, `ios/ota.pem` | nouvel IPA |
 
 GitHub Actions range la page sur la branche `ota`, un canal pour la version publique et un par pull request. Le serveur de `ota/` relit cette branche toutes les minutes, signe chaque page avec sa variable `OTA_SIGNING_KEY` et la donne aux iPhone. GitHub n'a aucun secret. Si ce serveur s'arrête, l'app garde sa page. L'app n'accepte qu'une page signée par la clé de `ios/ota.pem`, faite pour son canal et plus récente que la sienne. Si elle ne s'affiche pas en vingt secondes, ou n'arrive jamais jusqu'aux données en cinq ouvertures, l'app revient à celle de l'IPA.
+
+La barre du bas, les widgets, les menus, les rappels et les raccourcis sont ceux d'iOS, mais l'app n'en contient aucun : `ios/Sources/Native.swift` et `ios/Widgets/` dessinent ce que la page leur décrit. Un widget est un arbre d'éléments (`column`, `row`, `text`, `chart`, `ring`, `path`…, liste dans `ios/Shared/Node.swift`), avec un dessin par format et par date. Un élément inconnu est ignoré. Ce qu'iOS impose : cinq onglets au plus, pas de HTML ni de code dans un widget, et ses chiffres ne changent que quand l'app a été ouverte.
+
+Les widgets sont éteints au départ : leurs montants sortent du chiffrement de l'app pour qu'iOS puisse les afficher. Les éteindre efface ce fichier. Ils demandent iOS 17 et un certificat qui autorise un groupe d'apps.
 
 Qui peut pousser sur ce repo peut donc changer l'app installée, sans que tu aies à accepter un IPA. Protège ton compte GitHub en conséquence.
 

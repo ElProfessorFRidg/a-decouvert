@@ -46,7 +46,7 @@ jobs:
           ipa=true
           if [ -n "$last" ]; then
             git fetch --quiet --depth 1 origin "refs/tags/$last"
-            if git diff --quiet FETCH_HEAD HEAD -- 'ios/Sources/*.swift' ios/Assets.xcassets \
+            if git diff --quiet FETCH_HEAD HEAD -- 'ios/Sources/*.swift' ios/Shared ios/Widgets ios/Assets.xcassets \
               ios/project.yml ios/package.sh ios/ota.pem; then ipa=false; fi
           fi
           echo "ipa=$ipa" | tee -a "$GITHUB_OUTPUT"

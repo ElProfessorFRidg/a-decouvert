@@ -1,4 +1,5 @@
 import UIKit
+import UserNotifications
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {}
@@ -14,15 +15,29 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let scene = scene as? UIWindowScene else { return }
         let shared = options.urlContexts.map(\.url)
         SharedFiles.purge(except: shared)
+        UNUserNotificationCenter.current().delegate = page
         let window = UIWindow(windowScene: scene)
         window.rootViewController = page
         window.makeKeyAndVisible()
         self.window = window
-        page.receive(shared)
+        receive(shared)
+        page.open(options.shortcutItem?.type ?? "")
+    }
+
+    private func receive(_ urls: [URL]) {
+        page.receive(urls)
+        urls.compactMap(WidgetBook.target).forEach(page.open)
+    }
+
+    func windowScene(
+        _ windowScene: UIWindowScene, performActionFor shortcut: UIApplicationShortcutItem
+    ) async -> Bool {
+        page.open(shortcut.type)
+        return true
     }
 
     func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {
-        page.receive(contexts.map(\.url))
+        receive(contexts.map(\.url))
     }
 
     func sceneDidBecomeActive(_ scene: UIScene) {

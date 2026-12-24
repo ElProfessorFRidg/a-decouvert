@@ -251,11 +251,13 @@ function phoneWire() {
     findUpdate(true);
   });
   if ($('syncD')) loadDevices();
+  extrasWire();
 }
 
 async function phoneStart() {
   if (!window.nativeApp) return;
   await nativeUsable();
+  nativeStart();
   // Appelé par Swift quand il a fini de chercher, au lancement et au retour dans l'app.
   window.nativeUpdate = () => findUpdate(false);
   findUpdate(false);

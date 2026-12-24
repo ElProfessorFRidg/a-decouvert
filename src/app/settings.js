@@ -127,7 +127,7 @@ function renderSet() {
            )
            .join('')}</select></div>`
        : ''
-   }</div>${syncCard()}${appCard()}${
+   }</div>${syncCard()}${extrasCard()}${appCard()}${
      dbNs && !window.nativeVault
        ? `<div class="card" style="margin-top:12px" id="commC"><h2>Base commune</h2><label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><span class="sp">Partager mes commerçants<small class="sm mut" style="display:block">Nom, type de lieu, ville et catégorie, jamais de montant ni de date. Visible par les autres utilisateurs, lié à ton compte.</small></span><span class="sw"><input type="checkbox" id="shareC" ${S.share === true ? 'checked' : ''} aria-label="Partager mes commerçants"><i></i></span></label><p class="sm mut" style="margin:10px 0 0">${commErr && S.share ? '<span style="color:var(--dan)">Partage refusé pour ton compte pour l\'instant</span> · ' : ''}${COMM ? `${COMM.size} commerçant${COMM.size > 1 ? 's' : ''} · ${COMMDOCS.filter(d => d.id !== myUid).length} contributeur${COMMDOCS.filter(d => d.id !== myUid).length > 1 ? 's' : ''}` : 'Chargement…'}</p>${
            amOwner && COMM && COMM.size

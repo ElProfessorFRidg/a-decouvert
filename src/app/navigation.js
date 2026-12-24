@@ -50,6 +50,7 @@ function route() {
     );
   });
   requestAnimationFrame(() => dockMove());
+  barSend();
   document.body.classList.toggle('on-trier', v === 'trier');
   $('toast').hidden = true;
   if (v !== 'accueil' && v !== 'operations') closeDetail(true);
@@ -78,8 +79,10 @@ function badges() {
     b.hidden = !n;
     b.textContent = v;
   });
+  barSend(n);
 }
 function render() {
+  phoneData();
   $('demoBar').hidden = !demo;
   themeSet(S.theme);
   try {
