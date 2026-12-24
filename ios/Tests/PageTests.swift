@@ -393,7 +393,7 @@ final class PageTests: XCTestCase {
         page.vault.send = server.answer
         defer {
             page.vault.send = network
-            page.vault.confirm = Owner.confirm
+            page.vault.confirm = { await Owner.confirm("Essai") }
             page.vault.unlink()
             page.loadPage()
         }
