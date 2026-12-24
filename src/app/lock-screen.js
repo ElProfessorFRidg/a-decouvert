@@ -855,6 +855,7 @@ async function doSave() {
       } catch (e) {}
       ok = true;
       msg = '';
+      if (window.nativeVault) syncDone();
     } catch (e) {
       if (!msg && window.nativeVault) {
         // Sans réseau, l'iPhone garde tout : la fusion se fera à la prochaine connexion.

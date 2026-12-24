@@ -29,6 +29,15 @@ final class Relay {
         access = nil
     }
 
+    /// De quoi inscrire un autre appareil, une fois, sans lui donner le code d'accès.
+    func invite() async -> String {
+        guard let access,
+            let (status, data) = try? await Server.post(
+                "/invite", Data("{}".utf8), to: access, timeout: 20, by: send), status == 200
+        else { return #"{"error":"relais injoignable"}"# }
+        return String(decoding: data, as: UTF8.self)
+    }
+
     /// Réponse du relais telle quelle, ou `{"code": …}`.
     func ask(_ body: String) async -> String {
         guard let access else { return #"{"code":"not_granted"}"# }

@@ -107,7 +107,10 @@ async function pullIfNewer() {
   const s1 = await dr.get();
   if (s1?.metadata?.fromCache || (s1?.exists === false && !remAt)) return false;
   at = s1?.data?.()?.at || 0;
-  if (!at || at === remAt) return false;
+  if (!at || at === remAt) {
+    if (window.nativeVault) syncDone();
+    return false;
+  }
   const snap = await col.get();
   if (snap.metadata?.fromCache) return false;
   const cd = snap.docs.find(x => x.id === 'crypto')?.data();
@@ -155,6 +158,7 @@ async function comeBack() {
       toast('À jour avec ton autre appareil');
     }
   } catch (e) {
+    vaultFailed(e);
   } finally {
     backBusy = false;
   }
@@ -461,7 +465,8 @@ async function connectRemote0() {
       // Un coffre neuf reçoit tout, même ce qui était déjà sur l'ancien.
       fresh = window.nativeVault && !got,
       unsent = mine && (dirtyBeforeRemote || fresh || localAt > (seen || remoteAt));
-    if (got && unsent && remoteAt !== seen) {
+    if (got && unsent && (remoteAt !== seen || syncClash)) {
+      syncClash = false;
       swapStateMerged({ S: rs, TX: rtx });
       dirtyBeforeRemote = false;
       remAt = remoteAt;
@@ -488,6 +493,7 @@ async function connectRemote0() {
         save(true);
       }
     } else if (got) syncMark(remoteAt);
+    if (window.nativeVault) syncDone();
     setSave(demo ? 'demo' : 'ok');
     render();
   } catch (e) {
@@ -500,6 +506,17 @@ async function connectRemote0() {
 }
 // Une coupure de réseau se rattrape toute seule ; le reste demande une action.
 function vaultFailed(e) {
-  if (window.nativeVault?.linked && !/injoignable|délai/.test(e?.message))
-    toast('Copie sur ton serveur impossible : ' + (e?.message || 'erreur'));
+  if (!window.nativeVault?.linked) return;
+  const why = e?.message || 'erreur';
+  // L'autre appareil a écrit entre-temps : on relit tout et on fusionne, sans rien écraser.
+  if (why === 'conflit') {
+    syncClash = true;
+    setTimeout(connectRemote, 500 + Math.random() * 1500);
+    return;
+  }
+  if (/injoignable|délai/.test(why)) return syncPaint();
+  const said = syncWhy === why;
+  syncWhy = why;
+  syncPaint();
+  if (!said) toast('Synchro impossible : ' + why);
 }

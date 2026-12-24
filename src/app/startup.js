@@ -489,4 +489,4 @@ async function boot() {
   });
 }
 selWatch();
-boot();
+boot().finally(phoneStart);

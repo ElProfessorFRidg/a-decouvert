@@ -86,6 +86,27 @@ jobs:
           name: captures
           path: ios/build/captures
 
+  # Les IPA publics déjà installés reçoivent la page de la branche principale, une fois testée.
+  ota:
+    if: github.ref_name == github.event.repository.default_branch
+    needs: [web, e2e, simulator]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      OTA_SIGNING_KEY: ${{ secrets.OTA_SIGNING_KEY }}
+      VERSION: ${{ needs.web.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: web
+          path: dist
+      - run: |
+          if [ -z "$OTA_SIGNING_KEY" ]; then echo '::notice::OTA_SIGNING_KEY absent'; exit 0; fi
+          ios/push.sh ota "public $VERSION ($GITHUB_RUN_NUMBER)" \
+            node ios/ota.mjs {} add public "$GITHUB_RUN_NUMBER" "$VERSION"
+
   release:
     if: github.ref_type == 'tag'
     needs: [web, e2e, ipa, simulator]
@@ -119,5 +140,5 @@ jobs:
         run: |
           url=https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$IPA
           curl -fsSL --retry 5 --retry-all-errors -o published.ipa "$url"
-          ios/source.sh "$BRANCH" "Source AltStore : ${TAG#v}" \
-            add published.ipa "$url" notes.md "$GITHUB_REPOSITORY" "$BRANCH"
+          ios/push.sh "$BRANCH" "Source AltStore : ${TAG#v}" \
+            node ios/altstore.mjs {}/altstore.json add published.ipa "$url" notes.md "$GITHUB_REPOSITORY" "$BRANCH"

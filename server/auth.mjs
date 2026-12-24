@@ -15,6 +15,8 @@ import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 const sha = data => createHash('sha256').update(data).digest();
 const SPKI = Buffer.from('3059301306072a8648ce3d020106082a8648ce3d030107034200', 'hex');
 const CLOCK = 5 * 60_000;
+const INVITE = 10 * 60_000;
+const HOUR = 3_600_000;
 
 export class Refused extends Error {
   /** `detail` va dans le journal, jamais dans la réponse. */
@@ -59,6 +61,8 @@ export function createGate({ audience, accessCode, file, maxDevices = 5, now = D
   const code = sha(accessCode).toString('hex');
   const started = now();
   const nonces = new Map();
+  // En mémoire seulement : un redémarrage les annule.
+  const invites = new Map();
   const failures = [];
   let devices = {};
   try {
@@ -106,6 +110,15 @@ export function createGate({ audience, accessCode, file, maxDevices = 5, now = D
     return hash;
   }
 
+  /** Le code d'accès, ou une invitation donnée par un appareil déjà inscrit. */
+  function admits(given) {
+    const hash = sha(given);
+    const id = hash.toString('hex');
+    const until = invites.get(id);
+    if (until) invites.delete(id);
+    return until > now() || timingSafeEqual(hash, sha(accessCode));
+  }
+
   const sameBody = (body, hash) => {
     if (sha(body).toString('hex') !== hash) fail('not_granted', 'corps');
     return body;
@@ -117,24 +130,44 @@ export function createGate({ audience, accessCode, file, maxDevices = 5, now = D
       const id = String(req.headers['x-device'] || '');
       if (!Object.hasOwn(devices, id)) fail('not_granted', 'appareil inconnu');
       const hash = checkSignature(req, Buffer.from(devices[id].key, 'base64'));
+      const quiet = now() - devices[id].at > HOUR;
       devices[id].at = now();
+      if (quiet) save();
       return { device: id, body: sameBody(await readBody(req, max), hash) };
     },
     async pair(req) {
       const given = String(req.headers.authorization || '').replace(/^Bearer /, '');
-      if (!timingSafeEqual(sha(given), sha(accessCode)))
-        fail('not_granted', `code faux, ${given.length} caractères reçus`);
+      if (!admits(given)) fail('not_granted', `code faux, ${given.length} caractères reçus`);
       const body = await readBody(req, 1000);
-      const key = Buffer.from(String(toJSON(body).key || ''), 'base64');
+      const { key: sent, name } = toJSON(body);
+      const key = Buffer.from(String(sent || ''), 'base64');
       if (key.length !== 65) throw new Refused(400, 'bad_request');
       sameBody(body, checkSignature(req, key));
       const id = idOf(key);
-      devices[id] = { key: key.toString('base64'), at: now() };
+      devices[id] = {
+        key: key.toString('base64'),
+        name: String(name || '')
+          .replace(/[^\p{L}\p{N} .,'’()-]/gu, '')
+          .slice(0, 40),
+        since: now(),
+        at: now(),
+      };
       // Une app réinstallée se réinscrit avec une clé neuve : la plus ancienne laisse sa place.
       const ids = Object.keys(devices).sort((a, b) => devices[b].at - devices[a].at);
       for (const old of ids.slice(maxDevices)) delete devices[old];
       save();
     },
+    invite() {
+      for (const [id, until] of invites) if (until <= now()) invites.delete(id);
+      if (invites.size >= 5) invites.delete(invites.keys().next().value);
+      const invite = randomBytes(16).toString('hex');
+      invites.set(sha(invite).toString('hex'), now() + INVITE);
+      return invite;
+    },
+    list: me =>
+      Object.entries(devices)
+        .map(([id, { name = '', since = 0, at }]) => ({ id, name, since, at, me: id === me }))
+        .sort((a, b) => b.at - a.at),
     unpair(id) {
       delete devices[id];
       save();
@@ -171,7 +204,7 @@ export function createDevice(audience, base) {
     });
     return { status: answer.status, ...(await answer.json()) };
   };
-  const pair = code =>
-    post('/pair', { key: key.toString('base64') }, { authorization: `Bearer ${code}` });
+  const pair = (code, name) =>
+    post('/pair', { key: key.toString('base64'), name }, { authorization: `Bearer ${code}` });
   return { headers, post, pair };
 }

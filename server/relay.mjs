@@ -203,6 +203,7 @@ export function createRelay({
       gate.unpair(device);
       return { ok: true };
     },
+    '/invite': () => ({ invite: gate.invite() }),
   };
 
   const server = createServer(async (req, res) => {
@@ -217,7 +218,8 @@ export function createRelay({
       res.end(JSON.stringify(data));
     };
     try {
-      if (req.method === 'GET' && req.url === '/health') return reply(200, { ok: true });
+      if (req.method === 'GET' && req.url === '/health')
+        return reply(200, { ok: true, name: 'relais' });
       if (req.method === 'POST' && req.url === '/pair') {
         await gate.pair(req);
         return reply(200, { ok: true });

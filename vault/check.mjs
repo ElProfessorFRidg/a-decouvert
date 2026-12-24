@@ -27,13 +27,21 @@ for (const base of [`http://127.0.0.1:${process.env.PORT || 3000}`, address].fil
   say(first.status === 200 && second.status === 401, 'refuse une requête copiée', second.status);
   const plain = await post('/put', { id, data: '{"montant":12}' });
   say(plain.status === 400, 'refuse du texte en clair', plain.status);
-  const before = (await post('/list')).docs?.length;
-  const put = await post('/put', { id, data: 'QUJDRA==' });
+  const { docs, rev } = await post('/list');
+  const before = docs?.length;
+  const put = await post('/put', { id, data: 'QUJDRA==', rev });
   say(put.status === 200, 'range', put.status);
+  const late = await post('/put', { id, data: 'QUJDRA==', rev });
+  say(late.status === 409, 'refuse un appareil en retard', late.status);
   say((await post('/get', { id })).doc?.data === 'QUJDRA==', 'relit');
-  await post('/delete', { id });
+  await post('/delete', { id, rev: put.rev });
   const after = (await post('/list')).docs?.length;
   say(after === before, 'efface', `${after} documents`);
+  const { invite } = await post('/invite');
+  const guest = createDevice('coffre', base);
+  say((await guest.pair(invite)).status === 200, 'inscrit un second appareil sur invitation');
+  say((await guest.pair(invite)).status === 401, "refuse l'invitation déjà utilisée");
+  await guest.post('/unpair');
   await post('/unpair');
   say((await post('/list')).status === 401, 'se désinscrit');
 }

@@ -42,6 +42,7 @@ const scripts = [
   'analysis',
   'subscriptions',
   'budgets',
+  'iphone',
   'settings',
   'sample-data',
   'startup',

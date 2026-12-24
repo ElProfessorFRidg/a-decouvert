@@ -11,6 +11,7 @@ settings:
     MARKETING_VERSION: "0.0.0"
     APP_NAME: Budget perso
     CURRENT_PROJECT_VERSION: "1"
+    OTA_CHANNEL: public
 targets:
   BudgetPerso:
     type: application
@@ -19,6 +20,8 @@ targets:
       - Sources
       - Assets.xcassets
       - path: ../dist/index.html
+        buildPhase: resources
+      - path: ota.pem
         buildPhase: resources
     settings:
       base:
@@ -35,6 +38,11 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [fr]
         LSRequiresIPhoneOS: true
+        OtaChannel: $(OTA_CHANNEL)
+        OtaAddress: https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/ota/
+        # À augmenter quand la page a besoin d'un nouveau Swift : les IPA plus anciens refusent
+        # alors ses mises à jour au lieu de casser.
+        OtaNative: "1"
         UILaunchScreen:
           UIColorName: Fond
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
@@ -49,6 +57,7 @@ targets:
         WKAppBoundDomains: [budgetperso.invalid]
         # Exigé par iOS pour « Enregistrer l'image » dans la feuille de partage.
         NSPhotoLibraryAddUsageDescription: Pour enregistrer ton récap dans Photos.
+        NSFaceIDUsageDescription: Pour montrer la clé de tes données.
         NSCameraUsageDescription: Pour lire un ticket de caisse en photo.
         LSSupportsOpeningDocumentsInPlace: false
         CFBundleDocumentTypes:

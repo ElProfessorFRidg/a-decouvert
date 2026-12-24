@@ -30,6 +30,8 @@ https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/main/altstore.jso
 
 La source montre aussi une app d'essai par pull request ouverte, « Budget PR 12 » : sa dernière compilation, installée à côté de la vraie, avec ses propres données. Elle quitte la source quand la pull request se ferme ; sur l'iPhone, c'est à toi de la supprimer. Celles venues d'un fork n'y sont jamais.
 
+L'app se met aussi à jour sans réinstaller. À l'ouverture, elle regarde sur GitHub si une page plus récente existe, la télécharge et propose de redémarrer ; elle n'envoie rien. Seule une nouveauté qui touche au Swift demande un nouvel IPA.
+
 Les mises à jour gardent tes données, supprimer l'app les efface. Fais une sauvegarde avant de passer d'AltStore à KSign : iOS peut y voir deux apps différentes.
 
 Pour importer, partage ton relevé depuis l'app de ta banque ou Fichiers et choisis Budget perso.
@@ -57,7 +59,7 @@ Le serveur est dans `server/` (Dockerfile, port 3000, volume sur `/data`, HTTPS 
 - `MONTHLY_BUDGET_USD` : plafond par mois, 5 par défaut. Au-delà, le relais refuse. Une réponse déjà en route peut le dépasser un peu.
 - `SEARCH_URL` : adresse interne d'un SearXNG avec le format JSON activé, pour trouver le vrai nom d'un commerçant. Vide, pas de recherche internet. Google, Bing et DuckDuckGo ne voient que des libellés nettoyés, sans numéro ni nom de personne.
 
-Dans l'app : Plus, Réglages, « Connecter Claude », puis l'adresse et le code.
+Dans l'app : Plus, Réglages, « Connecter Claude », puis l'adresse et le code. Un appareil ajouté par un code de liaison (voir plus bas) reçoit aussi Claude.
 
 Le relais ne croit rien de ce que dit l'app, puisque son code est public :
 
@@ -68,11 +70,13 @@ Le relais ne croit rien de ce que dit l'app, puisque son code est public :
 
 Ce que ça ne fait pas : prouver que c'est l'app officielle. Apple ne le permet qu'aux apps signées avec un compte développeur payant. Qui a le code d'accès peut inscrire un autre programme ; il n'aurait droit qu'aux mêmes tâches, dans les mêmes limites.
 
-## Copie chiffrée sur ton serveur
+## Synchro entre tes appareils
 
 Facultatif. Sans coffre, tout reste dans l'iPhone. Avec, l'app garde une copie sur ton serveur et la partage entre tes appareils. Le coffre est dans `vault/` : une base SQLite, aucune dépendance, à installer à part du relais (Dockerfile, port 3000, volume sur `/data`, HTTPS obligatoire). Une seule variable : `ACCESS_CODE`, au moins 32 caractères au hasard.
 
-Dans l'app : Plus, Réglages, « Copie chiffrée sur ton serveur… », puis l'adresse et le code. L'app crée une clé et l'affiche : note-la hors de l'iPhone. Sur un autre appareil, colle cette clé.
+Dans l'app : Plus, Réglages, Synchro, « Activer », « Premier appareil », puis l'adresse et le code. L'app crée une clé et l'affiche : note-la hors de l'iPhone. Pour un autre appareil, « Ajouter un appareil » copie un code de liaison à coller là-bas. Il contient la clé, sert une fois et expire en dix minutes.
+
+L'app relit le coffre à l'ouverture, au retour et chaque minute. Si deux appareils écrivent en même temps, le coffre refuse le second, qui relit, fusionne et renvoie. Les réglages listent les appareils inscrits et permettent d'en retirer un ; il garde ce qu'il a déjà reçu, y compris la clé.
 
 Lire ce code n'aide pas à lire les données. Ce que chacun a :
 
@@ -94,6 +98,7 @@ Un relevé est lu dans le téléphone, et refusé avec un message s'il n'est pas
 - `build.mjs` : assemble le tout dans un seul fichier HTML
 - `server/` : le relais facultatif entre l'app iPhone et Claude. Tests : `npm ci && npm test` dans ce dossier.
 - `vault/` : le coffre facultatif pour la copie chiffrée. Tests : `npm test` dans ce dossier.
+- `src/app/iphone.js` : ce qui n'existe que dans l'app iPhone : connexions, synchro, mises à jour
 - `ios/` : l'app iPhone, une vue web autour de ce fichier. Compilée et testée par GitHub Actions, aucun Mac nécessaire.
 
 Les fichiers de `src/app` ne sont pas des modules : ils partagent la même portée et sont mis bout à bout dans l'ordre donné par `build.mjs`.
@@ -112,6 +117,22 @@ npm run test:e2e
 ```
 
 L'app iPhone se teste sur un Mac avec `npm run build && ios/test.sh`. Pour publier une version, changer `version` dans `package.json` puis pousser un tag annoté `v1.2.3` : son message devient les notes de version. Un tag `v1.2.3-beta.1` fait une pré-release, sans toucher à la source AltStore.
+
+## Mises à jour sans IPA
+
+| Modification | Livraison |
+|---|---|
+| Écrans, textes, calculs, style, icônes de l'app, `ios/Sources/bridge.js` | mise à jour, dès que `main` est testée |
+| Consignes et modèles de Claude, recherche | déploiement du relais |
+| Swift, icône de l'app, autorisations iOS, `ios/ota.pem` | nouvel IPA |
+
+GitHub Actions signe la page avec le secret `OTA_SIGNING_KEY` et la range sur la branche `ota`, un canal pour la version publique et un par pull request. Sans ce secret, rien n'est publié et les IPA continuent comme avant. L'app n'accepte qu'une page signée par la clé de `ios/ota.pem`, faite pour son canal et plus récente que la sienne. Si elle ne s'affiche pas en vingt secondes, ou n'arrive jamais jusqu'aux données en cinq ouvertures, l'app revient à celle de l'IPA.
+
+Qui peut pousser sur ce repo peut donc changer l'app installée, sans que tu aies à accepter un IPA. Protège ton compte GitHub en conséquence.
+
+- Revenir en arrière : annuler le commit sur `main`, ce qui publie l'ancien code comme une nouveauté.
+- Page qui a besoin d'un nouveau Swift : augmenter `OtaNative` dans `ios/project.yml`. Les anciens IPA la refusent et annoncent une version à installer.
+- Changer de clé : `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out cle.pem`, puis `openssl pkey -in cle.pem -pubout -out ios/ota.pem`, le contenu de `cle.pem` dans le secret, et un nouvel IPA.
 
 Toutes les données de test sont inventées.
 

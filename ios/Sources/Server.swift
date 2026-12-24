@@ -1,5 +1,7 @@
 import Foundation
+import LocalAuthentication
 import Security
+import UIKit
 
 /// Un serveur à soi, et la clé que cet iPhone y a inscrite. Tout reste dans le trousseau : ni dans
 /// la page, ni dans les sauvegardes, ni dans le code source. Le code d'accès n'est pas gardé.
@@ -42,13 +44,20 @@ enum Server {
     /// Inscrit la clé de cet iPhone, le seul moment où le code d'accès sert. Renvoie un message
     /// d'erreur, ou nil si c'est fait.
     static func pair(_ access: Access, code: String, by send: Send) async -> String? {
+        let name = await deviceName()
         guard let key = try? access.identity.publicKey().base64EncodedString(),
-            let body = try? JSONEncoder().encode(["key": key]),
+            let body = try? JSONEncoder().encode(["key": key, "name": name]),
             let answer = try? await post(
                 "/pair", body, to: access, code: code.trimmingCharacters(in: .whitespacesAndNewlines),
                 timeout: 20, by: send)
         else { return "Serveur injoignable" }
-        return answer.status == 200 ? nil : refusal(answer.status, answer.data)
+        if answer.status == 200 { return nil }
+        if answer.status == 401, let other = await kind(access.address, by: send),
+            other != access.audience
+        {
+            return "C'est l'adresse du \(other), pas du \(access.audience)"
+        }
+        return refusal(answer.status, answer.data)
     }
 
     /// Sans attendre : l'iPhone oublie sa clé, que le serveur ait répondu ou non.
@@ -56,10 +65,33 @@ enum Server {
         Task { _ = try? await post("/unpair", Data("{}".utf8), to: access, timeout: 20, by: send) }
     }
 
+    @MainActor
+    private static func deviceName() -> String {
+        "\(UIDevice.current.name), iOS \(UIDevice.current.systemVersion)"
+    }
+
+    /// `relais` ou `coffre`, ce que le serveur dit être.
+    private static func kind(_ address: String, by send: Send) async -> String? {
+        struct Health: Decodable { let name: String? }
+        let request = URLRequest(url: URL(string: address + "/health")!, timeoutInterval: 10)
+        guard let (data, _) = try? await send(request) else { return nil }
+        return (try? JSONDecoder().decode(Health.self, from: data))?.name
+    }
+
     private static func refusal(_ status: Int, _ data: Data) -> String {
         guard status == 401 else { return "Le serveur a répondu \(status)" }
         return String(decoding: data, as: UTF8.self).contains("clock")
             ? "L'heure de l'iPhone est fausse" : "Code refusé"
+    }
+}
+
+/// Face ID, Touch ID ou le code de l'iPhone. Sans code sur l'iPhone, il n'y a rien à demander.
+enum Owner {
+    static func confirm() async -> Bool {
+        let context = LAContext()
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { return true }
+        return (try? await context.evaluatePolicy(
+            .deviceOwnerAuthentication, localizedReason: "Montrer la clé de tes données")) ?? false
     }
 }
 

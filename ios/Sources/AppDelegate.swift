@@ -25,6 +25,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         page.receive(contexts.map(\.url))
     }
 
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        page.lookForUpdate()
+    }
+
     // La page enregistre en passant en arrière-plan, et le chiffrement prend un instant.
     func sceneDidEnterBackground(_ scene: UIScene) {
         let app = UIApplication.shared

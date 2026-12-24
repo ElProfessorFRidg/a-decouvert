@@ -10,6 +10,7 @@ final class PageController: UIViewController {
     private(set) var webView: WKWebView!
     let relay = Relay()
     let vault = Vault()
+    var updates = Updates()
     var openExternally: (URL) -> Void = { UIApplication.shared.open($0) }
 
     /// Pour les tests, qui surveillent les erreurs de la page.
@@ -19,6 +20,10 @@ final class PageController: UIViewController {
     private var delivering = false
     private var loaded = false
     private var needsReload = false
+    /// Numéro du chargement en cours, et s'il a affiché quelque chose.
+    private var loads = 0
+    private var shown = false
+    private static let patience = 20
     private var downloads: [ObjectIdentifier: URL] = [:]
     private var backgroundObservation: NSKeyValueObservation?
     private var statusBar = UIStatusBarStyle.default
@@ -37,6 +42,8 @@ final class PageController: UIViewController {
             WeakHandler(self), contentWorld: .page, name: "claude")
         config.userContentController.addScriptMessageHandler(
             WeakHandler(self), contentWorld: .page, name: "vault")
+        config.userContentController.addScriptMessageHandler(
+            WeakHandler(self), contentWorld: .page, name: "app")
 
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -54,29 +61,31 @@ final class PageController: UIViewController {
         backgroundObservation = webView.observe(\.underPageBackgroundColor) { [weak self] _, _ in
             DispatchQueue.main.async { self?.matchStatusBar() }
         }
-        load()
+        loadPage()
     }
 
-    func load() {
+    func loadPage() {
         loaded = false
         needsReload = false
+        shown = false
+        loads += 1
+        let page = updates.next()
         let scripts = webView.configuration.userContentController
         scripts.removeAllUserScripts()
-        let bridge = Self.resource("bridge", "js")
-            .replacingOccurrences(of: "CLAUDE_LINKED", with: String(relay.isLinked))
-            .replacingOccurrences(of: "VAULT_LINKED", with: String(vault.isLinked))
+        let bridge = page.bridge.replacingOccurrences(of: "NATIVE_STATE", with: state())
         for source in [bridge] + extraScripts {
             scripts.addUserScript(
                 WKUserScript(
                     source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
         webView.loadSimulatedRequest(
-            URLRequest(url: Self.address), responseHTML: Self.page)
+            URLRequest(url: Self.address), responseHTML: Self.closed(page.html))
+        watch()
     }
 
     /// iOS a pu tuer la page pendant que l'app dormait.
     func reviveIfNeeded() {
-        if needsReload { load() }
+        if needsReload { loadPage() }
     }
 
     func receive(_ files: [URL]) {
@@ -120,10 +129,56 @@ final class PageController: UIViewController {
         setNeedsStatusBarAppearanceUpdate()
     }
 
-    /// La page fermée au réseau, et à tout script qui n'était pas dedans à la compilation : un
-    /// libellé ou une sauvegarde piégés ne peuvent rien lancer ni rien envoyer.
-    private static let page: String = {
-        let html = resource("index", "html")
+    /// Au lancement et au retour dans l'app. La page est prévenue s'il y a du nouveau.
+    func lookForUpdate() {
+        Task { @MainActor in
+            let before = [updates.isPending, updates.needsIPA]
+            _ = await updates.check(now: false)
+            guard [updates.isPending, updates.needsIPA] != before else { return }
+            _ = try? await webView.evaluateJavaScript("window.nativeUpdate?.(); true")
+        }
+    }
+
+    /// Une mise à jour restée sur un écran vide rend la main à la page de l'IPA.
+    private func watch() {
+        guard updates.isUnproven else { return }
+        let current = loads
+        Task { @MainActor [weak self] in
+            for _ in 0..<Self.patience {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                guard let self, self.loads == current, !self.shown else { return }
+                // En arrière-plan, la page est figée : ce temps-là ne compte pas.
+                while UIApplication.shared.applicationState != .active {
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                }
+            }
+            guard let self, self.loads == current, !self.shown else { return }
+            self.updates.refuseRunning()
+            self.loadPage()
+        }
+    }
+
+    private func state() -> String {
+        func link(_ linked: Bool, _ address: String?) -> [String: Any] {
+            ["linked": linked, "address": address ?? ""]
+        }
+        let page = updates.running
+        return Self.json([
+            "claude": link(relay.isLinked, relay.address),
+            "coffre": link(vault.isLinked, vault.address),
+            "version": [
+                "version": page.version, "build": String(page.build), "updated": page.updated,
+            ],
+        ])
+    }
+
+    private static func json(_ value: [String: Any]) -> String {
+        String(decoding: try! JSONSerialization.data(withJSONObject: value), as: UTF8.self)
+    }
+
+    /// La page fermée au réseau, et à tout script qui n'y était pas à la compilation : un libellé
+    /// ou une sauvegarde piégés ne peuvent rien lancer ni rien envoyer.
+    private static func closed(_ html: String) -> String {
         let scripts = html.components(separatedBy: "<script>").dropFirst().map {
             let code = Data($0.components(separatedBy: "</script>")[0].utf8)
             return "'sha256-\(Data(SHA256.hash(data: code)).base64EncodedString())'"
@@ -134,15 +189,10 @@ final class PageController: UIViewController {
             base-uri 'none'; form-action 'none'
             """
         let head = "<head>"
-        guard let start = html.range(of: head) else { return html }
+        guard let start = html.range(of: head) else { return "" }
         return html.replacingCharacters(
             in: start,
             with: "\(head)<meta http-equiv=\"Content-Security-Policy\" content=\"\(policy)\">")
-    }()
-
-    private static func resource(_ name: String, _ ext: String) -> String {
-        let url = Bundle.main.url(forResource: name, withExtension: ext)!
-        return try! String(contentsOf: url, encoding: .utf8)
     }
 }
 
@@ -157,7 +207,7 @@ extension PageController: WKNavigationDelegate, WKUIDelegate {
             // location.reload() irait chercher l'adresse sur internet.
             if action.navigationType == .reload {
                 decisionHandler(.cancel)
-                return load()
+                return loadPage()
             }
             return decisionHandler(.allow)
         }
@@ -175,7 +225,7 @@ extension PageController: WKNavigationDelegate, WKUIDelegate {
         if UIApplication.shared.applicationState == .background {
             needsReload = true
         } else {
-            load()
+            loadPage()
         }
     }
 
@@ -228,15 +278,67 @@ extension PageController: WKScriptMessageHandlerWithReply {
         replyHandler: @escaping (Any?, String?) -> Void
     ) {
         guard let request = message.body as? [String: String] else { return replyHandler(nil, "?") }
-        if request["action"] == "connect" {
-            replyHandler(nil, nil)
-            return message.name == "vault" ? showVault() : askForRelay()
-        }
         Task { @MainActor in
-            if message.name == "vault" { return replyHandler(await vault.perform(request), nil) }
-            replyHandler(await relay.ask(request["body"] ?? ""), nil)
+            switch message.name {
+            case "vault": replyHandler(await askVault(request), nil)
+            case "claude": replyHandler(await askRelay(request), nil)
+            default: replyHandler(await askApp(request), nil)
+            }
         }
     }
+
+    private func askRelay(_ request: [String: String]) async -> String {
+        switch request["action"] {
+        case "link":
+            return Self.result(
+                await relay.link(address: request["address"] ?? "", code: request["code"] ?? ""))
+        case "unlink": relay.unlink()
+        case "invite": return await relay.invite()
+        default: return await relay.ask(request["body"] ?? "")
+        }
+        return "{}"
+    }
+
+    private func askVault(_ request: [String: String]) async -> String {
+        switch request["action"] {
+        case "link":
+            return Self.result(
+                await vault.link(
+                    address: request["address"] ?? "", code: request["code"] ?? "",
+                    key: request["key"] ?? ""))
+        case "unlink": vault.unlink()
+        default: return await vault.perform(request)
+        }
+        return "{}"
+    }
+
+    private func askApp(_ request: [String: String]) async -> String {
+        var error: String?
+        switch request["action"] {
+        case "restart": loadPage()
+        case "shown": shown = true
+        case "ready":
+            shown = true
+            updates.prove()
+        case "copy": Self.copy(request["text"] ?? "", briefly: request["short"] == "true")
+        case "check": error = await updates.check(now: true)
+        default: break
+        }
+        return Self.json([
+            "pending": updates.isPending, "needsIPA": updates.needsIPA, "error": error ?? "",
+        ])
+    }
+
+    /// Brièvement : pas vers les autres appareils, et effacé du presse-papiers après deux minutes.
+    private static func copy(_ text: String, briefly: Bool) {
+        UIPasteboard.general.setItems(
+            [["public.utf8-plain-text": text]],
+            options: [
+                .localOnly: briefly, .expirationDate: Date(timeIntervalSinceNow: briefly ? 120 : 600),
+            ])
+    }
+
+    private static func result(_ error: String?) -> String { json(["error": error ?? ""]) }
 }
 
 /// `WKUserContentController` garde ses destinataires en vie : on passe par une référence faible.

@@ -59,7 +59,7 @@ final class PageTests: XCTestCase {
             """
         ]
         defer { page.extraScripts = [] }
-        page.load()
+        page.loadPage()
         try await wait("rechargement") { try await js("return !!window.errors") as? Bool == true }
         try await usable()
         for tab in ["operations", "analyse", "plus", "reglages", "accueil"] {
@@ -165,7 +165,7 @@ final class PageTests: XCTestCase {
         }
         try await check("document.getElementById('commit').textContent.includes('Importer 1')")
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
-        page.load()
+        page.loadPage()
     }
 
     func testThePageRunsNothingElseAndReachesNothing() async throws {
@@ -198,7 +198,7 @@ final class PageTests: XCTestCase {
 
     func testClaudeGoesThroughTheRelay() async throws {
         page.relay.unlink()
-        page.load()
+        page.loadPage()
         try await usable()
         try await check("!window.claude && nativeClaude.linked === false")
 
@@ -214,7 +214,7 @@ final class PageTests: XCTestCase {
         defer {
             page.relay.send = network
             page.relay.unlink()
-            page.load()
+            page.loadPage()
         }
         let refused = await page.relay.link(address: "http://relais.test", code: "abc")
         XCTAssertNotNil(refused, "une adresse sans https est refusée")
@@ -232,7 +232,7 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(raw.count, 65)
         let key = try P256.Signing.PublicKey(x963Representation: raw)
         try assertSigned(pairing, by: key)
-        page.load()
+        page.loadPage()
         try await wait("Claude relié") { try await js("return !!window.claude") as? Bool == true }
         try await usable()
 
@@ -293,8 +293,9 @@ final class PageTests: XCTestCase {
         page.vault.send = server.answer
         defer {
             page.vault.send = network
+            page.vault.confirm = Owner.confirm
             page.vault.unlink()
-            page.load()
+            page.loadPage()
         }
         let address = "https://coffre.test"
         let insecure = await page.vault.link(address: "http://coffre.test", code: "c", key: "")
@@ -303,7 +304,7 @@ final class PageTests: XCTestCase {
         XCTAssertNil(first)
         let key = try XCTUnwrap(page.vault.key)
         XCTAssertEqual(key.count, 64)
-        page.load()
+        page.loadPage()
         try await wait("coffre relié") {
             try await js("return !!(window.claude && await claude.use('db'))") as? Bool == true
         }
@@ -314,6 +315,7 @@ final class PageTests: XCTestCase {
         let read = try await js(
             """
             \(mine)
+            await c.get();
             await c.doc('settings').set({ x: 'Carrefour été', at: 20 });
             await c.doc('tx').set({ x: 'b' });
             await c.doc('tx').delete();
@@ -325,6 +327,20 @@ final class PageTests: XCTestCase {
         XCTAssertFalse(server.received.contains("settings"))
         XCTAssertFalse(server.received.contains("Carrefour"))
         XCTAssertFalse(server.received.contains(key))
+
+        page.vault.confirm = { false }
+        let hidden = try await js("return nativeVault.key().catch(e => e.message)") as? String
+        XCTAssertEqual(hidden, "refusé", "la clé ne se montre pas sans l'accord du propriétaire")
+        page.vault.confirm = { true }
+        try await check("await nativeVault.key() === '\(key)'")
+        try await check("await nativeVault.invite() === 'abcd'")
+        try await check("(await nativeVault.devices())[0].me")
+
+        server.rev += 1
+        let late = try await js(
+            "\(mine) try { await c.doc('tx').set({ x: 'z' }) } catch (e) { return e.message }")
+        XCTAssertEqual(late as? String, "conflit", "un autre appareil a écrit entre-temps")
+        _ = try await js("\(mine) await c.get()")
 
         let reuse = await page.vault.link(address: address, code: "c", key: "")
         XCTAssertNotNil(reuse, "une clé neuve rendrait les données illisibles")
@@ -349,28 +365,194 @@ final class PageTests: XCTestCase {
         let again = await page.vault.link(address: address, code: "c", key: key.uppercased())
         XCTAssertNil(again, "la clé notée rouvre le coffre")
     }
+
+    // MARK: Mises à jour
+
+    private let folder = FileManager.default.temporaryDirectory
+        .appendingPathComponent("ota-essai", isDirectory: true)
+
+    /// Un vrai jeu d'essai : même chemin que l'app, avec une clé faite ici.
+    private func makeUpdates(
+        online: OnlineUpdates, embedded: Int = 5
+    ) throws -> Updates {
+        let memory = try XCTUnwrap(UserDefaults(suiteName: "ota-essai"))
+        let mine = Updates.Setup.app
+        let updates = Updates(
+            Updates.Setup(
+                channel: "essai", address: "https://ota.test/", native: 1,
+                key: online.key.publicKey.pemRepresentation,
+                embedded: Updates.Page(
+                    html: mine.embedded.html, bridge: mine.embedded.bridge, version: "1.0.0",
+                    build: embedded, updated: false)),
+            folder: folder, memory: memory)
+        updates.send = online.answer
+        return updates
+    }
+
+    private func forgetUpdates() {
+        try? FileManager.default.removeItem(at: folder)
+        UserDefaults.standard.removePersistentDomain(forName: "ota-essai")
+    }
+
+    func testOnlyTakesSignedNewerUpdates() async throws {
+        forgetUpdates()
+        defer { forgetUpdates() }
+        let online = OnlineUpdates()
+        let updates = try makeUpdates(online: online)
+
+        var error = await updates.check(now: true)
+        XCTAssertNil(error, "rien en ligne n'est pas une erreur")
+
+        try online.publish(build: 6, html: "<head>six", by: P256.Signing.PrivateKey())
+        error = await updates.check(now: true)
+        XCTAssertNotNil(error, "signée par une autre clé")
+        try online.publish(build: 6, html: "<head>six", channel: "public")
+        error = await updates.check(now: true)
+        XCTAssertNotNil(error, "faite pour une autre app")
+        try online.publish(build: 6, html: "<head>six")
+        online.files["essai-6.html"] = Data("<head>autre".utf8)
+        error = await updates.check(now: true)
+        XCTAssertNotNil(error, "page remplacée")
+        try online.publish(build: 5, html: "<head>cinq")
+        error = await updates.check(now: true)
+        XCTAssertNil(error)
+        XCTAssertFalse(updates.isPending, "pas plus récente")
+        try online.publish(build: 6, html: "<head>six", native: 2)
+        _ = await updates.check(now: true)
+        XCTAssertTrue(updates.needsIPA)
+        XCTAssertFalse(updates.isPending, "demande un Swift plus récent")
+        XCTAssertEqual(updates.next().build, 5)
+
+        try online.publish(build: 6, html: "<head>six")
+        error = await updates.check(now: true)
+        XCTAssertNil(error)
+        XCTAssertTrue(updates.isPending)
+        XCTAssertEqual(updates.next().html, "<head>six")
+        updates.prove()
+        try online.publish(build: 7, html: "<head>sept")
+        _ = await updates.check(now: true)
+
+        // Relancée : la page 7 attend, puis est abandonnée si elle ne marche jamais.
+        let relaunched = try makeUpdates(online: online)
+        for _ in 0..<5 { XCTAssertEqual(relaunched.next().build, 7) }
+        XCTAssertEqual(relaunched.next().build, 5)
+        _ = await relaunched.check(now: true)
+        XCTAssertFalse(relaunched.isPending, "abandonnée pour de bon")
+
+        // Un IPA plus récent passe devant, et un fichier modifié sur l'iPhone est ignoré.
+        try online.publish(build: 8, html: "<head>huit")
+        _ = await relaunched.check(now: true)
+        XCTAssertEqual(try makeUpdates(online: online, embedded: 9).next().build, 9)
+        _ = await relaunched.check(now: true)
+        XCTAssertEqual(relaunched.next().build, 8)
+        try Data("<head>pirate".utf8).write(to: folder.appendingPathComponent("8.html"))
+        XCTAssertEqual(relaunched.next().build, 5)
+    }
+
+    func testUpdatedPageRunsAndKeepsTheData() async throws {
+        forgetUpdates()
+        let real = page.updates
+        defer {
+            page.updates = real
+            page.loadPage()
+            forgetUpdates()
+        }
+        let online = OnlineUpdates()
+        page.updates = try makeUpdates(online: online)
+        page.loadPage()
+        try await usable()
+        _ = try await js("localStorage.setItem('essai', 'gardé')")
+
+        let html = Updates.Setup.app.embedded.html
+            .replacingOccurrences(of: "<title>Budget perso", with: "<title>Budget neuf")
+        try online.publish(build: 6, html: html)
+        try await check("(await nativeApp.check(true)).pending")
+        _ = try await js("nativeApp.restart()")
+        try await wait("nouvelle page") {
+            try await js("return document.title === 'Budget neuf'") as? Bool == true
+        }
+        try await usable()
+        try await check("localStorage.getItem('essai') === 'gardé'")
+        try await check("nativeApp.build === '6' && nativeApp.updated")
+        try await wait("page retenue") { !page.updates.isUnproven }
+
+        // Une page qui n'affiche rien rend la main toute seule.
+        try online.publish(build: 7, html: "<html><head><title>vide</title></head></html>")
+        _ = await page.updates.check(now: true)
+        page.loadPage()
+        XCTAssertEqual(page.updates.running.build, 7)
+        try await Task.sleep(nanoseconds: 18_000_000_000)
+        try await wait("retour à la page de l'IPA") { page.updates.running.build == 5 }
+        try await usable()
+        try await check("localStorage.getItem('essai') === 'gardé'")
+        _ = try await js("localStorage.removeItem('essai')")
+    }
+}
+
+private final class OnlineUpdates {
+    let key = P256.Signing.PrivateKey()
+    var files: [String: Data] = [:]
+
+    func publish(
+        build: Int, html: String, channel: String = "essai", native: Int = 1,
+        by other: P256.Signing.PrivateKey? = nil
+    ) throws {
+        let page = Data(html.utf8)
+        let manifest = String(
+            decoding: try JSONEncoder().encode(
+                Updates.Manifest(
+                    channel: channel, build: build, version: "1.0.\(build)", native: native,
+                    sha256: Identity.hex(Data(SHA256.hash(data: page))),
+                    bridge: Updates.Setup.app.embedded.bridge)),
+            as: UTF8.self)
+        let signature = try (other ?? key).signature(for: Data(manifest.utf8))
+        files["essai.json"] = try JSONEncoder().encode([
+            "manifest": manifest,
+            "signature": signature.derRepresentation.base64EncodedString(),
+        ])
+        files["essai-\(build).html"] = page
+    }
+
+    func answer(_ request: URLRequest) async throws -> (Data, URLResponse) {
+        let file = files[request.url!.lastPathComponent]
+        let response = HTTPURLResponse(
+            url: request.url!, statusCode: file == nil ? 404 : 200, httpVersion: nil,
+            headerFields: nil)!
+        return (file ?? Data(), response)
+    }
 }
 
 private final class FakeVault {
     var docs: [String: String] = [:]
     var received = ""
+    var rev = 0
 
     func answer(_ request: URLRequest) async throws -> (Data, URLResponse) {
         let body = request.httpBody ?? Data()
         received += String(decoding: body, as: UTF8.self)
-        let input = try JSONDecoder().decode([String: String].self, from: body)
-        let id = input["id"] ?? ""
+        struct Input: Decodable { var id, data: String?; var rev: Int? }
+        let input = try JSONDecoder().decode(Input.self, from: body)
+        let id = input.id ?? ""
+        let writes = ["/put", "/delete"].contains(request.url!.path)
+        let status = writes && input.rev != rev ? 409 : 200
+        if writes, status == 200 { rev += 1 }
         var reply: [String: Any] = ["ok": true]
         switch request.url!.path {
+        case "/health": reply["name"] = "coffre"
         case "/pair", "/unpair": break
+        case "/invite": reply["invite"] = "abcd"
+        case "/devices":
+            reply["devices"] = [["id": "f", "name": "iPhone", "since": 1, "at": 2, "me": true]]
+        case _ where status != 200: break
         case "/check": reply["coffre"] = 1
         case "/list": reply["docs"] = docs.map { ["id": $0.key, "data": $0.value] }
         case "/get": reply["doc"] = docs[id].map { ["id": id, "data": $0] as Any } ?? NSNull()
-        case "/put": docs[id] = input["data"]
+        case "/put": docs[id] = input.data
         default: docs[id] = nil
         }
         let response = HTTPURLResponse(
-            url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+            url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
+        reply["rev"] = rev
         return (try JSONSerialization.data(withJSONObject: reply), response)
     }
 }

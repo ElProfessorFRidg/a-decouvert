@@ -25,6 +25,24 @@ final class Vault {
         var doc: Sealed?
         var ok: Bool?
         var coffre: Int?
+        var rev: Int?
+        var invite: String?
+        var devices: [Device]?
+    }
+
+    private struct Question: Encodable {
+        var id: String?
+        var data: String?
+        var rev: Int?
+        var device: String?
+    }
+
+    private struct Device: Codable {
+        let id: String
+        let name: String
+        let since: Double
+        let at: Double
+        let me: Bool
     }
 
     private struct Plain: Codable {
@@ -37,6 +55,12 @@ final class Vault {
     private static let seenKey = "coffre-vu"
 
     var send = Server.send
+    var confirm = Owner.confirm
+
+    /// Version du coffre à la dernière lecture complète. Le coffre refuse une écriture faite sur
+    /// une version dépassée : un autre appareil a écrit entre-temps, il faut relire et fusionner.
+    private var rev = 0
+    private var confirmedAt = Date.distantPast
 
     private let keychain = Keychain<Link>(service: "coffre")
     private lazy var current = keychain.read()
@@ -70,16 +94,16 @@ final class Vault {
 
     private func verify(_ candidate: Link, isNew: Bool) async -> String? {
         do {
-            guard try await ask("/check", [:], candidate).coffre == 1 else {
+            guard try await ask("/check", Question(), candidate).coffre == 1 else {
                 return "Ce serveur n'est pas un coffre"
             }
-            let docs = try await ask("/list", [:], candidate).docs ?? []
+            let docs = try await ask("/list", Question(), candidate).docs ?? []
             if isNew, !docs.isEmpty { return "Ce coffre a déjà des données : colle sa clé" }
             guard docs.allSatisfy({ (try? Self.open($0, candidate.key)) != nil }) else {
                 return "Cette clé n'ouvre pas ce coffre"
             }
         } catch let failure as Failure {
-            return "Le serveur a répondu \(failure.code)"
+            return "Le serveur a répondu : \(failure.code)"
         } catch {
             return "Serveur injoignable"
         }
@@ -97,16 +121,18 @@ final class Vault {
     func perform(_ request: [String: String]) async -> String {
         do {
             guard let link = current else { throw Failure(code: "coffre non relié") }
+            if let action = request["action"] { return try await act(action, request, link) }
             let id = request["id"] ?? ""
             let name = Self.name(id, link.key)
             switch request["op"] {
             case "list":
-                let docs = try await ask("/list", [:], link).docs ?? []
-                let plain = try docs.map { try Self.open($0, link.key) }
+                let answer = try await ask("/list", Question(), link)
+                let plain = try (answer.docs ?? []).map { try Self.open($0, link.key) }
                 for doc in plain { try check(doc) }
+                rev = answer.rev ?? 0
                 return try Self.json(["docs": plain])
             case "get":
-                guard let doc = try await ask("/get", ["id": name], link).doc else {
+                guard let doc = try await ask("/get", Question(id: name), link).doc else {
                     return #"{"docs":[]}"#
                 }
                 let plain = try Self.open(doc, link.key)
@@ -116,10 +142,11 @@ final class Vault {
             case "set":
                 let plain = Plain(id: id, json: request["json"] ?? "null")
                 let sealed = try Self.seal(plain, link.key)
-                _ = try await ask("/put", ["id": sealed.id, "data": sealed.data], link)
+                rev = try await ask(
+                    "/put", Question(id: sealed.id, data: sealed.data, rev: rev), link).rev ?? 0
                 remember(plain)
             case "delete":
-                _ = try await ask("/delete", ["id": name], link)
+                rev = try await ask("/delete", Question(id: name, rev: rev), link).rev ?? 0
             default:
                 throw Failure(code: "action inconnue")
             }
@@ -130,10 +157,38 @@ final class Vault {
         }
     }
 
-    private func ask(_ path: String, _ body: [String: String], _ link: Link) async throws -> Answer {
+    private func act(_ action: String, _ request: [String: String], _ link: Link) async throws
+        -> String
+    {
+        switch action {
+        case "key":
+            try await owner()
+            return try Self.json(["key": Identity.hex(link.key)])
+        case "invite":
+            try await owner()
+            return try Self.json(["invite": try await ask("/invite", Question(), link).invite ?? ""])
+        case "devices":
+            return try Self.json(["devices": try await ask("/devices", Question(), link).devices ?? []])
+        case "revoke":
+            _ = try await ask("/revoke", Question(device: request["device"]), link)
+            return "{}"
+        default:
+            throw Failure(code: "action inconnue")
+        }
+    }
+
+    private func owner() async throws {
+        if Date().timeIntervalSince(confirmedAt) < 60 { return }
+        guard await confirm() else { throw Failure(code: "refusé") }
+        confirmedAt = Date()
+    }
+
+    private func ask(_ path: String, _ body: Question, _ link: Link) async throws -> Answer {
         let (status, data) = try await Server.post(
             path, JSONEncoder().encode(body), to: link.access, timeout: 20, by: send)
-        guard status == 200 else { throw Failure(code: String(status)) }
+        if status == 409 { throw Failure(code: "conflit") }
+        if status == 401 { throw Failure(code: "cet appareil n'est plus inscrit") }
+        guard status == 200 else { throw Failure(code: "erreur \(status)") }
         return try JSONDecoder().decode(Answer.self, from: data)
     }
 

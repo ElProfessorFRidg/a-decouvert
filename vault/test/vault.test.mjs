@@ -31,7 +31,10 @@ async function start(t, options = {}, dir = mkdtempSync(join(tmpdir(), 'coffre-'
   const base = `http://127.0.0.1:${port}`;
   const phone = createDevice('coffre', base);
   await phone.pair(CODE);
-  return { post: phone.post, stranger: createDevice('coffre', base), port, dir };
+  // Comme l'iPhone, qui rend avec chaque écriture la version qu'il a vue.
+  const post = (path, body = {}) =>
+    phone.post(path, body?.id && !('rev' in body) ? { ...body, rev: store.rev() } : body);
+  return { post, stranger: createDevice('coffre', base), port, dir };
 }
 
 test('range, relit, remplace et efface', async t => {
@@ -118,4 +121,57 @@ test('un bloc effacé ne reste pas dans le fichier', async t => {
   assert.match(readFileSync(join(dir, 'coffre.db'), 'latin1'), /SECRETSECRET/);
   await post('/delete', { id: A });
   assert.doesNotMatch(readFileSync(join(dir, 'coffre.db'), 'latin1'), /SECRETSECRET/);
+});
+
+test('un appareil en retard n’écrase pas l’autre', async t => {
+  const { post, stranger } = await start(t);
+  await stranger.pair(CODE);
+  const { rev } = await post('/list');
+  assert.equal((await stranger.post('/put', { id: A, data: 'AAAA', rev })).rev, rev + 1);
+  assert.deepEqual(await post('/put', { id: B, data: 'BBBB', rev }), {
+    status: 409,
+    code: 'conflict',
+  });
+  assert.equal((await post('/delete', { id: A, rev })).status, 409);
+  assert.equal((await post('/put', { id: B, data: 'BBBB', rev: 'x' })).status, 400);
+  assert.equal((await stranger.post('/put', { id: B, data: 'BBBB' })).status, 400);
+  const seen = await post('/list');
+  assert.deepEqual(seen.docs, [{ id: A, data: 'AAAA' }]);
+  assert.equal((await post('/put', { id: B, data: 'BBBB', rev: seen.rev })).status, 200);
+});
+
+test('liste les appareils et en retire un', async t => {
+  const { post, stranger } = await start(t);
+  await stranger.pair(CODE, '<b>iPad d’Alice</b>');
+  const { devices } = await post('/devices');
+  assert.deepEqual(devices.map(d => [d.name, d.me]).sort(), [
+    ['', true],
+    ['biPad d’Aliceb', false],
+  ]);
+  assert.ok(!JSON.stringify(devices).includes('key'));
+  await post('/revoke', { device: devices.find(d => !d.me).id });
+  assert.equal((await stranger.post('/list')).status, 401);
+  assert.equal((await post('/revoke', { device: '__proto__' })).status, 400);
+});
+
+test('une invitation sert une fois, dix minutes', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'coffre-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const { post, stranger } = await start(t);
+  const { invite } = await post('/invite');
+  assert.equal((await stranger.pair(invite)).status, 200);
+  assert.equal((await stranger.pair(invite)).status, 401);
+
+  let clock = Date.now();
+  const gate = createGate({
+    audience: 'coffre',
+    accessCode: CODE,
+    file: join(dir, 'devices.json'),
+    now: () => clock,
+  });
+  const late = gate.invite();
+  clock += 11 * 60_000;
+  await assert.rejects(gate.pair({ headers: { authorization: `Bearer ${late}` } }), {
+    code: 'not_granted',
+  });
 });

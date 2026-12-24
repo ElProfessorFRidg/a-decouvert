@@ -12,8 +12,18 @@
   // #boot disparaît quand les données sont affichées, #lock quand le bon code est entré.
   const usable = () =>
     document.readyState === 'complete' &&
+    document.getElementById('dash') &&
     !document.getElementById('boot') &&
     !document.getElementById('lock');
+
+  // Une mise à jour qui n'arrive jamais jusqu'ici est abandonnée au lancement suivant.
+  const shown = () => {
+    if (document.readyState === 'complete' && document.getElementById('lock'))
+      app({ action: 'shown' });
+    if (usable()) return void app({ action: 'ready' });
+    setTimeout(shown, 300);
+  };
+  setTimeout(shown);
 
   window.nativeUsable = async () => {
     while (!usable()) await new Promise(r => setTimeout(r, 150));
@@ -29,12 +39,44 @@
     input.dispatchEvent(new Event('change'));
   };
 
-  // Même contrat que window.claude sur claude.ai, par le relais et le coffre. Les codes et la clé
-  // restent côté Swift.
+  // Même contrat que window.claude sur claude.ai, par le relais et le coffre. Swift garde les
+  // accès, signe et chiffre.
   const relay = message => webkit.messageHandlers.claude.postMessage(message);
-  window.nativeClaude = { linked: CLAUDE_LINKED, connect: () => void relay({ action: 'connect' }) };
   const vault = message => webkit.messageHandlers.vault.postMessage(message);
-  window.nativeVault = { linked: VAULT_LINKED, connect: () => void vault({ action: 'connect' }) };
+  const app = message => webkit.messageHandlers.app.postMessage(message);
+  const read = async reply => {
+    const answer = JSON.parse(await reply);
+    if (answer.error) throw new Error(answer.error);
+    return answer;
+  };
+  // Renvoie un message d'erreur, ou rien si c'est relié.
+  const link = (send, fields) =>
+    read(send({ action: 'link', ...fields })).then(
+      () => '',
+      error => error.message,
+    );
+  const { claude, coffre, version } = NATIVE_STATE;
+  window.nativeClaude = {
+    ...claude,
+    link: (address, code) => link(relay, { address, code }),
+    unlink: () => relay({ action: 'unlink' }),
+    invite: async () => (await read(relay({ action: 'invite' }))).invite,
+  };
+  window.nativeVault = {
+    ...coffre,
+    link: (address, code, key) => link(vault, { address, code, key }),
+    unlink: () => vault({ action: 'unlink' }),
+    key: async () => (await read(vault({ action: 'key' }))).key,
+    invite: async () => (await read(vault({ action: 'invite' }))).invite,
+    devices: async () => (await read(vault({ action: 'devices' }))).devices,
+    revoke: device => read(vault({ action: 'revoke', device })),
+  };
+  window.nativeApp = {
+    ...version,
+    check: async now => JSON.parse(await app({ action: now ? 'check' : 'state' })),
+    restart: () => void app({ action: 'restart' }),
+    copy: (text, short) => app({ action: 'copy', text, short: String(!!short) }),
+  };
   if (!nativeClaude.linked && !nativeVault.linked) return;
 
   const fail = code => Object.assign(new Error(code), { code });

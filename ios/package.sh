@@ -7,7 +7,7 @@ version=$1
 number=$2
 pr=${3:-}
 other=()
-[ -z "$pr" ] || other=("APP_NAME=Budget PR $pr" "PRODUCT_BUNDLE_IDENTIFIER=com.elprofessorfridg.budgetperso.pr$pr")
+[ -z "$pr" ] || other=("APP_NAME=Budget PR $pr" "PRODUCT_BUNDLE_IDENTIFIER=com.elprofessorfridg.budgetperso.pr$pr" "OTA_CHANNEL=pr$pr")
 out=$PWD/ios/build
 ipa=$out/BudgetPerso-$version.ipa
 

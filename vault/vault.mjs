@@ -20,6 +20,8 @@ export function openStore(dir, { copies = 14, now = Date.now } = {}) {
     PRAGMA synchronous = FULL;
     PRAGMA secure_delete = ON;
     CREATE TABLE IF NOT EXISTS docs (id TEXT PRIMARY KEY, data TEXT NOT NULL) STRICT;
+    CREATE TABLE IF NOT EXISTS state (one INTEGER PRIMARY KEY CHECK (one = 1), rev INTEGER NOT NULL) STRICT;
+    INSERT OR IGNORE INTO state VALUES (1, 0);
   `);
   const all = db.prepare('SELECT id, data FROM docs');
   const one = db.prepare('SELECT id, data FROM docs WHERE id = ?');
@@ -30,6 +32,21 @@ export function openStore(dir, { copies = 14, now = Date.now } = {}) {
     'INSERT INTO docs VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET data = excluded.data',
   );
   const drop = db.prepare('DELETE FROM docs WHERE id = ?');
+  const rev = db.prepare('SELECT rev FROM state');
+  const next = db.prepare('UPDATE state SET rev = rev + 1');
+
+  // Node ne fait qu'une chose à la fois et tout est synchrone ici : rien ne s'intercale.
+  function write(change) {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      change();
+      next.run();
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  }
 
   // Avant la première écriture du jour : une erreur de l'app ne détruit pas la seule version.
   function copy() {
@@ -43,16 +60,17 @@ export function openStore(dir, { copies = 14, now = Date.now } = {}) {
   }
 
   return {
+    rev: () => rev.get().rev,
     list: () => all.all(),
     get: id => one.get(id) || null,
     size: id => size.get(id),
     put(id, data) {
       copy();
-      put.run(id, data);
+      write(() => put.run(id, data));
     },
     delete(id) {
       copy();
-      drop.run(id);
+      write(() => drop.run(id));
     },
     close: () => db.close(),
   };
@@ -71,10 +89,16 @@ export function createVault({
     return id;
   };
 
+  // Un appareil n'écrit que s'il a vu la dernière version : sinon il écraserait l'autre.
+  const upToDate = ({ rev }) => {
+    if (!Number.isSafeInteger(rev)) throw new Refused(400, 'bad_request');
+    if (rev !== store.rev()) throw new Refused(409, 'conflict');
+  };
+
   const routes = {
     '/check': () => ({ ok: true, coffre: 1 }),
-    '/list': () => ({ docs: store.list() }),
-    '/get': input => ({ doc: store.get(idOf(input)) }),
+    '/list': () => ({ docs: store.list(), rev: store.rev() }),
+    '/get': input => ({ doc: store.get(idOf(input)), rev: store.rev() }),
     '/put'(input) {
       const id = idOf(input);
       const { data } = input;
@@ -83,17 +107,28 @@ export function createVault({
       const others = store.size(id);
       if (others.docs >= maxDocs || others.bytes + data.length > maxTotal)
         throw new Refused(507, 'full');
+      upToDate(input);
       store.put(id, data);
-      return { ok: true };
+      return { ok: true, rev: store.rev() };
     },
     '/delete'(input) {
-      store.delete(idOf(input));
+      const id = idOf(input);
+      upToDate(input);
+      store.delete(id);
+      return { ok: true, rev: store.rev() };
+    },
+    '/devices': (input, device) => ({ devices: gate.list(device) }),
+    '/revoke'({ device }) {
+      if (typeof device !== 'string' || !/^[0-9a-f]{32}$/.test(device))
+        throw new Refused(400, 'bad_request');
+      gate.unpair(device);
       return { ok: true };
     },
     '/unpair'(input, device) {
       gate.unpair(device);
       return { ok: true };
     },
+    '/invite': () => ({ invite: gate.invite() }),
   };
 
   const server = createServer(async (req, res) => {
@@ -108,7 +143,8 @@ export function createVault({
       res.end(JSON.stringify(data));
     };
     try {
-      if (req.method === 'GET' && req.url === '/health') return reply(200, { ok: true });
+      if (req.method === 'GET' && req.url === '/health')
+        return reply(200, { ok: true, name: 'coffre' });
       if (req.method === 'POST' && req.url === '/pair') {
         await gate.pair(req);
         return reply(200, { ok: true });

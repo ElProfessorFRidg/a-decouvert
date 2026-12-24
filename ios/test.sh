@@ -21,10 +21,12 @@ xcrun simctl bootstatus "$sim" -b >/dev/null
 xcrun simctl ui "$sim" appearance dark
 xcrun simctl list devices | grep "$sim"
 
+# Sans canal : une mise à jour en ligne remplacerait la page qu'on teste.
 # build <projet> <scheme> <dossier> <version> <numéro>
 build() {
   xcodebuild build-for-testing -quiet -project "$1/ios/BudgetPerso.xcodeproj" -scheme "$2" \
-    -destination "id=$sim" -derivedDataPath "$3" MARKETING_VERSION="$4" CURRENT_PROJECT_VERSION="$5"
+    -destination "id=$sim" -derivedDataPath "$3" MARKETING_VERSION="$4" CURRENT_PROJECT_VERSION="$5" \
+    OTA_CHANNEL=
 }
 run() {
   xcodebuild test-without-building -project ios/BudgetPerso.xcodeproj -scheme "$1" \
