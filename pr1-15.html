@@ -11232,6 +11232,12 @@ const Engine = (() => {
       H = history.slice(),
       pos = new Map(H.map((t, i) => [t.id, i])),
       cow = new Set();
+    // Un gros relevé entre en quelques millisecondes : le hasard seul finit par se répéter.
+    const freeId = () => {
+      let id = (opt.newId || uid)();
+      while (pos.has(id)) id = uid();
+      return id;
+    };
     const mod = id => {
       const i = pos.get(id);
       if (i == null) return null;
@@ -11256,7 +11262,7 @@ const Engine = (() => {
       };
     const create = (f, l) => {
       const t = {
-        id: (opt.newId || uid)(),
+        id: freeId(),
         src: 'import',
         created: now,
         createdBy: imp,
@@ -31961,7 +31967,7 @@ function phoneGo(target) {
     document.body.append(b);
     b.click();
     b.remove();
-  } else if (VIEWS[target]) {
+  } else if (Object.hasOwn(VIEWS, target)) {
     if (target === view) scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' });
     else location.hash = '#' + target;
   }
@@ -32036,7 +32042,7 @@ function wLeft(s, i, ups) {
     circular: w$(
       'ring',
       { open: 'accueil', value: over ? 1 : 1 - part, size: 5, secret: true },
-      wText(value, 13, { weight: 'bold' }),
+      wText(value, 13, { weight: 'bold', secret: true }),
     ),
     rectangular: w$(
       'column',
