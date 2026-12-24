@@ -18,7 +18,7 @@ final class JourneyTests: XCTestCase {
 
     func test1ImportFromFilesSurvivesRelaunch() {
         app.launch()
-        tap(button("Importer un relevé"))
+        tap(button("Importer un relevé"), opens: button("Choisir des fichiers"))
         tap(button("Choisir des fichiers"))
         pickFile("riche")
         tap(button("Importer 1132"))
@@ -52,7 +52,8 @@ final class JourneyTests: XCTestCase {
         type("246810")
         tap(button("Suivant"))
         XCTAssert(text("Confirme ton code").waitForExistence(timeout: 10))
-        let remember = app.switches.firstMatch
+        let remember = app.switches.matching(NSPredicate(format: "label CONTAINS 'Se souvenir'"))
+            .firstMatch
         XCTAssert(remember.waitForExistence(timeout: 5))
         remember.tap()
         type("246810")
@@ -75,7 +76,7 @@ final class JourneyTests: XCTestCase {
 
     func test4ShareFromFiles() {
         let files = XCUIApplication(bundleIdentifier: "com.apple.DocumentsApp")
-        files.launch()
+        files.activate()
         browseLocalFiles(in: files)
         let file = fileCell("mini", in: files)
         XCTAssert(file.waitForExistence(timeout: 15), files.debugDescription)
@@ -101,7 +102,9 @@ final class JourneyTests: XCTestCase {
     }
 
     private func type(_ code: String) {
-        for digit in code { tap(app.buttons[String(digit)]) }
+        // Ailleurs dans la page, « Transferts 4 » contient aussi un bouton « 4 ».
+        let pad = app.otherElements["Pavé numérique"]
+        for digit in code { tap(pad.buttons[String(digit)]) }
     }
 
     /// Ferme les feuilles qui s'ouvrent seules : rapport d'import, première configuration.
@@ -162,6 +165,14 @@ final class JourneyTests: XCTestCase {
             element.waitForExistence(timeout: 45), "introuvable : \(element)\n\(app.debugDescription)",
             line: line)
         element.tap()
+    }
+
+    /// Juste après l'ouverture, la page s'affiche avant de répondre aux appuis.
+    private func tap(_ element: XCUIElement, opens next: XCUIElement) {
+        for _ in 0..<4 {
+            tap(element)
+            if next.waitForExistence(timeout: 8) { return }
+        }
     }
 
     private func capture(_ name: String) {

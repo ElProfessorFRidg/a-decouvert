@@ -58,6 +58,9 @@ files=$(xcrun simctl get_app_container "$sim" com.apple.DocumentsApp groups |
 mkdir -p "$files/File Provider Storage"
 cp tests/fixtures/*.csv "$files/File Provider Storage/"
 
+# Son tout premier lancement dépasse le délai de XCTest.
+xcrun simctl launch "$sim" com.apple.DocumentsApp >/dev/null || true
+
 installed() { plutil -extract CFBundleVersion raw "$(xcrun simctl get_app_container "$sim" $app)/Info.plist"; }
 
 xcrun simctl uninstall "$sim" $app
