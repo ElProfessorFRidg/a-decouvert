@@ -2,6 +2,7 @@
 // Les hôtes sont des voisins qu'il ne doit pas pouvoir joindre. N'utilise qu'un document à part.
 import { readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
+import { createDevice } from './auth.mjs';
 
 const [address, ...neighbours] = process.argv.slice(2);
 const id = 'e'.repeat(64);
@@ -11,33 +12,30 @@ const say = (ok, what, detail = '') => {
   console.log(ok ? 'OK   ' : 'ÉCHEC', what, detail);
 };
 
-const post = async (base, path, body, code = process.env.ACCESS_CODE) => {
-  try {
-    const r = await fetch(base + path, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${code}` },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(8000),
-    });
-    return { status: r.status, ...(await r.json()) };
-  } catch (error) {
-    return { status: error.cause?.code || error.name };
-  }
-};
-
+const { ACCESS_CODE } = process.env;
 for (const base of [`http://127.0.0.1:${process.env.PORT || 3000}`, address].filter(Boolean)) {
   console.log(base);
-  const stranger = await post(base, '/list', {}, 'faux');
-  say(stranger.status === 401, 'refuse sans le code', stranger.status);
-  const plain = await post(base, '/put', { id, data: '{"montant":12}' });
+  const { post, pair, headers } = createDevice('coffre', base);
+  const stranger = await post('/list', {}, { authorization: `Bearer ${ACCESS_CODE}` });
+  say(stranger.status === 401, 'refuse un appareil inconnu, même avec le code', stranger.status);
+  say((await pair('faux')).status === 401, 'refuse un mauvais code');
+  const paired = await pair(ACCESS_CODE);
+  say(paired.status === 200, 'inscrit un appareil', paired.status);
+  const copied = { method: 'POST', headers: headers('/list', '{}'), body: '{}' };
+  const first = await fetch(base + '/list', copied);
+  const second = await fetch(base + '/list', copied);
+  say(first.status === 200 && second.status === 401, 'refuse une requête copiée', second.status);
+  const plain = await post('/put', { id, data: '{"montant":12}' });
   say(plain.status === 400, 'refuse du texte en clair', plain.status);
-  const before = (await post(base, '/list', {})).docs?.length;
-  const put = await post(base, '/put', { id, data: 'QUJDRA==' });
+  const before = (await post('/list')).docs?.length;
+  const put = await post('/put', { id, data: 'QUJDRA==' });
   say(put.status === 200, 'range', put.status);
-  say((await post(base, '/get', { id })).doc?.data === 'QUJDRA==', 'relit');
-  await post(base, '/delete', { id });
-  const after = (await post(base, '/list', {})).docs?.length;
+  say((await post('/get', { id })).doc?.data === 'QUJDRA==', 'relit');
+  await post('/delete', { id });
+  const after = (await post('/list')).docs?.length;
   say(after === before, 'efface', `${after} documents`);
+  await post('/unpair');
+  say((await post('/list')).status === 401, 'se désinscrit');
 }
 
 console.log('conteneur');

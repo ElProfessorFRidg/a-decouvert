@@ -31,10 +31,16 @@ const Engine = (() => {
     MANUAL_AUTO_DAYS: 1,
     FUZZY_DAYS: 3,
     FUZZY_SIM: 0.5,
+    FUZZY_MAX: 100,
     ZIP_MAX_ENTRIES: 50,
     ZIP_MAX_ENTRY: 20 * 1024 * 1024,
     ZIP_MAX_TOTAL: 60 * 1024 * 1024,
     FILE_MAX: 25 * 1024 * 1024,
+    FILES_MAX: 30,
+    ROWS_MAX: 30000,
+    COLS_MAX: 200,
+    CELL_MAX: 5000,
+    AMOUNT_MAX: 1e12,
   };
 
   const STOP = new Set([
@@ -95,7 +101,20 @@ const Engine = (() => {
       text = new TextDecoder('windows-1252').decode(u);
       enc = 'Windows-1252';
     }
-    return { text: text.replace(/^﻿/, ''), enc };
+    return { text: text.replace(/^﻿/, '').replace(HIDDEN, ''), enc };
+  }
+  // Largeur nulle, sens d'écriture et étiquettes Unicode : invisibles à l'écran, ils servent à
+  // déguiser un libellé ou à y cacher un message
+  const HIDDEN = /[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]|\udb40[\udc00-\udc7f]/g;
+  // Le contenu fait foi, pas l'extension
+  function readText(buf) {
+    const u = new Uint8Array(buf);
+    for (const c of u)
+      if (c < 9 || (c > 13 && c < 32 && c !== 26) || c === 127)
+        throw new Error("ce n'est pas un fichier texte");
+    const d = decode(buf);
+    if (/^\s*(%PDF|\{\\rtf|<)/.test(d.text)) throw new Error("ce n'est pas un relevé CSV");
+    return d;
   }
   function detectSep(txt) {
     const ls = txt
@@ -131,6 +150,10 @@ const Engine = (() => {
       q = false;
     for (let i = 0; i < txt.length; i++) {
       const c = txt[i];
+      if (f.length > T.CELL_MAX)
+        throw new Error(q ? 'guillemet jamais fermé' : 'une case est trop longue');
+      if (r.length > T.COLS_MAX) throw new Error('trop de colonnes');
+      if (rows.length > T.ROWS_MAX) throw new Error(`plus de ${T.ROWS_MAX} lignes`);
       if (q) {
         if (c === '"') {
           if (txt[i + 1] === '"') {
@@ -237,6 +260,7 @@ const Engine = (() => {
     }
     if (!/^\d+(\.\d{1,2})?$/.test(x)) return NaN;
     const v = Math.round(parseFloat(x) * 100);
+    if (v > T.AMOUNT_MAX) return NaN;
     return neg ? -v : v;
   }
 
@@ -634,9 +658,45 @@ const Engine = (() => {
     return f;
   }
 
+  const CRC = Array.from({ length: 256 }, (_, n) => {
+    for (let k = 0; k < 8; k++) n = n & 1 ? (n >>> 1) ^ 0xedb88320 : n >>> 1;
+    return n;
+  });
+  function crc32(u) {
+    let c = -1;
+    for (const b of u) c = CRC[(c ^ b) & 255] ^ (c >>> 8);
+    return ~c >>> 0;
+  }
+  // La taille annoncée peut mentir : on s'arrête dès qu'elle est dépassée, sans tout décompresser
+  async function inflate(data, size) {
+    if (typeof DecompressionStream === 'undefined')
+      throw new Error('Ce navigateur ne sait pas ouvrir les ZIP : décompresse-le et dépose le CSV');
+    const out = new Uint8Array(size),
+      reader = new Blob([data])
+        .stream()
+        .pipeThrough(new DecompressionStream('deflate-raw'))
+        .getReader();
+    let n = 0;
+    for (;;) {
+      const { done, value } = await reader.read().catch(() => {
+        throw new Error('ZIP corrompu (données)');
+      });
+      if (done) break;
+      if (n + value.length > size) {
+        reader.cancel().catch(() => {});
+        throw new Error('ZIP piégé : plus gros que ce qu’il annonce');
+      }
+      out.set(value, n);
+      n += value.length;
+    }
+    if (n !== size) throw new Error('ZIP corrompu (taille)');
+    return out;
+  }
   async function unzip(buf) {
+    if (buf.byteLength < 22) throw new Error('ZIP illisible ou corrompu');
     const dv = new DataView(buf),
-      out = [];
+      out = [],
+      used = [];
     let e = buf.byteLength - 22;
     const lim = Math.max(0, e - 65557);
     while (e >= lim && dv.getUint32(e, true) !== 0x06054b50) e--;
@@ -644,20 +704,26 @@ const Engine = (() => {
     const n = dv.getUint16(e + 10, true);
     if (n > T.ZIP_MAX_ENTRIES)
       throw new Error(`ZIP trop gros (${n} fichiers, max ${T.ZIP_MAX_ENTRIES})`);
-    let p = dv.getUint32(e + 16, true),
+    const dir = dv.getUint32(e + 16, true);
+    let p = dir,
       total = 0;
     for (let i = 0; i < n; i++) {
       if (p + 46 > buf.byteLength || dv.getUint32(p, true) !== 0x02014b50)
         throw new Error('ZIP corrompu (répertoire central)');
       const flag = dv.getUint16(p + 8, true),
         meth = dv.getUint16(p + 10, true),
+        crc = dv.getUint32(p + 16, true),
         csz = dv.getUint32(p + 20, true),
         usz = dv.getUint32(p + 24, true),
         nl = dv.getUint16(p + 28, true),
         el = dv.getUint16(p + 30, true),
         cl = dv.getUint16(p + 32, true),
         lo = dv.getUint32(p + 42, true);
-      const name = new TextDecoder().decode(new Uint8Array(buf, p + 46, nl));
+      if (p + 46 + nl > buf.byteLength) throw new Error('ZIP corrompu (répertoire central)');
+      const name = new TextDecoder()
+        .decode(new Uint8Array(buf, p + 46, nl))
+        .replace(/[\u0000-\u001f]/g, '')
+        .replace(HIDDEN, '');
       p += 46 + nl + el + cl;
       if (name.endsWith('/') || /(^|\/)(__MACOSX|\.)/.test(name)) continue;
       const base = name.split('/').pop();
@@ -679,25 +745,23 @@ const Engine = (() => {
       }
       total += usz;
       if (total > T.ZIP_MAX_TOTAL) throw new Error('ZIP trop gros une fois décompressé');
-      if (lo + 30 > buf.byteLength || dv.getUint32(lo, true) !== 0x04034b50)
+      if (
+        lo + 30 > buf.byteLength ||
+        dv.getUint32(lo, true) !== 0x04034b50 ||
+        dv.getUint16(lo + 8, true) !== meth
+      )
         throw new Error('ZIP corrompu (en-tête local)');
       const st = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
       if (st + csz > buf.byteLength) throw new Error('ZIP tronqué');
+      // Des fichiers qui partagent les mêmes octets : la recette des bombes sans imbrication
+      if (st + csz > dir || used.some(([a, b]) => lo < b && a < st + csz))
+        throw new Error('ZIP piégé : fichiers superposés');
+      used.push([lo, st + csz]);
       const data = new Uint8Array(buf, st, csz);
-      let raw;
-      if (meth === 0) raw = data.slice().buffer;
-      else {
-        if (typeof DecompressionStream === 'undefined')
-          throw new Error(
-            'Ce navigateur ne sait pas ouvrir les ZIP : décompresse-le et dépose le CSV',
-          );
-        raw = await new Response(
-          new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')),
-        ).arrayBuffer();
-        if (raw.byteLength > T.ZIP_MAX_ENTRY)
-          throw new Error('fichier trop gros une fois décompressé');
-      }
-      out.push({ name: base, buf: raw });
+      if (meth === 0 && csz !== usz) throw new Error('ZIP corrompu (taille)');
+      const raw = meth === 0 ? data.slice() : await inflate(data, usz);
+      if (crc32(raw) !== crc) throw new Error('ZIP corrompu (somme de contrôle)');
+      out.push({ name: base, buf: raw.buffer });
     }
     return out;
   }
@@ -710,7 +774,20 @@ const Engine = (() => {
   function plan(history, files, opt = {}) {
     const items = [],
       idx = { ref: new Map(), key: new Map(), leg: new Map(), man: new Map(), fz: new Map() },
-      byId = new Map();
+      byId = new Map(),
+      days = new Map();
+    let seq = 0;
+    // Les jours voisins d'une date, pour ne comparer que ce qui peut se ressembler
+    const near = bd => {
+      if (!days.has(bd)) {
+        const d = pYMD(bd),
+          L = [];
+        for (let i = -T.FUZZY_DAYS; i <= T.FUZZY_DAYS; i++)
+          L.push(ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() + i)));
+        days.set(bd, L);
+      }
+      return days.get(bd);
+    };
     const add = (m, k, t) => {
       let a = m.get(k);
       if (!a) m.set(k, (a = []));
@@ -723,7 +800,7 @@ const Engine = (() => {
         if (t.bd) {
           add(idx.key, ckey(t.acct || '?', t), t);
           add(idx.key, ckey('*', t), t);
-          add(idx.fz, (t.acct || '?') + '|' + t.amt, t);
+          add(idx.fz, (t.acct || '?') + '|' + t.amt + '|' + t.bd, [seq++, t]);
         } else add(idx.leg, t.amt + '|' + matchLabel(t.lbl), t);
       } else if (t.src === 'manuel' || t.src === 'ticket') add(idx.man, t.amt, t);
     };
@@ -733,6 +810,7 @@ const Engine = (() => {
     const reserved = new Set();
     files.forEach((f, fi) => {
       const used = new Set(),
+        passed = new Map(),
         staged = [];
       f.lines.forEach((l, li) => {
         const it = { fi, li, row: l.row };
@@ -773,12 +851,21 @@ const Engine = (() => {
         // 2. empreinte exacte compte + date bancaire + montant + devise + libellé brut, un pour un
         const pools = l.acct ? [ckey(l.acct, l), ckey('?', l)] : [ckey('*', l)];
         for (const k of pools) {
-          const c = (idx.key.get(k) || []).find(
-            t =>
+          const pool = idx.key.get(k) || [];
+          // Le début déjà pris n'est pas relu : des milliers de lignes identiques restent rapides
+          let from = passed.get(k) || 0;
+          while (from < pool.length && !free(pool[from])) from++;
+          passed.set(k, from);
+          let c;
+          for (let i = from; i < pool.length && !c; i++) {
+            const t = pool[i];
+            if (
               free(t) &&
               !(t.ref && l.ref && t.ref !== l.ref) &&
-              (!l.acct || !t.acct || t.acct === l.acct),
-          );
+              (!l.acct || !t.acct || t.acct === l.acct)
+            )
+              c = t;
+          }
           if (c) {
             used.add(c.id);
             return present(
@@ -841,14 +928,19 @@ const Engine = (() => {
           return;
         }
         // 5. libellé différent mais proche, même compte et montant : jamais fusionné sans toi
-        const fz = (idx.fz.get((l.acct || '?') + '|' + l.amt) || []).filter(
-          t =>
-            free(t) &&
-            !t._staged &&
-            Math.abs(dayDiff(t.bd, l.bd)) <= T.FUZZY_DAYS &&
-            curKey(t.cur) === curKey(l.cur) &&
-            sim(t.lbl, l.lbl) >= T.FUZZY_SIM,
-        );
+        const fz = near(l.bd)
+          .flatMap(d =>
+            (idx.fz.get((l.acct || '?') + '|' + l.amt + '|' + d) || []).slice(0, T.FUZZY_MAX),
+          )
+          .sort((a, b) => a[0] - b[0])
+          .map(x => x[1])
+          .filter(
+            t =>
+              free(t) &&
+              !t._staged &&
+              curKey(t.cur) === curKey(l.cur) &&
+              sim(t.lbl, l.lbl) >= T.FUZZY_SIM,
+          );
         if (fz.length) {
           Object.assign(it, {
             status: 'ambiguous',
@@ -1346,9 +1438,71 @@ const Engine = (() => {
   }
 
   // Export CSV protégé contre l'injection de formules
+  // Sauvegarde venue d'un fichier : seul ce qui a la forme attendue entre dans l'app. Les textes
+  // libres restent tels quels (l'affichage les échappe) ; partout ailleurs, aucun caractère qui
+  // pourrait sortir d'un attribut HTML
+  const TEXTS = new Set(
+    'lbl sug mer note com hint n name why what q bc bp ref city place country sugWhy ask L tip url f warn'.split(
+      ' ',
+    ),
+  );
+  const LISTS =
+      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups'.split(' '),
+    MAPS =
+      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP notNight'.split(
+        ' ',
+      );
+  const DAYS = ['bd', 'ud', 'pdate', 'vd', 'dOverride', 'legacyDate'];
+  function checkBackup(o, def) {
+    const bad = why => {
+      throw new Error(why);
+    };
+    const plainObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+    if (!plainObj(o) || o.app !== 'budget-perso' || !plainObj(o.S) || !Array.isArray(o.TX))
+      bad("Ce n'est pas une sauvegarde de Budget perso");
+    if (o.TX.length > T.ROWS_MAX * 5) bad("Sauvegarde refusée : trop d'opérations");
+    const strip = s => s.replace(/[<>"`\u0000-\u001f]/g, '');
+    const copy = (x, key, depth) => {
+      if (depth > 12) bad('Sauvegarde abîmée');
+      if (typeof x === 'string') return TEXTS.has(key) ? x.slice(0, T.CELL_MAX) : strip(x);
+      if (Array.isArray(x)) return x.map(v => copy(v, key, depth + 1));
+      if (!plainObj(x)) return x;
+      const out = {};
+      for (const k of Object.keys(x)) {
+        if (['__proto__', 'constructor', 'prototype'].includes(k)) continue;
+        out[k.replace(/[<>"`]/g, '')] = copy(x[k], k, depth + 1);
+      }
+      return out;
+    };
+    const S = copy(o.S, '', 0),
+      TX = copy(o.TX, '', 0);
+    const right = (x, k) =>
+      LISTS.includes(k)
+        ? Array.isArray(x) && x.every(plainObj)
+        : MAPS.includes(k)
+          ? plainObj(x)
+          : !(k in def) || k === 'coutMaison' || (typeof x === typeof def[k] && x !== null);
+    for (const k in S) if (!right(S[k], k)) delete S[k];
+    const ids = new Set();
+    for (const t of TX) {
+      if (
+        !plainObj(t) ||
+        typeof t.id !== 'string' ||
+        !t.id ||
+        ids.has(t.id) ||
+        !Number.isSafeInteger(t.amt) ||
+        Math.abs(t.amt) > T.AMOUNT_MAX ||
+        typeof t.cat !== 'string' ||
+        !DAYS.concat('d').every(k => t[k] == null || /^\d{4}-\d\d-\d\d/.test(t[k]))
+      )
+        bad('Sauvegarde abîmée : une opération est illisible');
+      ids.add(t.id);
+    }
+    return { S, TX, exportedAt: strip(String(o.exportedAt || '')) };
+  }
   function csvCell(x) {
     let s = x == null ? '' : String(x);
-    if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+([.,]\d+)?$/.test(s)) s = "'" + s;
+    if (/^[=+\-@＝＋－＠\t\r]/.test(s) && !/^-?\d+([.,]\d+)?$/.test(s)) s = "'" + s;
     return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 
@@ -1955,6 +2109,7 @@ const Engine = (() => {
     merchantTokens,
     hash,
     decode,
+    readText,
     detectSep,
     parseCSV,
     pDate,
@@ -1974,6 +2129,7 @@ const Engine = (() => {
     derive,
     searchFn,
     csvCell,
+    checkBackup,
     effDate,
     STAT,
   };

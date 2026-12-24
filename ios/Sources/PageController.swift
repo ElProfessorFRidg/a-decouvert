@@ -1,3 +1,4 @@
+import CryptoKit
 import UIKit
 import WebKit
 
@@ -70,7 +71,7 @@ final class PageController: UIViewController {
                     source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
         webView.loadSimulatedRequest(
-            URLRequest(url: Self.address), responseHTML: Self.resource("index", "html"))
+            URLRequest(url: Self.address), responseHTML: Self.page)
     }
 
     /// iOS a pu tuer la page pendant que l'app dormait.
@@ -118,6 +119,26 @@ final class PageController: UIViewController {
         statusBar = white < 0.5 ? .lightContent : .darkContent
         setNeedsStatusBarAppearanceUpdate()
     }
+
+    /// La page fermée au réseau, et à tout script qui n'était pas dedans à la compilation : un
+    /// libellé ou une sauvegarde piégés ne peuvent rien lancer ni rien envoyer.
+    private static let page: String = {
+        let html = resource("index", "html")
+        let scripts = html.components(separatedBy: "<script>").dropFirst().map {
+            let code = Data($0.components(separatedBy: "</script>")[0].utf8)
+            return "'sha256-\(Data(SHA256.hash(data: code)).base64EncodedString())'"
+        }
+        let policy = """
+            default-src 'none'; script-src \(scripts.joined(separator: " ")); \
+            style-src 'unsafe-inline'; img-src data: blob:; font-src data:; \
+            base-uri 'none'; form-action 'none'
+            """
+        let head = "<head>"
+        guard let start = html.range(of: head) else { return html }
+        return html.replacingCharacters(
+            in: start,
+            with: "\(head)<meta http-equiv=\"Content-Security-Policy\" content=\"\(policy)\">")
+    }()
 
     private static func resource(_ name: String, _ ext: String) -> String {
         let url = Bundle.main.url(forResource: name, withExtension: ext)!
@@ -213,8 +234,7 @@ extension PageController: WKScriptMessageHandlerWithReply {
         }
         Task { @MainActor in
             if message.name == "vault" { return replyHandler(await vault.perform(request), nil) }
-            let path = request["action"] == "search" ? "/search" : "/sample"
-            replyHandler(await relay.ask(path, request["body"] ?? ""), nil)
+            replyHandler(await relay.ask(request["body"] ?? ""), nil)
         }
     }
 }

@@ -85,13 +85,6 @@ jobs:
         with:
           name: captures
           path: ios/build/captures
-      - name: captures en texte
-        if: always()
-        run: |
-          for f in ios/build/captures/*.png; do
-            sips -Z 1600 -s format jpeg -s formatOptions 80 "$f" --out x.jpg >/dev/null
-            echo "@@$(basename "$f" .png)"; base64 -b 4000 -i x.jpg; echo "@@fin"
-          done
 
   release:
     if: github.ref_type == 'tag'

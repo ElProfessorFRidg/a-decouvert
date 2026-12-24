@@ -45,6 +45,10 @@ async function readFiles(list) {
   );
   const files = [],
     errs = [];
+  if (list.length > E.T.FILES_MAX) {
+    errs.push(`${E.T.FILES_MAX} fichiers à la fois au plus : les suivants sont ignorés`);
+    list = list.slice(0, E.T.FILES_MAX);
+  }
   for (const f of list) {
     try {
       if (f.size > E.T.FILE_MAX) {
@@ -57,13 +61,17 @@ async function readFiles(list) {
             errs.push(`${f.name} › ${z.name} : ${z.skip}`);
             continue;
           }
-          const d = E.decode(z.buf);
-          files.push(E.parseText(z.name, d.text, d.enc, { profiles: S.profiles }));
+          try {
+            const d = E.readText(z.buf);
+            files.push(E.parseText(z.name, d.text, d.enc, { profiles: S.profiles }));
+          } catch (e) {
+            errs.push(`${f.name} › ${z.name} : ${e.message}`);
+          }
         }
       } else if (/\.(xlsx?|pdf|ods|ofx|qif)$/i.test(f.name))
         errs.push(`${f.name} : format non pris en charge, exporte en CSV`);
       else {
-        const d = E.decode(await f.arrayBuffer());
+        const d = E.readText(await f.arrayBuffer());
         files.push(E.parseText(f.name, d.text, d.enc, { profiles: S.profiles }));
       }
     } catch (e) {

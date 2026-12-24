@@ -46,16 +46,25 @@ L'app est faite pour tourner comme artefact sur claude.ai. En dehors, la synchro
 
 ## Claude sur iPhone
 
-Facultatif. Sans relais, l'app iPhone n'envoie rien. Avec, elle envoie à Claude ce qu'annonce la carte « Claude » des réglages (libellés masqués, montants, dates) et les photos de ticket à lire, en passant par un petit serveur à toi, qui garde la clé API et n'enregistre que la dépense du mois.
+Facultatif. Sans relais, l'app iPhone n'envoie rien. Avec, elle envoie à Claude ce qu'annonce la carte « Claude » des réglages (libellés masqués, montants, dates) et les photos de ticket à lire, en passant par un petit serveur à toi, qui garde la clé API et n'enregistre que la dépense du mois, le nombre de demandes du jour et la clé publique de tes iPhone.
 
 Le serveur est dans `server/` (Dockerfile, port 3000, volume sur `/data`, HTTPS obligatoire). Variables :
 
 - `ANTHROPIC_API_KEY` : la clé, créée sur platform.claude.com. Elle ne va ni dans l'app ni dans le repo.
-- `ACCESS_CODE` : au moins 20 caractères au hasard. Qui a ce code dépense ton crédit.
+- `ACCESS_CODE` : au moins 32 caractères au hasard. Il ne sert qu'à inscrire un iPhone. Le changer désinscrit tous les appareils.
 - `MONTHLY_BUDGET_USD` : plafond par mois, 5 par défaut. Au-delà, le relais refuse. Une réponse déjà en route peut le dépasser un peu.
 - `SEARCH_URL` : adresse interne d'un SearXNG avec le format JSON activé, pour trouver le vrai nom d'un commerçant. Vide, pas de recherche internet. Google, Bing et DuckDuckGo ne voient que des libellés nettoyés, sans numéro ni nom de personne.
 
 Dans l'app : Plus, Réglages, « Connecter Claude », puis l'adresse et le code.
+
+Le relais ne croit rien de ce que dit l'app, puisque son code est public :
+
+- Chaque requête est signée par une clé créée dans l'iPhone, dans son enclave sécurisée. Sans inscription, avec une requête copiée ou modifiée, la réponse est 401, avant même de lire l'envoi.
+- On ne peut pas lui parler librement. Il connaît une liste fermée de tâches (classer, trouver un nom, lire un ticket…) dans `server/tasks.mjs`. Les consignes, les outils et la forme de la réponse sont sur le serveur ; l'app n'envoie que des données, vérifiées et bornées.
+- Un libellé, un nom, une note ou une page web qui contient un ordre reste une donnée. Même si Claude s'y laissait prendre, sa réponse est revérifiée : des catégories de la liste, des textes courts sans lien, des adresses vraiment trouvées.
+- 30 demandes par minute, 500 par jour, et le plafond du mois.
+
+Ce que ça ne fait pas : prouver que c'est l'app officielle. Apple ne le permet qu'aux apps signées avec un compte développeur payant. Qui a le code d'accès peut inscrire un autre programme ; il n'aurait droit qu'aux mêmes tâches, dans les mêmes limites.
 
 ## Copie chiffrée sur ton serveur
 
@@ -66,10 +75,14 @@ Dans l'app : Plus, Réglages, « Copie chiffrée sur ton serveur… », puis l'a
 Lire ce code n'aide pas à lire les données. Ce que chacun a :
 
 - Le serveur ne reçoit que des blocs chiffrés (AES-256-GCM) avec une clé au hasard qui reste dans le trousseau de l'iPhone. Il voit leur nombre, leur taille et l'heure des envois, pas leur nom ni leur contenu.
-- Sans `ACCESS_CODE`, le serveur refuse tout avant de lire l'envoi. Avec ce code seul, on peut effacer ou remplir le coffre, pas le lire. L'app refuse un bloc modifié, échangé, ou des réglages plus anciens que ceux déjà vus.
+- Chaque requête est signée par l'iPhone, comme pour le relais ; un inconnu est refusé avant que son envoi soit lu. Avec `ACCESS_CODE`, on peut inscrire un appareil et effacer ou remplir le coffre, pas le lire. L'app refuse un bloc modifié, échangé, ou des réglages plus anciens que ceux déjà vus.
 - Clé perdue et iPhone perdu : la copie est irrécupérable.
 
 Le coffre garde les quatorze derniers jours d'écriture dans `/data/copies`, chiffrés eux aussi, sur le même disque. « Tout effacer » vide la base mais pas ces copies. Pour revenir à l'une d'elles : arrêter le coffre, la copier sur `/data/coffre.db`, redémarrer, puis dans l'app se déconnecter et se reconnecter avec la clé.
+
+## Fichiers piégés
+
+Un relevé est lu dans le téléphone, et refusé avec un message s'il n'est pas ce qu'il prétend : ZIP dont le contenu dépasse la taille annoncée, fichiers superposés, somme de contrôle fausse, programme ou image renommé en `.csv`, CSV démesuré. Une sauvegarde JSON est contrôlée champ par champ avant d'entrer. Dans l'app iPhone, la page n'a pas accès au réseau et n'exécute que les scripts présents à la compilation. Les essais sont dans `tests/hostile.test.js`.
 
 ## Le code
 

@@ -220,6 +220,21 @@ async function audRun() {
           .join('\n')}`,
         { ...sig, cache: false },
         'enquete',
+        () => [
+          'controler',
+          {
+            lignes: ch.map(L => ({
+              libelle: aiLabel(L[0]),
+              nom: nmSafe(L[0]),
+              nombre: L.length,
+              montant: L.map(t => -t.amt).sort((x, y) => x - y)[L.length >> 1] / 100,
+              heures: hourBand(L.filter(t => !t.noTime).map(t => +t.d.slice(11, 13))),
+              categorie: `${L[0].cat} (${CAT[L[0].cat].n})`,
+              choisie_par: L.some(t => t.userCat) ? 'lui' : 'auto',
+            })),
+            categories: taskCats(),
+          },
+        ],
       );
       (Array.isArray(r) ? r : r?.items || []).slice(0, 12).forEach(o => {
         const L = ch[+o?.i];
@@ -294,6 +309,20 @@ async function audRun() {
             : {}),
         },
         'enquete',
+        () => {
+          const { operations, ...rest } = taskOps(R1, 30);
+          return [
+            'verifier',
+            {
+              ...rest,
+              lignes: operations.map((o, j) => ({
+                ...o,
+                categorie: `${R1[j].cat} (${CAT[R1[j].cat].n})`,
+                doute: ch[j].why + (ch[j].cat ? `, plutôt ${ch[j].cat} ?` : ''),
+              })),
+            },
+          ];
+        },
       );
       (Array.isArray(r) ? r : r?.items || []).forEach(o => {
         const q = ch[+o?.i],

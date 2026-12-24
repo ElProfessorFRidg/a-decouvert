@@ -5,6 +5,7 @@ import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { createDevice, createGate } from '../auth.mjs';
 import { createVault, openStore } from '../vault.mjs';
 
 const CODE = 'un-code-de-test-de-plus-de-trente-deux-caracteres';
@@ -13,7 +14,12 @@ const B = 'b'.repeat(64);
 
 async function start(t, options = {}, dir = mkdtempSync(join(tmpdir(), 'coffre-'))) {
   const store = openStore(dir, options);
-  const server = createVault({ store, accessCode: CODE, ...options }).listen(0, '127.0.0.1');
+  const gate = createGate({
+    audience: 'coffre',
+    accessCode: CODE,
+    file: join(dir, 'devices.json'),
+  });
+  const server = createVault({ store, gate, ...options }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => {
     server.close();
@@ -22,15 +28,10 @@ async function start(t, options = {}, dir = mkdtempSync(join(tmpdir(), 'coffre-'
     rmSync(dir, { recursive: true, force: true });
   });
   const { port } = server.address();
-  const post = async (path, body, code = CODE) => {
-    const r = await fetch(`http://127.0.0.1:${port}${path}`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${code}` },
-      body: typeof body === 'string' ? body : JSON.stringify(body),
-    });
-    return { status: r.status, ...(await r.json()) };
-  };
-  return { post, port, dir };
+  const base = `http://127.0.0.1:${port}`;
+  const phone = createDevice('coffre', base);
+  await phone.pair(CODE);
+  return { post: phone.post, stranger: createDevice('coffre', base), port, dir };
 }
 
 test('range, relit, remplace et efface', async t => {
@@ -45,8 +46,8 @@ test('range, relit, remplace et efface', async t => {
   assert.equal((await post('/get', { id: A })).doc, null);
 });
 
-test('sans le code : ni lecture, ni écriture, ni liste des adresses', async t => {
-  const { post, port } = await start(t);
+test('sans inscription : ni lecture, ni écriture, ni liste des adresses', async t => {
+  const { post, stranger, port } = await start(t);
   await post('/put', { id: A, data: 'AAAA' });
   for (const [path, body] of [
     ['/list', {}],
@@ -55,19 +56,21 @@ test('sans le code : ni lecture, ni écriture, ni liste des adresses', async t =
     ['/delete', { id: A }],
     ['/nulle-part', {}],
   ])
-    assert.deepEqual(await post(path, body, 'faux'), { status: 401, code: 'not_granted' });
+    assert.deepEqual(await stranger.post(path, body, { authorization: `Bearer ${CODE}` }), {
+      status: 401,
+      code: 'not_granted',
+    });
   assert.equal((await fetch(`http://127.0.0.1:${port}/list`)).status, 401);
   assert.equal((await post('/get', { id: A })).doc.data, 'AAAA');
 });
 
-test('un inconnu est freiné, pas le propriétaire', async t => {
+test('se déconnecter retire l’appareil du serveur', async t => {
   const { post } = await start(t);
-  for (let i = 0; i < 10; i++) assert.equal((await post('/list', {}, 'faux' + i)).status, 401);
-  assert.equal((await post('/list', {}, 'encore')).status, 429);
-  assert.equal((await post('/list', {})).status, 200);
+  assert.equal((await post('/unpair')).status, 200);
+  assert.equal((await post('/list')).status, 401);
 });
 
-test('refuse un gros envoi sans code avant de le lire', async t => {
+test('refuse un gros envoi non signé avant de le lire', async t => {
   const { port } = await start(t);
   const socket = connect(port, '127.0.0.1');
   socket.on('error', () => {});
@@ -115,9 +118,4 @@ test('un bloc effacé ne reste pas dans le fichier', async t => {
   assert.match(readFileSync(join(dir, 'coffre.db'), 'latin1'), /SECRETSECRET/);
   await post('/delete', { id: A });
   assert.doesNotMatch(readFileSync(join(dir, 'coffre.db'), 'latin1'), /SECRETSECRET/);
-});
-
-test('ne démarre pas sans vrai code', () => {
-  for (const accessCode of [undefined, '', 'court'])
-    assert.throws(() => createVault({ store: {}, accessCode }), /ACCESS_CODE/);
 });

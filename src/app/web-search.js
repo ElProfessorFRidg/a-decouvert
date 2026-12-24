@@ -125,6 +125,12 @@ function webTool(budget, onQ, onR) {
         throw new Error('Recherche indisponible');
       }
     },
+    // Dans l'app iPhone, le relais cherche lui-même et rend ce qu'il a trouvé
+    found: (qs, pages) => {
+      if (!qs.length) return;
+      onQ && onQ(qs[0]);
+      onR && onR(pages);
+    },
   };
 }
 // Un nom renvoyé par Claude n'est gardé que s'il ressemble à un nom (court, pas une phrase,
@@ -169,6 +175,7 @@ async function nameFind(t, b) {
           }
         : {},
       'enquete',
+      () => ['nommer', { ...taskOp(t), categories: taskCats(), habitudes: habitsLine() }],
     );
     const o = ground(t, Array.isArray(r) ? r[0] : r, { hint: hintSan(t), pages }),
       c0 = Math.max(0, Math.min(1, +o?.nc || 0)),
@@ -292,6 +299,18 @@ async function recat(t) {
           : {}),
       },
       'enquete',
+      () => [
+        'revoir',
+        {
+          ...taskOp(t),
+          actuelle: cur,
+          precision: hint,
+          question: hint ? st.q : '',
+          categories: taskCats(),
+          connus: mem.split('\n'),
+          habitudes: habitsLine(),
+        },
+      ],
     );
     const o0 = (Array.isArray(r) ? r[0] : r) || {},
       o = { ...o0, ...ground(t, o0, { hint, pages }) },
@@ -619,6 +638,7 @@ async function aiInvestigate(todo, opt = {}) {
         }
       : opt,
     'enquete',
+    () => ['decoder', taskOps(todo)],
   );
   (Array.isArray(r) ? r : r?.items || []).forEach(o => {
     if (o && typeof o === 'object') o.pages = pages;

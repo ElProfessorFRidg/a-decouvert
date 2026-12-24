@@ -5,7 +5,7 @@
   "type": "commonjs",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node tests/engine.test.js && node tests/merge.test.js && node tests/subscriptions.test.js",
+    "test": "node tests/engine.test.js && node tests/merge.test.js && node tests/subscriptions.test.js && node tests/hostile.test.js",
     "test:e2e": "npm run build && node tests/e2e/run.mjs",
     "format": "prettier --write src tests/*.js build.mjs"
   },

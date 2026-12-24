@@ -140,7 +140,7 @@ function renderSet() {
              : ''
          }</div>`
        : ''
-   }<div class="card" style="margin-top:12px"><h2>Claude</h2><label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><b class="sp">Utiliser Claude</b><span class="sw"><input type="checkbox" id="sIa" ${S.ia ? 'checked' : ''} aria-label="Utiliser Claude"><i></i></span></label><p class="sm mut" style="margin:8px 0 0">Reçoit des libellés masqués (sans IBAN, carte ni nom), leurs montants et dates, tes voyages et ce que tu lui précises. Jamais ton solde ni ton fichier.</p>${window.nativeClaude ? `<button class="soft" style="margin-top:12px" onclick="nativeClaude.connect()">${nativeClaude.linked ? 'Changer la connexion' : 'Connecter Claude'}</button>` : ''}
+   }<div class="card" style="margin-top:12px"><h2>Claude</h2><label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><b class="sp">Utiliser Claude</b><span class="sw"><input type="checkbox" id="sIa" ${S.ia ? 'checked' : ''} aria-label="Utiliser Claude"><i></i></span></label><p class="sm mut" style="margin:8px 0 0">Reçoit des libellés masqués (sans IBAN, carte ni nom), leurs montants et dates, tes voyages et ce que tu lui précises. Jamais ton solde ni ton fichier.</p>${window.nativeClaude ? `<button class="soft" style="margin-top:12px" id="ncBtn">${nativeClaude.linked ? 'Changer la connexion' : 'Connecter Claude'}</button>` : ''}
    ${
      S.ia
        ? `<label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><span class="sp">Noms des commerçants automatiques</span><span class="sw"><input type="checkbox" id="autoNm" ${S.autoNames !== false ? 'checked' : ''} aria-label="Noms des commerçants automatiques"><i></i></span></label>${webState !== 'off' ? `<label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><span class="sp">Recherche internet<small class="sm mut" style="display:block">${webState === 'ready' ? (window.nativeClaude ? 'Google, Bing et DuckDuckGo' : 'Parallel Search') : webState === 'reauth' ? 'Parallel Search à reconnecter' : 'Parallel Search non connecté'}</small></span><span class="sw"><input type="checkbox" id="webNm" ${S.web !== false && webState === 'ready' ? 'checked' : ''} ${webState === 'ready' ? '' : 'disabled'} aria-label="Recherche internet"><i></i></span></label>` : ''}<details class="adv"><summary>Modèles</summary><div class="g2" style="margin-top:10px">${AIACT.map(a => `<div><label class="f" for="aim-${a[0]}">${a[1]}</label>${modelSelect(a[0])}</div>`).join('')}</div>
@@ -153,7 +153,7 @@ function renderSet() {
        : ''
    }
     <h2 style="margin-top:16px">Sauvegarde</h2>
-    <div class="bkg"><button data-act="backup">Sauvegarde complète (JSON)</button><button id="rsBtn">Restaurer…</button><input type="file" id="rsF" accept=".json,application/json" hidden><button id="csvAll">Exporter en CSV</button>${window.nativeVault ? `<button onclick="nativeVault.connect()">${nativeVault.linked ? 'Copie sur ton serveur : reliée' : 'Copie chiffrée sur ton serveur…'}</button>` : ''}</div>
+    <div class="bkg"><button data-act="backup">Sauvegarde complète (JSON)</button><button id="rsBtn">Restaurer…</button><input type="file" id="rsF" accept=".json,application/json" hidden><button id="csvAll">Exporter en CSV</button>${window.nativeVault ? `<button id="nvBtn">${nativeVault.linked ? 'Copie sur ton serveur : reliée' : 'Copie chiffrée sur ton serveur…'}</button>` : ''}</div>
     <h2 style="margin-top:16px">Corbeille (${S.trash.length})</h2>${
       S.trash
         .slice(0, 8)
@@ -254,6 +254,8 @@ function renderSet() {
         save();
       }),
   );
+  $('ncBtn')?.addEventListener('click', () => nativeClaude.connect());
+  $('nvBtn')?.addEventListener('click', () => nativeVault.connect());
   $('rsBtn').onclick = () => $('rsF').click();
   $('rsF').onchange = e => e.target.files[0] && restoreFile(e.target.files[0]);
   $('csvAll').onclick = () => exportCSV(TX, 'tout');
@@ -426,6 +428,10 @@ function backup() {
   );
 }
 function restoreFile(f) {
+  if (f.size > E.T.FILE_MAX) {
+    toast('Fichier trop gros');
+    return;
+  }
   f.text().then(txt => {
     let o;
     try {
@@ -434,8 +440,10 @@ function restoreFile(f) {
       toast('Fichier illisible');
       return;
     }
-    if (o.app !== 'budget-perso' || !o.S || !Array.isArray(o.TX)) {
-      toast("Ce n'est pas une sauvegarde de Budget perso");
+    try {
+      o = E.checkBackup(o, DEF);
+    } catch (e) {
+      toast(e.message);
       return;
     }
     const m = o.S.v >= 2 ? o : E.migrate(o.S, o.TX);

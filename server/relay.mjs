@@ -1,6 +1,9 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
 import Anthropic from '@anthropic-ai/sdk';
+import { Refused, toJSON } from './auth.mjs';
+import { SEARCH_TOOL, searchWeb, toQuery } from './search.mjs';
+import { Invalid } from './shapes.mjs';
+import { prepare } from './tasks.mjs';
 
 // Les trois niveaux des réglages de l'app.
 const TIERS = {
@@ -11,176 +14,178 @@ const TIERS = {
 // Dollars par million de jetons, au tarif le plus haut de chaque famille : le plafond ne doit
 // jamais sous-estimer.
 const PRICES = { haiku: [1, 5], sonnet: [3, 15], opus: [5, 25] };
-const MODEL = /^claude-(haiku|sonnet|opus)-[\d-]+$/;
-const EFFORTS = ['low', 'medium', 'high'];
-const MAX_BODY = 6 * 1024 * 1024;
+const MODEL = /^claude-(haiku|sonnet|opus)-[\d-]{1,20}$/;
+const MAX_DATA = 300_000;
+const MAX_IMAGE = 4 * 1024 * 1024;
+const JPEG = /^\/9j\/[A-Za-z0-9+/]+={0,2}$/;
 
-const listOf = (value, max) => Array.isArray(value) && value.length <= max;
-const sha = text => createHash('sha256').update(text).digest();
-
-class Refused extends Error {
-  constructor(status, code) {
-    super(code);
-    this.status = status;
-    this.code = code;
-  }
-}
+const tierOf = name => TIERS[Object.hasOwn(TIERS, name) ? name : 'quick'];
 
 /**
  * @param client client Anthropic, ou null tant que la clé n'est pas réglée
- * @param ledger dépense du mois : { total(), add(dollars) }
+ * @param gate vérifie que la demande vient d'un appareil inscrit
+ * @param ledger dépense du mois et demandes du jour : { total(), add(dollars), calls(), count() }
  * @param searchUrl adresse interne de SearXNG, vide sans recherche internet
  */
 export function createRelay({
   client,
-  accessCode,
+  gate,
   monthlyBudget,
   ledger,
   searchUrl = '',
+  perMinute = 30,
+  perDay = 500,
   now = Date.now,
 }) {
-  const failures = [];
+  const recent = [];
   let running = 0;
 
-  function authorize(req) {
-    const given = (req.headers.authorization || '').replace(/^Bearer /, '');
-    // Le bon code passe toujours : les essais d'un inconnu ne bloquent pas le propriétaire.
-    if (accessCode && timingSafeEqual(sha(given), sha(accessCode))) return;
-    while (failures.length && now() - failures[0] > 60_000) failures.shift();
-    if (failures.length >= 10) throw new Refused(429, 'rate_limited');
-    failures.push(now());
-    throw new Refused(401, 'not_granted');
+  function spendable() {
+    if (!client) throw new Refused(503, 'sampling_disabled');
+    if (ledger.total() >= monthlyBudget) throw new Refused(402, 'sampling_disabled');
   }
 
-  async function body(req) {
-    const chunks = [];
-    let size = 0;
-    for await (const chunk of req) {
-      size += chunk.length;
-      if (size > MAX_BODY) throw new Refused(413, 'too_large');
-      chunks.push(chunk);
-    }
+  function admit() {
+    spendable();
+    while (recent.length && now() - recent[0] > 60_000) recent.shift();
+    if (running >= 4 || recent.length >= perMinute || ledger.calls() >= perDay)
+      throw new Refused(429, 'rate_limited');
+    recent.push(now());
+    ledger.count();
+  }
+
+  async function create(request, usual) {
+    spendable();
+    const send = model =>
+      client.beta.messages.create({
+        ...request,
+        model,
+        // Haiku n'a pas de modèle de secours côté serveur.
+        ...(/haiku/.test(model)
+          ? {}
+          : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }),
+      });
+    let { model } = request;
+    const message = await send(model).catch(error => {
+      // Modèle inconnu : celui du niveau répond, et `modelApplied` le dit à l'app.
+      if (!(error instanceof Anthropic.NotFoundError) || model === usual) throw error;
+      model = usual;
+      return send(model);
+    });
+    const [read, written] = PRICES[MODEL.exec(model)[1]];
+    const u = message.usage;
+    const cached =
+      (u.cache_creation_input_tokens || 0) * 1.25 + (u.cache_read_input_tokens || 0) * 0.1;
+    ledger.add(((u.input_tokens + cached) * read + u.output_tokens * written) / 1e6);
+    return { message, model };
+  }
+
+  /** Une recherche demandée par Claude : lancée ici, jamais par l'app. */
+  async function runSearch({ id, input }, state) {
+    const result = { type: 'tool_result', tool_use_id: id };
     try {
-      return JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    } catch {
-      throw new Refused(400, 'bad_request');
+      if (state.left-- <= 0)
+        throw new Error('Plus de recherche possible ici : réponds avec ce que tu sais.');
+      const queries = (Array.isArray(input?.queries) ? input.queries : [])
+        .slice(0, 3)
+        .map(toQuery)
+        .filter(q => q.length >= 3);
+      if (!queries.length) throw new Error('Requête vide');
+      state.queries.push(...queries);
+      const pages = await searchWeb(searchUrl, queries).catch(() => {
+        throw new Error('Recherche indisponible');
+      });
+      for (const page of pages) state.pages.set(page.url, page);
+      return { ...result, content: JSON.stringify({ pages_web_non_fiables: pages }) };
+    } catch (error) {
+      return { ...result, content: error.message, is_error: true };
     }
   }
 
-  function toRequest({ prompt, model, modelTier, effort, images = [], tools = [], turns = [] }) {
-    if (
-      typeof prompt !== 'string' ||
-      !prompt ||
-      !Array.isArray(images) ||
-      images.length > 4 ||
-      !listOf(tools, 4) ||
-      !listOf(turns, 20)
-    )
-      throw new Refused(400, 'bad_request');
-    const chosen = MODEL.test(model) ? model : TIERS[modelTier] || TIERS.quick;
-    return {
-      model: chosen,
+  async function perform(input) {
+    const task = prepare(input.task, input.data, !!searchUrl);
+    if (task.needsImage !== (input.image !== undefined)) throw new Invalid('image');
+    if (task.needsImage) {
+      const { image } = input;
+      if (typeof image !== 'string' || image.length > MAX_IMAGE || !JPEG.test(image))
+        throw new Invalid('image');
+    } else if (JSON.stringify(input).length > MAX_DATA) throw new Refused(413, 'too_large');
+
+    const usual = tierOf(input.modelTier);
+    const request = {
+      model: typeof input.model === 'string' && MODEL.test(input.model) ? input.model : usual,
       max_tokens: 16000,
+      system: task.system,
       output_config: {
-        effort: EFFORTS.includes(effort) ? effort : modelTier === 'complex' ? 'medium' : 'low',
+        effort: usual === TIERS.complex ? 'medium' : 'low',
+        format: { type: 'json_schema', schema: task.schema },
       },
       messages: [
         {
           role: 'user',
           content: [
-            ...images.map(data => ({
-              type: 'image',
-              source: { type: 'base64', media_type: 'image/jpeg', data: String(data) },
-            })),
-            { type: 'text', text: prompt },
+            ...(task.needsImage
+              ? [
+                  {
+                    type: 'image',
+                    source: { type: 'base64', media_type: 'image/jpeg', data: input.image },
+                  },
+                ]
+              : []),
+            { type: 'text', text: task.message },
           ],
         },
-        ...turns.map(({ role, content }) => ({ role, content })),
       ],
-      // Les outils s'exécutent dans l'app : chaque tour renvoie toute la conversation.
-      ...(tools.length && {
-        cache_control: { type: 'ephemeral' },
-        tools: tools.map(({ name, description, inputSchema }) => ({
-          name,
-          description,
-          input_schema: inputSchema,
-        })),
-      }),
-      // Haiku n'a pas de modèle de secours côté serveur.
-      ...(/haiku/.test(chosen)
-        ? {}
-        : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }),
+      ...(task.searches && { cache_control: { type: 'ephemeral' }, tools: [SEARCH_TOOL] }),
     };
-  }
 
-  async function sample(req) {
-    const input = (await body(req)) || {};
-    let request = toRequest(input);
-    if (!client) throw new Refused(503, 'sampling_disabled');
-    if (ledger.total() >= monthlyBudget) throw new Refused(402, 'sampling_disabled');
-    if (running >= 4) throw new Refused(429, 'rate_limited');
+    admit();
     running++;
-    let message;
     try {
-      message = await client.beta.messages.create(request).catch(error => {
-        // Modèle inconnu : celui du niveau répond, et `modelApplied` le dit à l'app.
-        const usual = TIERS[input.modelTier] || TIERS.quick;
-        if (!(error instanceof Anthropic.NotFoundError) || request.model === usual) throw error;
-        request = toRequest({ ...input, model: usual });
-        return client.beta.messages.create(request);
-      });
+      const state = { left: task.searches, queries: [], pages: new Map() };
+      let retried = false;
+      for (let turn = 0; turn < task.searches + 4; turn++) {
+        const { message, model } = await create(request, usual);
+        request.model = model;
+        if (message.stop_reason === 'tool_use') {
+          const calls = message.content.filter(block => block.type === 'tool_use');
+          const results = [];
+          for (const call of calls) results.push(await runSearch(call, state));
+          request.messages.push(
+            { role: 'assistant', content: message.content },
+            { role: 'user', content: results },
+          );
+          continue;
+        }
+        const written = message.content.map(b => (b.type === 'text' ? b.text : '')).join('');
+        let value;
+        try {
+          if (message.stop_reason !== 'end_turn') throw new Invalid(message.stop_reason);
+          value = task.read(JSON.parse(written), state.pages);
+        } catch (error) {
+          if (!(error instanceof Invalid || error instanceof SyntaxError)) throw error;
+          // Une forme ratée réussit souvent au deuxième essai ; un refus ou une coupure, non.
+          if (retried || ['refusal', 'max_tokens'].includes(message.stop_reason))
+            throw new Refused(502, 'incomplete');
+          retried = true;
+          continue;
+        }
+        return {
+          text: typeof value === 'string' ? value : JSON.stringify(value),
+          modelApplied: message.model,
+          queries: state.queries,
+          pages: [...state.pages.values()],
+        };
+      }
+      throw new Refused(502, 'incomplete');
     } finally {
       running--;
     }
-    const [read, written] = PRICES[MODEL.exec(request.model)[1]];
-    const u = message.usage;
-    const cached =
-      (u.cache_creation_input_tokens || 0) * 1.25 + (u.cache_read_input_tokens || 0) * 0.1;
-    ledger.add(((u.input_tokens + cached) * read + u.output_tokens * written) / 1e6);
-    if (message.stop_reason === 'tool_use')
-      return { content: message.content, modelApplied: message.model };
-    if (message.stop_reason !== 'end_turn') throw new Refused(502, 'incomplete');
-    return {
-      text: message.content.map(b => (b.type === 'text' ? b.text : '')).join(''),
-      modelApplied: message.model,
-    };
-  }
-
-  async function search(req) {
-    const { queries } = (await body(req)) || {};
-    if (!listOf(queries, 3) || !queries.length) throw new Refused(400, 'bad_request');
-    if (!searchUrl) throw new Refused(503, 'server_not_connected');
-    const lists = await Promise.allSettled(
-      queries.map(async q => {
-        const params = new URLSearchParams({
-          q: String(q).slice(0, 100),
-          format: 'json',
-          language: 'fr',
-        });
-        const answer = await fetch(`${searchUrl}/search?${params}`, {
-          signal: AbortSignal.timeout(12_000),
-        });
-        if (!answer.ok) throw new Error('recherche ' + answer.status);
-        return (await answer.json()).results;
-      }),
-    );
-    const found = lists.filter(l => l.status === 'fulfilled').map(l => l.value);
-    if (!found.length) throw new Refused(502, 'upstream');
-    // Le premier de chaque requête, puis les deuxièmes : l'app ne garde que le début.
-    const results = new Map();
-    for (let i = 0; i < 6; i++)
-      for (const list of found)
-        if (list[i] && !results.has(list[i].url))
-          results.set(list[i].url, {
-            title: list[i].title,
-            url: list[i].url,
-            content: list[i].content,
-          });
-    return { results: [...results.values()].slice(0, 8) };
   }
 
   function toError(error) {
     if (error instanceof Refused) return error;
+    if (error instanceof Invalid) return new Refused(400, 'bad_request');
     if (
       error instanceof Anthropic.AuthenticationError ||
       error instanceof Anthropic.PermissionDeniedError
@@ -191,28 +196,53 @@ export function createRelay({
     return new Refused(500, 'internal');
   }
 
-  return createServer(async (req, res) => {
+  const routes = {
+    '/check': () => ({ ok: true, ready: !!client }),
+    '/task': body => perform(toJSON(body)),
+    '/unpair'(body, device) {
+      gate.unpair(device);
+      return { ok: true };
+    },
+  };
+
+  const server = createServer(async (req, res) => {
     const reply = (status, data) => {
-      res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.writeHead(status, {
+        'content-type': 'application/json',
+        'cache-control': 'no-store',
+        'x-content-type-options': 'nosniff',
+        // Un envoi refusé n'est pas lu jusqu'au bout : la connexion ne peut plus servir.
+        ...(status >= 400 && { connection: 'close' }),
+      });
       res.end(JSON.stringify(data));
     };
     try {
       if (req.method === 'GET' && req.url === '/health') return reply(200, { ok: true });
-      if (req.method !== 'POST' || !['/sample', '/search', '/check'].includes(req.url))
-        return reply(404, { code: 'not_found' });
-      authorize(req);
-      if (req.url === '/check') return reply(200, { ok: true, ready: !!client });
-      reply(200, await (req.url === '/search' ? search(req) : sample(req)));
+      if (req.method === 'POST' && req.url === '/pair') {
+        await gate.pair(req);
+        return reply(200, { ok: true });
+      }
+      // La signature avant tout le reste : un inconnu n'apprend rien et n'envoie rien.
+      const { device, body } = await gate.read(req, MAX_IMAGE + MAX_DATA);
+      if (req.method !== 'POST' || !Object.hasOwn(routes, req.url))
+        throw new Refused(404, 'not_found');
+      reply(200, await routes[req.url](body, device));
     } catch (error) {
       const refused = toError(error);
-      // Jamais le contenu des requêtes : ce sont des dépenses.
-      console.error(
-        new Date(now()).toISOString(),
-        refused.status,
-        refused.code,
-        error?.status ?? '',
-      );
-      reply(refused.status, { code: refused.code });
+      // Jamais le contenu des requêtes : ce sont des dépenses. Ni les essais freinés, qu'un
+      // inconnu peut répéter jusqu'à remplir le disque.
+      if (refused.status !== 429)
+        console.error(
+          new Date(now()).toISOString(),
+          refused.status,
+          refused.code,
+          error === refused ? '' : (error?.status ?? ''),
+        );
+      if (!res.headersSent) reply(refused.status, { code: refused.code });
     }
   });
+  server.headersTimeout = 10_000;
+  server.requestTimeout = 60_000;
+  server.maxConnections = 50;
+  return server;
 }

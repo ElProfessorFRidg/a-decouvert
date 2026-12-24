@@ -13,34 +13,30 @@ final class Relay {
 
     /// Renvoie un message d'erreur, ou nil si c'est relié.
     func link(address: String, code: String) async -> String? {
-        guard let candidate = Access(address: address, code: code) else {
+        guard let candidate = Access(address: address, audience: "relais") else {
             return "L'adresse doit commencer par https://"
         }
-        guard let answer = try? await post("/check", "{}", candidate) else {
-            return "Serveur injoignable"
-        }
-        guard answer.status == 200 else { return Server.refusal(answer.status) }
-        guard keychain.write(candidate) else { return "Le trousseau de l'iPhone a refusé le code" }
+        if let error = await Server.pair(candidate, code: code, by: send) { return error }
+        guard keychain.write(candidate) else { return "Le trousseau de l'iPhone a refusé la clé" }
+        if let access { Server.unpair(access, by: send) }
         access = candidate
         return nil
     }
 
     func unlink() {
+        if let access { Server.unpair(access, by: send) }
         keychain.delete()
         access = nil
     }
 
     /// Réponse du relais telle quelle, ou `{"code": …}`.
-    func ask(_ path: String, _ body: String) async -> String {
+    func ask(_ body: String) async -> String {
         guard let access else { return #"{"code":"not_granted"}"# }
-        guard let (_, data) = try? await post(path, body, access), data.first == UInt8(ascii: "{")
+        guard
+            let (_, data) = try? await Server.post(
+                "/task", Data(body.utf8), to: access, timeout: 220, by: send),
+            data.first == UInt8(ascii: "{")
         else { return #"{"code":"upstream"}"# }
         return String(decoding: data, as: UTF8.self)
-    }
-
-    private func post(
-        _ path: String, _ body: String, _ access: Access
-    ) async throws -> (status: Int, data: Data) {
-        try await Server.post(path, Data(body.utf8), to: access, timeout: 220, by: send)
     }
 }

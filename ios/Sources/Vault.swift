@@ -43,11 +43,11 @@ final class Vault {
 
     var isLinked: Bool { current != nil }
     var address: String? { current?.access.address }
-    var key: String? { current.map { Self.text($0.key) } }
+    var key: String? { current.map { Identity.hex($0.key) } }
 
     /// Clé vide : on en crée une, sur un coffre encore vide seulement.
     func link(address: String, code: String, key: String) async -> String? {
-        guard let access = Access(address: address, code: code) else {
+        guard let access = Access(address: address, audience: "coffre") else {
             return "L'adresse doit commencer par https://"
         }
         let typed = key.filter { !$0.isWhitespace && $0 != "-" }
@@ -55,28 +55,39 @@ final class Vault {
         guard let bytes = typed.isEmpty ? fresh : Self.bytes(typed) else {
             return "La clé fait 64 caractères, de 0 à 9 et de a à f"
         }
+        if let error = await Server.pair(access, code: code, by: send) { return error }
         let candidate = Link(access: access, key: bytes)
-        do {
-            guard try await ask("/check", [:], candidate).coffre == 1 else {
-                return "Ce serveur n'est pas un coffre"
-            }
-            let docs = try await ask("/list", [:], candidate).docs ?? []
-            if typed.isEmpty, !docs.isEmpty { return "Ce coffre a déjà des données : colle sa clé" }
-            guard docs.allSatisfy({ (try? Self.open($0, bytes)) != nil }) else {
-                return "Cette clé n'ouvre pas ce coffre"
-            }
-        } catch let failure as Failure {
-            return failure.code == "401" ? Server.refusal(401) : "Le serveur a répondu \(failure.code)"
-        } catch {
-            return "Serveur injoignable"
+        if let error = await verify(candidate, isNew: typed.isEmpty) {
+            Server.unpair(access, by: send)
+            return error
         }
         guard keychain.write(candidate) else { return "Le trousseau de l'iPhone a refusé la clé" }
+        if let current { Server.unpair(current.access, by: send) }
         UserDefaults.standard.removeObject(forKey: Self.seenKey)
         current = candidate
         return nil
     }
 
+    private func verify(_ candidate: Link, isNew: Bool) async -> String? {
+        do {
+            guard try await ask("/check", [:], candidate).coffre == 1 else {
+                return "Ce serveur n'est pas un coffre"
+            }
+            let docs = try await ask("/list", [:], candidate).docs ?? []
+            if isNew, !docs.isEmpty { return "Ce coffre a déjà des données : colle sa clé" }
+            guard docs.allSatisfy({ (try? Self.open($0, candidate.key)) != nil }) else {
+                return "Cette clé n'ouvre pas ce coffre"
+            }
+        } catch let failure as Failure {
+            return "Le serveur a répondu \(failure.code)"
+        } catch {
+            return "Serveur injoignable"
+        }
+        return nil
+    }
+
     func unlink() {
+        if let current { Server.unpair(current.access, by: send) }
         keychain.delete()
         UserDefaults.standard.removeObject(forKey: Self.seenKey)
         current = nil
@@ -157,7 +168,7 @@ final class Vault {
     }
 
     private static func name(_ id: String, _ key: Data) -> String {
-        text(Data(HMAC<SHA256>.authenticationCode(for: Data(id.utf8), using: derive(key, "noms"))))
+        Identity.hex(Data(HMAC<SHA256>.authenticationCode(for: Data(id.utf8), using: derive(key, "noms"))))
     }
 
     private static func seal(_ doc: Plain, _ key: Data) throws -> Sealed {
@@ -180,10 +191,6 @@ final class Vault {
 
     private static func json<T: Encodable>(_ value: T) throws -> String {
         String(decoding: try JSONEncoder().encode(value), as: UTF8.self)
-    }
-
-    private static func text(_ data: Data) -> String {
-        data.map { String(format: "%02x", $0) }.joined()
     }
 
     private static func bytes(_ text: String) -> Data? {

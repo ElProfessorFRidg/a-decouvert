@@ -504,6 +504,7 @@ Données : ${JSON.stringify(D)}
 Réponds UNIQUEMENT en JSON : {"bilan":"…","accueil":["…","…","…","…","…"]}`,
     { cache: false },
     'vanne',
+    () => ['vannes', { ...D, score: String(D.score), ton: tr ? 'trash' : 'gentil' }],
   );
   const L = (Array.isArray(r?.accueil) ? r.accueil : [])
     .map(t => vanCheck(t, {}))

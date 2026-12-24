@@ -158,6 +158,17 @@ function plansBind(v) {
         `Tu conseilles un jeune en France sur ses achats prévus, selon ses moyens réels ci-dessous. Sois direct, comme un pote qui s'y connaît en argent, sans morale. Pas de tiret cadratin.\nRéponds UNIQUEMENT en JSON : [{"i": numéro, "verdict": "ok" ou "attendre" ou "non", "why": "raison chiffrée en 15 mots max", "tip": "conseil concret en 15 mots max (moins cher, occasion, attendre les soldes, mettre de côté X par mois…)"}]\nSes moyens :\n${ctx.txt}\nAchats prévus :\n${P.map((p, i) => `${i} | ${p.name.slice(0, 60)} | ${fm(p.amt)} | ${p.when ? 'prévu ' + p.when.slice(0, 7) : 'pas de date'}`).join('\n')}`,
         {},
         'conseil',
+        () => [
+          'achats',
+          {
+            moyens: ctx.txt.split('\n'),
+            achats: P.map(p => ({
+              nom: p.name,
+              prix: fm(p.amt),
+              quand: p.when ? p.when.slice(0, 7) : 'pas de date',
+            })),
+          },
+        ],
       );
       (Array.isArray(r) ? r : r.items || []).forEach(o => {
         const p = P[+o.i];
@@ -279,6 +290,7 @@ function habitSheet(k) {
 
 // Conseiller abonnements : Claude pose quelques questions puis tranche
 let advT = [],
+  advFacts = null,
   advBusy = false,
   advRes = null;
 function advStart() {
@@ -294,14 +306,31 @@ function advStart() {
       content: `Tu es le conseiller d'un jeune en France qui veut faire le tri dans ses abonnements. Ton direct et cool, sans morale, phrases courtes, pas de tiret cadratin.\nPose-lui au plus 4 questions au total, une à la fois, pour savoir à quoi sert chaque abonnement flou et s'il l'utilise. Puis donne ton verdict.\nRéponds UNIQUEMENT en JSON, une de ces deux formes :\n{"q": "ta question", "choices": ["2 à 4 réponses courtes"]}\n{"verdict": [{"name": "abonnement", "action": "garder" ou "annuler" ou "changer", "why": "15 mots max", "alt": "alternative moins chère ou ce que tu pourrais t'offrir avec l'argent économisé, 15 mots max"}], "saving": économie par an en euros}\nSes moyens :\n${ctx.txt}\nSes abonnements (nom | prix | fréquence | statut${sb.some(s => s.use != null) ? ' | utilisations par mois' : ''}) :\n${sb.map(s => `${s.name.slice(0, 40)} | ${fm(s.amt)} | ${s.freq} | ${s.status}${s.use != null ? ' | ' + s.use : ''}`).join('\n')}`,
     },
   ];
+  advFacts = {
+    moyens: ctx.txt.split('\n'),
+    abonnements: sb.map(s => ({
+      nom: s.name,
+      prix: fm(s.amt),
+      frequence: s.freq,
+      statut: s.status,
+      utilisations_par_mois: s.use ?? null,
+    })),
+  };
   advRes = null;
   advStep();
+}
+// Après la consigne, advT alterne une question de Claude et sa réponse
+function advTask() {
+  const echanges = [];
+  for (let i = 1; i + 1 < advT.length; i += 2)
+    echanges.push({ question: JSON.parse(advT[i].content).q || '', reponse: advT[i + 1].content });
+  return ['abonnements', { ...advFacts, echanges: echanges.slice(-4) }];
 }
 async function advStep() {
   advBusy = true;
   advRender();
   try {
-    const r = await ask(advT, { cache: false }, 'conseil');
+    const r = await ask(advT, { cache: false }, 'conseil', advTask);
     advT.push({ role: 'assistant', content: JSON.stringify(r) });
     advRes = r;
   } catch (e) {

@@ -199,6 +199,7 @@ async function aiCategorize(todo, opt = {}) {
     `Tu classes des opérations bancaires d'un jeune en France. Réponds UNIQUEMENT avec un tableau JSON, un objet par opération : {"i": numéro, "cat": "id", "conf": 0 à 1, "what": "ce que c'est, 4 mots max", "why": "raison en 6 mots max, cite l'heure si elle a compté", "q": "recherche courte nom + ville si tu hésites", "name": "nom propre de l'enseigne ou de l'entreprise, bien écrit (majuscules, accents, sans forme juridique ni ville ni numéro), vide si tu ne le connais pas", "nc": 0 à 1 (sûreté du nom), "fmt": "le nom du libellé réécrit proprement en français : accents, apostrophes, espaces, majuscules (LETINCELLE -> L'Étincelle, CAFEDELAPAIX -> Café de la Paix), avec exactement les mêmes lettres, même si tu ne connais pas le lieu ; vide si rien à corriger", "city": "ville si elle est dans le libellé, sinon vide"}.\nIds autorisés :\n${catList()}\nMontant négatif = dépense, positif = entrée. Si tu ne reconnais pas le commerçant, conf sous 0.5. N'invente rien.\n${ctxRules(false)}${habitsLine() ? "\nHabitudes de l'utilisateur : " + habitsLine() : ''}\n${KNOWN}\n${ex}\nOpérations (numéro | commerçant | montant € | contexte) :\n${lines}`,
     opt,
     'cat',
+    () => ['classer', taskOps(todo)],
   );
   return applyAI(todo, r, false);
 }
@@ -296,6 +297,10 @@ async function autoNames() {
         `Libellés bancaires en France. Pour chacun, trouve le vrai nom du commerçant ou de l'entreprise : décode les abréviations (PHIE = pharmacie, BOUL = boulangerie, CTR = centre…), ignore préfixes de terminal (SUMUP, ZTL, SQ, PAYPAL…), formes juridiques, numéros et ville. Tu n'as pas internet : appuie-toi sur ce que tu sais. N'invente pas : vide si tu ne sais pas. Réponds UNIQUEMENT avec un tableau JSON : {"i": numéro, "name": "nom bien écrit (majuscules, accents)", "nc": 0 à 1, "fmt": "le nom du libellé réécrit proprement en français : accents, apostrophes, espaces, majuscules (LETINCELLE -> L'Étincelle, CAFEDELAPAIX -> Café de la Paix), avec exactement les mêmes lettres, même si tu ne connais pas le lieu ; vide si rien à corriger", "city": "ville si dans le libellé", "what": "ce que c'est, 4 mots max"}.\n${lines}`,
         {},
         'enquete',
+        () => [
+          'noms',
+          { operations: ch.map(t => ({ libelle: aiLabel(t), montant: t.amt / 100 })) },
+        ],
       );
       (Array.isArray(r) ? r : r?.items || []).forEach(o => {
         const t = ch[+o.i];

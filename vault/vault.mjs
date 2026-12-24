@@ -1,20 +1,11 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { Refused, toJSON } from './auth.mjs';
 
 const ID = /^[0-9a-f]{64}$/;
 const SEALED = /^[A-Za-z0-9+/]+={0,2}$/;
-const sha = text => createHash('sha256').update(text).digest();
-
-class Refused extends Error {
-  constructor(status, code) {
-    super(code);
-    this.status = status;
-    this.code = code;
-  }
-}
 
 /**
  * Le coffre range des blocs déjà chiffrés par l'iPhone, sans pouvoir les lire : ni la clé, ni le
@@ -69,41 +60,12 @@ export function openStore(dir, { copies = 14, now = Date.now } = {}) {
 
 export function createVault({
   store,
-  accessCode,
+  gate,
   maxDoc = 4 * 1024 * 1024,
   maxDocs = 1000,
   maxTotal = 64 * 1024 * 1024,
   now = Date.now,
 }) {
-  if (!accessCode || accessCode.length < 32) throw new Error('ACCESS_CODE : 32 caractères minimum');
-  const expected = sha(accessCode);
-  const failures = [];
-
-  function authorize(req) {
-    const given = (req.headers.authorization || '').replace(/^Bearer /, '');
-    // Le bon code passe toujours : les essais d'un inconnu ne bloquent pas le propriétaire.
-    if (timingSafeEqual(sha(given), expected)) return;
-    while (failures.length && now() - failures[0] > 60_000) failures.shift();
-    if (failures.length >= 10) throw new Refused(429, 'rate_limited');
-    failures.push(now());
-    throw new Refused(401, 'not_granted');
-  }
-
-  async function body(req) {
-    const chunks = [];
-    let size = 0;
-    for await (const chunk of req) {
-      size += chunk.length;
-      if (size > maxDoc + 200) throw new Refused(413, 'too_large');
-      chunks.push(chunk);
-    }
-    try {
-      return JSON.parse(Buffer.concat(chunks).toString('utf8')) || {};
-    } catch {
-      throw new Refused(400, 'bad_request');
-    }
-  }
-
   const idOf = ({ id }) => {
     if (typeof id !== 'string' || !ID.test(id)) throw new Refused(400, 'bad_request');
     return id;
@@ -128,6 +90,10 @@ export function createVault({
       store.delete(idOf(input));
       return { ok: true };
     },
+    '/unpair'(input, device) {
+      gate.unpair(device);
+      return { ok: true };
+    },
   };
 
   const server = createServer(async (req, res) => {
@@ -143,11 +109,15 @@ export function createVault({
     };
     try {
       if (req.method === 'GET' && req.url === '/health') return reply(200, { ok: true });
-      // Le code avant tout le reste : un inconnu n'apprend rien et n'envoie rien.
-      authorize(req);
+      if (req.method === 'POST' && req.url === '/pair') {
+        await gate.pair(req);
+        return reply(200, { ok: true });
+      }
+      // La signature avant tout le reste : un inconnu n'apprend rien et n'envoie rien.
+      const { device, body } = await gate.read(req, maxDoc + 200);
       if (req.method !== 'POST' || !Object.hasOwn(routes, req.url))
         throw new Refused(404, 'not_found');
-      reply(200, routes[req.url](await body(req)));
+      reply(200, routes[req.url](toJSON(body), device));
     } catch (error) {
       const refused = error instanceof Refused ? error : new Refused(500, 'internal');
       // Sans les essais freinés, qu'un inconnu peut répéter jusqu'à remplir le disque.

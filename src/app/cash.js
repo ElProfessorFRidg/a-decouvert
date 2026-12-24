@@ -525,15 +525,23 @@ async function aiBilan(s) {
     ag.achats_prévus = S.plans.filter(p => !p.done).map(p => p.name.slice(0, 40) + ' ' + fm(p.amt));
   const nb = balNow();
   if (nb) ag.solde_estimé = fm(nb.v);
+  const facts = Object.entries(ag).flatMap(([k, v]) =>
+    v && typeof v === 'object'
+      ? Object.entries(v).map(([n, x]) => `${k} : ${Array.isArray(v) ? '' : n + ' '}${x}`)
+      : `${k} : ${v}`,
+  );
   const txt = JSON.stringify(ag),
     b = $('bilan');
   b.disabled = true;
   b.textContent = 'Claude écrit…';
   try {
-    const r = await sample(
-      `Écris un bilan de la période en 4 phrases courtes : ce qui a coûté le plus, une habitude où il peut gratter, et si ses achats prévus passent, en français, ton ${S.ton === 'cash' ? 'direct comme un pote, sans morale' : 'neutre'}. Pas de tiret cadratin. Utilise UNIQUEMENT les chiffres ci-dessous recopiés tels quels, n'en calcule aucun. Rien de culpabilisant.\n${txt}`,
-      { ...aiOpts('bilan'), cache: false },
-    );
+    const o = { ...aiOpts('bilan'), cache: false };
+    const r = await (sample.task
+      ? sample.task('bilan', { ton: S.ton === 'cash' ? 'cash' : 'neutre', chiffres: facts }, o)
+      : sample(
+          `Écris un bilan de la période en 4 phrases courtes : ce qui a coûté le plus, une habitude où il peut gratter, et si ses achats prévus passent, en français, ton ${S.ton === 'cash' ? 'direct comme un pote, sans morale' : 'neutre'}. Pas de tiret cadratin. Utilise UNIQUEMENT les chiffres ci-dessous recopiés tels quels, n'en calcule aucun. Rien de culpabilisant.\n${txt}`,
+          o,
+        ));
     const t = r.text.trim(),
       nums = (t.match(/\d[\d   ]*(,\d+)?/g) || []).map(x => x.replace(/[\s  ]/g, '')),
       flat = txt.replace(/[\s  ]/g, ''),

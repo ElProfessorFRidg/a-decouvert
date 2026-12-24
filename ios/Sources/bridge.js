@@ -49,63 +49,32 @@
     return canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
   };
 
-  const ask = async (action, body) => {
-    const answer = JSON.parse(await relay({ action, body: JSON.stringify(body) }));
+  const ask = async (name, data, { model, modelTier, images = [], tools = [] }) => {
+    const [image] = await Promise.all(images.slice(0, 1).map(jpeg));
+    const body = JSON.stringify({ task: name, data, image, model, modelTier });
+    const answer = JSON.parse(await relay({ action: 'task', body }));
     if (answer.code) throw fail(answer.code);
+    tools[0]?.found(answer.queries, answer.pages);
     return answer;
   };
 
-  const runTool = async (tools, { id, name, input }) => {
-    const result = { type: 'tool_result', tool_use_id: id };
-    try {
-      const output = await tools.find(tool => tool.name === name).execute(input);
-      return { ...result, content: typeof output === 'string' ? output : JSON.stringify(output) };
-    } catch (error) {
-      return { ...result, content: String(error?.message || error), is_error: true };
-    }
+  // Le relais ne connaît que des tâches : une consigne écrite par la page n'irait nulle part.
+  const sample = async () => {
+    throw fail('not_granted');
   };
-
-  const sample = async (prompt, options = {}) => {
-    const { model, modelTier, effort, images = [], tools = [], signal } = options;
+  sample.task = (name, data, options) => {
+    const { signal } = options;
     const cancelled = new Promise((_, reject) => {
       if (signal?.aborted) reject(fail('cancelled'));
       signal?.addEventListener('abort', () => reject(fail('cancelled')));
     });
-    const converse = async () => {
-      const body = {
-        prompt,
-        model,
-        modelTier,
-        effort,
-        images: await Promise.all(images.map(jpeg)),
-      };
-      body.tools = tools.map(({ name, description, inputSchema }) => ({
-        name,
-        description,
-        inputSchema,
-      }));
-      body.turns = [];
-      for (let turn = 0; turn < 8 && !signal?.aborted; turn++) {
-        const answer = await ask('sample', body);
-        if (!answer.content) return answer;
-        const calls = answer.content.filter(block => block.type === 'tool_use');
-        body.turns.push(
-          { role: 'assistant', content: answer.content },
-          { role: 'user', content: await Promise.all(calls.map(call => runTool(tools, call))) },
-        );
-      }
-      throw fail('incomplete');
-    };
-    return Promise.race([converse(), cancelled]);
+    return Promise.race([ask(name, data, options), cancelled]);
   };
   sample.limits = async () => ({ images: true, modelTiers: ['quick', 'default', 'complex'] });
 
-  // La recherche passe par le relais ; la page croit parler à son connecteur habituel.
+  // La page demande si la recherche existe ; c'est le relais qui cherche.
   const mcp = {
     listTools: async server => ({ servers: [{ server, tools: [{ name: 'web_search' }] }] }),
-    callTool: async (server, name, { search_queries: queries }) => ({
-      payload: await ask('search', { queries }),
-    }),
   };
 
   const store = async (op, id, value) => {

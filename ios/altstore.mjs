@@ -64,7 +64,7 @@ const source = {
       iconURL: icon,
       tintColor: '#2f5bff',
       category: 'utilities',
-      screenshots: ['accueil', 'operations', 'devine'].map(n => `${raw}/docs/iphone/${n}.png`),
+      screenshots: ['accueil', 'operations', 'devine'].map(n => `${raw}/docs/iphone/${n}.jpg`),
       versions: [version, ...older.filter(v => v.version !== version.version)],
       appPermissions: {
         entitlements: entitlements(unzip(`Payload/*.app/${info.CFBundleExecutable}`)),

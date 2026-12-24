@@ -85,6 +85,15 @@ $('v-abonnements').addEventListener('click', e => {
       `Un abonnement est facturé par « ${aiLabel(BYID.get(s.ids[s.ids.length - 1]) || { lbl: s.name })} » pour ${(s.amt / 100).toFixed(2)} € (${s.freq}), en France, en ${new Date().getFullYear()}. Donne jusqu'à 5 apps ou services probables à ce prix exact. Réponds UNIQUEMENT en JSON : [{"name":"nom de l'app","why":"forfait ou option à ce prix, 8 mots max"}]. N'invente pas de prix : si tu n'es pas sûr, mets-le dans why.`,
       {},
       'subs',
+      () => [
+        'apps',
+        {
+          libelle: aiLabel(BYID.get(s.ids[s.ids.length - 1]) || { lbl: s.name }),
+          prix: s.amt / 100,
+          frequence: s.freq,
+          annee: new Date().getFullYear(),
+        },
+      ],
     )
       .then(r => {
         const L = (Array.isArray(r) ? r : r.items || []).filter(x => x && x.name).slice(0, 5);

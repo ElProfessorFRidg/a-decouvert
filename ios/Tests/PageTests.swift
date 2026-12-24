@@ -1,3 +1,4 @@
+import CryptoKit
 import WebKit
 import XCTest
 
@@ -167,6 +168,28 @@ final class PageTests: XCTestCase {
         page.load()
     }
 
+    func testThePageRunsNothingElseAndReachesNothing() async throws {
+        let result = try await js(
+            """
+            window.ran = [];
+            const box = document.createElement('div');
+            box.innerHTML = '<img src=x onerror="ran.push(1)"><button onclick="ran.push(2)">x</button>';
+            document.body.append(box);
+            box.querySelector('button').click();
+            const script = document.createElement('script');
+            script.textContent = 'ran.push(3)';
+            document.body.append(script);
+            await fetch('https://example.com/').then(() => ran.push(4), () => {});
+            const blocked = [];
+            addEventListener('securitypolicyviolation', e => blocked.push(e.effectiveDirective));
+            new Image().src = 'https://example.com/x.png';
+            await new Promise(r => setTimeout(r, 1500));
+            box.remove();
+            return ran.join() + '|' + blocked.join();
+            """) as? String
+        XCTAssertEqual(result, "|img-src")
+    }
+
     func testClaudeGoesThroughTheRelay() async throws {
         page.relay.unlink()
         page.load()
@@ -189,33 +212,72 @@ final class PageTests: XCTestCase {
         }
         let refused = await page.relay.link(address: "http://relais.test", code: "abc")
         XCTAssertNotNil(refused, "une adresse sans https est refusée")
+        answer = (401, #"{"code":"clock"}"#)
+        let late = await page.relay.link(address: "https://relais.test/", code: "abc")
+        XCTAssertEqual(late, "L'heure de l'iPhone est fausse")
+        answer = (200, #"{"ok":true}"#)
         let error = await page.relay.link(address: "https://relais.test/", code: "abc")
         XCTAssertNil(error)
+        let pairing = try XCTUnwrap(requests.last)
+        XCTAssertEqual(pairing.url?.path, "/pair")
+        XCTAssertEqual(pairing.value(forHTTPHeaderField: "Authorization"), "Bearer abc")
+        let sent = try JSONDecoder().decode([String: String].self, from: pairing.httpBody!)
+        let raw = try XCTUnwrap(Data(base64Encoded: sent["key"]!))
+        XCTAssertEqual(raw.count, 65)
+        let key = try P256.Signing.PublicKey(x963Representation: raw)
+        try assertSigned(pairing, by: key)
         page.load()
         try await wait("Claude relié") { try await js("return !!window.claude") as? Bool == true }
         try await usable()
 
-        answer = (200, #"{"text":"bonjour","modelApplied":"claude-haiku-5-5"}"#)
+        answer = (
+            200,
+            #"{"text":"bonjour","queries":["kfc"],"pages":[{"title":"KFC","url":"https://kfc.fr","text":"c"}]}"#
+        )
         let text = try await js(
-            "return (await (await claude.use('sample'))('x', { modelTier: 'quick' })).text")
-        XCTAssertEqual(text as? String, "bonjour")
-        XCTAssertEqual(requests.last?.url?.absoluteString, "https://relais.test/sample")
-        XCTAssertEqual(requests.last?.value(forHTTPHeaderField: "Authorization"), "Bearer abc")
-
-        answer = (200, #"{"results":[{"title":"KFC","url":"https://kfc.fr","content":"c"}]}"#)
-        let title = try await js(
             """
-            const mcp = await claude.use('mcp');
-            return (await mcp.callTool('x', 'web_search', { search_queries: ['kfc'] })).payload.results[0].title
+            let seen = '';
+            const found = (queries, pages) => (seen = queries[0] + pages[0].title);
+            const sample = await claude.use('sample');
+            const r = await sample.task('essai', {}, { modelTier: 'quick', tools: [{ found }] });
+            return r.text + seen;
             """)
-        XCTAssertEqual(title as? String, "KFC")
-        XCTAssertEqual(requests.last?.url?.path, "/search")
+        XCTAssertEqual(text as? String, "bonjourkfcKFC")
+        let task = try XCTUnwrap(requests.last)
+        XCTAssertEqual(task.url?.absoluteString, "https://relais.test/task")
+        XCTAssertNil(task.value(forHTTPHeaderField: "Authorization"), "le code n'est pas gardé")
+        try assertSigned(task, by: key)
+        XCTAssertNotEqual(
+            task.value(forHTTPHeaderField: "X-Nonce"), pairing.value(forHTTPHeaderField: "X-Nonce"))
+
+        let count = requests.count
+        let free = try await js(
+            "try { await (await claude.use('sample'))('écris un poème') } catch (e) { return e.code }")
+        XCTAssertEqual(free as? String, "not_granted")
+        XCTAssertEqual(requests.count, count, "une question libre ne quitte pas l'iPhone")
 
         answer = (429, #"{"code":"rate_limited"}"#)
         let code = try await js(
-            "try { await (await claude.use('sample'))('x') } catch (e) { return e.code }")
+            """
+            try { await (await claude.use('sample')).task('essai', {}, {}) } catch (e) { return e.code }
+            """)
         XCTAssertEqual(code as? String, "rate_limited")
         try await check("await claude.use('db') === null")
+    }
+
+    private func assertSigned(
+        _ request: URLRequest, by key: P256.Signing.PublicKey, line: UInt = #line
+    ) throws {
+        let header = { try XCTUnwrap(request.value(forHTTPHeaderField: $0), $0) }
+        let hash = SHA256.hash(data: request.httpBody!).map { String(format: "%02x", $0) }.joined()
+        XCTAssertEqual(try header("X-Body"), hash, line: line)
+        let message = [
+            "budget-perso", "relais", "POST", request.url!.path, try header("X-Time"),
+            try header("X-Nonce"), hash,
+        ].joined(separator: "\n")
+        let data = try XCTUnwrap(Data(base64Encoded: try header("X-Signature")))
+        let signature = try P256.Signing.ECDSASignature(rawRepresentation: data)
+        XCTAssertTrue(key.isValidSignature(signature, for: Data(message.utf8)), line: line)
     }
 
     func testVaultOnlySendsSealedBlocks() async throws {
@@ -294,6 +356,7 @@ private final class FakeVault {
         let id = input["id"] ?? ""
         var reply: [String: Any] = ["ok": true]
         switch request.url!.path {
+        case "/pair", "/unpair": break
         case "/check": reply["coffre"] = 1
         case "/list": reply["docs"] = docs.map { ["id": $0.key, "data": $0.value] }
         case "/get": reply["doc"] = docs[id].map { ["id": id, "data": $0] as Any } ?? NSNull()
