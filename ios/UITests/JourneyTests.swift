@@ -35,8 +35,10 @@ final class JourneyTests: XCTestCase {
         openOperations()
         capture("operations")
         tap(link("Plus"))
-        tap(button("Devine tes dépenses"))
-        XCTAssert(app.buttons["Valider"].waitForExistence(timeout: 5) || app.buttons.count > 2)
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Devine tes'")).firstMatch)
+        let quiz = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'Devine tes dépenses, web dialog'")).firstMatch
+        XCTAssert(quiz.waitForExistence(timeout: 10), app.debugDescription)
         sleep(2)
         capture("devine")
     }
@@ -52,10 +54,7 @@ final class JourneyTests: XCTestCase {
         type("246810")
         tap(button("Suivant"))
         XCTAssert(text("Confirme ton code").waitForExistence(timeout: 10))
-        let remember = app.switches.matching(NSPredicate(format: "label CONTAINS 'Se souvenir'"))
-            .firstMatch
-        XCTAssert(remember.waitForExistence(timeout: 5))
-        remember.tap()
+        doNotRemember()
         type("246810")
         XCTAssert(text("Données chiffrées").waitForExistence(timeout: 20))
         sleep(1)
@@ -64,7 +63,8 @@ final class JourneyTests: XCTestCase {
     func test3CodeStillOpensTheData() {
         app.launch()
         XCTAssert(text("Entre ton code").waitForExistence(timeout: 20))
-        XCTAssertFalse(button("Importer un relevé").isHittable)
+        XCTAssertFalse(text("dépensés").exists, "des montants se lisent sans le code")
+        doNotRemember()
         capture("verrou")
         type("111111")
         XCTAssert(text("Code incorrect").waitForExistence(timeout: 15))
@@ -90,7 +90,10 @@ final class JourneyTests: XCTestCase {
         capture("partager")
         target.tap()
         XCTAssert(app.wait(for: .runningForeground, timeout: 20))
-        if text("Entre ton code").waitForExistence(timeout: 10) { type("246810") }
+        if text("Entre ton code").waitForExistence(timeout: 10) {
+            doNotRemember()
+            type("246810")
+        }
         XCTAssert(button("Importer 12 nouvelles").waitForExistence(timeout: 20), app.debugDescription)
     }
 
@@ -105,6 +108,11 @@ final class JourneyTests: XCTestCase {
         // Ailleurs dans la page, « Transferts 4 » contient aussi un bouton « 4 ».
         let pad = app.otherElements["Pavé numérique"]
         for digit in code { tap(pad.buttons[String(digit)]) }
+    }
+
+    /// Coché par défaut : sans ça, le code n'est plus demandé au lancement suivant.
+    private func doNotRemember() {
+        tap(app.switches.matching(NSPredicate(format: "label CONTAINS 'Se souvenir'")).firstMatch)
     }
 
     /// Ferme les feuilles qui s'ouvrent seules : rapport d'import, première configuration.
