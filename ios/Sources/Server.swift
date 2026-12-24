@@ -87,7 +87,7 @@ enum Server {
 
 /// Face ID, Touch ID ou le code de l'iPhone. Sans code sur l'iPhone, il n'y a rien à demander.
 enum Owner {
-    static func confirm(_ reason: String = "Montrer la clé de tes données") async -> Bool {
+    static func confirm(_ reason: String) async -> Bool {
         let context = LAContext()
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { return true }
         return (try? await context.evaluatePolicy(

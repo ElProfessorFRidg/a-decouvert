@@ -55,7 +55,7 @@ final class Vault {
     private static let seenKey = "coffre-vu"
 
     var send = Server.send
-    var confirm = Owner.confirm
+    var confirm = { await Owner.confirm("Montrer la clé de tes données") }
 
     /// Version du coffre à la dernière lecture complète. Le coffre refuse une écriture faite sur
     /// une version dépassée : un autre appareil a écrit entre-temps, il faut relire et fusionner.
