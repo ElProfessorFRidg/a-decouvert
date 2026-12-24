@@ -28,6 +28,8 @@ https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/main/altstore.jso
 - AltStore : ouvrir `altstore://source?url=https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/main/altstore.json` dans Safari, ou coller l'adresse dans Sources, bouton +
 - KSign : coller l'adresse dans les sources, ou importer l'IPA de la [dernière release](https://github.com/ElProfessorFRidg/a-decouvert/releases/latest)
 
+La source montre aussi une app d'essai par pull request ouverte, « Budget PR 12 » : sa dernière compilation, installée à côté de la vraie, avec ses propres données. Elle quitte la source quand la pull request se ferme ; sur l'iPhone, c'est à toi de la supprimer. Celles venues d'un fork n'y sont jamais.
+
 Les mises à jour gardent tes données, supprimer l'app les efface. Fais une sauvegarde avant de passer d'AltStore à KSign : iOS peut y voir deux apps différentes.
 
 Pour importer, partage ton relevé depuis l'app de ta banque ou Fichiers et choisis Budget perso.

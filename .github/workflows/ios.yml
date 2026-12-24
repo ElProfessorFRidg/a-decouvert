@@ -119,11 +119,5 @@ jobs:
         run: |
           url=https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$IPA
           curl -fsSL --retry 5 --retry-all-errors -o published.ipa "$url"
-          node ios/altstore.mjs published.ipa "$url" notes.md "$GITHUB_REPOSITORY" "$BRANCH"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add altstore.json
-          git diff --cached --quiet || git commit -m "Source AltStore : ${TAG#v}"
-          # Un push fait avec GITHUB_TOKEN ne relance aucun workflow.
-          git pull --rebase origin "$BRANCH"
-          git push origin "HEAD:$BRANCH"
+          ios/source.sh "$BRANCH" "Source AltStore : ${TAG#v}" \
+            add published.ipa "$url" notes.md "$GITHUB_REPOSITORY" "$BRANCH"

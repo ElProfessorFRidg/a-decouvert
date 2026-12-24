@@ -9,6 +9,7 @@ settings:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
     MARKETING_VERSION: "0.0.0"
+    APP_NAME: Budget perso
     CURRENT_PROJECT_VERSION: "1"
 targets:
   BudgetPerso:
@@ -29,7 +30,7 @@ targets:
     info:
       path: build/Info.plist
       properties:
-        CFBundleDisplayName: Budget perso
+        CFBundleDisplayName: $(APP_NAME)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [fr]
