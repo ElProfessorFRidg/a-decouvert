@@ -11,9 +11,18 @@ const TIERS = {
   default: 'claude-sonnet-5-6',
   complex: 'claude-opus-5-6',
 };
-// Dollars par million de jetons, au tarif le plus haut de chaque famille : le plafond ne doit
-// jamais sous-estimer.
-const PRICES = { haiku: [1, 5], sonnet: [3, 15], opus: [5, 25] };
+// Dollars par million de jetons. Un modèle inconnu compte au tarif le plus haut de sa famille, et
+// Haiku à celui des longues demandes : le plafond ne doit jamais sous-estimer.
+const PRICES = {
+  'claude-haiku-5-5': [0.5, 2.5],
+  'claude-sonnet-5-5': [2, 10],
+  'claude-sonnet-5-6': [2, 10],
+  'claude-opus-5-5': [4, 20],
+  'claude-opus-5-6': [4, 20],
+  haiku: [1, 5],
+  sonnet: [3, 15],
+  opus: [5, 25],
+};
 const MODEL = /^claude-(haiku|sonnet|opus)-[\d-]{1,20}$/;
 const MAX_DATA = 300_000;
 const MAX_IMAGE = 4 * 1024 * 1024;
@@ -54,7 +63,7 @@ export function createRelay({
     ledger.count();
   }
 
-  async function create(request, usual) {
+  async function create(request, usual, usage) {
     spendable();
     const send = model =>
       client.beta.messages.create({
@@ -72,11 +81,16 @@ export function createRelay({
       model = usual;
       return send(model);
     });
-    const [read, written] = PRICES[MODEL.exec(model)[1]];
+    const [read, written] = PRICES[model] || PRICES[MODEL.exec(model)[1]];
     const u = message.usage;
-    const cached =
-      (u.cache_creation_input_tokens || 0) * 1.25 + (u.cache_read_input_tokens || 0) * 0.1;
-    ledger.add(((u.input_tokens + cached) * read + u.output_tokens * written) / 1e6);
+    const [stored, reread] = [u.cache_creation_input_tokens || 0, u.cache_read_input_tokens || 0];
+    ledger.add(
+      ((u.input_tokens + stored * 1.25 + reread * 0.1) * read + u.output_tokens * written) / 1e6,
+    );
+    usage.input += u.input_tokens;
+    usage.stored += stored;
+    usage.reread += reread;
+    usage.output += u.output_tokens;
     return { message, model };
   }
 
@@ -124,6 +138,9 @@ export function createRelay({
         {
           role: 'user',
           content: [
+            ...(task.kept
+              ? [{ type: 'text', text: task.kept, cache_control: { type: 'ephemeral' } }]
+              : []),
             ...(task.needsImage
               ? [
                   {
@@ -143,14 +160,14 @@ export function createRelay({
     running++;
     try {
       const state = { left: task.searches, queries: [], pages: new Map() };
+      const usage = { input: 0, stored: 0, reread: 0, output: 0 };
       let retried = false;
       for (let turn = 0; turn < task.searches + 4; turn++) {
-        const { message, model } = await create(request, usual);
+        const { message, model } = await create(request, usual, usage);
         request.model = model;
         if (message.stop_reason === 'tool_use') {
           const calls = message.content.filter(block => block.type === 'tool_use');
-          const results = [];
-          for (const call of calls) results.push(await runSearch(call, state));
+          const results = await Promise.all(calls.map(call => runSearch(call, state)));
           request.messages.push(
             { role: 'assistant', content: message.content },
             { role: 'user', content: results },
@@ -175,6 +192,7 @@ export function createRelay({
           modelApplied: message.model,
           queries: state.queries,
           pages: [...state.pages.values()],
+          usage,
         };
       }
       throw new Refused(502, 'incomplete');

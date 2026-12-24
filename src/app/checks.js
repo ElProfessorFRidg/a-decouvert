@@ -211,7 +211,7 @@ async function audRun() {
       AUD.pct = 6 + Math.round((44 * i) / G.length);
       audWhere();
       const r = await ask(
-        `Tu contrôles le classement des dépenses d'un jeune en France. Chaque ligne : numéro | libellé | nom donné par lui | nombre | montant médian | heures | catégorie actuelle | qui l'a choisie. Trouve UNIQUEMENT les lignes où la catégorie est très probablement fausse (le commerce est clairement autre chose, le montant ou l'heure ne colle pas). Une catégorie choisie par lui (« lui ») n'est fausse que si c'est flagrant. Ne signale pas les nuances (bar ou brasserie), ni ce que tu ne connais pas. Aucune erreur = tableau vide, c'est une bonne réponse.\nRéponds UNIQUEMENT avec un tableau JSON, 12 lignes max : {"i": numéro, "cat": "id de la bonne catégorie", "conf": 0 à 1, "why": "raison en 10 mots max"}.\nIds autorisés :\n${catList()}\n${ch
+        `Tu contrôles le classement des dépenses d'un jeune en France. Chaque ligne : numéro | libellé | nom donné par lui | nombre | montant médian | heures | catégorie actuelle | qui l'a choisie. Trouve UNIQUEMENT les lignes où la catégorie est très probablement fausse (le commerce est clairement autre chose, le montant ou l'heure ne colle pas). Une catégorie choisie par lui (« lui ») n'est fausse que si c'est flagrant. Ne signale pas les nuances (bar ou brasserie), ni ce que tu ne connais pas. ${TWO_NAMES} Aucune erreur = tableau vide, c'est une bonne réponse.\nRéponds UNIQUEMENT avec un tableau JSON, 12 lignes max : {"i": numéro, "cat": "id de la bonne catégorie", "conf": 0 à 1, "why": "raison en 10 mots max"}.\nIds autorisés :\n${catList()}\n${ch
           .map((L, j) => {
             const a = L.map(t => -t.amt).sort((x, y) => x - y)[L.length >> 1],
               h = hourBand(L.filter(t => !t.noTime).map(t => +t.d.slice(11, 13)));
@@ -535,7 +535,7 @@ const agoM = ts => {
 };
 function aiBox(L) {
   if (!sample || !S.ia || demo) return '';
-  const pend = new Set(L.filter(t => !t.aiAt).map(mkey)).size,
+  const pend = new Set(L.filter(t => !t.aiAt).map(aiKey)).size,
     did = L.some(t => t.aiAt),
     last = S.triLast;
   if (triBusy)
@@ -552,7 +552,7 @@ async function aiAll(force) {
   const per = new Map();
   L.forEach(t => {
     if (!force && t.aiAt) return;
-    const k = mkey(t);
+    const k = aiKey(t);
     if (!per.has(k)) per.set(k, t);
   });
   const reps = [...per.values()];
@@ -565,9 +565,9 @@ async function aiAll(force) {
     got = 0;
   const mark = list => {
     const at = Date.now(),
-      ks = new Map(list.map(t => [mkey(t), t]));
+      ks = new Map(list.map(t => [aiKey(t), t]));
     triList().forEach(t => {
-      const rep = ks.get(mkey(t));
+      const rep = ks.get(aiKey(t));
       if (!rep) return;
       t.aiAt = at;
       if (rep !== t && rep.ai && !t.userCat) {
@@ -587,16 +587,35 @@ async function aiAll(force) {
             : "Claude n'a pas pu répondre",
     );
   try {
-    for (let i = 0; i < n; i += 50) {
-      const chunk = reps.slice(i, i + 50);
-      triStep = `Classement · ${Math.min(n, i + 50)}/${n} commerçant${n > 1 ? 's' : ''}`;
-      triPct = Math.round(8 + (done / n) * 62);
+    const chunks = [];
+    for (let i = 0; i < n; i += 50) chunks.push(reps.slice(i, i + 50));
+    const step = async () => {
+      const chunk = chunks.shift();
+      if (!chunk) return;
+      triStep = `Classement · ${done}/${n} commerçant${n > 1 ? 's' : ''}`;
       renderTriage();
-      got += await aiCategorize(chunk, sig);
+      const g = await aiCategorize(chunk, sig);
+      got += g;
       done += chunk.length;
+      triPct = Math.round(8 + (done / n) * 62);
       mark(chunk);
       save();
-    }
+      await step();
+    };
+    // Le premier lot seul : les suivants, trois à la fois sur le relais, relisent ses catégories
+    // déjà en cache
+    if (sample.task && chunks.length > 1) {
+      const rest = chunks.splice(1);
+      await step();
+      chunks.push(...rest);
+      try {
+        await Promise.all([step(), step(), step()]);
+      } catch (e) {
+        chunks.length = 0;
+        triCtl.abort();
+        throw e;
+      }
+    } else await step();
     const hard = reps
       .filter(t => !t.userCat && t.amt < 0 && (!t.ai || !CAT[t.ai.cat] || t.ai.conf < 0.6))
       .slice(0, 40);
@@ -628,7 +647,8 @@ const webQ = t =>
   'https://www.google.com/search?q=' +
   encodeURIComponent(
     t.ai?.q ||
-      clean(t.sug || t.lbl)
+      bankNames(t)
+        .join(' ')
         .replace(/\b(sumup|ztl|zettle|sq|paypal|stripe|payplug|nayax)\b\s*\*?/g, '')
         .trim() ||
       disp(t),

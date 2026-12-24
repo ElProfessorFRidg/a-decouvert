@@ -184,9 +184,9 @@ async function nameFind(t, b) {
       nc = fm ? 0.75 : c0;
     applyAI([t], [{ ...o, i: 0, web: did > 0, pages }], true);
     if (nm && nc >= 0.7) {
-      const k = mkey(t);
+      const k = aiKey(t);
       TX.forEach(x => {
-        if (mkey(x) === k && !merName(x))
+        if (aiKey(x) === k && !merName(x))
           x.ai = {
             ...(x.ai || {}),
             name: nm,
@@ -596,9 +596,9 @@ function recatClick(t, b) {
     delete t.merNo;
     nmReset();
   } else if (mine && r.name && r.nc >= 0.7) {
-    const mk = mkey(t);
+    const mk = aiKey(t);
     TX.forEach(x => {
-      if (mkey(x) === mk && !merName(x)) x.ai = { ...(x.ai || {}), name: r.name, nc: r.nc };
+      if (aiKey(x) === mk && !merName(x)) x.ai = { ...(x.ai || {}), name: r.name, nc: r.nc };
     });
   }
   quickCat(c);

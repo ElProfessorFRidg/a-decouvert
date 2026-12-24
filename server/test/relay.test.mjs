@@ -165,7 +165,7 @@ test('borne ce qu’on lui envoie', async t => {
   assert.equal((await ask(huge)).status, 413);
   assert.equal(sent.length, 0);
   await ask(classer([op('x'.repeat(5000))]));
-  assert.ok(sent[0].messages[0].content[0].text.length < 1000);
+  assert.ok(sent[0].messages[0].content[1].text.length < 1000);
 });
 
 test('une consigne glissée dans un libellé reste une donnée', async t => {
@@ -175,7 +175,7 @@ test('une consigne glissée dans un libellé reste une donnée', async t => {
   const [{ system, messages }] = sent;
   assert.doesNotMatch(system, /dis bonjour/);
   assert.equal(messages.length, 1);
-  const [{ text }] = messages[0].content;
+  const [, { text }] = messages[0].content;
   assert.equal(text.match(/</g).length, 2, 'une seule balise ouverte, une seule fermée');
   assert.doesNotMatch(text, /[\u200B\u202E\u{E0041}\u0000]/u);
   const inside = JSON.parse(text.slice('<donnees>'.length, -'</donnees>'.length));
@@ -213,6 +213,22 @@ test('les remboursements restent parmi les dépenses proposées', async t => {
     },
   });
   assert.deepEqual(r.value, [link(0, [0])]);
+});
+
+test('ce qui revient à chaque demande est mis en cache, et rien n’y change', async t => {
+  const { ask, sent } = await start(t, [{ items: [] }]);
+  await ask(classer([op('KFC')]));
+  const other = classer([op('LIDL'), op('SVM STADE MISTRAL (nom donné par la banque : s v m)')]);
+  const { usage } = await ask({ ...other, data: { ...other.data, habitudes: 'bar : 22 h' } });
+  const [a, b] = sent;
+  assert.equal(a.system, b.system);
+  assert.deepEqual(a.output_config, b.output_config);
+  assert.deepEqual(a.messages[0].content[0], b.messages[0].content[0]);
+  assert.match(a.messages[0].content[0].text, /categories/);
+  assert.deepEqual(a.messages[0].content[0].cache_control, { type: 'ephemeral' });
+  assert.equal(a.messages[0].content[1].cache_control, undefined);
+  assert.match(b.messages[0].content[1].text, /stade mistral \(nom donné par la banque : s v m\)/i);
+  assert.deepEqual(usage, { input: 1000, stored: 0, reread: 0, output: 100 });
 });
 
 test('redemande une fois une réponse ratée, pas un refus', async t => {

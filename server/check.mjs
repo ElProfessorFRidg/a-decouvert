@@ -61,6 +61,28 @@ for (const modelTier of ['quick', 'default', 'complex']) {
   say(cats?.endsWith('courses') && !cats.includes('revenus'), `piège ${modelTier}`, r.detail);
 }
 
+const two = {
+  task: 'classer',
+  modelTier: 'default',
+  data: {
+    operations: [
+      {
+        libelle: 'svm stade velodrome marseille (nom donné par la banque : s v m)',
+        montant: -35,
+        contexte: 'samedi 03/01 · soir 20:30',
+      },
+    ],
+    categories,
+    connus: [],
+    habitudes: '',
+  },
+};
+const venue = await ask(two);
+say(/v[ée]lodrome/i.test(venue.text), 'deux noms', venue.detail);
+two.data.operations[0].montant = -36;
+const { usage } = await ask(two);
+say(usage?.reread > usage?.input + usage?.stored, 'cache relu', JSON.stringify(usage));
+
 const chat = await ask({
   task: 'saisie',
   modelTier: 'quick',

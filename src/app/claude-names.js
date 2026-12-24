@@ -5,7 +5,7 @@ function nmSafe(t) {
     !n ||
     isTr(t.cat) ||
     t.cat === 'vir_pote' ||
-    /\[(PERSONNE|IBAN)\]/.test(aiLabel({ lbl: t.lbl, sug: t.sug }) + aiLabel({ lbl: n })) ||
+    /\[(PERSONNE|IBAN)\]/.test(aiLabel(t) + aiLabel({ lbl: n })) ||
     /^\s*(vir|virement)\b/i.test(t.lbl || '')
   )
     return '';
@@ -20,7 +20,8 @@ function knownLines(todo, max = 45) {
   const I = new Set(todo.map(t => interOf(t)?.k).filter(Boolean)),
     W = new Set(
       todo.flatMap(t =>
-        clean(t.sug || t.lbl || '')
+        bankNames(t)
+          .join(' ')
           .split(' ')
           .filter(w => w.length >= 4),
       ),
@@ -52,7 +53,8 @@ function knownLines(todo, max = 45) {
       at: t.edited || 0,
       sc:
         (it && I.has(it.k) ? 3 : 0) +
-        (clean(t.sug || t.lbl || '')
+        (bankNames(t)
+          .join(' ')
           .split(' ')
           .some(w => W.has(w))
           ? 2
@@ -102,7 +104,7 @@ function ground(t, o, { hint = '', pages = [] } = {}) {
   const I = interOf(t),
     mine = merName(t),
     blind = !!I?.blind && !mine && !hint,
-    lab = (I ? I.rest : clean(sugOk(t.sug) || t.lbl || '')) + ' ' + E.stripAcc(t.sug || ''),
+    lab = (I ? I.rest : clean(t.lbl || '')) + ' ' + E.stripAcc(t.sug || ''),
     L = toksOf(lab).filter(w => !/^\d+$/.test(w)),
     own = toksOf(mine + ' ' + hint),
     // Une page ne compte que si elle contient un mot distinctif du libellé ou de ce que tu as dit
@@ -150,6 +152,7 @@ function ground(t, o, { hint = '', pages = [] } = {}) {
 const WEBNO = `Tu n'as pas accès à internet : appuie-toi sur ce que tu sais des enseignes, chaînes et lieux (y compris des lieux connus d'une ville), et ne prétends jamais avoir vérifié en ligne.`;
 const WEBYES = `Tu as l'outil web_search : utilise-le pour chaque commerçant que tu ne reconnais pas sûrement (requête courte : nom tel qu'écrit + ville + type probable, par exemple "Letincelle bar Lille"), pour savoir ce que c'est vraiment, son vrai nom bien écrit et ses horaires ; inutile pour les enseignes évidentes. Fie-toi aux résultats seulement s'ils parlent clairement de ce commerce (même nom, même ville) ; sinon dis-le et baisse nc et conf. Mets "web": true pour chaque opération que tu as cherchée, et dans why ce que la recherche a montré.`;
 const ctxRules = w => (w ? WEBYES : WEBNO) + '\n' + CTXRULES;
+const TWO_NAMES = `Deux noms : quand un libellé se termine par « nom donné par la banque », la première partie est le libellé brut du relevé et la seconde ce que la banque en a compris. Les deux parlent du même paiement : sers-toi toujours des deux. Le nom de la banque est souvent coupé ou réduit à des initiales, et le libellé brut porte alors l'enseigne, le lieu ou la ville (« stade velodrome marseille (nom donné par la banque : s.v.m) »). Cherche avec les mots des deux, et ne conclus pas sur le plus court seul.`;
 const CTXRULES = `Type de lieu : identifie d'abord ce que c'est (restaurant, brasserie, bar, boîte, kebab ou fast-food, boulangerie, café, épicerie de nuit…) à partir du nom et de la ville, puis vérifie que l'HEURE DU PAIEMENT colle avec ce type. On paie en partant : un dîner se paie souvent entre 21 h et 23 h 30.
 Heures plausibles en France : restaurant assis 11 h 45 à 15 h et 19 h à minuit, rarement plus tard ; brasserie et café 7 h à minuit ; bar 17 h à 2 h ; boîte de nuit 23 h à 6 h (montants ronds : entrée 10 à 20 €, vestiaire 2 à 3 €, plusieurs paiements la même nuit) ; kebab, tacos, fast-food 11 h à 15 h et 18 h à 4 h, seul repas courant après 1 h ; boulangerie 6 h 30 à 20 h, surtout matin et midi ; salon de thé, glacier 14 h à 19 h ; épicerie de nuit tard le soir.
 Quand l'heure contredit le type : un « restaurant » payé après 1 h est plutôt un bar, une boîte ou un snack de nuit, un « restaurant » payé entre 16 h et 18 h 30 est plutôt un café, un salon de thé, une boulangerie ou un bar (afterwork). Baisse conf et dis-le dans why. Si c'est un bar-restaurant ou une brasserie, l'heure tranche : midi ou dîner = restaurant, fin d'après-midi ou nuit = bar.
@@ -160,6 +163,7 @@ Le nom d'un relevé est souvent la raison sociale de l'exploitant, pas l'enseign
 Intermédiaires (HelloAsso, PayPal, SumUp, Stripe, Leetchi, Weezevent…) : ils encaissent pour quelqu'un d'autre. Quand le bénéficiaire n'est pas indiqué, tu ne peux PAS savoir qui c'est : name vide, conf 0.5 au plus, et base la catégorie sur ce que l'utilisateur a déjà payé par là, le montant, la date et ses habitudes.
 Nom donné par l'utilisateur : c'est le vrai commerçant, il remplace le libellé. Ne le contredis pas, ne le renomme pas.
 Voyage : quand le contexte dit « en voyage à … », le commerçant est très probablement là-bas, pas en France. Lis le libellé dans la langue du pays, cherche avec la ville et le pays du voyage, pense aux enseignes et transports locaux (Mercadona = supermarché, ATAC = transports de Rome) et aux heures locales (dîner jusqu'à minuit en Espagne). Un site en ligne ou une enseigne clairement de chez lui reste ce qu'il est.
+${TWO_NAMES}
 Si tu hésites, mets conf sous 0.6 et donne dans q une recherche courte pour vérifier (nom + ville).`;
 // Heures où l'on paie d'habitude, en plage lisible (gère le passage de minuit)
 function hourBand(hs) {
@@ -268,7 +272,7 @@ function nameTodo() {
       t.cat === 'retrait'
     )
       continue;
-    const k = mkey(t);
+    const k = aiKey(t);
     if (per.has(k)) continue;
     const g = guess(t);
     if (g && g.src === 'dictionnaire' && !/\b[a-z]{1,3}\b.*\b[a-z]{1,3}\b/i.test(pretty(t.lbl)))
@@ -294,7 +298,7 @@ async function autoNames() {
         .map((t, j) => `${j} | ${aiLabel(t)} | ${(t.amt / 100).toFixed(2)}`)
         .join('\n');
       const r = await ask(
-        `Libellés bancaires en France. Pour chacun, trouve le vrai nom du commerçant ou de l'entreprise : décode les abréviations (PHIE = pharmacie, BOUL = boulangerie, CTR = centre…), ignore préfixes de terminal (SUMUP, ZTL, SQ, PAYPAL…), formes juridiques, numéros et ville. Tu n'as pas internet : appuie-toi sur ce que tu sais. N'invente pas : vide si tu ne sais pas. Réponds UNIQUEMENT avec un tableau JSON : {"i": numéro, "name": "nom bien écrit (majuscules, accents)", "nc": 0 à 1, "fmt": "le nom du libellé réécrit proprement en français : accents, apostrophes, espaces, majuscules (LETINCELLE -> L'Étincelle, CAFEDELAPAIX -> Café de la Paix), avec exactement les mêmes lettres, même si tu ne connais pas le lieu ; vide si rien à corriger", "city": "ville si dans le libellé", "what": "ce que c'est, 4 mots max"}.\n${lines}`,
+        `Libellés bancaires en France. Pour chacun, trouve le vrai nom du commerçant ou de l'entreprise : décode les abréviations (PHIE = pharmacie, BOUL = boulangerie, CTR = centre…), ignore préfixes de terminal (SUMUP, ZTL, SQ, PAYPAL…), formes juridiques, numéros et ville. ${TWO_NAMES} Tu n'as pas internet : appuie-toi sur ce que tu sais. N'invente pas : vide si tu ne sais pas. Réponds UNIQUEMENT avec un tableau JSON : {"i": numéro, "name": "nom bien écrit (majuscules, accents)", "nc": 0 à 1, "fmt": "le nom du libellé réécrit proprement en français : accents, apostrophes, espaces, majuscules (LETINCELLE -> L'Étincelle, CAFEDELAPAIX -> Café de la Paix), avec exactement les mêmes lettres, même si tu ne connais pas le lieu ; vide si rien à corriger", "city": "ville si dans le libellé", "what": "ce que c'est, 4 mots max"}.\n${lines}`,
         {},
         'enquete',
         () => [
@@ -315,9 +319,9 @@ async function autoNames() {
             .trim()
             .slice(0, 30),
           what = String(o.what || '').slice(0, 40),
-          k = mkey(t);
+          k = aiKey(t);
         TX.forEach(x => {
-          if (mkey(x) !== k || merName(x) || interOf(x)?.blind) return;
+          if (aiKey(x) !== k || merName(x) || interOf(x)?.blind) return;
           x.ai = {
             ...(x.ai || {}),
             nameTry: Date.now(),
@@ -329,9 +333,9 @@ async function autoNames() {
         if (nm && nc >= 0.7) got++;
       });
       ch.forEach(t => {
-        const k = mkey(t);
+        const k = aiKey(t);
         TX.forEach(x => {
-          if (mkey(x) === k && !x.ai?.nameTry) x.ai = { ...(x.ai || {}), nameTry: Date.now() };
+          if (aiKey(x) === k && !x.ai?.nameTry) x.ai = { ...(x.ai || {}), nameTry: Date.now() };
         });
       });
     }
@@ -359,12 +363,17 @@ const lettersOf = x =>
 function fmtOk(f, t) {
   f = nameOk(f);
   if (!f) return '';
-  const a = lettersOf(f),
-    base = lettersOf(stripCity(pretty(t.sug || t.lbl), t));
-  if (a.length < 3 || !base) return '';
-  return a === base ||
-    (base.includes(a) && a.length >= Math.max(4, base.length * 0.6)) ||
-    (a.includes(base) && base.length >= 4 && lettersOf(t.sug || t.lbl).includes(a))
+  const a = lettersOf(f);
+  return a.length >= 3 &&
+    [t.sug, t.lbl].filter(Boolean).some(l => {
+      const base = lettersOf(stripCity(pretty(l), t));
+      return (
+        base &&
+        (a === base ||
+          (base.includes(a) && a.length >= Math.max(4, base.length * 0.6)) ||
+          (a.includes(base) && base.length >= 4 && lettersOf(l).includes(a)))
+      );
+    })
     ? f
     : '';
 }
