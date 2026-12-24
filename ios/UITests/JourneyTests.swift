@@ -9,6 +9,11 @@ final class JourneyTests: XCTestCase {
         continueAfterFailure = false
     }
 
+    override func record(_ issue: XCTIssue) {
+        capture("echec_\(name.filter(\.isNumber))")
+        super.record(issue)
+    }
+
     // MARK: Parcours
 
     func test1ImportFromFilesSurvivesRelaunch() {
@@ -152,8 +157,9 @@ final class JourneyTests: XCTestCase {
     }
 
     private func tap(_ element: XCUIElement, line: UInt = #line) {
+        // Le premier accès au contenu web est très lent sur un simulateur froid.
         XCTAssert(
-            element.waitForExistence(timeout: 15), "introuvable : \(element)\n\(app.debugDescription)",
+            element.waitForExistence(timeout: 45), "introuvable : \(element)\n\(app.debugDescription)",
             line: line)
         element.tap()
     }

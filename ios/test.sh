@@ -63,13 +63,13 @@ installed() { plutil -extract CFBundleVersion raw "$(xcrun simctl get_app_contai
 xcrun simctl uninstall "$sim" $app
 xcrun simctl install "$sim" "$old"
 test "$(installed)" = 1
-journey test1ImportFromFilesSurvivesRelaunch
-journey test2CreateCode
+journey test1ImportFromFilesSurvivesRelaunch || failed=1
+journey test2CreateCode || failed=1
 
 xcrun simctl install "$sim" "$new"
 test "$(installed)" = 2
-journey test3CodeStillOpensTheData
-journey test4ShareFromFiles
+journey test3CodeStillOpensTheData || failed=1
+journey test4ShareFromFiles || failed=1
 
 # Mode avion : le Mac entier perd le réseau, le minuteur le rend quoi qu'il arrive.
 if [ -n "${CI:-}" ]; then
