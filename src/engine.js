@@ -1058,6 +1058,12 @@ const Engine = (() => {
       H = history.slice(),
       pos = new Map(H.map((t, i) => [t.id, i])),
       cow = new Set();
+    // Un gros relevé entre en quelques millisecondes : le hasard seul finit par se répéter.
+    const freeId = () => {
+      let id = (opt.newId || uid)();
+      while (pos.has(id)) id = uid();
+      return id;
+    };
     const mod = id => {
       const i = pos.get(id);
       if (i == null) return null;
@@ -1082,7 +1088,7 @@ const Engine = (() => {
       };
     const create = (f, l) => {
       const t = {
-        id: (opt.newId || uid)(),
+        id: freeId(),
         src: 'import',
         created: now,
         createdBy: imp,

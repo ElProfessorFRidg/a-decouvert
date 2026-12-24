@@ -160,6 +160,14 @@ test('le plus gros CSV permis se lit en un temps raisonnable, même fait pour co
   }
 });
 
+test('deux opérations ne reçoivent jamais le même identifiant', () => {
+  const text = ['Date;Libellé;Montant', ...[...'abcdef'].map(c => `2026-01-02;KFC ${c};-9,90`)];
+  const file = () => parse(text.join('\n'));
+  const { history } = E.commit([], E.plan([], [file()]), { imports: [], newId: () => 't1' });
+  assert.equal(new Set(history.map(t => t.id)).size, 6);
+  assert.ok(E.plan(history, [file()]).items.every(i => i.status === 'present'));
+});
+
 test('l’export ne contient aucune formule', () => {
   for (const x of ['=1+1', '+1+1', '-1+1', '@SUM(A1)', '\t=1', '\r=1', '＝1+1'])
     assert.match(E.csvCell(x), /^"?'/, JSON.stringify(x));
