@@ -28342,7 +28342,7 @@ function autoBind(v) {
 }
 
 // Vannes : des phrases drôles tirées de tes vrais chiffres
-// Réglage S.vannes : trash (défaut), soft, non. Jamais sur la santé, la famille, les dettes,
+// Réglage S.vannes : hard, trash (défaut), soft, non. Jamais sur la santé, la famille, les dettes,
 // le logement, les impôts ou les virements.
 // Les phrases locales marchent sans Claude ; Claude en ajoute à la fin d'une partie de Devine,
 // à partir de totaux par catégorie seulement.
@@ -28350,11 +28350,14 @@ const VAN = () => S.vannes || 'trash',
   vanOn = () => VAN() !== 'non';
 const ALCO = new Set(['bar', 'boite', 'alcool_mag']),
   GRAIL = new Set(['fastfood', 'livraison']);
-// Tire une phrase vraie, pas déjà vue récemment. L = [clé, texte, niveau (1 = trash), poids]
+// Tire une phrase vraie, pas déjà vue récemment. L = [clé, texte, niveau (1 = trash, 2 = sans pitié), poids]
 function vanPick(L) {
-  const tr = VAN() === 'trash',
+  const lv = { hard: 2, trash: 1 }[VAN()] || 0,
     seen = S.vq || [],
-    ok = L.filter(x => x && x[1] && (tr || !x[2]));
+    ok = L.filter(x => x && x[1] && (x[2] || 0) <= lv).map(x =>
+      // Sans pitié : les phrases gentilles deviennent rares
+      lv === 2 ? [x[0], x[1], x[2], (x[3] || 1) * [0.15, 0.6, 2][x[2] || 0]] : x,
+    );
   if (!ok.length) return '';
   let P = ok.filter(x => !seen.includes(x[0]));
   if (!P.length) {
@@ -28639,9 +28642,10 @@ function vanHome() {
   if (F.max >= 10000)
     A('m0', `Ta plus grosse dépense ${p} : ${e(F.max)}. On en reparle ou on fait comme si ?`, 0, 2);
   // Un jour de fête, la plupart des phrases sont pour elle
-  const H = jokesFest();
-  if (H.length && Math.random() < 0.6) return vanPick(H);
-  return vanPick([...L, ...jokesAny(), ...H]);
+  const H = jokesFest(),
+    X = VAN() === 'hard' ? [...hardFacts(F), ...hardAny()] : [];
+  if (H.length && !X.length && Math.random() < 0.6) return vanPick(H);
+  return vanPick([...L, ...jokesAny(), ...H, ...X]);
 }
 let _van = '',
   _vanAt = 0,
@@ -28763,7 +28767,8 @@ function vanQuiz(q, a, p) {
     A('c5', 'Tu dépenses en mode avion ou quoi ?', 0);
     A('c6', 'Confiant et faux. Tout un art de vivre.', 1);
   }
-  return vanPick(L.filter(x => x[2] !== 9));
+  const m = est ? (p >= 80 ? 'juste' : up ? 'plus' : 'moins') : p ? 'oui' : 'non';
+  return vanPick([...L.filter(x => x[2] !== 9), ...hardQuiz(m)]);
 }
 function vanEnd(sc) {
   if (!vanOn()) return '';
@@ -28784,7 +28789,7 @@ function vanEnd(sc) {
     A('e9', "Au pif, t'aurais fait mieux. Littéralement.", 1);
     A('e10', "On va dire que t'étais bourré.", 1);
   }
-  return vanPick(L);
+  return vanPick([...L, ...hardQuiz(sc >= 80 ? 'haut' : sc >= 30 ? 'milieu' : 'bas')]);
 }
 // Une réaction quand tu ajoutes une dépense à la main
 function vanAdd(t) {
@@ -28800,7 +28805,14 @@ function vanAdd(t) {
     A('x4', 'Noté. Ton frigo fait la gueule.', 0);
     A('x5', 'Noté. La cuisine, ce sera demain.', 0);
   } else if (t.cat === 'vetements') A('x6', "Noté. Il t'en fallait un dixième, c'est sûr.", 0);
-  return vanPick(L);
+  const m = ALCO.has(t.cat)
+    ? 'bar'
+    : GRAIL.has(t.cat)
+      ? 'gras'
+      : t.cat === 'vetements'
+        ? 'sapes'
+        : '';
+  return vanPick([...L, ...(m ? hardQuiz(m) : [])]);
 }
 // Claude : la vanne de fin de partie, et quelques-unes pour l'accueil
 // Envoyé : noms de catégories, montants devinés et réels, écart moyen. Ni libellé, ni
@@ -28858,11 +28870,16 @@ function vanCheck(t, D) {
     ok = new Set(nums(JSON.stringify(D)));
   return nums(t).every(n => ok.has(n)) ? t : '';
 }
+const VAN_TON = {
+  cru: 'pote qui le démonte sans aucune pitié, humour noir et sale, gros mots bienvenus (putain, merde, abruti, bordel), toujours pour rire',
+  trash: 'pote qui le clashe sec, second degré, un peu trash, sans pitié',
+  gentil: 'pote qui taquine gentiment',
+};
 async function vanClaude(st, sc) {
   const D = vanData(st, sc),
-    tr = VAN() === 'trash';
+    ton = { hard: 'cru', trash: 'trash' }[VAN()] || 'gentil';
   const r = await ask(
-    `Tu écris les vannes d'une app de budget pour un jeune en France. Il vient de jouer à deviner ses propres dépenses. Ton : ${tr ? 'pote qui le clashe sec, second degré, un peu trash, sans pitié' : 'pote qui taquine gentiment'}, tutoiement, français parlé.
+    `Tu écris les vannes d'une app de budget pour un jeune en France. Il vient de jouer à deviner ses propres dépenses. Ton : ${VAN_TON[ton]}, tutoiement, français parlé.
 Écris UNE vanne sur son résultat : compare ce qu'il croyait et la réalité, avec le détail le plus ridicule. Puis 5 vannes courtes pour l'écran d'accueil, sans aucun chiffre, sur ses postes de dépenses ci-dessous.
 Règles : une phrase ou deux courtes, 120 caractères max, une vraie chute. N'invente aucun chiffre, lieu ou événement : seulement les données. Pas d'emoji, pas de tiret long, pas de morale ni de conseil. Moque-toi de ses dépenses et de sa mauvaise foi, jamais de son physique, sa santé, sa famille, ses origines, sa sexualité ou sa pauvreté. N'encourage jamais à boire.
 Exemples du ton : « Tu pensais 50 €, c'est 23. T'es moins fêtard que tu le racontes. » « Ton frigo se sent trompé. »
@@ -28870,7 +28887,7 @@ Données : ${JSON.stringify(D)}
 Réponds UNIQUEMENT en JSON : {"bilan":"…","accueil":["…","…","…","…","…"]}`,
     { cache: false },
     'vanne',
-    () => ['vannes', { ...D, score: String(D.score), ton: tr ? 'trash' : 'gentil' }],
+    () => ['vannes', { ...D, score: String(D.score), ton }],
   );
   const L = (Array.isArray(r?.accueil) ? r.accueil : [])
     .map(t => vanCheck(t, {}))
@@ -29303,6 +29320,161 @@ document.addEventListener('input', e => {
   const t = JOKES_SEARCH[E.normSearch(e.target.value.trim())];
   if (t && vanOn()) _seaT = setTimeout(() => toast(t), 700);
 });
+
+// Niveau « Sans pitié » : gros mots compris. Mêmes limites que les autres : ni santé, ni famille,
+// ni dettes, ni physique, ni origines, ni sexualité.
+const HARD_ANY = `Putain, encore toi. T'as claqué quoi, cette fois ?
+Ton budget, c'est pas un plan. C'est une putain de scène de crime.
+T'as deux neurones, et les deux ont ta carte bleue.
+Tu gères ton fric comme une merde, mais avec une régularité admirable.
+Ouvre les yeux, bordel. Les chiffres vont pas s'excuser.
+T'es pas généreux, t'es juste incapable de fermer ton putain de portefeuille.
+Ton fric se barre plus vite que tes potes au moment de l'addition.
+« Je me fais plaisir. » Non. Tu fais n'importe quoi, nuance.
+Franchement, un gosse avec un Monopoly s'en sortirait mieux que toi, merde.
+Ton découvert t'a pas encore trouvé. Il cherche, ce bâtard.
+Arrête de rafraîchir. Ça reviendra pas. T'as tout cramé, abruti.
+Même un pigeon refuserait qu'on te compare à lui.
+Ta carte bleue a vu des trucs dégueulasses. Tous signés de ta main.
+« C'est la dernière fois. » Ferme-la, on a l'historique.
+T'as pas été arnaqué. T'as payé plein tarif, comme un grand con.
+Sérieux, qui t'a filé une carte bancaire ? Qu'on aille lui parler.
+Ta stratégie financière tient en deux mots : tant pis.
+Tu dépenses comme si demain existait pas. Mauvaise nouvelle, connard : il existe.
+Chaque « bip » sans contact, c'est un petit bout de ta dignité qui se casse.
+Y'a les gens qui font des erreurs. Et y'a toi, avec une carte de fidélité.
+T'as la discipline d'un labrador devant un jambon.
+J'ai trié toutes tes conneries. J'ai droit à une prime de risque.
+On m'a codé pour t'aider. J'ai jamais autant regretté d'exister.
+Ton relevé, on dirait qu'un ivrogne a rempli un formulaire.
+T'es à un achat débile de devenir une étude de cas.
+Lâche ce téléphone, lâche cette carte, et va t'asseoir, putain.
+Pas besoin d'ennemis quand on a tes doigts et Apple Pay.
+Si la connerie rapportait, tu serais au CAC 40.
+T'as dit « raisonnable » ? Montre-moi où, bordel. J'ai tout l'historique.
+Tu veux la vérité ou tu veux dormir ? Voilà. Ferme l'app.
+T'achètes des trucs de merde avec un sérieux de notaire.
+Ton toi d'il y a un mois avait un plan. Ton toi d'aujourd'hui a chié dessus.
+Un vrai budget, ça se respecte. Le tien porte plainte.
+Bravo champion. Continue comme ça et ton solde tiendra sur un Post-it.
+T'es pas dans la merde. T'es le mec qui l'a livrée, frais de port compris.`;
+const HARD_FEST = {
+  avent: `Les cadeaux, t'y penses le 24 à 18 h, comme chaque année, espèce de branleur.
+« Un petit truc symbolique. » Radin ou fauché, choisis ton camp, merde.`,
+  reveillon: `Ce soir tu vas bouffer comme un porc et offrir une bougie. Quelle classe.
+Le Père Noël a vu ta liste. Il a répondu « et mon cul, c'est du poulet ? »`,
+  noel: `Joyeux Noël, espèce de catastrophe financière.
+Joyeux Noël. T'as offert des merdes, t'as reçu des merdes. L'équilibre.
+C'est Noël, je devrais être sympa. Et puis j'ai vu ton relevé, putain.`,
+  entre: `T'as bouffé pour douze et t'oses encore commander. T'as pas honte, bordel ?
+Bientôt la nouvelle année. Celle-là, tu l'as bien niquée.`,
+  sylvestre: `Ce soir tu vas prendre des résolutions de merde et les flinguer avant l'aube.
+Bonne fin d'année de merde à ton budget. Il a été très courageux.`,
+  nouvelan: `Bonne année, enfoiré. T'as déjà cramé du fric, je te vois.
+Nouvelle année, même tête de con devant le terminal de paiement.`,
+  janvier: `Tes résolutions ont tenu combien, trois jours ? Quelle merde.`,
+  valentin: `Saint-Valentin. Ton seul match cette année, c'est « paiement accepté ».
+45 balles le menu pour bouffer entouré de couples qui s'engueulent. Bravo.`,
+  avril: `Il paraît que tu gères. Poisson d'avril, abruti.`,
+  paques: `Les cloches sont passées. La plus grosse est en train de lire ça.
+Joyeuses Pâques. Bouffe ton lapin et touche plus à ta carte, bordel.`,
+  juillet: `14 juillet. T'as tout fait péter bien avant le feu d'artifice, enfoiré.`,
+  ete: `Huit balles la bière au bord de l'eau, et toi tu dis merci. Quel pigeon.`,
+  rentree: `C'est la rentrée. T'as rien foutu de l'été et ça t'a coûté une blinde.`,
+  halloween: `Halloween. Le truc le plus flippant ici, c'est toi avec une carte, putain.`,
+  black: `Black Friday. Vas-y, achète une merde dont t'as pas besoin, mais à moins 30.`,
+};
+function hardAny() {
+  const f = festOf();
+  return [
+    ...jokeLines('X', HARD_ANY, 1).map(hardUp),
+    ...(HARD_FEST[f] ? jokeLines('Y' + f, HARD_FEST[f], 6).map(hardUp) : []),
+  ];
+}
+const hardUp = x => [x[0], x[1], 2, x[3]];
+function hardFacts(F) {
+  const e = fcap,
+    p = F.per,
+    L = [],
+    A = (k, t) => L.push([k, t, 2, 3]);
+  if (F.alc >= 500) {
+    const v = e(F.alc);
+    A('ha1', `${v} de picole ${p}. T'as littéralement payé pour pisser, champion.`);
+    A('ha2', `${v} d'alcool ${p}. Et le seul souvenir qu'il te reste, c'est ce putain de relevé.`);
+    A('ha3', `${v} au bar ${p}. Le barman part en vacances. Toi, tu vas te faire foutre.`);
+    if (F.alcN >= 4)
+      A(
+        'ha4',
+        `${F.alcN} fois ${p} à payer des verres. T'es pas un fêtard, t'es un mécène de merde.`,
+      );
+    if (F.bar && F.bar[1] >= 3)
+      A(
+        'ha5',
+        `${F.bar[0]}, ${F.bar[1]} fois ${p}. À ce stade, fais-toi livrer ton courrier là-bas, bordel.`,
+      );
+  }
+  if (F.ff >= 1000) {
+    const v = e(F.ff);
+    A('hf1', `${v} de bouffe grasse ${p}. Une casserole coûte quinze balles, abruti.`);
+    A('hf2', `${v} de fast-food ${p}. Même la friteuse te trouve lourd.`);
+    if (F.gr && F.gr[1] >= 3)
+      A('hf3', `${F.gr[0]}, ${F.gr[1]} fois ${p}. Apprends à cuire un œuf, putain.`);
+  }
+  if (F.nuit >= 2)
+    A(
+      'hn1',
+      `${nx(F.nuit, 'paiement')} après minuit ${p}. Kebab, regrets, sauce blanche. Du grand toi.`,
+    );
+  if (F.fr >= 3000)
+    A('hv1', `${e(F.fr)} de sapes ${p}. Tout ça pour ressembler à un mec qui a claqué ${e(F.fr)}.`);
+  if (F.vtc >= 1500) A('ht1', `${e(F.vtc)} de VTC ${p}. Le bus existe, monseigneur de mes deux.`);
+  if (F.abo >= 1500)
+    A(
+      'hb1',
+      `${e(F.abo)} d'abonnements par mois. T'en utilises la moitié, et t'engraisses l'autre comme un con.`,
+    );
+  if (F.ia >= 500)
+    A(
+      'hi1',
+      `${e(F.ia)} d'IA ${p}. T'as payé une machine pour qu'elle te traite de con. Voilà : con.`,
+    );
+  if (F.bal != null) {
+    if (F.bal < 0) A('hs0', `${e(F.bal)}. T'as réussi à avoir moins que rien. Chapeau, l'artiste.`);
+    else if (F.bal < 5000)
+      A('hs1', `${e(F.bal)} sur le compte. C'est pas un solde, c'est un putain de pourboire.`);
+    else if (F.bal < 30000)
+      A('hs2', `${e(F.bal)} sur le compte. Je te laisse une semaine pour tout foutre en l'air.`);
+    else A('hs3', `${e(F.bal)}. Pas mal. On sait tous les deux que tu vas tout niquer.`);
+  }
+  if (F.s.dispo > 0 && F.s.rav < 0)
+    A('hr1', `Budget explosé de ${e(-F.s.rav)}. T'avais UN truc à faire, bordel.`);
+  if (F.we >= 2500)
+    A('hw1', `${e(F.we)} ce week-end. T'as niqué ta semaine en deux jours, belle perf.`);
+  return L;
+}
+const HARD_QUIZ = {
+  juste: `Pile poil. Donc tu sais que tu fais de la merde, et tu continues.
+Bien vu. T'es pas con, t'es juste irrécupérable.`,
+  plus: `T'étais loin, putain. Tu vis dans quel monde ?
+Tu te mens à toi-même, et t'es même pas doué pour ça.
+Raté. Ton relevé se fout ouvertement de ta gueule.`,
+  moins: `Moins que prévu. T'as une si petite estime de toi que ça ? Remarque, je comprends.
+T'as visé trop haut. Même pour foirer, tu te surestimes.`,
+  oui: `Un coup de cul. Range ta fierté.
+Ouais, bon. Même un con a raison de temps en temps.`,
+  non: `Faux. Et avec quelle assurance, putain.
+C'est ton fric et t'en sais rien. Magnifique, espèce de touriste.`,
+  haut: `T'as tout bon. T'es parfaitement conscient de tes conneries, c'est encore pire.`,
+  milieu: `Moyen. Comme tes choix, tes excuses et tes fins de mois.`,
+  bas: `Quel massacre. T'as payé tout ça les yeux fermés, ou quoi, bordel ?
+T'as rien su. Ton argent vit sa vie sans toi, et il est mieux comme ça.`,
+  bar: `Encore un verre. T'es d'une originalité, putain.
+Noté. Évite juste d'envoyer des messages après, abruti.`,
+  gras: `Noté. De la sauce, du gras, et aucune putain de volonté.
+Encore ? Ta poêle a porté plainte, enfoiré.`,
+  sapes: `Noté. Encore un t-shirt pour cacher que t'as aucun plan, champion.`,
+};
+const hardQuiz = k => jokeLines('Q' + k, HARD_QUIZ[k], 3).map(hardUp);
 
 // Devine tes dépenses : parties de 8 questions tirées de tes vraies opérations
 // Le tirage liste toutes les questions possibles, puis choisit selon : ce que tu connais mal
@@ -33238,7 +33410,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
@@ -34923,6 +35095,7 @@ function renderSet() {
       .join(
         '',
       )}</select></div><div><label class="f" for="sSt">Écran au démarrage</label><select id="sSt" data-set="start" data-t="txt">${['accueil', 'operations', 'trier', 'analyse', 'budgets'].map(k => `<option value="${k}" ${(ALIAS[S.start] || S.start) === k ? 'selected' : ''}>${VIEWS[k]}</option>`).join('')}</select></div><div><label class="f" for="sTo">Ton des textes de Claude</label><select id="sTo" data-set="ton" data-t="txt"><option value="neutre" ${S.ton !== 'cash' ? 'selected' : ''}>Neutre</option><option value="cash" ${S.ton === 'cash' ? 'selected' : ''}>Direct</option></select></div><div><label class="f" for="sVa">Vannes</label><select id="sVa" data-set="vannes" data-t="txt">${[
+      ['hard', 'Sans pitié'],
       ['trash', 'Trash'],
       ['soft', 'Gentilles'],
       ['non', 'Aucune'],
