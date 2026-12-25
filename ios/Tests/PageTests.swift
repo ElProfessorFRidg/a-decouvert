@@ -567,7 +567,8 @@ final class PageTests: XCTestCase {
             .replacingOccurrences(of: "<title>Budget perso", with: "<title>Budget neuf")
         try online.publish(build: 6, html: html)
         try await check("(await nativeApp.check(true)).pending")
-        _ = try await js("nativeApp.restart()")
+        // Sans attendre : la page qui répondrait disparaît avec le redémarrage.
+        _ = try await js("setTimeout(() => nativeApp.restart(), 0)")
         try await wait("nouvelle page") {
             try await js("return document.title === 'Budget neuf'") as? Bool == true
         }

@@ -31,6 +31,7 @@ build() {
 run() {
   xcodebuild test-without-building -project ios/BudgetPerso.xcodeproj -scheme "$1" \
     -destination "id=$sim" -derivedDataPath "$out/$1" -parallel-testing-enabled NO \
+    -test-timeouts-enabled YES -default-test-execution-time-allowance 600 \
     -resultBundlePath "$out/$1-$(date +%s).xcresult" "${@:2}" 2>&1 |
     grep -vE '^\s+t = |^$' || return 1
 }
