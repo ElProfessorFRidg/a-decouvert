@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.21.0",
+    "date": "2026-12-25",
+    "items": [
+      "Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme",
+      "Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché",
+      "Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une",
+      "Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit",
+      "Un abonnement déjà payé ne déclenche plus d'alerte",
+      "Touche une enveloppe pour la fixer toi-même ou la remettre en auto",
+      "Le texte ne passe plus sous l'heure de l'iPhone"
+    ]
+  },
+  {
     "version": "0.20.0",
     "date": "2026-12-25",
     "items": [

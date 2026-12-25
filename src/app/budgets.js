@@ -1,8 +1,89 @@
 let showAllBud = false;
+const budOpen = new Set();
+// Ce qu'il reste, le rythme à tenir, puis chaque part du budget
+function respectCard() {
+  const P = budPlan(),
+    s = P.s,
+    days = Math.max(1, Math.round((s.b - s.a) / DAY)),
+    done = s.roll ? 1 : s.elapsed / days,
+    over = s.rav < 0,
+    gap = s.proj != null ? s.proj - s.dispo : null,
+    end = dShort(dkey(addD(s.b, -1))),
+    bar = (x, b, color, mark = true) =>
+      `<span class="tr rs"><i style="width:${b > 0 ? Math.min(100, Math.max(0, pct(x, b))) : x > 0 ? 100 : 0}%;background:${color}"></i>${mark && !s.roll ? `<b style="left:${Math.min(100, done * 100)}%"></b>` : ''}</span>`;
+  // Ce qui sort le plus de ses habitudes, à dire seulement quand le mois se tend
+  const ma = monthlyAvg(),
+    odd = P.env
+      .concat(P.small)
+      .map(r => ({ g: r.g, d: r.x - (ma.m[r.g] || 0) * done }))
+      .sort((a, b) => b.d - a.d)[0],
+    tight = over || (gap != null && gap > 0),
+    state = over
+      ? ['bad', `Budget dépassé de ${f0(-s.rav)}`]
+      : gap == null
+        ? null
+        : gap > 0
+          ? ['warn', `À ce rythme, tu dépasses de ${f0(gap)}`]
+          : ['ok', `À ce rythme, tu tiens ton budget`];
+  const line = r => {
+    const late = !r.over && r.b && r.x / r.b > done + 0.15 && r.x / r.b >= 0.4;
+    return `<button class="rsp" data-why="${r.g}"><span class="rst"><span class="dot" style="background:${GROUPS[r.g][1]}"></span><b class="sp">${esc(GROUPS[r.g][0])}</b><b class="tn${r.over ? (P.left < 0 ? ' bad' : ' warn') : ''}">${r.over ? `${esc(f0(r.over))} de trop` : `reste ${esc(f0(r.left))}`}</b></span>${bar(r.x + r.up, r.b, r.over ? (P.left < 0 ? 'var(--dan)' : 'var(--warn)') : GROUPS[r.g][1])}<small>${esc(f0(r.x))} sur ${esc(f0(r.b))}${late ? ' · ça part vite' : ''}</small></button>`;
+  };
+  const eaten = P.over
+      .filter(r => r.over)
+      .map(r =>
+        howRow(
+          esc(GROUPS[r.g][0]),
+          esc(fm(r.over)),
+          'En trop sur son enveloppe',
+          `data-why="${r.g}"`,
+        ),
+      )
+      .join(''),
+    small = P.small
+      .map(r =>
+        howRow(
+          esc(GROUPS[r.g][0]),
+          esc(fm(r.x + r.up)),
+          ma.m[r.g] >= 100 ? `D'habitude ${esc(f0(ma.m[r.g]))} par mois` : '',
+          `data-why="${r.g}"`,
+        ),
+      )
+      .join(''),
+    rest = expG().filter(g => !envOf(g) && !P.small.some(r => r.g === g)),
+    fixB = P.fix.reduce((x, r) => x + r.b, 0),
+    fixX = P.fix.reduce((x, r) => x + r.x, 0),
+    fixU = P.fix.reduce((x, r) => x + r.up, 0);
+  const det = (id, head, body) =>
+    `<details class="how rsd" data-h="${id}"${budOpen.has(id) ? ' open' : ''}><summary>${head}</summary><div>${body}</div></details>`;
+  return `<div class="card"><h2>${over ? 'Dépassement' : 'Encore à dépenser'}</h2><div class="rsv tn${over ? ' bad' : ''}">${esc(f0(Math.abs(s.rav)))}</div>${s.perDay > 0 ? `<p class="rsn">soit <b>${esc(f0(s.perDay))} par jour</b> jusqu'au ${esc(end)}</p>` : ''}${bar(s.sp.tot, s.dispo, over ? 'var(--dan)' : 'var(--acc)')}<p class="sm mut">${esc(f0(s.sp.tot))} dépensés sur ${esc(f0(s.dispo))}${s.up ? ` · ${esc(f0(s.up))} à venir` : ''}</p>${state ? `<p class="rsm ${state[0]}">${esc(state[1])}</p>` : ''}${tight && odd && odd.d > s.dispo * 0.05 ? `<p class="sm mut">Ce qui change le plus : ${esc(GROUPS[odd.g][0])}, ${esc(f0(odd.d))} de plus que d'habitude</p>` : ''}<button class="howb" id="abHow">Comment c'est calculé<svg class="i"><use href="#i-r"/></svg></button></div>
+  <div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Tes ${esc(f0(s.dispo))}</h2><button class="soft" id="bProp" ${S.autoBud?.on ? 'hidden' : ''}><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> Proposer</button></div>
+  ${
+    P.fix.length
+      ? det(
+          'fix',
+          `<span class="rst"><b class="sp">Charges</b><b class="tn">${esc(f0(fixB))}</b><svg class="i"><use href="#i-r"/></svg></span><small>${esc(f0(fixX))} payés${fixU ? ` · ${esc(f0(fixU))} à venir` : ''}</small>`,
+          P.fix
+            .map(r =>
+              howRow(
+                esc(GROUPS[r.g][0]),
+                esc(fm(r.b)),
+                `${esc(fm(r.x))} payés${r.up ? ` · ${esc(fm(r.up))} à venir` : ''}`,
+                `data-why="${r.g}"`,
+              ),
+            )
+            .join(''),
+        )
+      : ''
+  }${P.env.map(line).join('')}${det(
+    'free',
+    `<span class="rst"><b class="sp">${P.fix.length || P.env.length ? 'Tout le reste' : 'Toutes tes dépenses'}</b><b class="tn${P.left < 0 ? ' bad' : ''}">${P.left < 0 ? `${esc(f0(-P.left))} de trop` : `reste ${esc(f0(P.left))}`}</b><svg class="i"><use href="#i-r"/></svg></span>${bar(P.free - P.left, P.free, P.left < 0 ? 'var(--dan)' : 'var(--acc)')}<small>${esc(f0(P.free - P.left))} sur ${esc(f0(Math.max(0, P.free)))}</small>`,
+    `${small}${eaten}${showAllBud ? rest.map(g => howRow(esc(GROUPS[g][0]), '—', '', `data-why="${g}"`)).join('') : ''}<button class="ghost" id="bAll">${showAllBud ? 'Moins de catégories' : 'Toutes les catégories'}</button>`,
+  )}${P.free < 0 ? `<p class="rsm bad">Tes enveloppes font ${esc(f0(P.sum))}, plus que ton budget</p>` : ''}</div>`;
+}
 function renderBud() {
   const v = $('v-budgets'),
-    s = stats(),
-    done = s.elapsed / Math.round((s.b - s.a) / DAY);
+    s = stats();
   const ma = monthlyAvg(),
     saved = saveAmt(s.rev);
   const need = S.goals.map(g => {
@@ -16,20 +97,7 @@ function renderBud() {
     .filter(t => t.amt < 0 && !isTr(t.cat))
     .reduce((a, t) => a + ((100 - (-t.amt % 100)) % 100), 0);
   const AB = !!S.autoBud?.on;
-  v.innerHTML = `${autoCard()}<div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Enveloppes</h2><button class="soft" id="bProp" ${AB ? 'hidden' : ''}><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> Proposer</button></div><p class="sm mut">Du ${esc(dShort(s.as))} au ${esc(dShort(dkey(addD(s.b, -1))))}, ${Math.round(done * 100)} % écoulé.</p>
-   <div class="bars">${expG()
-     .filter(g => envOf(g) || s.sp.m[g] || ma.m[g] || showAllBud)
-     .map(g => {
-       const b = envOf(g),
-         lk = AB && S.budLock?.[g] != null,
-         x = s.sp.m[g] || 0,
-         avg = ma.m[g],
-         risk = b && done > 0 && x / done > b * 1.05;
-       return `<div class="br bud"><button class="bl why" data-why="${g}"><span class="dot" style="background:${GROUPS[g][1]}"></span>${esc(GROUPS[g][0])}<svg class="i"><use href="#i-r"/></svg></button><span><span class="tr"><i style="width:${b ? Math.min(100, pct(x, b)) : 0}%;background:${b && x > b ? 'var(--dan)' : GROUPS[g][1]}"></i></span><span class="sm mut">${b ? `${esc(fm(x))} / ${esc(fm(b))} · ${b - x >= 0 ? 'reste ' + esc(fm(b - x)) : 'dépassé de ' + esc(fm(x - b))}${risk ? ' · <b style="color:var(--warn)">dépassement probable</b>' : ''}` : esc(fm(x)) + ' dépensés'}${avg ? ' · en moyenne ' + esc(f0(avg)) : ''}</span></span><label class="bin ${AB && !lk ? 'au' : ''}">${AB ? (lk ? `<button class="bmk" data-bul="${g}" aria-label="Montant fixé, revenir en auto"><svg class="i"><use href="#i-lock"/></svg></button>` : '<span class="bmk" aria-label="Auto"><svg class="i"><use href="#i-spark"/></svg></span>') : ''}<input inputmode="decimal" data-bud="${g}" value="${b ? (b / 100).toString().replace('.', ',') : ''}" placeholder="Aucun" aria-label="Budget ${esc(GROUPS[g][0])}"><i>€</i></label></div>`;
-     })
-     .join(
-       '',
-     )}</div>${showAllBud ? '' : `<button class="ghost" id="bAll" style="margin-top:6px">Toutes les catégories</button>`}</div>
+  v.innerHTML = `${respectCard()}${autoCard()}
    <div class="card" style="margin-top:12px"><h2>Objectifs</h2><p class="sm mut" ${S.goals.length ? '' : 'hidden'}>Épargne prévue : ${esc(fm(saved))} par période. Objectifs : ${esc(fm(needT))} nécessaires par mois au total.${needT > saved ? ` <b style="color:var(--warn)">Dépasse ton épargne prévue</b>` : ''}</p>
    ${
      need
@@ -51,37 +119,19 @@ function renderBud() {
    <div class="card" style="margin-top:12px"><div class="row"><h3 class="sp" style="margin:0">En arrondissant chaque dépense à l'euro</h3><b class="tn">${esc(fm(rd))} de côté</b></div></div>`;
   plansBind(v);
   autoBind(v);
-  v.querySelectorAll('[data-why]').forEach(b => (b.onclick = () => envHow(b.dataset.why)));
-  v.querySelectorAll('[data-bud]').forEach(
-    i =>
-      (i.onchange = () => {
-        const c = i.value.trim() ? cents(i.value) : 0;
-        if (c == null) {
-          toast('Montant invalide');
-          return;
-        }
-        if (AB) {
-          (S.budLock || (S.budLock = {}))[i.dataset.bud] = Math.abs(c);
-          _ba = null;
-        } else S.bud[i.dataset.bud] = Math.abs(c);
-        save();
-        renderBud();
-      }),
-  );
-  v.querySelectorAll('[data-bul]').forEach(
+  v.querySelectorAll('[data-why]').forEach(
     b =>
-      (b.onclick = () => {
-        delete S.budLock[b.dataset.bul];
-        _ba = null;
-        save();
-        renderBud();
-      }),
+      (b.onclick = () =>
+        b.dataset.why === 'a_classer' ? (location.hash = '#trier') : envHow(b.dataset.why)),
   );
-  if ($('bAll'))
-    $('bAll').onclick = () => {
-      showAllBud = true;
-      renderBud();
-    };
+  $('abHow').onclick = () => budHow(0);
+  $('bAll').onclick = () => {
+    showAllBud = !showAllBud;
+    renderBud();
+  };
+  v.querySelectorAll('.how').forEach(
+    d => (d.ontoggle = () => (d.open ? budOpen.add(d.dataset.h) : budOpen.delete(d.dataset.h))),
+  );
   $('bProp').onclick = () => {
     const prop = {};
     expG().forEach(g => {

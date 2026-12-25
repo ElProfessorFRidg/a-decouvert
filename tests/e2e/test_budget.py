@@ -21,7 +21,7 @@ open('.tmp/budget.html', 'w').write(
     .read()
     .replace(
         'selWatch();\nboot();',
-        'selWatch();window.__T={stats,monthlyAvg,budAuto,budHow,envHow,closeSheet,S:()=>S,start(L,s){demo=false;onbShown=true;adopt({TX:L,S:{...S,...s}});render()}};boot();',
+        'selWatch();window.__T={stats,monthlyAvg,budAuto,budPlan,G:()=>expG(),cats:()=>CATS.map(c=>[c[0],c[1]]),budHow,envHow,closeSheet,S:()=>S,start(L,s){demo=false;onbShown=true;adopt({TX:L,S:{...S,...s}});render()}};boot();',
         1,
     )
 )
@@ -137,6 +137,49 @@ with sync_playwright() as p:
     g.evaluate("(__T.closeSheet(true), location.hash = '#budgets')")
     g.wait_for_timeout(400)
     ok('ouvert aussi depuis Budgets', g.evaluate("(document.getElementById('abHow').click(), !!document.getElementById('how'))"))
+    # Deux personnes, deux répartitions : rien n'est fixé d'avance
+    months = lambda L: [op(f'2026-{m}-{d:02d}', lbl, -e * k, c) for m, k in (('07', 1), ('08', 1.1), ('09', 0.9), ('10', 1)) for d, lbl, e, c in L if m != '10' or d < 15]
+    lyc = [op(f'2026-{m}-03', 'VIR PARENTS ZORBA', 300, 'rev_poche') for m in ('07', '08', '09', '10')] + months([(1, 'CB DEBUT', 1, 'divers'), (4, 'CB VLIMO', 90, 'fastfood'), (8, 'CB PLIK', 60, 'cine'), (9, 'CB KROM', 6, 'sante')])
+    sal = [op(f'2026-{m}-02', 'VIR LES TILLEULS SALAIRE', 2000, 'rev_job') for m in ('07', '08', '09', '10')] + months([(1, 'CB DEBUT', 1, 'divers'), (12, 'CB GRANDZ', 300, 'courses'), (13, 'CB ESSO KRIL', 150, 'carburant')]) + [op(f'2026-{m}-05', 'PRLV LOYER GRIMBEL', -650, 'loyer') for m in ('07', '08', '09', '10')]
+    PLAN = "(() => { const P = __T.budPlan(), k = l => l.map(r => r.g); return { fix: k(P.fix), env: k(P.env), small: k(P.small), free: P.free, left: P.left, rav: P.s.rav, dispo: P.s.dispo } })()"
+    start(lyc)
+    a = g.evaluate(PLAN)
+    ok('lycéen : ses deux vraies catégories, pas de charges', a['fix'] == [] and set(a['env']) == {'bouffe', 'loisirs'} and 'sante' in a['small'], a)
+    start(sal)
+    a = g.evaluate(PLAN)
+    ok('salarié : loyer en charge, courses et transport en enveloppe', a['fix'] == ['logement'] and a['env'] == ['bouffe', 'transport'], a)
+
+    bad = g.evaluate("""base => {
+      const C = __T.cats().filter(c => !['revenus', 'transferts', 'a_classer'].includes(c[1])).map(c => c[0]);
+      let x = 7; const R = n => (x = (x * 48271) % 2147483647) % n; const out = [];
+      for (let k = 0; k < 200; k++) {
+        const L = []; let id = 0;
+        const add = (d, l, a, c) => L.push({ id: 'r' + id++, src: 'import', lbl: l, amt: a, bd: d, d: d + 'T12:00', cat: c, csrc: 'toi', userCat: true, conf: 1 });
+        const mine = [...Array(2 + R(9))].map(() => C[R(C.length)]), pay = 10000 + R(300000), from = 6 + R(5);
+        for (let m = from; m <= 10; m++) {
+          const M = String(m).padStart(2, '0');
+          if (R(9)) add(`2026-${M}-0${1 + R(9)}`, 'VIR ZORBA PAIE', pay, 'rev_job');
+          mine.forEach((c, i) => { for (let q = R(5); q--; ) add(`2026-${M}-${String(1 + R(m === 10 ? 15 : 28)).padStart(2, '0')}`, 'CB NOM' + 'ABCDEFGHIJK'[i], -(100 + R(20000)), c); });
+        }
+        __T.start(L, { ...base, autoBud: { on: R(5) > 0, t: 'pct', v: 10 + R(30), style: R(3) ? 'habits' : '503020' }, bud: R(2) ? { bouffe: 5000 + R(20000) } : {}, budLock: R(4) ? {} : { loisirs: 3000 } });
+        const P = __T.budPlan(), all = P.fix.concat(P.env), s = l => l.reduce((a, b) => a + b, 0);
+        if (s(all.map(r => r.b)) + P.free !== P.s.dispo) out.push([k, 'budget']);
+        if (s(all.map(r => r.left)) + P.left !== P.s.rav) out.push([k, 'reste']);
+        if (P.free - P.left !== s(all.map(r => r.over)) + s(P.small.map(r => r.x + r.up))) out.push([k, 'libre', P.free - P.left]);
+        location.hash = '#budgets';
+        if (/NaN|undefined|Infinity/.test(document.getElementById('v-budgets').textContent)) out.push([k, 'texte']);
+      }
+      return out;
+    }""", BASE)
+    ok('200 budgets au hasard : tout tombe juste', bad == [], bad[:6])
+    start(SAL + POCHE + [GIFT] + OUT)
+    g.evaluate("__T.envHow('bouffe')")
+    g.evaluate("(() => { const i = document.getElementById('envV'); i.value = '55'; i.onchange({ target: i }) })()")
+    ok('enveloppe fixée à la main', g.evaluate("__T.budAuto().env.bouffe") == 5500)
+    g.evaluate("document.getElementById('envX').click()")
+    ok('remise en auto', g.evaluate("__T.budAuto().env.bouffe") == 17000, g.evaluate("__T.budAuto().env.bouffe"))
+    g.evaluate("__T.closeSheet(true)")
+
     for w in (390, 320):
         q = b.new_page(viewport={'width': w, 'height': 700}, locale='fr-FR')
         q.clock.set_fixed_time('2026-10-15T10:00:00')

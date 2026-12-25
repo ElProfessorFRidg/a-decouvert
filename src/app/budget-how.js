@@ -271,14 +271,7 @@ function envHow(g) {
       rows.push(howRow(esc(disp(t)), esc(fm(spendBy([t]).tot)), 'Hors du commun, pas compté')),
     );
   if (rows.length) rows.push(howRow('<b>Moyenne</b>', esc(fm(ma.m[g] || 0))));
-  if (w?.subs)
-    rows.push(
-      howRow(
-        'Tes abonnements par mois',
-        esc(fm(w.avg)),
-        'Plus que la moyenne, c’est ce montant qui compte',
-      ),
-    );
+  if (w?.subs) rows.push(howRow('Paiements qui reviennent', esc(fm(w.subs)), 'Par mois'));
   const pc = w?.k ? Math.round(w.k * 100) : 0,
     how =
       !auto || w?.how === 'lock'
@@ -286,14 +279,44 @@ function envHow(g) {
           ? 'Montant que tu as fixé'
           : ''
         : !w
-          ? 'Pas assez de dépenses pour en prévoir une'
-          : w.how === 'need' || w.how === 'want'
-            ? `Sa part des ${w.how === 'need' ? '50 % de besoins' : "30 % d'envies"} : ${pc} % de ta moyenne`
-            : pc < 100
-              ? `${pc} % de ta moyenne, pour tenir dans ton budget`
-              : 'Ta moyenne, arrondie au-dessus';
+          ? 'Pas d’enveloppe : petite part de tes dépenses, comptée dans « Tout le reste »'
+          : w.how === 'fix'
+            ? w.now >= Math.max(w.avg, w.subs)
+              ? 'Déjà payé et à venir ce mois'
+              : w.subs > w.avg
+                ? 'Tes paiements qui reviennent'
+                : 'Ta moyenne'
+            : w.how === 'need' || w.how === 'want'
+              ? `Sa part des ${w.how === 'need' ? '50 % de besoins' : "30 % d'envies"} : ${pc} % de ta moyenne`
+              : pc < 100
+                ? `${pc} % de ta moyenne, pour tenir dans ton budget`
+                : 'Ta moyenne, arrondie au-dessus';
+  const mine = auto ? S.budLock?.[g] != null : !!S.bud[g];
   openSheet(
-    `${HEAD(esc(GROUPS[g][0]))}<div id="how">${rows.length ? `<div class="pg">Tes mois d'avant</div>${rows.join('')}` : ''}<div class="pg">Ce mois</div>${env || auto ? howRow('Enveloppe', env ? esc(fm(env)) : '—', esc(how)) : ''}${howRow('Dépensé', esc(fm(x)))}${env ? howSum(x > env ? 'Dépassement' : 'Reste', esc(fm(Math.abs(env - x))), x > env ? 'neg' : '') : ''}</div>`,
+    `${HEAD(esc(GROUPS[g][0]))}<div id="how">${rows.length ? `<div class="pg">Tes mois d'avant</div>${rows.join('')}` : ''}<div class="pg">Ce mois</div>${env || auto ? howRow('Enveloppe', env ? esc(fm(env)) : '—', esc(how)) : ''}${howRow('Dépensé', esc(fm(x)))}${env ? howSum(x > env ? 'Dépassement' : 'Reste', esc(fm(Math.abs(env - x))), x > env ? 'neg' : '') : ''}<label class="f" for="envV">Fixer moi-même (€)</label><div class="row" style="flex-wrap:nowrap"><input id="envV" inputmode="decimal" value="${mine ? esc(String(env / 100).replace('.', ',')) : ''}" placeholder="${env ? esc(String(env / 100).replace('.', ',')) : ''}">${mine ? `<button id="envX">${auto ? 'Remettre en auto' : 'Enlever'}</button>` : ''}</div><button class="soft" id="envL" style="margin-top:12px">Voir les opérations</button></div>`,
     GROUPS[g][0],
   );
+  const put = c => {
+    const at = auto ? S.budLock || (S.budLock = {}) : S.bud;
+    if (c == null) delete at[g];
+    else at[g] = c;
+    _ba = null;
+    save();
+    render();
+    envHow(g);
+  };
+  $('envV').onchange = e => {
+    const t = e.target.value.trim(),
+      c = t ? cents(t) : null;
+    if (t && c == null) {
+      toast('Montant invalide');
+      return;
+    }
+    put(c == null ? null : Math.abs(c));
+  };
+  if ($('envX')) $('envX').onclick = () => put(null);
+  $('envL').onclick = () => {
+    closeSheet(true);
+    showList({ cat: 'g:' + g, period: 'month', type: 'out' });
+  };
 }

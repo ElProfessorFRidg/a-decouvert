@@ -1377,7 +1377,7 @@ details.addf[open] > summary {
   opacity: 0.5;
   transition: transform 0.2s;
 }
-.how[open] > summary svg {
+.how[open] > summary svg.i {
   transform: rotate(90deg);
 }
 .how > div {
@@ -1440,4 +1440,99 @@ details.addf[open] > summary {
 #how > .hw + .howt {
   padding-right: 0;
   border: 0;
+}
+/* Le contenu défile sous l'heure de l'iPhone : un fond la garde lisible */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 4;
+}
+.rsv {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.rsn {
+  margin: 4px 0 14px;
+}
+.tr.rs {
+  position: relative;
+  display: block;
+  overflow: visible;
+}
+.tr.rs > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.tr.rs > b {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.rsm {
+  margin: 8px 0 4px;
+  font-weight: 700;
+}
+.rsm.ok {
+  color: var(--pos);
+}
+.rsm.warn,
+.rst .warn {
+  color: var(--warn);
+}
+.rsm.bad,
+.rsv.bad,
+.rst .bad {
+  color: var(--dan);
+}
+.rsp,
+.rsd > summary {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 0;
+  background: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+}
+.rsd > summary {
+  border-bottom: 0;
+}
+.how.rsd:last-child {
+  border-bottom: 0;
+}
+.rst {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.rst svg {
+  width: 16px;
+  height: 16px;
+  opacity: 0.5;
+  transition: transform 0.2s;
+}
+.how.rsd > div {
+  padding-left: 0;
+}
+.rsp small,
+.rsd summary small {
+  color: var(--mut);
+  font-size: 13.5px;
 }
