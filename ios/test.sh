@@ -42,6 +42,15 @@ build . BudgetPerso "$out/BudgetPerso" "$version" 2
 build . UITests "$out/UITests" "$version" 2
 new=$out/BudgetPerso/Build/Products/Debug-iphonesimulator/BudgetPerso.app
 
+# En CI, les captures passent aussi par le journal : l'artefact n'est pas lisible de partout.
+show() {
+  for file in "$captures"/*.png; do
+    sips -Z 420 -s format jpeg -s formatOptions 55 "$file" --out "$out/vue.jpg" >/dev/null 2>&1 || continue
+    echo "CAPTURE $(basename "$file" .png) $(base64 -i "$out/vue.jpg" | tr -d '\n')"
+  done
+}
+[ -z "${CI:-}" ] || trap show EXIT
+
 failed=0
 TEST_RUNNER_CAPTURES=$captures run BudgetPerso || failed=1
 

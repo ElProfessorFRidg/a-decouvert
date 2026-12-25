@@ -11,6 +11,7 @@ final class JourneyTests: XCTestCase {
 
     override func record(_ issue: XCTIssue) {
         capture("echec_\(name.filter(\.isNumber))")
+        print(app.debugDescription)
         super.record(issue)
     }
 
@@ -31,6 +32,7 @@ final class JourneyTests: XCTestCase {
         app.terminate()
 
         app.launch()
+        capture("relance")
         closeSheets()
         capture("accueil")
         let place = text("dépensés").frame

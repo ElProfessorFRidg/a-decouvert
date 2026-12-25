@@ -20,7 +20,32 @@ final class PageTests: XCTestCase {
     }
 
     private func js(_ code: String) async throws -> Any? {
-        try await page.webView.callAsyncJavaScript(code, contentWorld: .page)
+        // Une page remplacée pendant l'appel peut ne jamais répondre.
+        let web = page.webView
+        return try await withCheckedThrowingContinuation { (done: CheckedContinuation<Any?, Error>) in
+            var waiting = true
+            func finish(_ result: Result<Any?, Error>) {
+                guard waiting else { return }
+                waiting = false
+                done.resume(with: result)
+            }
+            Task { @MainActor in
+                do {
+                    finish(.success(try await web.callAsyncJavaScript(code, contentWorld: .page)))
+                } catch {
+                    finish(.failure(error))
+                }
+            }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 20_000_000_000)
+                finish(.failure(CancellationError()))
+            }
+        }
+    }
+
+    /// Les variables de l'app ne se lisent pas du dehors, son écran si.
+    private func shows(_ view: String) async throws -> Bool {
+        try await js("return !document.getElementById('v-\(view)').hidden") as? Bool == true
     }
 
     private func check(_ expression: String, line: UInt = #line) async throws {
@@ -95,15 +120,15 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(bar.frame.maxY, page.view.bounds.maxY)
         XCTAssertTrue(bar.items?.allSatisfy { $0.image != nil } == true)
         page.native.tabBar(bar, didSelect: try XCTUnwrap(bar.items?[3]))
-        try await wait("analyse") { try await js("return view === 'analyse'") as? Bool == true }
+        try await wait("analyse") { try await shows("analyse") }
         try await wait("onglet choisi") { bar.selectedItem === bar.items?[3] }
         page.native.tabBar(bar, didSelect: try XCTUnwrap(bar.items?[2]))
         XCTAssertTrue(bar.selectedItem === bar.items?[3], "un bouton ne reste pas choisi")
         try await wait("cachée sous le menu") { bar.isHidden }
-        _ = try await js("closeSheet(true)")
+        _ = try await js("document.querySelector('#sheet [data-close]').click()")
         try await wait("revenue") { !bar.isHidden }
         page.open("accueil")
-        try await wait("accueil") { try await js("return view === 'accueil'") as? Bool == true }
+        try await wait("accueil") { try await shows("accueil") }
 
         // Une page plus récente ajoute un onglet et en retire deux, sans nouvel IPA.
         _ = try await js(
@@ -122,20 +147,33 @@ final class PageTests: XCTestCase {
 
     func testAnyWidgetComesFromThePage() async throws {
         defer { _ = WidgetStore.write(nil) }
-        let made = try await js(
+        // Le jeu d'essai s'écrit dans la page : ses variables ne se touchent pas du dehors.
+        let fill = """
+
+            window.essai = async () => {
+              const day = n => dkey(addD(new Date(), n)), tx = [];
+              const op = (n, lbl, amt, cat) => tx.push({ id: 'w' + tx.length, src: 'import', lbl, amt,
+                d: day(n) + 'T12:00', bd: day(n), acct: 'A', cat, conf: 1 });
+              for (let i = 0; i < 30; i++)
+                op(-i, 'CAFE DES TILLEULS ' + i, -500 - (i * 733) % 4000, ['courses', 'fastfood', 'abo_video'][i % 3]);
+              demo = false; onbShown = true; TX = tx; S.rev = 150000; S.revSet = true; reindex();
+              const book = phoneWidgets();
+              return (await nativeApp.tell('widgets', book)).saved && book.widgets.map(w => w.id).join();
+            };
+            phoneStart();
+
             """
-            const day = n => dkey(addD(new Date(), n)), tx = [];
-            const op = (n, lbl, amt, cat) => tx.push({ id: 'w' + tx.length, src: 'import', lbl, amt,
-              d: day(n) + 'T12:00', bd: day(n), acct: 'A', cat, conf: 1 });
-            for (let i = 0; i < 30; i++)
-              op(-i, 'CAFE DES TILLEULS ' + i, -500 - (i * 733) % 4000, ['courses', 'fastfood', 'abo_video'][i % 3]);
-            demo = false; onbShown = true; TX = tx; S.rev = 150000; S.revSet = true; reindex();
-            const book = phoneWidgets();
-            return (await nativeApp.tell('widgets', book)).saved && JSON.stringify(book);
-            """) as? String
-        XCTAssertNotNil(made)
+        let real = page.updates
+        page.updates = try makeUpdates(online: OnlineUpdates()) {
+            $0.replacingOccurrences(of: "\nphoneStart();\n", with: fill)
+        }
+        page.loadPage()
+        try await usable()
+        let made = try await js("return await essai()") as? String
+        page.updates = real
         let widgets = WidgetBook.load().widgets
-        XCTAssertEqual(widgets.map(\.id), ["reste", "depense", "avenir", "categories"])
+        XCTAssertEqual(widgets.map(\.id).joined(separator: ","), made)
+        XCTAssertGreaterThan(widgets.count, 15)
         let sizes = [
             "small": CGSize(width: 162, height: 162), "medium": CGSize(width: 342, height: 162),
             "large": CGSize(width: 342, height: 358), "circular": CGSize(width: 72, height: 72),
@@ -473,7 +511,7 @@ final class PageTests: XCTestCase {
 
     /// Un vrai jeu d'essai : même chemin que l'app, avec une clé faite ici.
     private func makeUpdates(
-        online: OnlineUpdates, embedded: Int = 5
+        online: OnlineUpdates, embedded: Int = 5, edit: (String) -> String = { $0 }
     ) throws -> Updates {
         let memory = try XCTUnwrap(UserDefaults(suiteName: "ota-essai"))
         let mine = Updates.Setup.app
@@ -482,7 +520,7 @@ final class PageTests: XCTestCase {
                 channel: "essai", address: "https://ota.test/", native: 1,
                 key: online.key.publicKey.pemRepresentation,
                 embedded: Updates.Page(
-                    html: mine.embedded.html, bridge: mine.embedded.bridge, version: "1.0.0",
+                    html: edit(mine.embedded.html), bridge: mine.embedded.bridge, version: "1.0.0",
                     build: embedded, updated: false)),
             folder: folder, memory: memory)
         updates.send = online.answer
