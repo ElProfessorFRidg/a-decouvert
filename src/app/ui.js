@@ -67,6 +67,65 @@ const cic = (c, cls = '') => {
     : icon(g, cls);
 };
 const mono = (t, cls = '') => cic(t.cat, cls);
+// Ce qui a planté, sans ce qui était écrit à l'écran : à copier pour le signaler, jamais envoyé.
+const ERRK = 'budget-perso-erreurs',
+  errClean = s =>
+    String(s || '')
+      .replace(/"[^"]*"|«[^»]*»|'[^']{12,}'/g, '…')
+      .replace(/\d{3,}(?!:\d)/g, '…')
+      .slice(0, 300);
+const errList = () => {
+  try {
+    return JSON.parse(localStorage.getItem(ERRK) || '[]').slice(-8);
+  } catch (e) {
+    return [];
+  }
+};
+function noteError(e, where) {
+  const at = String(e?.stack || '')
+    .split('\n')
+    .filter(l => /:\d+:\d+/.test(l))
+    .slice(0, 3)
+    .map(l => l.trim().replace(/\(?https?:\/\/[^\s)]*?(:\d+:\d+)\)?/, '$1'))
+    .join(' < ');
+  try {
+    const L = errList(),
+      x = {
+        t: new Date().toISOString().slice(0, 16),
+        v: NOTES[0].version,
+        where,
+        m: errClean(e?.message || e),
+        at,
+      };
+    if (L.at(-1)?.m === x.m && L.at(-1)?.where === where) L.pop();
+    localStorage.setItem(ERRK, JSON.stringify(L.concat(x)));
+  } catch (_) {}
+}
+const errWhere = () => {
+  try {
+    return view;
+  } catch (e) {
+    return 'démarrage';
+  }
+};
+addEventListener('error', e => e.error && noteError(e.error, errWhere()));
+addEventListener(
+  'unhandledrejection',
+  e => e.reason instanceof Error && noteError(e.reason, errWhere()),
+);
+async function copyReport() {
+  const txt = [
+    `Budget perso ${NOTES[0].version}, ${window.nativeApp ? 'iPhone' : 'web'}`,
+    navigator.userAgent,
+    ...errList().map(x => `${x.t} ${x.v} ${x.where} : ${x.m} ${x.at}`),
+  ].join('\n');
+  try {
+    await (window.nativeApp ? nativeApp.copy(txt, false) : navigator.clipboard.writeText(txt));
+    toast('Copié');
+  } catch (e) {
+    toast('Copie impossible');
+  }
+}
 function toast(msg, action) {
   const t = $('toast');
   t.innerHTML = `<span>${esc(msg)}</span>`;

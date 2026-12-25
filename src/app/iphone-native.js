@@ -128,7 +128,8 @@ function phoneReminders() {
   if (demo) return [];
   const today = E.pYMD(dkey(new Date()));
   return stats(0)
-    .sb.flatMap(s => occurrences(s, today, addD(today, 45)).map(d => ({ s, d })))
+    .sb.concat(foisRuns())
+    .flatMap(s => occurrences(s, today, addD(today, 45)).map(d => ({ s, d })))
     .map(o => {
       const at = addD(E.pYMD(ymd(o.d)), -1);
       at.setHours(18, 0, 0, 0);

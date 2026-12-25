@@ -1821,7 +1821,7 @@ const Engine = (() => {
     ),
   );
   const LISTS =
-      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz asks nights liveTodo jobs shifts dus'.split(
+      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz asks nights liveTodo jobs shifts dus fois'.split(
         ' ',
       ),
     MAPS =
@@ -1884,6 +1884,16 @@ const Engine = (() => {
       );
     const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi,
       day = x => /^\d{4}-\d\d-\d\d$/.test(x);
+    if (S.fois)
+      S.fois = S.fois.filter(
+        p =>
+          typeof p.id === 'string' &&
+          typeof p.name === 'string' &&
+          int(p.n, 2, 60) &&
+          int(p.amt, 1, 1e8) &&
+          day(p.d) &&
+          ['k', 'tx', 'cat'].every(k => p[k] == null || typeof p[k] === 'string'),
+      );
     if (S.jobs)
       S.jobs = S.jobs.filter(
         j =>

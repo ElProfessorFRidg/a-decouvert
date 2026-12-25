@@ -541,6 +541,8 @@ function lockShow(meta, onKey) {
       CMETA = null;
       localStorage.removeItem(CKEY_LS);
       localStorage.removeItem(LKEY);
+      localStorage.removeItem(LKEYZ);
+      dropAside();
       pinLenSet('', '', 'pass');
       await ckIDB('del');
       el.remove();
@@ -766,13 +768,6 @@ const cleanTX = () =>
     const { d, noTime, ...r } = t;
     return r;
   });
-async function writeLocal(clean = cleanTX()) {
-  const plain = JSON.stringify({ S, TX: clean });
-  localStorage.setItem(
-    LKEY,
-    CKEY ? JSON.stringify({ x: await encS(plain), at: S.updatedAt || 0 }) : plain,
-  );
-}
 async function doSave() {
   if (saving) {
     await new Promise(r => setTimeout(r, 200));
@@ -792,8 +787,8 @@ async function doSave() {
     ok = storeMode === 'compte';
     msg =
       e?.name === 'QuotaExceededError'
-        ? 'Stockage du navigateur plein.'
-        : 'Stockage du navigateur indisponible.';
+        ? 'Plus de place pour enregistrer.'
+        : 'Enregistrement impossible ici.';
   }
   // Serveur : uniquement du chiffré. Sans code, rien ne part (reste sur l'appareil). Les noms de
   // documents sont opaques (empreinte avec une clé secrète rangée dans les réglages chiffrés) et

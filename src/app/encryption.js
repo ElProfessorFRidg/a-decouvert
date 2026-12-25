@@ -201,6 +201,7 @@ async function ckEnable(pass, remember, kind) {
   saved = {};
   try {
     localStorage.removeItem(LKEY1);
+    dropAside();
     if (remC) localStorage.setItem(RKEY, salt);
   } catch (e) {}
   if (remC && !col) {

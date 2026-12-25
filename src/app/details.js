@@ -125,14 +125,27 @@ const srcName = {
   demo: 'Exemple',
 };
 function refSection(t) {
-  return (t.amt < 0 && !isTr(t.cat) ? owedRow(t) : '') + refSection0(t);
+  if (!(t.amt < 0) || isTr(t.cat)) return refSection0(t);
+  const fois = foisRow(t),
+    owe = owedRow(t),
+    soft = [
+      !owe &&
+        `<button class="soft" data-owe="${esc(t.id)}"><svg class="i" style="vertical-align:-4px"><use href="#i-user"/></svg> Partager</button>`,
+      !fois &&
+        foisAsk(t) &&
+        '<button class="soft" data-fois=""><svg class="i" style="vertical-align:-4px"><use href="#i-cal"/></svg> En plusieurs fois</button>',
+    ].filter(Boolean);
+  return (
+    (soft.length ? `<div class="dsec row">${soft.join('')}</div>` : '') +
+    [owe, fois].map(x => x && `<div class="dsec">${x}</div>`).join('') +
+    refSection0(t)
+  );
 }
 function owedRow(t) {
   const L = dusOf().filter(d => d.tx === t.id && d.v > 0);
-  if (!L.length)
-    return `<div class="dsec"><button class="soft" data-owe="${esc(t.id)}"><svg class="i" style="vertical-align:-4px"><use href="#i-user"/></svg> Partager</button></div>`;
+  if (!L.length) return '';
   const left = L.reduce((x, d) => x + dueLeft(d), 0);
-  return `<div class="dsec"><button class="owed ${left ? '' : 'ok'}" data-owe="${esc(t.id)}"><span class="sp"><small>${left ? 'On te doit' : 'Réglé'}</small><b>${esc(L.map(d => d.who).join(', '))}</b></span><b class="tn">${esc(fm(left || L.reduce((x, d) => x + d.v, 0)))}</b></button></div>`;
+  return `<button class="owed ${left ? '' : 'ok'}" data-owe="${esc(t.id)}"><span class="sp"><small>${left ? 'On te doit' : 'Réglé'}</small><b>${esc(L.map(d => d.who).join(', '))}</b></span><b class="tn">${esc(fm(left || L.reduce((x, d) => x + d.v, 0)))}</b></button>`;
 }
 function refSection0(t) {
   const line = (o, amt, act) =>
@@ -551,6 +564,7 @@ $('dBody').addEventListener('click', e => {
   } else if (b.dataset.recat) recatClick(t, b);
   else if ('nmfind' in b.dataset) nameFind(t, b);
   else if (b.dataset.owe) shareSheet(b.dataset.owe);
+  else if ('fois' in b.dataset) foisSheet(b.dataset.fois, t);
   else if ('linkpick' in b.dataset) linkPicker(t);
   else if (b.dataset.rule) {
     const r = JSON.parse(b.dataset.rule);

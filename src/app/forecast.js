@@ -9,7 +9,9 @@ function dailyPace() {
     ex = excSet(),
     // Seulement ce que la prévision compte à sa date : un abonnement pas confirmé reste dans le rythme
     fixed = new Set(
-      subs().flatMap(s => (s.status === 'confirmé' || s.status === 'potentiel' ? s.ids : [])),
+      subs()
+        .flatMap(s => (s.status === 'confirmé' || s.status === 'potentiel' ? s.ids : []))
+        .concat([...foisTx().keys()]),
     ),
     // Après le relevé, on n'a que ce qui a été noté à la main : ces jours-là ne disent pas le rythme
     end = bankEnd() || dataEnd(),
@@ -37,6 +39,7 @@ function forecast(days, mod = {}) {
     ev = [];
   subs()
     .filter(s => (s.status === 'confirmé' || s.status === 'potentiel') && !mod.cut?.has(s.k))
+    .concat(foisRuns())
     .forEach(s =>
       occurrences(s, from, to).forEach(d =>
         ev.push({ d: d < today ? today : d, v: -s.amt, name: s.name, cat: s.cat, sub: true }),

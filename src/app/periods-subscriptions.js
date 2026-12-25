@@ -49,7 +49,8 @@ function coverage(aS, bS) {
   const days = Math.max(0, Math.round((E.pYMD(bS) - E.pYMD(a)) / DAY));
   return { from: a, days, partial: aS < f };
 }
-function excSet() {
+const excSet = () => once('exc', excFind);
+function excFind() {
   const by = {};
   TX.forEach(t => {
     if (t.amt < 0) (by[t.cat] = by[t.cat] || []).push(-t.amt);
@@ -84,7 +85,8 @@ const FREQ = [
 ];
 // Fin des données connues : un abonnement ou un revenu qui ne tombe plus alors que les relevés
 // vont plus loin est considéré comme arrêté
-function dataEnd() {
+const dataEnd = () => once('end', endFind);
+function endFind() {
   let m = '';
   TX.forEach(t => {
     if (!t.demo && t.d > m) m = t.d;
@@ -95,11 +97,13 @@ const lapsed = (nx, step, hz) =>
   !!hz && ymd(addD(nx, Math.max(10, Math.round((step || 30) * 0.5)))) < hz;
 const mbase = t => (t.amt > 0 ? '+' : '-') + kcore(clean(sameName(t)) || ctext(t));
 const NOSUB = ['bouffe', 'soiree', 'transport', 'shopping', 'loisirs', 'a_classer'];
-function subs() {
+const subs = () => once('subs', subFind).slice();
+function subFind() {
   const by = {},
+    fx = foisTx(),
     hz = dataEnd();
   TX.forEach(t => {
-    if (t.amt < 0 && !isTr(t.cat)) (by[mbase(t)] = by[mbase(t)] || []).push(t);
+    if (t.amt < 0 && !isTr(t.cat) && !fx.has(t.id)) (by[mbase(t)] ||= []).push(t);
   });
   const out = [];
   for (const base in by) {
@@ -295,7 +299,7 @@ function occurrences(s, from, to) {
     g = 0;
   const dom = s.dom || d.getDate();
   while (d < from && g++ < 500) d = stepD(d, s.step, dom);
-  while (d < to && g++ < 1500) {
+  while (d < to && (!s.until || d <= s.until) && g++ < 1500) {
     r.push(new Date(d));
     d = stepD(d, s.step, dom);
   }
@@ -385,7 +389,9 @@ function stats(off = 0) {
     dl = live ? Math.max(1, Math.round((b - E.pYMD(today)) / DAY)) : 0;
   const sb = subs().filter(s => s.status === 'confirmé' || s.status === 'potentiel');
   const due = live ? (x => (x < a ? a : x))(dueFrom(today)) : null,
-    upL = live ? sb.flatMap(s => occurrences(s, due, b).map(d => ({ s, d }))) : [];
+    upL = live
+      ? sb.concat(foisRuns()).flatMap(s => occurrences(s, due, b).map(d => ({ s, d })))
+      : [];
   const up = upL.reduce((x, o) => x + o.s.amt, 0);
   const ri = regIncomes(),
     revAuto = ri.reduce((x, s) => x + s.mon, 0);
@@ -408,7 +414,8 @@ function stats(off = 0) {
     rav = dispo - sp.tot - up;
   const ex = excSet(),
     cov = coverage(dkey(addD(now, -30)), today);
-  const l30 = inR(dkey(addD(now, -30)), today + 'T99').filter(t => !ex.has(t.id));
+  const fx = foisTx(),
+    l30 = inR(dkey(addD(now, -30)), today + 'T99').filter(t => !ex.has(t.id) && !fx.has(t.id));
   const s30 = spendBy(l30);
   const nonAbo = s30.tot - (s30.m.abo || 0) - (s30.m.banque || 0),
     avg = cov.days >= 7 ? nonAbo / cov.days : null;

@@ -129,6 +129,9 @@ function badges() {
 }
 function render() {
   if (uiNow !== null && uiNow !== bill()) return route();
+  drawOnce(renderView);
+}
+function renderView() {
   _ba = null;
   phoneData();
   $('demoBar').hidden = !demo;
@@ -137,6 +140,9 @@ function render() {
     localStorage.setItem('budget-perso-theme', S.theme || 'system');
   } catch (e) {}
   badges();
+  $('v-' + view)
+    .querySelector('.oops')
+    ?.remove();
   try {
     ({
       accueil: renderDash,
@@ -165,12 +171,19 @@ function render() {
     })[view]();
   } catch (e) {
     console.error(e);
+    noteError(e, view);
     $('v-' + view).insertAdjacentHTML(
       'afterbegin',
-      `<p class="card" style="color:var(--dan)">Erreur d'affichage : ${esc(e.message)}</p>`,
+      `<div class="card oops" role="alert"><h2>Cet écran a un problème</h2><p class="mut">Tes données sont intactes.</p><div class="row"><button class="pri" data-oops="again">Réessayer</button><button data-oops="copy">Copier le détail</button></div></div>`,
     );
   }
 }
+addEventListener('click', e => {
+  const b = e.target.closest?.('[data-oops]');
+  if (!b) return;
+  if (b.dataset.oops === 'again') render();
+  else copyReport();
+});
 const lastImpId = () => S.imports.filter(m => m.status !== 'annulé').slice(-1)[0]?.id;
 const freshImpId = () => {
   const m = S.imports.filter(m => m.status !== 'annulé').slice(-1)[0];

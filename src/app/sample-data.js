@@ -77,7 +77,7 @@ function demoIn(now) {
 // L'exemple part avec ce qu'on a essayé sur ses chiffres : ni part, ni défi, ni règle tirés de
 // fausses dépenses. Ce que la personne a écrit d'elle-même (solde, objectif, achat prévu) reste.
 const DEMO_OUT =
-  'bud budLock defis sim subs rules mem memP memN notNight same sameP sameSeen recat trash held quiz revOff jobs shifts dus pals'.split(
+  'bud budLock defis sim subs rules mem memP memN notNight same sameP sameSeen recat trash held quiz revOff jobs shifts dus fois pals'.split(
     ' ',
   );
 let demoS = '{}';

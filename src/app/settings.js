@@ -182,7 +182,7 @@ function renderSet() {
         .join('') || '<p class="mut">Vide.</p>'
     }${S.trash.length > 8 ? `<button class="ghost" id="restAll">Tout restaurer (${S.trash.length})</button>` : ''}
     <h2 style="margin-top:16px;color:var(--dan)">Effacer</h2><button class="dan" id="wipe">Tout effacer…</button></div>`,
-    app: `${appCard()}<div class="card" style="margin-top:12px"><h2>Diagnostic</h2><button id="diag">Lancer les tests du moteur</button><div id="diagOut"></div><details class="adv lgl"><summary>Confidentialité et mentions légales</summary><div class="sm">
+    app: `${appCard()}<div class="card" style="margin-top:12px"><h2>Diagnostic</h2><div class="bkg"><button id="diag">Lancer les tests du moteur</button><button data-oops="copy">Copier le rapport d'erreurs</button></div><div id="diagOut"></div><details class="adv lgl"><summary>Confidentialité et mentions légales</summary><div class="sm">
 <p>Tes opérations restent dans ce navigateur. Avec un code de chiffrement, une copie chiffrée (AES-256) va sur ton compte : sans ton code, personne ne peut la lire, ni le serveur ni l'auteur de l'app.</p>
 <p>Claude, si tu l'actives : libellés masqués, montants, dates, voyages et ce que tu lui précises, pour proposer un nom et une catégorie. Quand tu lui poses une question : ta question, les totaux que l'app calcule pour y répondre et le nom des commerçants, jamais le nom d'une personne.</p>
 <p>Base commune, si tu l'actives : nom, type de lieu, ville et catégorie de tes commerçants, liés à ton compte. La désactiver retire ta contribution.</p>
@@ -411,17 +411,39 @@ function renderSet() {
       'Effacer',
     );
     holdBtn($('wOk'), 1200, () => {
-      const keep = { theme: S.theme, ia: S.ia };
+      const undo = undoAll(),
+        keep = { theme: S.theme, ia: S.ia };
       S = { ...JSON.parse(JSON.stringify(DEF)), ...keep, wiped: true };
       TX = [];
       reindex();
       demo = false;
+      dropAside();
       closeSheet(true);
       save(true);
       render();
-      toast('Tout est effacé');
+      toast('Tout est effacé', undo);
     });
   };
+}
+const bkAgo = () => {
+  if (!S.bkAt) return 'Jamais';
+  const n = E.dayDiff(dkey(new Date()), dkey(new Date(S.bkAt)));
+  return n < 1 ? "Aujourd'hui" : n < 2 ? 'Hier' : `Il y a ${n} jours`;
+};
+// Juste avant de tout remplacer ou effacer : de quoi revenir en arrière d'un geste.
+function undoAll() {
+  const was = demo ? null : JSON.stringify({ S, TX: cleanTX() });
+  return (
+    was && {
+      label: 'Annuler',
+      fn: () => {
+        adopt(JSON.parse(was));
+        demo = false;
+        save(true);
+        render();
+      },
+    }
+  );
 }
 async function dl(name, data, type) {
   if (downloads) {
@@ -442,12 +464,12 @@ async function dl(name, data, type) {
     return false;
   }
 }
-function backup() {
+async function backup() {
   const clean = TX.map(t => {
     const { d, noTime, ...r } = t;
     return r;
   });
-  dl(
+  const ok = await dl(
     'budget-perso-sauvegarde-' + dkey(new Date()) + '.json',
     JSON.stringify(
       { app: 'budget-perso', schema: 2, exportedAt: new Date().toISOString(), S, TX: clean },
@@ -455,6 +477,10 @@ function backup() {
       1,
     ),
   );
+  if (!ok || demo) return;
+  S.bkAt = Date.now();
+  save();
+  if (view === 'reglages') renderSet();
 }
 function restoreFile(f) {
   if (f.size > E.T.FILE_MAX) {
@@ -492,6 +518,7 @@ function restoreFile(f) {
       'Restaurer',
     );
     $('rsM').onclick = () => {
+      const undo = undoAll();
       demoEnd();
       TX = TX.concat(m.TX.filter(t => !ids.has(t.id)));
       const known = new Set(S.imports.map(x => x.id));
@@ -502,16 +529,17 @@ function restoreFile(f) {
       closeSheet(true);
       save(true);
       render();
-      toast(`${nNew} opération${nNew > 1 ? 's' : ''} ajoutée${nNew > 1 ? 's' : ''}`);
+      toast(`${nNew} opération${nNew > 1 ? 's' : ''} ajoutée${nNew > 1 ? 's' : ''}`, undo);
     };
     $('rsR').onclick = () => {
+      const undo = undoAll();
       adopt({ S: m.S, TX: m.TX });
       S.wiped = false;
       demo = false;
       closeSheet(true);
       save(true);
       render();
-      toast('Sauvegarde restaurée');
+      toast('Sauvegarde restaurée', undo);
     };
   });
 }

@@ -1,7 +1,8 @@
 // Moyenne des trois périodes d'avant. Une période que les relevés ne couvrent pas en entier ferait
 // baisser la moyenne : elle ne compte que s'il n'y a rien de mieux, ramenée à sa durée. Une grosse
 // dépense qui sort de l'ordinaire est laissée de côté, sauf les charges (loyer, abonnements).
-function monthlyAvg() {
+const monthlyAvg = () => once('avg', avgFind);
+function avgFind() {
   const f = firstDate().slice(0, 10),
     hz = dataEnd(),
     ex = excSet(),

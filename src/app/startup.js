@@ -376,29 +376,65 @@ function selOpen(sel, trig) {
   }
 }
 
-async function bootLocal(loc) {
-  if (!loc?.enc) return loc;
-  let meta = null;
-  try {
-    meta = JSON.parse(localStorage.getItem(CKEY_LS) || 'null');
-  } catch (e) {}
-  if (!meta) return null;
-  if (alDue()) await ckIDB('del');
-  let k = await ckRemembered(meta);
-  if (!k)
-    k = await new Promise(res => {
-      lockPending = 'local';
-      lockShow(meta, () => res(CKEY));
-    });
-  CKEY = k;
-  CMETA = meta;
-  lockPending = null;
-  alSeen(true);
-  try {
-    return JSON.parse(await decS(loc.enc));
-  } catch (e) {
-    return null;
+const openBox = async o => {
+  if (o.bad) throw new Error('illisible');
+  if (o.S) return o;
+  const t = o.z || (await decS(o.zx || o.x));
+  const r = JSON.parse(o.x ? t : await unpackZ(t));
+  if (!r?.S) throw new Error('illisible');
+  return r;
+};
+async function bootLocal(L) {
+  if (!L.length) return null;
+  if (L.some(o => o.x || o.zx)) {
+    let meta = null;
+    try {
+      meta = JSON.parse(localStorage.getItem(CKEY_LS) || 'null');
+    } catch (e) {}
+    if (!meta) return { bad: true };
+    if (alDue()) await ckIDB('del');
+    let k = await ckRemembered(meta);
+    if (!k)
+      k = await new Promise(res => {
+        lockPending = 'local';
+        lockShow(meta, () => res(CKEY));
+      });
+    CKEY = k;
+    CMETA = meta;
+    lockPending = null;
+    alSeen(true);
   }
+  const got = [];
+  for (const o of L)
+    try {
+      got.push(await openBox(o));
+    } catch (e) {
+      console.warn('stockage', e);
+      return { bad: true };
+    }
+  // Les deux cases ne coexistent que si une page plus ancienne a écrit entre-temps : on garde tout
+  return got.length < 2 ? got[0] : E.mergeState(null, got[0], got[1]);
+}
+// Des données sont là mais ne se lisent pas : rien n'est écrit tant que la personne n'a pas choisi.
+function brokenShow() {
+  lockPending = 'illisible';
+  const el = lockHost(),
+    raw = () =>
+      JSON.stringify(
+        Object.fromEntries(
+          [LKEYZ, LKEY, CKEY_LS].map(k => [k, localStorage.getItem(k)]).filter(x => x[1]),
+        ),
+      );
+  el.innerHTML = `<div class="cp cp-forgot"><div class="cp-head"><div class="cp-top"><h1 class="cp-t">Tes données ne se lisent pas</h1><p class="cp-s">Rien n'est effacé.</p></div></div><div class="brk"><button class="pri" id="bkR">Réessayer</button><button id="bkS">Garder une copie du fichier</button><button class="holdd" id="bkN"><span>Maintenir pour repartir de zéro</span></button></div></div>`;
+  $('bkR').onclick = () => (window.nativeApp ? nativeApp.restart() : location.reload());
+  $('bkS').onclick = async () => {
+    downloads = downloads || (await window.claude?.use?.('downloads').catch(() => null));
+    dl('budget-perso-illisible-' + dkey(new Date()) + '.json', raw());
+  };
+  holdBtn($('bkN'), 1200, () => {
+    setAside([LKEYZ, LKEY, CKEY_LS]);
+    window.nativeApp ? nativeApp.restart() : location.reload();
+  });
 }
 let booting = true;
 // Fin du chargement : on retire le squelette et on joue l'entrée une seule fois, avec les
@@ -424,7 +460,17 @@ async function boot() {
     if ((localStorage.getItem(UIK) || UI0) === 'neuf')
       document.documentElement.classList.add('bill');
   } catch (e) {}
-  const loc = await bootLocal(loadLocal());
+  let loc = await bootLocal(loadLocal());
+  if (loc?.bad) {
+    // Une copie existe ailleurs : elle revient d'elle-même à la connexion
+    if (window.nativeApp ? window.nativeVault?.linked : window.claude?.use) {
+      setAside([LKEYZ, LKEY]);
+      loc = null;
+    } else {
+      markReady();
+      return brokenShow();
+    }
+  }
   if (loc) {
     if (syncSeen() && (loc.S?.updatedAt || 0) === syncSeen())
       bootBase = JSON.parse(JSON.stringify({ S: loc.S, TX: loc.TX || [] }));

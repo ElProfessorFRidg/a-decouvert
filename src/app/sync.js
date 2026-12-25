@@ -1,19 +1,22 @@
+// Ce qui est rangé ici, tel quel. Une case présente mais illisible n'est pas une case vide : sans
+// cette différence, l'exemple s'afficherait et le premier import écraserait tout.
 function loadLocal() {
-  let r = null;
-  try {
-    r = JSON.parse(localStorage.getItem(LKEY) || 'null');
-  } catch (e) {}
-  if (r && r.x) return { enc: r.x, at: r.at };
-  if (!r) {
-    try {
-      const o = JSON.parse(localStorage.getItem(LKEY1) || 'null');
-      if (o?.S) {
-        const m = E.migrate(o.S, o.TX || []);
-        r = { S: m.S, TX: m.TX, migrated: true };
+  const read = k => {
+      const t = localStorage.getItem(k);
+      if (!t) return null;
+      try {
+        const o = JSON.parse(t);
+        return o && (o.S || o.x || o.z || o.zx) ? o : { bad: true };
+      } catch (e) {
+        return { bad: true };
       }
-    } catch (e) {}
-  }
-  return r;
+    },
+    L = [read(LKEYZ), read(LKEY)].filter(Boolean);
+  if (L.length) return L;
+  const o = read(LKEY1);
+  if (!o?.S) return [];
+  const m = E.migrate(o.S, o.TX || []);
+  return [{ S: m.S, TX: m.TX, migrated: true }];
 }
 // Plusieurs appareils : on garde les changements de chacun.
 // remAt = version du compte vue en dernier par cet appareil. Si le compte a bougé depuis

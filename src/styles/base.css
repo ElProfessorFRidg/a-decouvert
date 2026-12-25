@@ -2249,6 +2249,15 @@ a[href="#operations"].ghost,
   line-height: 1.2;
   outline: none;
 }
+.brk {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 320px);
+  margin: 28px auto 0;
+}
+.brk button {
+  min-height: 50px;
+}
 .cp-s {
   margin: 0;
   color: var(--mut);

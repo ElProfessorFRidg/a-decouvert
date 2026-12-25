@@ -172,3 +172,41 @@
   height: 32px;
   border-radius: 10px;
 }
+
+.foisr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 0;
+  background: none;
+  text-align: left;
+}
+.foisr .sp {
+  min-width: 0;
+}
+.foisr b {
+  overflow-wrap: anywhere;
+}
+.foisr small {
+  display: block;
+  color: var(--mut);
+  font-size: 13px;
+  font-weight: 500;
+}
+.fbar {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 3px;
+  max-width: 220px;
+  margin-top: 7px;
+}
+.fbar i {
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.fbar i.on {
+  background: var(--acc);
+}

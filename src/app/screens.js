@@ -26,7 +26,12 @@ const SET_PARTS = [
       'Synchro',
       () => (window.nativeVault?.linked ? 'Activée' : 'Désactivée'),
     ],
-    ['donnees', 'i-down', 'Sauvegarde', () => ''],
+    [
+      'donnees',
+      'i-down',
+      'Sauvegarde',
+      () => (demo ? '' : window.nativeVault?.linked ? 'Synchronisée' : bkAgo()),
+    ],
     ['app', 'i-more', "À propos de l'app", () => NOTES[0].version],
   ],
 ];

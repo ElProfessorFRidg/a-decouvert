@@ -344,13 +344,14 @@ function iname(t) {
 }
 // Jamais réguliers : cadeau, prime, ventes, intérêts
 const IONE = new Set(['rev_cadeau', 'rev_prime', 'rev_ventes', 'rev_interets']);
-function regIncomes() {
+const regIncomes = () => once('inc', incFind).slice();
+function incFind() {
   const by = {},
     hz = dataEnd();
   TX.forEach(t => {
     if (t.demo && !demo) return;
     if (t.amt > 0 && !isTr(t.cat) && t.cat !== 'rev_remb' && !t.covers?.length && !IONE.has(t.cat))
-      (by[ikey(t)] = by[ikey(t)] || []).push(t);
+      (by[ikey(t)] ||= []).push(t);
   });
   const out = [];
   for (const k in by) {

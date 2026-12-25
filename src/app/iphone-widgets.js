@@ -1237,7 +1237,8 @@ const W_LOCK = {
 };
 // Dessinés d'avance pour chaque jour qui vient : un widget ne calcule rien, et l'app peut rester
 // fermée jusqu'à la fin de la période.
-function phoneWidgets() {
+const phoneWidgets = () => drawOnce(widgetsDraw);
+function widgetsDraw() {
   if (demo || !TX.some(t => !t.demo)) return null;
   const s = stats(0),
     today = E.pYMD(dkey(new Date())),

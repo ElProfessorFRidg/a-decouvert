@@ -42,6 +42,23 @@ let S = JSON.parse(JSON.stringify(DEF)),
   sample = null,
   canImg = false,
   downloads = null;
+// Un écran repose dix fois la même question (abonnements, habitudes) : une seule réponse le temps de
+// l'afficher, oubliée ensuite, donc jamais périmée.
+let _once = null;
+const once = (k, f) => {
+  if (!_once) return f();
+  if (!_once.has(k)) _once.set(k, f());
+  return _once.get(k);
+};
+function drawOnce(f) {
+  if (_once) return f();
+  _once = new Map();
+  try {
+    return f();
+  } finally {
+    _once = null;
+  }
+}
 function reindex() {
   BYID = new Map(TX.map(t => [t.id, t]));
   TX.forEach(E.derive);

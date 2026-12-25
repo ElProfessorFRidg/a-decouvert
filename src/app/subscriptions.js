@@ -16,6 +16,7 @@ function renderSubs() {
       : 0;
   const occ = all
     .filter(s => s.status !== 'ignoré' && !s.stop)
+    .concat(foisRuns())
     .flatMap(s => occurrences(s, now, addD(now, 60)).map(d => ({ s, d })))
     .sort((a, b) => a.d - b.d);
   const card = s => {
@@ -40,7 +41,7 @@ function renderSubs() {
        : ''
    }</div>
    <div class="card">${cut.length ? `<h3>Si tu arrêtes</h3><div class="kg"><div class="k"><small>Par mois</small><b>${esc(fm(cm))}</b></div><div class="k"><small>Par an</small><b>${esc(fm(cm * 12))}</b></div><div class="k"><small>Reste à vivre de cette période</small><b>+${esc(fm(cutRest))}</b><small>échéances restantes évitées</small></div><div class="k"><small>Placé 1 an / 5 ans à ${esc(String(S.livret).replace('.', ','))} %</small><b>${esc(f0(fv(12)))} / ${esc(f0(fv(60)))}</b></div></div>` : ''}
-   ${bill() ? '<button class="howr" data-goto="calendrier"><span>Prochaines échéances</span><svg class="i"><use href="#i-r"/></svg></button>' : fold('echeances', 'Échéances à 60 jours', occ.map(o => `<div class="rl"><span>${esc(dShort(ymd(o.d)))} · ${esc(o.s.name)}</span><b class="tn">${esc(fm(o.s.amt))}</b></div>`).join('') || '<p class="mut">Aucune.</p>')}</div></div>${
+   ${bill() ? '<button class="howr" data-goto="calendrier"><span>Prochaines échéances</span><svg class="i"><use href="#i-r"/></svg></button>' : fold('echeances', 'Échéances à 60 jours', occ.map(o => `<div class="rl"><span>${esc(dShort(ymd(o.d)))} · ${esc(o.s.name)}</span><b class="tn">${esc(fm(o.s.amt))}</b></div>`).join('') || '<p class="mut">Aucune.</p>')}</div></div>${foisCard()}${
      ri.length
        ? `<div class="card" style="margin-top:12px"><div class="row"><h2 class="sp">Revenus réguliers</h2><b class="tn pos">+${esc(fm(ri.reduce((x, s) => x + s.mon, 0)))}/mois</b></div>${ri
            .map(
@@ -68,6 +69,7 @@ function renderSubs() {
 $('v-abonnements').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
+  if ('fois' in b.dataset) return foisSheet(b.dataset.fois);
   if (b.dataset.icat) {
     const [k, c] = b.dataset.icat.split('|');
     setIncomeCat(k, c);
