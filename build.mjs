@@ -36,6 +36,7 @@ const scripts = [
   'recap-2023',
   'budgets-extra',
   'jokes',
+  'jokes-days',
   'quiz',
   'home',
   'motion',

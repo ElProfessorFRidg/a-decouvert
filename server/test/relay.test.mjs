@@ -371,3 +371,22 @@ test('traduit les pannes sans recopier leur détail', async t => {
   assert.equal((await none.ask(essai)).code, 'sampling_disabled');
   assert.equal((await none.post('/check')).ready, false);
 });
+
+test('regrouper ne rend que des groupes de lignes envoyées', async t => {
+  const reply = {
+    items: [
+      { l: [0, 1], nom: 'Anthropic', why: 'même entreprise', conf: 0.9 },
+      { l: [0, 7], nom: 'Faux', why: '', conf: 1 },
+    ],
+  };
+  const { ask, sent } = await start(t, [reply]);
+  const commerces = ['claude ai', 'anthropic'].map(libelle => ({
+    nom: '',
+    libelle,
+    nombre: 3,
+    categorie: 'Cloud',
+  }));
+  const r = await ask({ task: 'regrouper', modelTier: 'default', data: { commerces } });
+  assert.deepEqual(r.value, [reply.items[0]]);
+  assert.match(sent[0].system, /MÊME commerçant/);
+});

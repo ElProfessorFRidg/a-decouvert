@@ -11,12 +11,7 @@ function bankClosed(d) {
     )
   )
     return true;
-  const a = y % 19,
-    c = Math.floor(y / 100),
-    h = (c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 19 * a + 15) % 30,
-    i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - a) / 11)),
-    j = (y + Math.floor(y / 4) + i + 2 - c + Math.floor(c / 4)) % 7,
-    easter = new Date(y, 2, 28 + i - j);
+  const easter = easterOf(y);
   return [1, 39, 50].some(n => dkey(addD(easter, n)) === dkey(d));
 }
 function bankLate(now = new Date()) {

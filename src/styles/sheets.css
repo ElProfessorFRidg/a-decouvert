@@ -2691,6 +2691,154 @@ div.audh {
   text-wrap: pretty;
   min-height: 44px;
 }
-.vanne:active {
-  opacity: 0.6;
+.vanne,
+.vanne:active,
+.vanne:hover {
+  opacity: 1;
+  transform: none;
+  background: none;
+  box-shadow: none;
+}
+.fest {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fest i {
+  position: absolute;
+  top: -24px;
+  width: calc(10px * var(--s));
+  height: calc(10px * var(--s));
+  border-radius: 50%;
+  background: #7fb4ff;
+  animation: festfall 3s cubic-bezier(0.3, 0.1, 0.7, 1) both;
+}
+@keyframes festfall {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  10%,
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--x), 100vh) rotate(var(--r));
+    opacity: 0;
+  }
+}
+.fest .h1 {
+  background: #ff5b6e;
+}
+.fest .h2 {
+  background: #ffb020;
+}
+.fest .h3 {
+  background: #2fbf71;
+}
+.fest .h4 {
+  background: #a66bff;
+}
+.fest.neige i {
+  background: #9cc4f5;
+}
+.fest.neige .h1,
+.fest.neige .h3 {
+  background: #c9dffb;
+}
+.fest.confettis i {
+  height: calc(16px * var(--s));
+  border-radius: 2px;
+}
+.fest.oeufs i {
+  width: calc(15px * var(--s));
+  height: calc(20px * var(--s));
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+}
+.fest.pieces i {
+  width: calc(18px * var(--s));
+  height: calc(18px * var(--s));
+  background: #f5b921;
+  box-shadow: inset 0 0 0 3px #d9950c;
+}
+.fest.citrouilles i {
+  width: calc(20px * var(--s));
+  height: calc(16px * var(--s));
+  background: #f2801f;
+  box-shadow: inset 5px 0 0 -2px #d5620c;
+}
+.fest.coeurs i,
+.fest.trefles i,
+.fest.etoiles i,
+.fest.poissons i {
+  width: calc(20px * var(--s));
+  height: calc(20px * var(--s));
+  border-radius: 0;
+}
+.fest.coeurs i {
+  background: #ff4d6d;
+  clip-path: polygon(
+    50% 95%,
+    4% 48%,
+    4% 22%,
+    24% 6%,
+    42% 10%,
+    50% 24%,
+    58% 10%,
+    76% 6%,
+    96% 22%,
+    96% 48%
+  );
+}
+.fest.trefles i {
+  background: #22a35a;
+  clip-path: polygon(
+    50% 0,
+    66% 18%,
+    62% 38%,
+    82% 32%,
+    100% 50%,
+    82% 68%,
+    58% 60%,
+    60% 100%,
+    40% 100%,
+    42% 60%,
+    18% 68%,
+    0 50%,
+    18% 32%,
+    38% 38%,
+    34% 18%
+  );
+}
+.fest.etoiles i {
+  background: #ffc53d;
+  clip-path: polygon(
+    50% 0,
+    62% 36%,
+    100% 36%,
+    69% 58%,
+    81% 95%,
+    50% 72%,
+    19% 95%,
+    31% 58%,
+    0 36%,
+    38% 36%
+  );
+}
+.fest.poissons i {
+  background: #37a3e6;
+  clip-path: polygon(
+    0 50%,
+    20% 26%,
+    48% 20%,
+    74% 42%,
+    100% 18%,
+    94% 50%,
+    100% 82%,
+    74% 58%,
+    48% 80%,
+    20% 74%
+  );
 }

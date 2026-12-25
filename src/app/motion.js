@@ -46,7 +46,7 @@ document.addEventListener(
   e => {
     if (RM()) return;
     const b = e.target.closest('button,a.pri,a.soft,a.seeall,a.qw,.tx,[role=button],label.rl');
-    if (!b || b.disabled || b.closest('#wrap,#lock')) return;
+    if (!b || b.disabled || b.closest('#wrap,#lock,.vanne')) return;
     // Style Apple : rien ne réagit tant qu'on ne sait pas si c'est un appui ou le début d'un
     // défilement ; les lignes s'éclairent, elles ne font ni vague ni icône qui bouge
     const row = b.matches('.tx'),

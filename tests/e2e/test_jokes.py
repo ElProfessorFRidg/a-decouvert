@@ -18,7 +18,7 @@ open('.tmp/tva.html', 'w').write(
     .read()
     .replace(
         'selWatch();\nboot();',
-        "selWatch();window.__T={TX:()=>TX,S:()=>S,VAN,vanHome,vanFacts,vanQuiz,vanEnd,vanAdd,vanCheck,vanData,vanBias,quizOpen,quizAnswer,quizStep,qz:()=>QZ,render,save,E,f0,stats,disp,quizDraw,setQ:q=>{QZ.q=q}};boot();",
+        "selWatch();window.__T={festOf,jokesFest,jokesAny,JOKES_FEST,TX:()=>TX,S:()=>S,VAN,vanHome,vanFacts,vanQuiz,vanEnd,vanAdd,vanCheck,vanData,vanBias,quizOpen,quizAnswer,quizStep,qz:()=>QZ,render,save,E,f0,stats,disp,quizDraw,setQ:q=>{QZ.q=q}};boot();",
         1,
     )
 )
@@ -56,6 +56,15 @@ with sync_playwright() as p:
     pg.click('.vanne')
     pg.wait_for_timeout(500)
     ok('toucher : une autre', pg.inner_text('.vanne') != t0)
+    fx = pg.evaluate("(()=>{const b=document.querySelector('.vanne'),r=b.getBoundingClientRect();b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:r.left+20,clientY:r.top+10}));return new Promise(f=>setTimeout(()=>f(document.querySelectorAll('.rpw').length),150))})()")
+    ok("toucher : pas d'effet de bouton", fx == 0, fx)
+    r = pg.evaluate("""()=>{const T=__T,D={'2026-12-25':'noel','2026-12-31':'sylvestre','2027-01-01':'nouvelan','2026-04-05':'paques','2027-03-28':'paques','2027-03-26':'paques','2027-03-30':'','2026-11-27':'black','2027-11-26':'black','2026-11-26':'','2026-02-13':'v13','2026-10-31':'halloween','2028-02-29':'bissextile','2026-05-12':'','2026-04-01':'avril'},bad=[];
+      for(const k in D){const x=T.festOf(new Date(k+'T12:00'));if(x!==D[k])bad.push([k,x])}
+      const all=[],few=[];for(const k in T.JOKES_FEST){const L=T.JOKES_FEST[k][1].split('\\n');all.push(...L);if(L.filter(x=>x[0]!=='!').length<2)few.push(k)}
+      const A=T.jokesAny(new Date('2026-05-12T12:30'));all.push(...A.map(x=>x[1]));return{bad,few,n:all.length,long:all.filter(x=>x.length>130||/—|undefined/.test(x)),dup:all.length-new Set(all).size}}""")
+    print('   ', r['n'], 'phrases de fête et de tous les jours')
+    ok('la bonne fête le bon jour', not r['bad'], r['bad'])
+    ok('phrases de fête propres et sans doublon', not r['long'] and not r['few'] and r['dup'] == 0 and r['n'] > 140, r)
     r = pg.evaluate(
         r"""()=>{const T=__T,L=new Set(),F=T.vanFacts(),seq=[];T.S().vq=[];for(let i=0;i<300;i++){const x=T.vanHome();L.add(x);seq.push(x)}T.S().vannes='soft';const G=new Set();for(let i=0;i<150;i++)G.add(T.vanHome());T.S().vannes='trash';
       let alc=0,n=0,ff=0;T.TX().forEach(t=>{const d=T.E.effDate(t),s=T.stats(0);});const s=T.stats(0);s.cur.forEach(t=>{if(t.amt<0&&['bar','boite','alcool_mag'].includes(t.cat)){alc-=t.amt;n++}if(t.amt<0&&['fastfood','livraison'].includes(t.cat))ff-=t.amt});return{L:[...L],G:[...G],F:{alc:F.alc,n:F.alcN,ff:F.ff},V:{alc,n,ff},rep:seq.slice(1).filter((x,i)=>x===seq[i]).length}}"""

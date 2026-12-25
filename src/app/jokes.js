@@ -27,7 +27,7 @@ function vanPick(L) {
       break;
     }
   }
-  S.vq = [...seen.filter(k => k !== c[0]), c[0]].slice(-45);
+  S.vq = [...seen.filter(k => k !== c[0]), c[0]].slice(-150);
   return c[1];
 }
 const fcap = v => f0(v),
@@ -51,6 +51,11 @@ function vanFacts() {
       nuit: 0,
       vtc: 0,
       sp: 0,
+      cad: 0,
+      cafe: 0,
+      boul: 0,
+      n: 0,
+      max: 0,
     },
     B = {},
     G = {};
@@ -75,6 +80,11 @@ function vanFacts() {
       F.ffN++;
       if (n) G[n] = (G[n] || 0) + 1;
     }
+    F.n++;
+    if (VANG.has(grp(c))) F.max = Math.max(F.max, v);
+    if (c === 'cadeaux') F.cad += v;
+    if (c === 'cafe') F.cafe++;
+    if (c === 'boulangerie') F.boul++;
     if (c === 'vetements') F.fr += v;
     if (c === 'vtc') F.vtc += v;
     if (c === 'courses') F.co = (F.co || 0) + v;
@@ -276,7 +286,19 @@ function vanHome() {
     });
   if (S.vIA && S.vIA.lv === VAN() && Date.now() - S.vIA.at < 10 * DAY)
     S.vIA.L.forEach((t, i) => A('ia' + S.vIA.at + i, t, 0, 3));
-  return vanPick(L);
+  if (F.cad >= 2000)
+    A('c0', `${e(F.cad)} de cadeaux ${p}. Le Père Noël, c'est toi. En moins bien payé.`, 0, 2);
+  if (F.cafe >= 3)
+    A('k0', `${nx(F.cafe, 'café')} ${p}. À ce stade, c'est plus une pause, c'est un loyer.`, 0, 2);
+  if (F.boul >= 4)
+    A('k9', `${nx(F.boul, 'passage')} à la boulangerie ${p}. T'es à deux croissants du CAP.`, 0, 2);
+  if (F.n >= 40) A('n0', `${F.n} paiements ${p}. Ta carte a pris plus l'air que toi.`, 0, 2);
+  if (F.max >= 10000)
+    A('m0', `Ta plus grosse dépense ${p} : ${e(F.max)}. On en reparle ou on fait comme si ?`, 0, 2);
+  // Un jour de fête, la plupart des phrases sont pour elle
+  const H = jokesFest();
+  if (H.length && Math.random() < 0.6) return vanPick(H);
+  return vanPick([...L, ...jokesAny(), ...H]);
 }
 let _van = '',
   _vanAt = 0,
@@ -295,9 +317,10 @@ function vanBar(d) {
     'afterbegin',
     `<button class="vanne" aria-label="${esc(_van)} Une autre">${esc(_van)}</button>`,
   );
+  festDay();
   d.querySelector('.vanne').onclick = e => {
     const b = e.currentTarget;
-    _van = vanHome() || _van;
+    _van = jokeTap() || vanHome() || _van;
     _vanAt = Date.now();
     save();
     b.setAttribute('aria-label', _van + ' Une autre');
