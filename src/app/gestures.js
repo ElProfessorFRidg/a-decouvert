@@ -28,6 +28,9 @@ $('v-trier').addEventListener('pointermove', e => {
   sw.c.style.transform = `translateX(${dx}px) rotate(${dx / 60}deg)`;
   sw.c.classList.toggle('go-ok', dx > 90 && !!(t && proposed(t)));
   sw.c.classList.toggle('go-pick', dx < -90);
+  const far = Math.abs(dx) > 90;
+  if (far && !sw.far) buzz(6);
+  sw.far = far;
 });
 const swEnd = () => {
   if (!sw) return;
@@ -41,7 +44,7 @@ const swEnd = () => {
   if (dx > 90 && t && proposed(t)) {
     c.style.transform = 'translateX(120%)';
     c.style.opacity = '0';
-    navigator.vibrate?.(8);
+    buzz(8);
     applyTri(t, proposed(t), true);
   } else {
     c.style.transform = '';
@@ -77,6 +80,8 @@ $('det').addEventListener('pointermove', e => {
     } catch (_) {}
     $('det').style.transition = 'none';
     $('det').style.transform = `translateY(${dd.dy}px)`;
+    if (dd.dy > 110 && !dd.far) buzz(6);
+    dd.far = dd.dy > 110;
   }
 });
 const ddEnd = () => {
@@ -115,7 +120,7 @@ $('list').addEventListener('pointerdown', e => {
       $('txsec').classList.add('sel');
       const ck = r.querySelector('.ck');
       if (ck) ck.checked = true;
-      navigator.vibrate?.(12);
+      buzz(12);
       renderBulk();
     }, 450),
   };

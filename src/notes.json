@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.13.0",
+    "date": "2026-12-25",
+    "items": [
+      "Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone",
+      "Import un week-end ou un jour férié : l'app te dit quels jours manqueront et quand réimporter",
+      "Rappel d'import chaque semaine, un jour où la banque est à jour",
+      "L'effet d'un bouton ne reste plus affiché sur l'écran suivant",
+      "Un widget ou un rappel touché ferme la fiche restée ouverte"
+    ]
+  },
+  {
     "version": "0.12.1",
     "date": "2026-12-25",
     "items": ["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]

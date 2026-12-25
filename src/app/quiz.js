@@ -762,7 +762,7 @@ function quizRuler(q) {
     typed = null;
     st.val = T[i];
     show(T[i]);
-    navigator.vibrate?.(4);
+    buzz(4);
   };
   R.onpointerdown = () => I.blur();
   I.onfocus = () => {
@@ -867,7 +867,7 @@ function quizAnswer(a) {
   st.done = { a, p };
   st.R.push({ q, a, p });
   quizLearn(q, p, a);
-  navigator.vibrate?.(p >= 80 ? [12, 40, 18] : 14);
+  buzz(p >= 80 ? [12, 40, 18] : 14);
   const good = q.k === 'est' || q.k === 'order' ? p >= 55 : p === 100,
     bars = q.proof?.length
       ? `<ul class="qp">${q.proof.map(([n, v]) => `<li><span>${esc(n)}</span><b class="tn">${esc(f0(v))}</b><i style="--w:${pct(v, q.proof[0][1])}%"></i></li>`).join('')}</ul>`
@@ -964,7 +964,7 @@ function quizClick(e) {
     }
     const k = st.sel.indexOf(i);
     k >= 0 ? st.sel.splice(k, 1) : st.sel.push(i);
-    navigator.vibrate?.(8);
+    buzz(8);
     [...$('qz').querySelectorAll('.qo')].forEach((x, j) => {
       const n = st.sel.indexOf(j);
       x.classList.toggle('on', n >= 0);

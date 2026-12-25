@@ -353,6 +353,8 @@ function drawDaily(s) {
         bars = box.querySelectorAll('.b');
       bars.forEach(r => r.classList.remove('on'));
       const i = e ? Math.floor((e.clientX - box.getBoundingClientRect().left - Lp) / bw) : -1;
+      if (e && i !== box._at && e.pointerType !== 'mouse') buzz(3);
+      box._at = i;
       if (!e || i < 0 || i >= days) {
         box.classList.remove('hov');
         if (tip) tip.hidden = true;

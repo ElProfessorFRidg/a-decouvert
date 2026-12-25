@@ -17,6 +17,7 @@ function homeGo(d, x0 = 0) {
     el.style.transform = '';
     return;
   }
+  buzz(6);
   const swap = () => {
     homeOff += d;
     heroCounted = true;

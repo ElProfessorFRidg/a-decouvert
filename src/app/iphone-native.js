@@ -62,6 +62,15 @@ function barSend(badge) {
 
 // Un widget, un rappel ou un raccourci touché, et les onglets.
 function phoneGo(target) {
+  // Une fiche ou un jeu resté ouvert cacherait l'écran demandé ; un import à valider, lui, attend
+  if (IMP || committing) {
+    toast("Termine d'abord ton import");
+    return;
+  }
+  if ($('wrap') && !$('wrap').hidden) wrapClose();
+  if ($('qz') && !$('qz').hidden) quizClose();
+  if ($('msp')) selClose();
+  if (!ov.hidden) closeSheet(true);
   if (target.startsWith('act:')) {
     const k = target.slice(4);
     if (!PHONE_ACTS.includes(k)) return;
@@ -294,6 +303,34 @@ function phoneReminders() {
     .filter(r => r.at > Date.now());
 }
 
+// Un jour où la banque est à jour, à 18 h : juste après un week-end si le dernier import en manquait
+// la fin, puis chaque semaine tant que rien n'est importé.
+function importReminders() {
+  const last = demo ? null : S.imports.filter(m => m.status !== 'annulé').slice(-1)[0];
+  if (!last) return [];
+  const day = E.pYMD(dkey(new Date(last.at))),
+    late = bankLate(day),
+    first = late ? late.ready : addD(day, 7);
+  return [...Array(6)]
+    .map((_, i) => {
+      let d = addD(first, i * 7);
+      while (bankLate(d)) d = addD(d, 1);
+      const days = Math.round((d - day) / DAY);
+      d.setHours(18, 0, 0, 0);
+      return {
+        id: 'import-' + dkey(d),
+        title: 'Importe ton relevé',
+        text:
+          late && !i
+            ? 'Les opérations qui manquaient devraient être arrivées'
+            : `Le dernier a ${days} jours`,
+        at: d.getTime(),
+        open: 'act:import',
+      };
+    })
+    .filter(r => r.at > Date.now());
+}
+
 let phoneT = null,
   widgetsSent = '',
   remindSent = '';
@@ -318,12 +355,15 @@ async function phoneSend(ask) {
       }
     }
     if (phoneCan('reminders')) {
-      const items = phoneSet.reminders ? phoneReminders() : [],
+      const items = [
+          ...(phoneSet.reminders ? phoneReminders() : []),
+          ...(phoneSet.imports ? importReminders() : []),
+        ].sort((a, b) => a.at - b.at),
         text = JSON.stringify(items);
       if (ask || text !== remindSent) {
         const { allowed } = await nativeApp.tell('reminders', { ask: !!ask, items });
         remindSent = text;
-        if (phoneSet.reminders && !allowed) ok = false;
+        if ((phoneSet.reminders || phoneSet.imports) && !allowed) ok = false;
       }
     }
   } catch (e) {
@@ -341,25 +381,43 @@ function extrasCard() {
       ? row('exW', 'Widgets', 'Leurs montants se lisent sans ton code', phoneSet.widgets)
       : '') +
     (phoneCan('reminders')
-      ? row('exR', 'Rappel des prélèvements', 'La veille à 18 h', phoneSet.reminders)
-      : '');
+      ? row('exR', 'Rappel des prélèvements', 'La veille à 18 h', phoneSet.reminders) +
+        row(
+          'exI',
+          "Rappel d'import",
+          'Chaque semaine, quand la banque est à jour',
+          phoneSet.imports,
+        )
+      : '') +
+    (window.nativeApp ? row('exV', 'Vibrations', 'Au toucher', !phoneSet.still) : '');
   return rows && `<div class="card" style="margin-top:12px" id="extC"><h2>iPhone</h2>${rows}</div>`;
+}
+const NO_REMIND = "Autorise les notifications dans les réglages de l'iPhone";
+const phoneKeep = () => localStorage.setItem(PHONE_KEY, JSON.stringify(phoneSet));
+/** Faux, et réglage inchangé, si iOS refuse. */
+async function phoneSwitch(key, want) {
+  phoneSet[key] = want;
+  const ok = (await phoneSend(key !== 'widgets' && want)) || !want;
+  if (!ok) phoneSet[key] = false;
+  phoneKeep();
+  return ok;
 }
 function extrasWire() {
   const on = (id, key, refused) =>
     $(id)?.addEventListener('change', async e => {
-      const box = e.currentTarget,
-        want = box.checked;
-      phoneSet[key] = want;
-      if (!(await phoneSend(key === 'reminders' && want)) && want) {
-        phoneSet[key] = false;
-        box.checked = false;
-        toast(refused);
-      }
-      localStorage.setItem(PHONE_KEY, JSON.stringify(phoneSet));
+      const box = e.currentTarget;
+      if (await phoneSwitch(key, box.checked)) return;
+      box.checked = false;
+      toast(refused);
     });
   on('exW', 'widgets', 'Ton certificat ne permet pas les widgets');
-  on('exR', 'reminders', "Autorise les notifications dans les réglages de l'iPhone");
+  on('exR', 'reminders', NO_REMIND);
+  on('exI', 'imports', NO_REMIND);
+  $('exV')?.addEventListener('change', e => {
+    phoneSet.still = !e.currentTarget.checked;
+    phoneKeep();
+    buzz(14);
+  });
 }
 
 function nativeStart() {
@@ -367,7 +425,9 @@ function nativeStart() {
   window.nativeOpen = phoneGo;
   window.nativeTap = id => {
     const b = BAR.find(x => x.id === id);
-    if (b) phoneGo(b.act ? 'act:' + b.act : b.go);
+    if (!b) return;
+    buzz(b.act ? 8 : 4);
+    phoneGo(b.act ? 'act:' + b.act : b.go);
   };
   if (phoneCan('bar')) {
     document.documentElement.classList.add('nbar');

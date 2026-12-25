@@ -1,8 +1,45 @@
 let IMP = null,
   committing = false;
+// Les banques n'enregistrent les paiements que les jours ouvrés : ceux du dernier jour ouvré et du
+// repos qui suit arrivent un jour ouvré plus tard. `ready` : le jour où tout devrait y être.
+function bankClosed(d) {
+  if (d.getDay() % 6 === 0) return true;
+  const y = d.getFullYear();
+  if (
+    ['1-1', '5-1', '5-8', '7-14', '8-15', '11-1', '11-11', '12-25'].includes(
+      `${d.getMonth() + 1}-${d.getDate()}`,
+    )
+  )
+    return true;
+  const a = y % 19,
+    c = Math.floor(y / 100),
+    h = (c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 19 * a + 15) % 30,
+    i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - a) / 11)),
+    j = (y + Math.floor(y / 4) + i + 2 - c + Math.floor(c / 4)) % 7,
+    easter = new Date(y, 2, 28 + i - j);
+  return [1, 39, 50].some(n => dkey(addD(easter, n)) === dkey(d));
+}
+function bankLate(now = new Date()) {
+  const today = E.pYMD(dkey(now)),
+    to = bankClosed(today) ? today : addD(today, -1);
+  if (!bankClosed(to)) return null;
+  let from = to,
+    ready = to;
+  while (bankClosed(from)) from = addD(from, -1);
+  for (let open = 0; open < 2;) if (!bankClosed((ready = addD(ready, 1)))) open++;
+  return { from, to, ready };
+}
+const dayName = d => d.toLocaleDateString('fr-FR', { weekday: 'long' });
+function lateText({ from, to, ready }) {
+  const n = Math.round((to - from) / DAY) + 1,
+    L = [...Array(n)].map((_, i) => dayName(addD(from, i)));
+  return `Les opérations de ${n > 3 ? `${L[0]} à ${L[n - 1]}` : `${L.slice(0, -1).join(', ')} et ${L[n - 1]}`} ne seront sûrement pas toutes là : la banque les enregistre les jours ouvrés. Réimporte à partir de ${dayName(ready)}, rien ne sera en double.`;
+}
+
 function startImport() {
+  const late = bankLate();
   openSheet(
-    `${HEAD('Importer des relevés')}<div class="drop" id="drop"><p style="margin:0 0 6px"><b>Dépose tes fichiers ici</b></p><button class="pri" id="pick">Choisir des fichiers</button></div>`,
+    `${HEAD('Importer des relevés')}<div class="drop" id="drop"><p style="margin:0 0 6px"><b>Dépose tes fichiers ici</b></p><button class="pri" id="pick">Choisir des fichiers</button></div>${late ? `<p class="sm mut" style="margin:12px 0 0">${esc(lateText(late))}</p>` : ''}`,
     'Importer',
   );
   $('pick').onclick = () => $('fileIn').click();
@@ -504,9 +541,11 @@ async function doCommit() {
     closeSheet(true);
     IMP = null;
     showReport(r.record, true);
+    buzz([12, 40, 18]);
     render();
   } catch (e) {
     console.error(e);
+    buzz([30, 40, 30]);
     toast("Import interrompu, rien n'a été modifié : " + e.message);
   } finally {
     committing = false;
@@ -514,7 +553,14 @@ async function doCommit() {
 }
 function showReport(rec, fresh) {
   const c = rec.counts || {},
-    nChk = TX.filter(t => t.createdBy === rec.id && toCheck(t)).length;
+    nChk = TX.filter(t => t.createdBy === rec.id && toCheck(t)).length,
+    end = (rec.files || [])
+      .map(f => f.to || '')
+      .sort()
+      .pop(),
+    lag = fresh && bankLate(),
+    // Un vieux relevé n'a rien à attendre du week-end
+    late = lag && end >= dkey(addD(lag.from, -5)) ? lag : null;
   openSheet(
     `${HEAD(fresh ? 'Import terminé' : "Rapport d'import")}<p>${esc(new Date(rec.at).toLocaleString('fr-FR'))} · ${esc((rec.files || []).map(f => f.name).join(', '))}</p>
    <div class="kg">${[
@@ -537,13 +583,25 @@ function showReport(rec, fresh) {
        : ''
    }
    <p class="sm">${rec.saved === false ? '<b style="color:var(--dan)">Enregistrement non confirmé : garde la page ouverte et réessaie depuis la barre d\'erreur.</b>' : rec.status === 'annulé' ? 'Import annulé.' : 'Enregistré.'}</p>
+   ${late ? `<p class="sm mut">${esc(lateText(late))}</p>${phoneCan('reminders') && !phoneSet.imports ? `<button class="soft" data-rep="rem">Me le rappeler ${dayName(late.ready)}</button>` : ''}` : ''}
    <div class="row" style="margin-top:12px">${rec.status !== 'annulé' ? `<button class="pri" data-rep="see">Voir les nouvelles (${c.added || 0})</button>${nChk ? `<button data-rep="chk">Catégories à vérifier (${nChk})</button>` : ''}${c.held ? `<button data-rep="held">Revoir les ${c.held} en attente</button>` : ''}<button class="dan" data-rep="undo">Annuler cet import</button>` : ''}</div>`,
     'Rapport',
   );
   sh.querySelectorAll('[data-rep]').forEach(
     b =>
-      (b.onclick = () => {
+      (b.onclick = async () => {
         const a = b.dataset.rep;
+        if (a === 'rem') {
+          b.disabled = true;
+          if (await phoneSwitch('imports', true)) {
+            b.remove();
+            toast(`Rappel ${dayName(late.ready)} à 18 h`);
+          } else {
+            b.disabled = false;
+            toast(NO_REMIND);
+          }
+          return;
+        }
         closeSheet(true);
         if (a === 'see') showList({ imp: rec.id, status: 'new' });
         if (a === 'chk') showList({ imp: rec.id, status: 'check' });

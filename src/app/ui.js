@@ -318,6 +318,8 @@ ov.addEventListener('mousedown', e => {
       } catch (_) {}
     }
     sh.style.transform = `translateY(${g.dy}px)`;
+    if (g.dy > 120 && !g.far) buzz(6);
+    g.far = g.dy > 120;
     ov.style.background = `rgba(3,6,14,${(0.5 * Math.max(0, 1 - g.dy / 500)).toFixed(3)})`;
   });
   const end = e => {

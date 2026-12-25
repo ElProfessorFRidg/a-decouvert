@@ -150,7 +150,7 @@ function codePad0(host, o, prev) {
           return;
         }
         val += d;
-        navigator.vibrate?.(6);
+        buzz(6);
         paint(true);
         if (o.len && val.length === o.len) setTimeout(submit, 150);
       };
@@ -202,7 +202,7 @@ function codePad0(host, o, prev) {
           void dots.offsetWidth;
           dots.classList.add('err');
           rattle();
-          navigator.vibrate?.([30, 40, 30]);
+          buzz([30, 40, 30]);
           if (keep) return;
           val = '';
           go.disabled = true;

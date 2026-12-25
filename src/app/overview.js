@@ -280,7 +280,10 @@ function capGraph(box, c) {
     tip = box.querySelector('.cpt'),
     L = m.querySelector('line'),
     C = m.querySelector('circle');
+  let at = P;
   const set = (i, on) => {
+    if (on && i !== at) buzz(3);
+    at = i;
     const X = x(i);
     L.setAttribute('x1', X);
     L.setAttribute('x2', X);

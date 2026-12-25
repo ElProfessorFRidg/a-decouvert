@@ -1,4 +1,44 @@
 const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Sur iPhone : sous 10 ms une touche légère, sous 20 une moyenne, au-delà une forte
+function buzz(pattern) {
+  if (!phoneSet.still) navigator.vibrate?.(pattern);
+}
+document.addEventListener(
+  'click',
+  e => {
+    if (!e.isTrusted || e.target.closest('#lock')) return;
+    const b = e.target.closest(
+      'button.pri,button.dan,[role=radio],[role=tab],[role=option],.chips button,.mseg button,summary',
+    );
+    if (b && !b.disabled) buzz(b.matches('.pri,.dan') ? 8 : 4);
+  },
+  true,
+);
+document.addEventListener(
+  'change',
+  e => e.isTrusted && e.target.matches('input[type=checkbox]') && buzz(6),
+  true,
+);
+// Dessiné par-dessus la page, un effet ne la suit pas : il part dès que son bouton n'est plus là
+// (autre écran, feuille ouverte ou fermée, défilement)
+function pinned(el, b, from) {
+  const label = b.textContent,
+    SAME = 'button,a,.tx,[role=button],label';
+  const look = () => {
+    if (!el.isConnected) return;
+    const x = from.left + from.width / 2,
+      y = from.top + from.height / 2,
+      at = document.elementFromPoint(x, y)?.closest(SAME),
+      // Un écran redessiné remplace le bouton par son jumeau
+      now = at && (b.contains(at) || at.contains(b) ? b : at.textContent === label ? at : null),
+      r = now?.getBoundingClientRect(),
+      here =
+        r && Math.abs(r.left + r.width / 2 - x) < 12 && Math.abs(r.top + r.height / 2 - y) < 12;
+    if (here) requestAnimationFrame(look);
+    else el.remove();
+  };
+  requestAnimationFrame(look);
+}
 // Vague au point touché (dessinée par-dessus, sans toucher au bouton) + icône qui s'anime
 // selon son sens
 document.addEventListener(
@@ -54,6 +94,7 @@ document.addEventListener(
       p.style.cssText = `width:${d}px;height:${d}px;left:${x0 - r.left - d / 2}px;top:${y0 - r.top - d / 2}px`;
       w.appendChild(p);
       document.body.appendChild(w);
+      pinned(w, b, r);
       const kill = () => {
         w.classList.add('end');
         setTimeout(() => w.remove(), 420);
@@ -384,6 +425,7 @@ function okFlash(b) {
   p.style.left = Math.max(8, Math.min(innerWidth - pw - 8, br.left + br.width / 2 - pw / 2)) + 'px';
   p.style.top = Math.max(8, br.top - p.offsetHeight - 8) + 'px';
   requestAnimationFrame(() => p.classList.add('in'));
+  pinned(p, b, br);
   b._ok = setTimeout(() => {
     b.classList.remove('okf');
     b.classList.add('okb');
@@ -408,6 +450,10 @@ document.addEventListener(
       j = JEL.get(r) || { v: +r.value, t: now, s: sprg(0, 'pop') },
       span = (+r.max || 100) - (+r.min || 0) || 1;
     const vel = ((+r.value - j.v) / span / Math.max(8, now - j.t)) * 1000;
+    if (!r.closest('#qz') && +r.value !== j.v && now - (j.bz || 0) > 50) {
+      j.bz = now;
+      buzz(3);
+    }
     j.v = +r.value;
     j.t = now;
     JEL.set(r, j);
@@ -440,7 +486,7 @@ function holdBtn(b, ms, done) {
     if (p >= 1) {
       ok = true;
       b.classList.add('hdone');
-      navigator.vibrate?.(18);
+      buzz(18);
       stop(true);
       done();
       return;
