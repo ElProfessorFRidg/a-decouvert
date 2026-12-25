@@ -108,7 +108,7 @@ function vanFacts() {
   // Compter les jours sans alcool n'a de sens que pour quelqu'un qui en achetait
   F.sec =
     lastA && al.filter(d => E.dayDiff(lastA, d) <= 60).length >= 4 ? E.dayDiff(td, lastA) : null;
-  F.ab = subs().filter(x => x.status === 'confirmé' && !x.stop);
+  F.ab = subs().filter(x => aboPaid(x) && !x.stop);
   F.abo = F.ab.reduce((a, x) => a + x.mon, 0);
   const n = balNow();
   F.bal = n ? n.v : null;

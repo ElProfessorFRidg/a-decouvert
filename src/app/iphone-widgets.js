@@ -986,7 +986,7 @@ function wToSort() {
   };
 }
 function wSubs(s) {
-  const L = s.sb.filter(x => x.status === 'confirmé'),
+  const L = s.sb.filter(aboPaid),
     sum = [L.reduce((a, x) => a + x.mon, 0), L.reduce((a, x) => a + x.yr, 0)];
   if (!L.length) return wEmpty('abonnements', 'Abonnements', 'Aucun abonnement repéré');
   const val = (x, i) => f0(i ? x.yr : x.mon),

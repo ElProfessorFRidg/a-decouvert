@@ -9,7 +9,7 @@ const trialSoon = () =>
 function renderSubs() {
   const v = $('v-abonnements'),
     all = subs(),
-    conf = all.filter(s => s.status === 'confirmé' && !s.trial),
+    conf = all.filter(aboPaid),
     trials = all.filter(s => s.trial).sort((a, b) => a.next - b.next),
     pot = all.filter(s => s.status !== 'confirmé' && !s.stop),
     stopL = all.filter(s => s.stop),

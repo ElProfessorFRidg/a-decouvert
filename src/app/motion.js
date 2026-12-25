@@ -734,7 +734,7 @@ function dashCards(s) {
   const top = Object.entries(M)
       .sort((a, b) => b[1].v - a[1].v)
       .slice(0, 6),
-    ab = (s.sb || []).filter(x => x.status === 'confirmé').reduce((a, x) => a + x.mon, 0),
+    ab = (s.sb || []).filter(aboPaid).reduce((a, x) => a + x.mon, 0),
     up = (s.upL || [])
       .slice()
       .sort((a, b) => a.d - b.d)

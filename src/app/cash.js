@@ -513,9 +513,7 @@ async function aiBilan(s) {
       Object.entries(s.sp.m).map(([k, v]) => [GROUPS[k][0], fm(v)]),
     ),
     sorties: ns.length,
-    abonnements_par_mois: fm(
-      s.sb.filter(x => x.status === 'confirmé').reduce((a, x) => a + x.mon, 0),
-    ),
+    abonnements_par_mois: fm(s.sb.filter(aboPaid).reduce((a, x) => a + x.mon, 0)),
   };
   ag.habitudes = habits()
     .slice(0, 4)

@@ -45,7 +45,7 @@ function moneyCtx() {
   const s = stats(0),
     n = balNow(),
     ma = monthlyAvg(),
-    sb = subs().filter(x => x.status === 'confirmé');
+    sb = subs().filter(aboPaid);
   return {
     s,
     n,

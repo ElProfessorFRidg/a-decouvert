@@ -402,14 +402,14 @@ const QRUN = {
   },
   abonnements() {
     const L = subs().filter(s => s.status === 'confirmé' || s.status === 'potentiel'),
-      ok = L.filter(s => s.status === 'confirmé'),
+      ok = L.filter(aboPaid),
       m = ok.reduce((x, s) => x + s.mon, 0);
     return {
       lignes: [
         `total : ${f0(m)} par mois, ${f0(m * 12)} par an, ${ok.length} abonnement${ok.length > 1 ? 's' : ''}`,
         ...L.map(
           s =>
-            `${qSub(s)} : ${fm(s.amt)} ${s.freq || ''}${s.status === 'confirmé' ? '' : ', à confirmer'}${s.rise ? ', prix en hausse' : ''}`,
+            `${qSub(s)} : ${fm(s.amt)} ${s.freq || ''}${s.trial ? ', essai gratuit, pas encore payant' : s.status === 'confirmé' ? '' : ', à confirmer'}${s.rise ? ', prix en hausse' : ''}`,
         ),
       ].slice(0, 40),
       vue: L.length > 1 && {

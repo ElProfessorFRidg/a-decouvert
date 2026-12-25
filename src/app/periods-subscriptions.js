@@ -251,6 +251,8 @@ function subFind() {
   });
   return out.sort((a, b) => b.mon - a.mon);
 }
+// Ce qui se paie vraiment : un essai gratuit ne compte dans aucun total avant son premier paiement
+const aboPaid = s => s.status === 'confirmé' && !s.trial;
 // Prochaine échéance : par mois entiers dès que le rythme est mensuel ou plus, au jour « dom »
 // du mois (ramené à la fin des mois courts)
 const STEPM = { 0: 1, 61: 2, 91: 3, 182: 6, 365: 12 };
