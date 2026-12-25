@@ -9,7 +9,6 @@ const rnd = a => a[Math.floor(Math.random() * a.length)],
       .map(x => x[1]);
 const WDN = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 const QN = 8,
-  QPLAN = ['duel', 'est', 'qcm', 'est', 'op', 'est', 'hl', 'order'],
   QACC = '#3b5bdb';
 let QZ = null;
 function quizData() {
@@ -204,6 +203,7 @@ function quizAll(X, P) {
           ...h,
           q: `Plus ou moins de ${f0(n)} ${p.lab} ?`,
           ref: n,
+          lab: p.lab,
           real: v,
           unit: '€',
           opts: [{ t: 'Moins' }, { t: 'Plus' }],
@@ -447,7 +447,7 @@ function quizAll(X, P) {
       };
     });
   });
-  const N = nights('2000-01-01', '2999-01-01');
+  quizMore(X, P, { push, by, est, gT, cT, mT });
   P.filter(p => E.dayDiff(p.to, p.from) >= 20).forEach(p => {
     const ns = nights(p.from, p.to),
       h = { ic: icon('soiree'), t: 'Tes soirées', col: GROUPS.soiree[1] },
@@ -490,13 +490,13 @@ function quizAll(X, P) {
 const quizShown = q =>
   [
     q.k === 'est' || q.k === 'hl' ? q.t : '',
-    ...(q.k === 'op' ? [] : (q.opts || []).filter(o => o.v).map(o => o.t)),
-    ...(q.unit === 'fois' && q.k === 'est'
-      ? []
-      : (q.proof || []).map(p => p[0].replace(/ ×\d+$/, ''))),
+    q.k === 'qui' ? q.opts[q.ans].t : '',
+    ...(q.k === 'op' || q.k === 'qui' ? [] : (q.opts || []).filter(o => o.v).map(o => o.t)),
+    ...(qCnt(q.unit) && q.k === 'est' ? [] : (q.proof || []).map(p => p[0].replace(/ ×\d+$/, ''))),
   ].filter(Boolean);
 const quizLeak = (q, st) =>
   q.k !== 'op' &&
+  q.k !== 'qui' &&
   (q.k === 'est' || q.k === 'hl'
     ? st.seen.has(q.t)
     : q.opts.filter(o => st.seen.has(o.t)).length > 1);
@@ -508,12 +508,17 @@ function quizWeight(c, st) {
     Math.sqrt(c.imp) * c.w * (k ? (0.45 + 1.9 * (1 - k.s / 100)) * (days < 0.5 ? 0.5 : 1) : 1.1);
   if (st.topics.has(c.topic)) w *= 0.04;
   if ((S.qr || []).includes(c.key)) w *= 0.05;
+  // Le même genre de question lasse, même sur un autre sujet
+  const f = qFam(c.key);
+  if (st.fams?.has(f)) w *= 0.1;
+  w *= 0.65 ** (S.qr || []).slice(-24).filter(k => qFam(k) === f).length;
   if (st.keys.has(c.key)) return 0;
   return w;
 }
 function quizNext(st) {
-  const kind = QPLAN[st.i % QPLAN.length],
-    all = ['est', 'duel', 'qcm', 'op', 'hl', 'order'],
+  const plan = st.plan || (st.plan = quizPlan()),
+    kind = plan[st.i % plan.length],
+    all = ['est', 'duel', 'qcm', 'op', 'hl', 'order', 'vf', 'qui'],
     skip = new Set();
   // Le type prévu d'abord, puis les autres, puis en dernier recours un montant déjà aperçu
   for (const [K, strict] of [
@@ -547,6 +552,7 @@ function quizNext(st) {
         continue;
       st.keys.add(c.key);
       st.topics.add(c.topic);
+      (st.fams || (st.fams = new Set())).add(qFam(c.key));
       quizShown(q).forEach(x => st.seen.add(x));
       q.topic = c.topic;
       q.key = c.key;
@@ -560,7 +566,7 @@ function quizScore(q, a) {
   if (q.k !== 'est') return q.k === 'order' ? [0, 25, 60, 100][a] : a === q.ans ? 100 : 0;
   const d = Math.abs(a - q.real);
   if (q.unit === '%') return Math.max(0, Math.round(100 - 5 * d));
-  if (q.unit === 'fois') return Math.max(0, Math.round(100 - (100 * d) / (q.real * 0.5 + 2)));
+  if (qCnt(q.unit)) return Math.max(0, Math.round(100 - (100 * d) / (q.real * 0.5 + 2)));
   if (d <= Math.max(60, q.real * 0.03)) return 100;
   const r = Math.max(a, q.real) / Math.max(1, Math.min(a, q.real));
   return Math.max(0, Math.min(99, Math.round(100 * (1 - Math.log(r) / Math.log(3)))));
@@ -601,7 +607,12 @@ const QT = (() => {
   QW = 12;
 const quizTicks = u =>
     u === '€' ? QT : Array.from({ length: u === '%' ? 101 : 121 }, (_, i) => i),
-  quizFmt = (v, u) => (u === '€' ? f0(v) : u === '%' ? v + ' %' : v + ' fois');
+  quizFmt = (v, u) =>
+    u === '€'
+      ? f0(v)
+      : u === '%'
+        ? v + ' %'
+        : v + ' ' + (v < 2 && u !== 'fois' ? u.replace(/s$/, '') : u);
 const quizIdx = (T, v) => {
   let a = 0,
     b = T.length - 1;
@@ -629,11 +640,21 @@ function quizOpen() {
     topics: new Set(),
     seen: new Set(),
   };
-  if (!(QZ.q = quizNext(QZ))) {
+  // Toute la partie est tirée d'avance : Claude a le temps de réécrire la suite
+  const Q = [];
+  for (; QZ.i < QN; QZ.i++) {
+    const q = quizNext(QZ);
+    if (!q) break;
+    Q.push(q);
+  }
+  QZ.i = 0;
+  QZ.Q = Q;
+  if (!(QZ.q = Q[0])) {
     QZ = null;
     toast("Pas encore assez d'opérations");
     return;
   }
+  quizCustom(QZ).catch(() => {});
   quizMount();
   quizDraw();
 }
@@ -698,14 +719,14 @@ function quizDraw() {
   QZ.done = null;
   QZ.sel = [];
   el.className = '';
-  el.style.setProperty('--c', q.col || QACC);
+  el.style.setProperty('--c', q.col && q.col !== QACC ? q.col : QPAL[(QZ.i + (QZ.at % 6)) % 6]);
   const h = q.t
       ? `<div class="qh">${q.ic}<b>${esc(q.t)}</b></div>`
-      : `<div class="qh"><b>${esc(q.sub)}</b></div>`,
+      : `<div class="qh">${qIc('i-cal')}<b>${esc(q.sub)}</b></div>`,
     O = (q.opts || [])
       .map(
         (o, i) =>
-          `<button class="qo" data-qi="${i}">${o.ic || ''}<span class="t">${esc(o.t)}</span><span class="n tn"></span><i></i></button>`,
+          `<button class="qo" data-qi="${i}">${o.ic || (q.k === 'hl' ? qIc('i-up') : '')}<span class="t">${esc(o.t)}</span><span class="n tn"></span><i></i></button>`,
       )
       .join('');
   let m = '';
@@ -723,7 +744,7 @@ function quizDraw() {
           : v % 10 === 0;
     m = `<div class="qv"><label><span class="sr">Ta réponse</span><input id="qzI" inputmode="numeric" autocomplete="off" enterkeyhint="done"></label><span>${q.unit}</span></div><div class="qrw"><div class="qr" id="qzR" role="slider" tabindex="0" aria-label="Règle" aria-valuemin="0" aria-valuemax="${T[T.length - 1] / (q.unit === '€' ? 100 : 1)}"><div class="qt" style="width:${(T.length - 1) * QW}px">${T.map((v, i) => `<i style="left:${i * QW}px"${mj(v) ? ` class="m"><b>${(q.unit === '€' ? v / 100 : v).toLocaleString('fr-FR')}</b>` : '>'}</i>`).join('')}<u></u><em></em></div></div><b class="ndl"></b></div>`;
   }
-  el.innerHTML = `${quizBar()}<main><section class="qq">${h}${q.big ? `<strong class="qbig tn">${esc(q.big)}</strong>` : ''}<h2>${esc(q.q)}</h2></section>${q.k === 'est' ? m : `<div class="qos k-${q.k}">${O}</div>`}<div class="qres" aria-live="polite"></div></main><footer>${q.k === 'est' ? '<button class="qgo" data-qz="ok">Valider</button>' : ''}</footer>`;
+  el.innerHTML = `${quizBar()}<main><section class="qq">${h}${q.big ? `<strong class="qbig tn">${esc(q.big)}</strong>` : ''}<h2>${esc(q.q)}</h2></section>${quizStage(q)}${q.k === 'est' ? m : `<div class="qos k-${q.k}">${O}</div>`}<div class="qres" aria-live="polite"></div></main><footer>${q.k === 'est' ? '<button class="qgo" data-qz="ok">Valider</button>' : ''}</footer>`;
   if (!RM() && el.animate && QZ.i)
     el.querySelector('main').animate(
       [
@@ -872,9 +893,9 @@ function quizAnswer(a) {
     bars = q.proof?.length
       ? `<ul class="qp">${q.proof.map(([n, v]) => `<li><span>${esc(n)}</span><b class="tn">${esc(f0(v))}</b><i style="--w:${pct(v, q.proof[0][1])}%"></i></li>`).join('')}</ul>`
       : '',
-    say = q.k === 'hl' ? f0(q.real) : quizSay(q, a, p),
+    say = q.say ? q.say : q.k === 'hl' ? f0(q.real) : quizSay(q, a, p),
     vn = vanQuiz(q, a, p),
-    mv = ['.qv', '.qrw', '.qos'].map(x => el.querySelector(x)).filter(Boolean),
+    mv = ['.qst', '.qv', '.qrw', '.qos'].map(x => el.querySelector(x)).filter(Boolean),
     pos = () => mv.map(x => x.getBoundingClientRect().top);
   let y0 = pos();
   const fin = () => {
@@ -903,6 +924,11 @@ function quizAnswer(a) {
     return;
   }
   el.classList.add('rv');
+  const G = el.querySelector('.qst.g');
+  if (G) {
+    G.style.setProperty('--r', quizGauge(q) + '%');
+    G.querySelector('.col b').textContent = f0(q.real);
+  }
   const mx = Math.max(...q.opts.map(o => o.v || 0));
   [...el.querySelectorAll('.qo')].forEach((b, i) => {
     const o = q.opts[i];
@@ -912,7 +938,7 @@ function quizAnswer(a) {
       b.querySelector('.n').textContent = f0(o.v);
     } else {
       b.classList.add(i === q.ans ? 'ok' : i === a ? 'ko' : 'no');
-      if (o.v) b.querySelector('.n').textContent = f0(o.v);
+      if (o.v || o.f) b.querySelector('.n').textContent = o.f || f0(o.v);
     }
     if (o.v) b.style.setProperty('--w', Math.max(3, (o.v / mx) * 100) + '%');
   });
@@ -942,7 +968,7 @@ function quizStep(quiet) {
   cancelAnimationFrame(st.raf);
   st.i++;
   if (st.i < QN) {
-    const q = quizNext(st);
+    const q = st.Q[st.i];
     if (q) {
       st.q = q;
       if (!quiet) quizDraw();
@@ -1094,7 +1120,12 @@ function quizEnd() {
     const q = r.q,
       g = r.p >= 55,
       t =
-        q.t || (q.k === 'op' ? q.opts[q.ans].t : q.k === 'order' ? 'Classement' : q.opts[q.ans].t),
+        (q.k !== 'qcm' && q.t) ||
+        (q.k === 'op' || q.k === 'qui'
+          ? q.opts[q.ans].t
+          : q.k === 'order'
+            ? 'Classement'
+            : q.opts[q.ans].t),
       s =
         q.k === 'est'
           ? q.q.replace(/ \?$/, '')
@@ -1104,7 +1135,7 @@ function quizEnd() {
               ? q.q.replace(/ \?$/, '')
               : q.k === 'order'
                 ? q.sub
-                : q.q.replace(/ \?$/, '') + ', ' + q.sub.toLowerCase();
+                : q.q.replace(/ \?$/, '') + (q.sub ? ', ' + q.sub.toLowerCase() : '');
     let dm = '';
     if (q.k === 'est') {
       const m = Math.max(r.a, q.real) || 1;

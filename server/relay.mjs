@@ -22,7 +22,7 @@ const tierOf = name => TIERS[Object.hasOwn(TIERS, name) ? name : 'quick'];
 /**
  * @param client client Anthropic, ou null tant que la clé n'est pas réglée
  * @param gate vérifie que la demande vient d'un appareil inscrit
- * @param ledger dépense du mois et demandes du jour : { total(), add(dollars), calls(), count() }
+ * @param ledger dépense du mois et demandes du jour : { total(), tasks(), add(dollars, tâche), calls(), count() }
  * @param searchUrl adresse interne de SearXNG, vide sans recherche internet
  */
 export function createRelay({
@@ -52,7 +52,7 @@ export function createRelay({
     ledger.count();
   }
 
-  async function create(request, usual, usage) {
+  async function create(request, usual, usage, name) {
     spendable();
     const send = model =>
       client.beta.messages.create({
@@ -73,7 +73,7 @@ export function createRelay({
     const u = message.usage;
     const [stored, reread] = [u.cache_creation_input_tokens || 0, u.cache_read_input_tokens || 0];
     const used = { input: u.input_tokens, stored, reread, output: u.output_tokens };
-    ledger.add(costOf(message.model || model, used));
+    ledger.add(costOf(message.model || model, used), name);
     for (const key in used) usage[key] += used[key];
     return { message, model };
   }
@@ -145,9 +145,18 @@ export function createRelay({
     try {
       const state = { left: task.searches, queries: [], pages: new Map() };
       const usage = { input: 0, stored: 0, reread: 0, output: 0 };
+      const reply = (value, message) => ({
+        text: typeof value === 'string' ? value : JSON.stringify(value),
+        modelApplied: message.model,
+        queries: state.queries,
+        pages: [...state.pages.values()],
+        usage,
+        spend: { at: now(), total: ledger.total(), budget: monthlyBudget, tasks: ledger.tasks() },
+      });
       let retried = false;
+      let draft;
       for (let turn = 0; turn < task.searches + 4; turn++) {
-        const { message, model } = await create(request, usual, usage);
+        const { message, model } = await create(request, usual, usage, input.task);
         request.model = model;
         if (message.stop_reason === 'tool_use') {
           const calls = message.content.filter(block => block.type === 'tool_use');
@@ -166,18 +175,22 @@ export function createRelay({
         } catch (error) {
           if (!(error instanceof Invalid || error instanceof SyntaxError)) throw error;
           // Une forme ratée réussit souvent au deuxième essai ; un refus ou une coupure, non.
+          // Une relecture ratée ne fait pas perdre le brouillon, déjà vérifié.
+          if (draft !== undefined) return reply(draft, message);
           if (retried || ['refusal', 'max_tokens'].includes(message.stop_reason))
             throw new Refused(502, 'incomplete');
           retried = true;
           continue;
         }
-        return {
-          text: typeof value === 'string' ? value : JSON.stringify(value),
-          modelApplied: message.model,
-          queries: state.queries,
-          pages: [...state.pages.values()],
-          usage,
-        };
+        if (task.review && draft === undefined && ledger.total() < monthlyBudget) {
+          draft = value;
+          request.messages.push(
+            { role: 'assistant', content: message.content },
+            { role: 'user', content: task.review },
+          );
+          continue;
+        }
+        return reply(value, message);
       }
       throw new Refused(502, 'incomplete');
     } finally {

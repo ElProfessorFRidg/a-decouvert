@@ -18,7 +18,7 @@ open('.tmp/tdv.html', 'w').write(
     .read()
     .replace(
         'selWatch();\nboot();',
-        "selWatch();window.__T={TX:()=>TX,S:()=>S,qz:()=>QZ,quizData,quizPeriods,quizAll,quizNext,quizScore,quizWeight,quizLeak,quizOpen,quizClose,quizTicks,GROUPS,CAT,E,isTr,parts,grp,disp,quizReset:()=>{QZ=null}};boot();",
+        "selWatch();window.__T={TX:()=>TX,S:()=>S,qz:()=>QZ,quizData,quizPeriods,quizAll,quizNext,quizScore,quizWeight,quizLeak,quizOpen,quizClose,quizText,quizReact,quizAsk,quizCustom,quizDraw,qFam,quizTicks,GROUPS,CAT,E,isTr,parts,grp,disp,quizReset:()=>{QZ=null}};boot();",
         1,
     )
 )
@@ -71,8 +71,8 @@ with sync_playwright() as p:
         r"""()=>{const T=__T,X=T.quizData(),P=T.quizPeriods(X),C=T.quizAll(X,P),bad=[],kinds={},names={};for(const g in T.GROUPS)names[T.GROUPS[g][0]]=['g',g];for(const c in T.CAT)if(!names[T.CAT[c].n])names[T.CAT[c].n]=['c',c];
       const raw=(p,f)=>{let s=0;const ids=new Set();T.TX().forEach(t=>{const d=T.E.effDate(t);if(t.amt>=0||T.isTr(t.cat)||d<p.from||d>=p.to)return;T.parts(t).forEach(x=>{if(x.v<0&&!T.isTr(x.c)&&f(t,x)){s-=x.v;ids.add(t.id)}})});return[s,ids.size]};
       let n=0,leak=0,near=0;C.forEach(c=>{const q=c.make();if(!q)return;kinds[q.k]=(kinds[q.k]||0)+1;const lab=c.key.split('|').pop(),p=P.find(x=>x.lab===lab);
-        if((q.k==='est'||q.k==='hl')&&p&&q.t!=='Tes soirées'){const w=names[q.t],[s,k]=raw(p,(t,x)=>q.t==='Toutes tes dépenses'||(c.topic[0]==='m'?T.disp(t)===q.t:w[0]==='g'?T.grp(x.c)===w[1]:x.c===w[1]));const v=q.unit==='%'?Math.round(s/p.tot*100):q.unit==='fois'?k:s;n++;if(v!==q.real)bad.push([c.key,q.real,v])}
-        if(q.k==='hl'&&(q.real>q.ref?1:0)!==q.ans)bad.push(['hl',c.key]);if(q.k==='duel'||q.k==='qcm'){if(q.opts[q.ans].v!==Math.max(...q.opts.map(o=>o.v)))bad.push(['choix',c.key]);if(new Set(q.opts.map(o=>o.t)).size!==q.opts.length)bad.push(['double',c.key])}
+        if(!q.x&&(q.k==='est'||q.k==='hl')&&p&&q.t!=='Tes soirées'){const w=names[q.t],[s,k]=raw(p,(t,x)=>q.t==='Toutes tes dépenses'||(c.topic[0]==='m'?T.disp(t)===q.t:w[0]==='g'?T.grp(x.c)===w[1]:x.c===w[1]));const v=q.unit==='%'?Math.round(s/p.tot*100):q.unit==='fois'?k:s;n++;if(v!==q.real)bad.push([c.key,q.real,v])}
+        if(q.k==='hl'&&(q.real>q.ref?1:0)!==q.ans)bad.push(['hl',c.key]);if(q.k==='duel'||q.k==='qcm'){if(!q.x&&q.opts[q.ans].v!==Math.max(...q.opts.map(o=>o.v)))bad.push(['choix',c.key]);if(new Set(q.opts.map(o=>o.t)).size!==q.opts.length)bad.push(['double',c.key])}
         if(q.k==='order'){const o=q.opts.slice().sort((a,b)=>a.r-b.r);if(!(o[0].v>o[1].v&&o[1].v>o[2].v))bad.push(['ordre',c.key])}
         if(/undefined|NaN|null|À classer/.test(JSON.stringify([q.q,q.t,q.sub,q.big,...(q.opts||[]).map(o=>o.t)].filter(x=>x!==undefined))))bad.push(['texte',c.key,q.q])});return{n,bad:bad.slice(0,8),nb:bad.length,kinds,tot:C.length}}"""
     )
@@ -81,7 +81,35 @@ with sync_playwright() as p:
         r['nb'] == 0 and r['n'] > 40,
         r,
     )
-    ok('les six types de questions existent', len(r['kinds']) == 6, r['kinds'])
+    ok('les huit types de questions existent', len(r['kinds']) == 8, r['kinds'])
+    r = pg.evaluate(
+        r"""()=>{const T=__T,X=T.quizData(),P=T.quizPeriods(X),C=T.quizAll(X,P),bad=[],fam={};
+      const names=(p,n)=>X.filter(x=>x.d>=p.from&&x.d<p.to&&x.name===n),ids=L=>new Set(L.map(x=>x.id)).size,sum=L=>L.reduce((a,x)=>a+x.v,0);
+      C.forEach(c=>{const q=c.make();if(!q||!q.x)return;const f=T.qFam(c.key),p=P.find(p=>p.lab===c.key.split('|').pop());fam[f]=(fam[f]||0)+1;const L=p?X.filter(x=>x.d>=p.from&&x.d<p.to):X,A=q.opts?.[q.ans],no=m=>bad.push([c.key,q.q,m]);
+        if(f==='qcm|intrus'&&(names(p,A.t).length||q.opts.some((o,i)=>i!==q.ans&&!names(p,o.t).length)))no('intrus');
+        if(f==='qcm|often'&&q.opts.some((o,i)=>i!==q.ans&&ids(names(p,o.t))>=ids(names(p,A.t))))no('souvent');
+        if(f==='qui|qui'&&!q.clues[0][1].includes(' '+ids(names(p,A.t))+' '))no('qui');
+        if(f==='vf|pass'){const n=+q.q.match(/plus de (\d+) fois/)[1];if((ids(names(p,q.t))>n)!==(q.ans===0))no('passages')}
+        if(f==='vf|night'&&L.some(x=>x.h!=null&&x.h<5)!==(q.ans===0))no('nuit');
+        if(f==='est|zero'){const d=(Date.parse(p.to)-Date.parse(p.from))/864e5,o=new Set(L.map(x=>x.d)).size;if(Math.round(d)-o!==q.real)no('jours '+d+' '+o)}
+        if(f==='est|places'&&new Set(L.map(x=>x.name).filter(Boolean)).size!==q.real)no('endroits');
+        if((f==='qcm|day'||f==='est|maxd')){const D={};L.forEach(x=>D[x.d]=(D[x.d]||0)+x.v);if(Math.max(...Object.values(D))!==(q.real??A.v))no('jour')}
+        if(f==='duel|old'){const m=n=>X.filter(x=>x.name===n).map(x=>x.d).sort()[0];if(!(m(A.t)<m(q.opts[1-q.ans].t)))no('premier')}
+        if(q.k==='hl'&&(q.real>q.ref)!==(q.ans===1))no('sens');
+      });return{fam,bad}}"""
+    )
+    print('   ', r['fam'])
+    ok('nouvelles questions : réponses recalculées à part, toutes justes', not r['bad'], r['bad'][:6])
+    ok('nouvelles questions : au moins dix genres', len(r['fam']) >= 10, r['fam'])
+    r = pg.evaluate(
+        r"""async()=>{const T=__T,q={k:'est',topic:'g:bouffe',t:'Alimentation',q:"T'as dépensé combien en novembre ?",lab:'en novembre',real:12300,unit:'€'},h={...q,k:'hl',q:'Plus ou moins de 140 € en novembre ?'},t=T.quizText;
+      return{bon:t('Entre les frites et la sauce, combien en novembre ?',q),fuite:t('123 € de frites, combien en novembre ?',q),mois:t('Entre les frites et la sauce, combien ?',q),sens:t('Tu regrettes tes frites en novembre ?',q),hl:t('Ta faim en novembre, plus ou moins de 140 € ?',h),ref:t('Ta faim en novembre, plus ou moins de 150 € ?',h),dir:T.quizReact("T'étais trop bas, comme toujours.",q),re:T.quizReact('La friteuse se souvient de tout.',q)}}"""
+    )
+    ok(
+        'texte de Claude : gardé si le sens, la période et le repère y sont, sinon jeté',
+        r['bon'] and r['hl'] and r['re'] and not any(r[k] for k in ('fuite', 'mois', 'sens', 'ref', 'dir')),
+        r,
+    )
     r = pg.evaluate(
         """()=>{const s=__T.quizScore,e=(real,a,unit='€')=>s({k:'est',real,unit},a);return[e(10000,10000),e(10000,11000),e(10000,20000),e(10000,5000),e(10000,30000),e(10000,0),e(1000,1050),e(3,4,'fois'),e(40,43,'%'),s({k:'order'},1)]}"""
     )
@@ -107,6 +135,10 @@ with sync_playwright() as p:
     ok('8 questions par partie, jamais la même deux fois', r['rep'] == 0 and r['dup'] == 0, r)
     ok('aucune question ne porte sur un montant déjà dévoilé dans la partie', r['lk'] == 0, r)
     ok('un sujet mal connu revient plus souvent qu\'un sujet maîtrisé', r['mal'] > r['su'] * 1.4, r)
+    r = pg.evaluate(
+        """()=>{const T=__T,X=T.quizData(),C=T.quizAll(X,T.quizPeriods(X)),N=new Set(X.map(x=>x.name).filter(Boolean)),bad=[];let n=0;for(let i=0;i<40;i++){const st={C,i:0,R:[],keys:new Set(),topics:new Set(),seen:new Set()},Q=[];for(;st.i<8;st.i++){const q=T.quizNext(st);if(q)Q.push(q)}st.i=-1;st.Q=Q;T.quizAsk(st).forEach(({q})=>{n++;if(q.topic[0]==='m'||N.has(q.t))bad.push([q.topic,q.t])})}return{n,bad}}"""
+    )
+    ok('Claude ne reçoit jamais un nom de commerçant', r['n'] > 20 and not r['bad'], r)
     # parcours réel
     pg.evaluate("__T.S().quiz=[{at:1,s:20}];__T.quizReset()")
     pg.evaluate("location.hash='#plus'")
@@ -131,6 +163,7 @@ with sync_playwright() as p:
         W += pg.evaluate(LARGE)
         pg.click('#qz [data-qz=next]')
     ok('partie entière à 390 px : rien ne déborde, la réponse n\'est pas visible avant', not W, W)
+    ok('la partie est tirée d\'avance', pg.evaluate("__T.qz().Q.length===8"))
     ok('au moins 5 types dans une partie', len(set(K)) >= 5, K)
     pg.wait_for_selector('#qz .qsc')
     r = pg.evaluate(

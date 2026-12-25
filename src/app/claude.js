@@ -38,8 +38,36 @@ const AIACT = [
   ['ticket', 'Lire un ticket', 'default'],
   ['subs', "Trouver l'app d'un abonnement", 'quick'],
   ['bilan', 'Bilan du mois', 'quick'],
-  ['vanne', 'Vannes', 'default'],
+  ['vanne', 'Vannes et Devine', 'quick'],
 ];
+// Ce que le relais a compté ce mois-ci, au dernier appel
+const AITASK = {
+  classer: 'Classer les opérations',
+  noms: 'Noms des commerçants',
+  nommer: 'Chercher un nom sur internet',
+  decoder: 'Noms bizarres, avec recherche',
+  revoir: 'Revoir une opération',
+  verifier: 'Contrôle, avec recherche',
+  controler: 'Contrôle des opérations',
+  regrouper: 'Regrouper les noms',
+  vannes: 'Vannes',
+  devine: 'Devine',
+};
+function aiSpendHTML() {
+  const s = S.aiSpend,
+    $$ = v =>
+      v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $';
+  if (
+    !s?.budget ||
+    new Date(s.at).toISOString().slice(0, 7) !== new Date().toISOString().slice(0, 7)
+  )
+    return '';
+  const L = Object.entries(s.tasks || {})
+    .filter(x => x[1] >= 0.005)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+  return `<div class="rl" style="margin-top:12px"><b>Ce mois-ci</b><b class="tn">${$$(Math.min(s.total, s.budget))} sur ${$$(s.budget)}</b></div>${L.map(([k, v]) => `<div class="rl sm"><span>${esc(AITASK[k] || cap(k))}</span><span class="tn">${$$(v)}</span></div>`).join('')}`;
+}
 const SEEDM = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'];
 let tierList = null,
   modelBusy = false,
@@ -572,6 +600,7 @@ async function ask(prompt, opts, act, task) {
   if (sample.task) {
     const x = await sample.task(...task(), o);
     S.aiUsed = true;
+    if (x.spend) S.aiSpend = x.spend;
     return JSON.parse(x.text);
   }
   if (typeof prompt === 'string') prompt = DATA_ONLY + prompt;

@@ -359,6 +359,8 @@ function vanQuiz(q, a, p) {
     d = est ? Math.abs(q.real - a) : 0,
     eur = q.unit === '€';
   if (!VANG.has(gr) && gr && t0 !== 't' && t0 !== 'w' && t0 !== 'n') return '';
+  const own = p >= 55 ? q.good : q.bad;
+  if (own) return own;
   if (
     est
       ? p >= 80 && Math.random() < 0.45

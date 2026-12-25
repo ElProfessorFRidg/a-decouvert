@@ -347,7 +347,30 @@ Un objet par groupe. l : numéros dans commerces, en partant de 0, au moins 2, c
 bilan : UNE vanne sur son résultat, qui compare ce qu'il croyait et la réalité, avec le détail le plus ridicule. accueil : 5 vannes courtes pour l'écran d'accueil, sans aucun chiffre, sur ses postes de dépenses.
 Règles : une phrase ou deux courtes, 120 caractères max, une vraie chute. N'invente aucun chiffre, lieu ou événement : seulement les données. Pas d'emoji, pas de tiret long, pas de morale ni de conseil. Moque-toi de ses dépenses et de sa mauvaise foi, jamais de son physique, sa santé, sa famille, ses origines, sa sexualité ou sa pauvreté. N'encourage jamais à boire.
 Exemples du ton : « Tu pensais 50 €, c'est 23. T'es moins fêtard que tu le racontes. » « Ton frigo se sent trompé. »`,
+    review: `Relis tes vannes comme un humoriste exigeant. Pour chacune : est-ce qu'on comprend tout de suite, est-ce du français qu'on dirait à voix haute, y a-t-il une vraie chute ? Réécris celles qui sont plates, bancales, répétées ou reprises des exemples. Vérifie que bilan ne cite que des chiffres donnés et qu'accueil n'en contient aucun. Rends tout, sous la même forme.`,
     output: object({ bilan: text(160), accueil: list(text(160), 5, { loose: true }) }),
+  },
+
+  devine: {
+    input: object({
+      ton: oneOf(() => Object.keys(TON_VANNES)),
+      questions: list(
+        object({ theme: text(60), question: text(160), periode: text(60), reponse: text(40) }),
+        8,
+      ),
+    }),
+    rules: (web, { ton }) =>
+      `Écris les textes d'un jeu où un jeune en France devine ses propres dépenses. Ton : ${TON_VANNES[ton]}, tutoiement, français parlé.
+Pour chaque ligne de questions, dans l'ordre : i, son numéro en partant de 0. q : la même question, dite de façon drôle et différente à chaque fois. juste : ta réaction s'il a bon. faux : ta réaction s'il s'est trompé.
+q garde exactement le sens : recopie periode telle quelle, garde « combien », « quelle part » ou « plus ou moins » comme dans question, garde le montant repère s'il y en a un, finis par un point d'interrogation. N'y mets jamais reponse.
+juste et faux : une vraie chute liée au theme. Tu ignores s'il a visé trop haut ou trop bas, donc ne le dis pas.
+90 caractères max par texte. Aucun chiffre qui ne soit pas dans question ou reponse. Pas d'emoji, pas de tiret long, pas de morale. Rien sur son physique, sa santé, sa famille, ses origines, sa sexualité ou sa pauvreté. N'encourage jamais à boire.
+Exemples :
+theme Fast-food, question « T'as dépensé combien en novembre ? » -> q « Entre les frites et la sauce, t'as lâché combien en novembre ? » ; juste « T'as compté chaque nugget ou quoi ? » ; faux « La friteuse, elle, se souvient de tout. »
+theme Bar, question « Plus ou moins de 60 € ce mois-ci ? » -> q « Ta soif ce mois-ci, plus ou moins de 60 € ? » ; juste « Lucide. Pour une fois, au bar. » ; faux « T'as la mémoire aussi vide que ton verre. »
+theme Shopping, question « Quelle part de tes dépenses en octobre ? » -> q « Tes sapes, c'est quelle part de ton fric en octobre ? » ; juste « Bien vu. Ton armoire approuve. » ; faux « Raté. Demande à la vendeuse, elle a tes chiffres. »`,
+    review: `Relis tes textes comme un humoriste exigeant qui découvre la partie. Pour chacun : est-ce qu'on comprend tout de suite, est-ce du français qu'on dirait à voix haute, y a-t-il une vraie chute, l'image a-t-elle un sens ? Réécris ce qui est plat, bancal, répété ou déjà dans les exemples. Vérifie aussi que chaque q garde periode, le mot « combien », « quelle part » ou « plus ou moins » et son montant repère, sans donner reponse. Rends la liste complète corrigée, sous la même forme.`,
+    output: answers({ i: line('questions'), q: text(120), juste: text(120), faux: text(120) }, 8),
   },
 
   bilan: {
@@ -424,6 +447,8 @@ export function prepare(name, raw, web) {
   }
   return {
     needsImage: !!task.image,
+    /** Deuxième passe : Claude corrige sa propre réponse. */
+    review: task.review,
     searches,
     system: `${CONTRACT}\n\nTa tâche :\n${task.rules(searches > 0, data)}`,
     kept: task.keep && wrap(kept),

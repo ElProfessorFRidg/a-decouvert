@@ -17,13 +17,26 @@ try {
 } catch {}
 
 function save(changes) {
-  spend = { [month()]: ledger.total(), [day()]: ledger.calls(), ...changes };
+  spend = {
+    [month()]: ledger.total(),
+    [day()]: ledger.calls(),
+    tasks: { [month()]: ledger.tasks() },
+    ...changes,
+  };
   writeFileSync(file + '.new', JSON.stringify(spend));
   renameSync(file + '.new', file);
 }
 const ledger = {
   total: () => spend[month()] || 0,
-  add: dollars => save({ [month()]: ledger.total() + dollars }),
+  /** Dollars du mois par tâche : de quoi dire ce qui coûte. */
+  tasks: () => spend.tasks?.[month()] || {},
+  add(dollars, task) {
+    const tasks = ledger.tasks();
+    save({
+      [month()]: ledger.total() + dollars,
+      tasks: { [month()]: { ...tasks, [task]: (tasks[task] || 0) + dollars } },
+    });
+  },
   calls: () => spend[day()] || 0,
   count: () => save({ [day()]: ledger.calls() + 1 }),
 };
