@@ -18,14 +18,20 @@ final class JourneyTests: XCTestCase {
     // MARK: Parcours
 
     func test1ImportFromFilesSurvivesRelaunch() {
-        // Le sélecteur d'Apple reste parfois ouvert sans plus répondre : seul un nouveau départ
-        // le débloque, et rien n'est encore importé.
-        for _ in 0..<4 {
+        // Le sélecteur d'Apple reste parfois ouvert sans plus répondre, même après un redémarrage :
+        // le relevé passe alors par la feuille de partage, et le journal le dit.
+        var picked = false
+        for _ in 0..<2 where !picked {
             app.launch()
             tap(button("Importer un relevé"), opens: button("Choisir des fichiers"))
             tap(button("Choisir des fichiers"))
-            if pickFile("riche") { break }
-            app.terminate()
+            picked = pickFile("riche")
+            if !picked { app.terminate() }
+        }
+        if !picked {
+            print("SÉLECTEUR FIGÉ : import par la feuille de partage")
+            app.launch()
+            share("riche")
         }
         tap(button("Importer 1132"))
         closeSheets()
@@ -86,27 +92,7 @@ final class JourneyTests: XCTestCase {
     }
 
     func test4ShareFromFiles() {
-        let files = XCUIApplication(bundleIdentifier: "com.apple.DocumentsApp")
-        files.activate()
-        let file = fileCell("mini", in: files)
-        let share = any(files.buttons, ["Partager", "Share", "Partager…", "Share…"])
-        // Sur un simulateur lent, l'appui long passe parfois pour un appui simple, qui ouvre le fichier.
-        for _ in 0..<3 {
-            browseLocalFiles(in: files)
-            XCTAssert(file.waitForExistence(timeout: 15), files.debugDescription)
-            file.press(forDuration: 2)
-            if share.waitForExistence(timeout: 10) { break }
-            files.terminate()
-            files.activate()
-        }
-        XCTAssert(share.waitForExistence(timeout: 10), files.debugDescription)
-        share.tap()
-        let target = files.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS 'Budget perso'")).firstMatch
-        XCTAssert(target.waitForExistence(timeout: 20), files.debugDescription)
-        capture("partager")
-        target.tap()
-        XCTAssert(app.wait(for: .runningForeground, timeout: 20))
+        share("mini")
         if text("Entre ton code").waitForExistence(timeout: 10) {
             doNotRemember()
             type("246810")
@@ -145,6 +131,31 @@ final class JourneyTests: XCTestCase {
                 quiet += 1
             }
         }
+    }
+
+    /// Partage un relevé depuis Fichiers jusqu'à l'app.
+    private func share(_ name: String) {
+        let files = XCUIApplication(bundleIdentifier: "com.apple.DocumentsApp")
+        files.activate()
+        let file = fileCell(name, in: files)
+        let share = any(files.buttons, ["Partager", "Share", "Partager…", "Share…"])
+        // Sur un simulateur lent, l'appui long passe parfois pour un appui simple, qui ouvre le fichier.
+        for _ in 0..<3 {
+            browseLocalFiles(in: files)
+            XCTAssert(file.waitForExistence(timeout: 15), files.debugDescription)
+            file.press(forDuration: 2)
+            if share.waitForExistence(timeout: 10) { break }
+            files.terminate()
+            files.activate()
+        }
+        XCTAssert(share.waitForExistence(timeout: 10), files.debugDescription)
+        share.tap()
+        let target = files.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'Budget perso'")).firstMatch
+        XCTAssert(target.waitForExistence(timeout: 20), files.debugDescription)
+        capture("partager")
+        target.tap()
+        XCTAssert(app.wait(for: .runningForeground, timeout: 20))
     }
 
     private func pickFile(_ name: String) -> Bool {

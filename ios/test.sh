@@ -81,7 +81,7 @@ first() {
   test "$(installed)" = 1
   journey test1ImportFromFilesSurvivesRelaunch
 }
-# Le sélecteur de fichiers d'Apple peut rester figé : seul un redémarrage de l'iPhone le débloque.
+# Fichiers et le sélecteur d'Apple se figent parfois : un redémarrage de l'iPhone suffit souvent.
 if ! first; then
   xcrun simctl shutdown "$sim"
   xcrun simctl boot "$sim"
