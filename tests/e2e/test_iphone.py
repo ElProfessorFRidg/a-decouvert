@@ -52,6 +52,10 @@ def nodes(n):
         yield from nodes(k)
 
 
+def depth(n):
+    return 1 + max(map(depth, n.get('items', [])), default=0)
+
+
 with sync_playwright() as p:
     b = getattr(p, ENG).launch()
 
@@ -99,11 +103,20 @@ with sync_playwright() as p:
     g.evaluate("document.getElementById('exW').click()")
     g.wait_for_timeout(1200)
     book = g.evaluate(LAST, 'widgets')
-    ok('quatre widgets', book and [w['id'] for w in book['widgets']] == ['reste', 'depense', 'avenir', 'categories'], book)
+    ids = [w['id'] for w in book['widgets']]
+    ok('widgets nommés, les quatre premiers gardés', ids[:4] == ['reste', 'depense', 'avenir', 'categories'] and len(set(ids)) == len(ids) >= 22 and all(w['name'] for w in book['widgets']), ids)
     known = {'column', 'row', 'layers', 'space', 'text', 'date', 'symbol', 'image', 'ring', 'bar', 'chart', 'line', 'circle', 'box', 'path', 'live'}
     seen = [n for w in book['widgets'] for e in w['entries'] for v in e['views'].values() for n in nodes(v)]
     ok('que des éléments connus de Swift', {n['type'] for n in seen} <= known, {n['type'] for n in seen} - known)
     ok('montants masqués sur iPhone verrouillé', all(n.get('secret') for n in seen if '€' in n.get('text', '')), [n for n in seen if '€' in n.get('text', '') and not n.get('secret')][:3])
+    sizes = {'small', 'medium', 'large', 'circular', 'rectangular', 'inline'}
+    ok('chaque format prévu, au plus 41 dates', all({'small', 'medium', 'circular', 'rectangular', 'inline'} <= set(e['views']) <= sizes and e['views']['inline']['type'] == 'text' for w in book['widgets'] for e in w['entries']) and all(len(w['entries']) <= 41 for w in book['widgets']))
+    ok('ni trop large ni trop profond', all(len(n.get('items', [])) <= 40 for n in seen) and max(depth(v) for w in book['widgets'] for e in w['entries'] for v in e['views'].values()) <= 14)
+    goals = {'accueil', 'operations', 'trier', 'analyse', 'abonnements', 'budgets', 'imports', 'reglages', 'plus'} | {'act:' + a for a in ('menu', 'add', 'import', 'cash', 'quiz', 'month', 'period', 'wrap')}
+    ok('chaque widget ouvre un écran connu', {n['open'] for n in seen if 'open' in n} <= goals and all(v.get('open') for w in book['widgets'] for e in w['entries'] for k, v in e['views'].items() if k != 'inline'), {n['open'] for n in seen if 'open' in n} - goals)
+    ok('chaque volet touché existe', all({n['flip'] for n in nodes(v) if 'flip' in n} == {n['when'] for n in nodes(v) if 'when' in n} for w in book['widgets'] for e in w['entries'] for v in e['views'].values()))
+    size = len(json.dumps(book, ensure_ascii=False, separators=(',', ':')).encode())
+    ok('moins de 300 Ko', size < 300_000, size)
     ok('aucune valeur fausse', not any(x in str(book) for x in ('NaN', 'undefined', 'None')), str(book)[:400])
     g.evaluate("document.getElementById('exR').click()")
     g.wait_for_timeout(500)

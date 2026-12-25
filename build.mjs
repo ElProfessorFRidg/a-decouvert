@@ -43,6 +43,7 @@ const scripts = [
   'subscriptions',
   'budgets',
   'iphone',
+  'iphone-widgets',
   'iphone-native',
   'settings',
   'sample-data',
