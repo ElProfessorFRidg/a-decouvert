@@ -347,8 +347,22 @@ function nice(s) {
     .join(' ')
     .replace(/\b([dl])\s(?=[aeiouyhéè])/gi, (m, c) => c.toLowerCase() + "'");
 }
+// Les mêmes libellés reviennent des milliers de fois : une fonction qui ne dépend que de son texte
+// se souvient de sa réponse.
+const recall = f => {
+  const M = new Map();
+  return s => {
+    let v = M.get(s);
+    if (v === undefined) {
+      if (M.size > 4000) M.clear();
+      M.set(s, (v = f(s)));
+    }
+    return v;
+  };
+};
+const PRETTY = recall(s => pretty0(s));
 function pretty(s) {
-  return pretty0(s);
+  return PRETTY(String(s || ''));
 }
 function pretty0(s) {
   s = debk(s);
@@ -584,7 +598,7 @@ function cityName(c) {
   return r + (m[2] ? ' ' + m[2] + (m[2] === '1' ? 'er' : 'e') : '');
 }
 function cityOf(t) {
-  const s = E.stripAcc(pretty0(merName(t) ? '' : t.sug && sugOk(t.sug) ? t.sug : t.lbl || ''))
+  const s = E.stripAcc(pretty(merName(t) ? '' : t.sug && sugOk(t.sug) ? t.sug : t.lbl || ''))
     .toLowerCase()
     .replace(/[^a-z0-9 -]/g, ' ')
     .replace(/\s+/g, ' ')

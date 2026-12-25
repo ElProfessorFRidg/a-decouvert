@@ -17,25 +17,24 @@ const cents = v => {
   const x = E.pNum(v);
   return typeof x === 'number' && !Number.isNaN(x) ? x : null;
 };
-const dLong = s =>
-  E.pYMD(s).toLocaleDateString('fr-FR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: s.slice(0, 4) !== String(new Date().getFullYear()) ? 'numeric' : undefined,
-  });
-const dShort = s =>
-  E.pYMD(s)
-    .toLocaleDateString('fr-FR', {
-      day: 'numeric',
-      month: 'short',
-      year: s.slice(0, 4) !== String(new Date().getFullYear()) ? 'numeric' : undefined,
-    })
-    .replace(/^1 /, '1er ');
-const dFull = s =>
-  E.pYMD(s)
-    .toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
-    .replace(/^1 /, '1er ');
+// Préparer un format coûte cent fois plus que de s'en servir. En UTC des deux côtés, le jour écrit
+// ne dépend pas du fuseau.
+const dateFmt = o => {
+  const f = new Intl.DateTimeFormat('fr-FR', { ...o, timeZone: 'UTC' });
+  return s => {
+    const t = E.utcYMD(s);
+    return Number.isNaN(t) ? 'Invalid Date' : f.format(t);
+  };
+};
+const thisYear = s => s.slice(0, 4) === String(new Date().getFullYear()),
+  dLong0 = dateFmt({ weekday: 'long', day: 'numeric', month: 'long' }),
+  dLong1 = dateFmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+  dShort0 = dateFmt({ day: 'numeric', month: 'short' }),
+  dShort1 = dateFmt({ day: 'numeric', month: 'short', year: 'numeric' }),
+  dFull0 = dateFmt({ day: 'numeric', month: 'long', year: 'numeric' });
+const dLong = s => (thisYear(s) ? dLong0 : dLong1)(s);
+const dShort = s => (thisYear(s) ? dShort0 : dShort1)(s).replace(/^1 /, '1er ');
+const dFull = s => dFull0(s).replace(/^1 /, '1er ');
 const ago = ms => {
   const d = Math.round((Date.now() - ms) / DAY);
   return d <= 0 ? "aujourd'hui" : d === 1 ? 'hier' : `il y a ${d} j`;

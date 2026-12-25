@@ -6,11 +6,37 @@ const Engine = (() => {
   const DAY = 864e5,
     p2 = n => String(n).padStart(2, '0');
   const ymd = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  // Appelés des dizaines de milliers de fois par écran : les chiffres sont lus sans découper le
+  // texte. Rien n'est gardé en mémoire, le fuseau peut changer en voyage.
+  const digits = (s, i, n) => {
+    let v = 0;
+    for (const z = i + n; i < z; i++) {
+      const c = s.charCodeAt(i) - 48;
+      if (!(c >= 0 && c <= 9)) return NaN;
+      v = v * 10 + c;
+    }
+    return v;
+  };
+  const parts = s => {
+    s = String(s);
+    if (s[4] === '-' && s[7] === '-') {
+      const y = digits(s, 0, 4),
+        m = digits(s, 5, 2),
+        d = digits(s, 8, 2);
+      if (!Number.isNaN(y + m + d)) return [y, m, d];
+    }
+    return s.slice(0, 10).split('-').map(Number);
+  };
   const pYMD = s => {
-    const [y, m, d] = String(s).slice(0, 10).split('-').map(Number);
+    const [y, m, d] = parts(s);
     return new Date(y, m - 1, d);
   };
-  const dayDiff = (a, b) => Math.round((pYMD(a) - pYMD(b)) / DAY);
+  // Le même jour à minuit UTC : sans heure d'été, un écart en jours tombe juste
+  const utcYMD = s => {
+    const [y, m, d] = parts(s);
+    return Date.UTC(y, m - 1, d);
+  };
+  const dayDiff = (a, b) => Math.round((utcYMD(a) - utcYMD(b)) / DAY);
   const stripAcc = s =>
     String(s ?? '')
       .normalize('NFD')
@@ -1668,7 +1694,7 @@ const Engine = (() => {
   function recur(items, o) {
     const F = o.F,
       near = (x, y) => Math.abs(x - y) <= Math.max(0.05, y * 0.03),
-      byD = (a, b) => a.d.localeCompare(b.d);
+      byD = (a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
     const it = items.filter(x => !ONEOFF.test(normSearch(x.lbl || ''))).sort(byD);
     const test = l => {
       if (l.length < 2) return null;
@@ -2225,6 +2251,7 @@ const Engine = (() => {
     p2,
     ymd,
     pYMD,
+    utcYMD,
     dayDiff,
     stripAcc,
     normSearch,

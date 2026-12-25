@@ -90,15 +90,20 @@ const GENERIC = new Set([
   'sepa',
   'inst',
 ]);
+// Chaque virement est comparé à un mois d'achats
+const normR = recall(E.normSearch),
+  toksR = recall(s => [
+    ...new Set(E.merchantTokens(s).filter(w => w.length >= 4 && !GENERIC.has(w))),
+  ]),
+  synsR = recall(s => LSYN.reduce((x, re, i) => (re.test(s) ? x | (1 << i) : x), 0));
 function hintOf(r, e) {
   if (memHit(S.linkNo, r, e)) return -1;
-  const rl = E.normSearch(r.lbl + ' ' + (r.sug || '') + ' ' + (r.note || ''));
+  const rl = normR(r.lbl + ' ' + (r.sug || '') + ' ' + (r.note || ''));
   let h = memHit(S.linkMem, r, e) ? 3 : 0;
-  const el = E.normSearch(disp(e) + ' ' + e.lbl + ' ' + (e.sug || ''));
+  const name = disp(e),
+    el = normR(name + ' ' + e.lbl + ' ' + (e.sug || ''));
   if (dusOf().some(d => d.tx === e.id && d.v > 0 && !d.done && saysWho(r, d.who))) h = 3;
-  LSYN.forEach(re => {
-    if (re.test(rl) && re.test(el)) h = Math.max(h, 2);
-  });
+  if (synsR(rl) & synsR(el)) h = Math.max(h, 2);
   const ed = E.effDate(e),
     eb = e.bd || ed;
   for (const m of rl.matchAll(/\b(\d{1,2})\/(\d{1,2})\b/g)) {
@@ -112,14 +117,8 @@ function hintOf(r, e) {
       }
     });
   }
-  const toks = new Set(
-    E.merchantTokens(disp(e) + ' ' + (e.sug || '') + ' ' + ctext(e)).filter(
-      w => w.length >= 4 && !GENERIC.has(w),
-    ),
-  );
-  toks.forEach(w => {
-    if (rl.includes(w)) h = Math.max(h, 3);
-  });
+  if (toksR(name + ' ' + (e.sug || '') + ' ' + ctext(e)).some(w => rl.includes(w)))
+    h = Math.max(h, 3);
   HINTCAT.forEach(([re, f]) => {
     if (re.test(rl) && f(e.cat, grp(e.cat))) h = Math.max(h, 1);
   });
@@ -127,13 +126,7 @@ function hintOf(r, e) {
 }
 // Ce que tu corriges est retenu : paires (mots du remboursement, commerçant) validées ou
 // refusées
-const rToks = r => [
-  ...new Set(
-    E.merchantTokens(r.lbl + ' ' + (r.sug || '') + ' ' + (r.note || '')).filter(
-      w => w.length >= 4 && !GENERIC.has(w),
-    ),
-  ),
-];
+const rToks = r => toksR(r.lbl + ' ' + (r.sug || '') + ' ' + (r.note || '')).slice();
 function learnLink(r, ids, ok) {
   const rt = rToks(r);
   if (!rt.length || !ids.length) return;
@@ -177,13 +170,25 @@ function autoLink() {
   );
   let n = paid;
   const free = e => -e.amt - refundShare(e);
+  // Triés par date : les achats d'une période se suivent
+  const during = (lo, hi) => {
+    let a = 0,
+      b = exps.length;
+    while (a < b) {
+      const m = (a + b) >> 1;
+      if (exps[m].d < lo) a = m + 1;
+      else b = m;
+    }
+    for (b = a; b < exps.length && exps[b].d < hi;) b++;
+    return exps.slice(a, b);
+  };
   TX.filter(r => isRefundable(r) && !r.covers?.length && !r.noAuto && !r.demo && !used.has(r.id))
     .sort((a, b) => a.d.localeCompare(b.d))
     .forEach(r => {
       const lo = dkey(addD(E.pYMD(r.d.slice(0, 10)), -30)),
         hi = dkey(addD(E.pYMD(r.d.slice(0, 10)), 2));
-      const W = exps
-        .filter(e => e.d >= lo && e.d < hi && free(e) > 0)
+      const W = during(lo, hi)
+        .filter(e => free(e) > 0)
         .map(e => ({ e, h: hintOf(r, e), f: free(e), dd: Math.abs(E.dayDiff(r.d, e.d)) }))
         .filter(x => x.h >= 0);
       if (!W.length) return;
@@ -253,8 +258,8 @@ function autoLink() {
     if (!cur.length) return;
     const lo = dkey(addD(E.pYMD(r.d.slice(0, 10)), -30)),
       hi = dkey(addD(E.pYMD(r.d.slice(0, 10)), 2));
-    const W = exps
-      .filter(e => e.d >= lo && e.d < hi && !r.covers.includes(e.id) && free(e) > 0)
+    const W = during(lo, hi)
+      .filter(e => !r.covers.includes(e.id) && free(e) > 0)
       .map(e => ({ e, h: hintOf(r, e), f: free(e), dd: Math.abs(E.dayDiff(r.d, e.d)) }))
       .filter(x => x.h >= 0);
     const nx = refundExtend(r, cur, W, true);

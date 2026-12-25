@@ -735,14 +735,12 @@ function wPayday(pays, now) {
   };
 }
 // Le prochain service. Pendant, le compteur et la barre avancent sans l'app.
-function wWork(now) {
+function wWork(now, all, pays) {
   const on = workNow(now),
-    L = shiftsOf()
-      .filter(s => shiftTime(s, s.a) > now)
-      .sort((a, b) => shiftTime(a, a.a) - shiftTime(b, b.a)),
+    L = all.filter(s => shiftTime(s, s.a) > now),
     s = on || L[0];
   if (!s) return wEmpty('boulot', 'Boulot', 'Pose tes heures');
-  const p = payNext(jobBy(s.j) || {}),
+  const p = pays.get(jobBy(s.j)),
     v = f0(shiftCents(s)),
     n = Math.round((E.pYMD(s.d) - E.pYMD(dkey(new Date(now)))) / DAY),
     day = n < 1 ? "Aujourd'hui" : n === 1 ? 'Demain' : cap(dNear(s.d)),
@@ -1272,7 +1270,11 @@ function phoneWidgets() {
       }),
     fresh = wEmpty('act:import', 'Nouveau mois', 'Importe ton relevé'),
     end = s.roll ? [] : [{ at: s.b.getTime(), views: fresh }],
-    joke = wJoke();
+    joke = wJoke(),
+    shifts = shiftsOf()
+      .filter(x => shiftTime(x, x.b) > Date.now())
+      .sort((a, b) => shiftTime(a, a.a) - shiftTime(b, b.a)),
+    paid = new Map(jobsOf().map(j => [j, payNext(j)]));
   wLive = liveOn() && s.dispo > 0;
   return {
     ...(wLive && { counters: { reste: Math.round(s.rav) } }),
@@ -1315,7 +1317,7 @@ function phoneWidgets() {
         id: 'boulot',
         name: 'Boulot',
         entries: wWorkTimes().map(at => {
-          const v = wWork(at);
+          const v = wWork(at, shifts, paid);
           return { at, views: { ...v, large: wTall(v.medium) } };
         }),
       },

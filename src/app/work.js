@@ -100,13 +100,15 @@ function payOf(j, ym) {
     L = shiftsOf().filter(s => s.d >= from && s.d <= to && jobBy(s.j) === j),
     k = jobKey(j);
   let real = null;
-  if (k)
+  if (k) {
+    const lo = ymd(addD(E.pYMD(at), -10)),
+      hi = ymd(addD(E.pYMD(at), 13)),
+      far = t => Math.abs(E.dayDiff(t.d, at));
     TX.forEach(t => {
-      if (t.amt <= 0 || (t.demo && !demo) || isTr(t.cat)) return;
-      const n = E.dayDiff(t.d, at);
-      if (n < -10 || n > 12 || ikey(t) !== k) return;
-      if (!real || Math.abs(n) < Math.abs(E.dayDiff(real.d, at))) real = t;
+      if (t.amt <= 0 || t.d < lo || t.d >= hi || (t.demo && !demo) || isTr(t.cat)) return;
+      if (ikey(t) === k && (!real || far(t) < far(real))) real = t;
     });
+  }
   return {
     j,
     ym,
