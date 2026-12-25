@@ -39,6 +39,7 @@ with sync_playwright() as p:
         'argent': '#s-rev', 'comptes': 'h2', 'categories': '#ncAdd', 'apparence': '#sVa, .mseg', 'claude': '.sw',
         'chiffrement': '#ckOn', 'donnees': '#wipe', 'app': '#diag',
     }
+    go('plus')
     for part, thing in here.items():
         go('reglages/' + part)
         n = g.evaluate(SEEN, ', '.join(f'[data-part={part}] {q.strip()}' for q in thing.split(',')))

@@ -10,12 +10,30 @@ const LIFE_REV = [
   [280000, 'un salaire normal'],
   [1 / 0, 'un bon salaire'],
 ];
+// Catégorie : [nom envoyé à Claude, habitude qui le rend intéressant]
+const LIFE_CAT = {
+    fastfood: ['fast-food', 'gras'],
+    livraison: ['livraison de repas', 'livraison'],
+    vtc: ['VTC', 'vtc'],
+    vetements: ['vêtements', 'sapes'],
+    courses: ['courses au supermarché', 'courses'],
+  },
+  LIFE_REST = {
+    bouffe: 'autres repas et petites faims',
+    soiree: 'sorties sans alcool',
+    transport: 'transports',
+    shopping: 'shopping',
+  },
+  LIFE_HAB = {
+    alcool: 'alcool',
+    ...Object.fromEntries(Object.values(LIFE_CAT)),
+  };
 /** Revenu mensuel sûr, ou 0 : une vanne sur un salaire inventé tomberait à plat. */
 function lifeRev() {
   const auto = regIncomes().reduce((a, s) => a + s.mon, 0);
   return auto || (S.revSet ? S.rev : 0) || 0;
 }
-function vanLife() {
+function vanLife(H = vanHab()) {
   const td = dkey(new Date()),
     from = dkey(addD(new Date(), -30)),
     L = inR(from, td + 'T99').filter(t => t.amt < 0 && !isTr(t.cat)),
@@ -36,23 +54,14 @@ function vanLife() {
     if (!t.noTime && +t.d.slice(11, 13) < 5) night++;
     const k = ALCO.has(t.cat)
       ? 'alcool'
-      : GRAIL.has(t.cat)
-        ? 'fast-food et livraison'
-        : t.cat === 'vtc'
-          ? 'VTC'
-          : t.cat === 'vetements'
-            ? 'vêtements'
-            : t.cat === 'courses'
-              ? 'courses au supermarché'
-              : VANG.has(grp(t.cat))
-                ? GROUPS[grp(t.cat)][0].toLowerCase()
-                : '';
+      : LIFE_CAT[t.cat]?.[0] ||
+        (VANG.has(grp(t.cat)) ? LIFE_REST[grp(t.cat)] || GROUPS[grp(t.cat)][0].toLowerCase() : '');
     if (k) {
       g[k] = (g[k] || 0) + v;
       n[k] = (n[k] || 0) + 1;
     }
     if (nm && t.cat === 'bar') B[nm] = (B[nm] || 0) + 1;
-    if (nm && GRAIL.has(t.cat)) R[nm] = (R[nm] || 0) + 1;
+    if (nm && t.cat === 'fastfood') R[nm] = (R[nm] || 0) + 1;
   });
   F.g = g;
   F.n = n;
@@ -73,18 +82,19 @@ function vanLife() {
             : 'Il dépense beaucoup moins que ce qu’il gagne',
     );
   }
+  // Claude ne parle que de ce qu'on lui donne : une habitude absente ou minuscule reste ici
   Object.entries(g)
+    .filter(([k, v]) => (k in LIFE_HAB ? H.on[LIFE_HAB[k]] : H.big(v)))
     .sort((a, b) => b[1] - a[1])
     .slice(0, 7)
     .forEach(([k, v]) => A(`${cap(k)} : ${f0(v)} en 30 jours, ${times(n[k])}`));
-  const gras = g['fast-food et livraison'] || 0,
+  const gras = (H.on.gras && g['fast-food']) || 0,
     co = g['courses au supermarché'] || 0;
-  if (gras > co) A('Il met plus dans le fast-food et la livraison que dans les courses');
-  if ((g.alcool || 0) > co) A("Il met plus dans l'alcool que dans les courses");
-  if (night >= 2) A(`${times(night, 'paiements')} entre minuit et 5 h`);
+  if (gras > co) A('Il met plus dans le fast-food que dans les courses');
+  if (H.on.alcool && (g.alcool || 0) > co) A("Il met plus dans l'alcool que dans les courses");
+  if (H.on.nuit && night >= 2) A(`${times(night, 'paiements')} entre minuit et 5 h`);
   if (we > F.tot * 0.45) A('Presque la moitié de son argent part le week-end');
-  const ab = subs().filter(x => x.status === 'confirmé' && !x.stop).length;
-  if (ab >= 3) A(`${ab} abonnements en même temps`);
+  if (H.ab >= 3) A(`${H.ab} abonnements en même temps`);
   const pay = TX.filter(
     t =>
       t.amt >= Math.max(20000, rev * 0.4) &&
@@ -104,15 +114,16 @@ function vanLife() {
   }
   const b = top(B),
     r = top(R);
-  if (b && b[1] >= 2) {
+  if (H.on.alcool && b && b[1] >= 2) {
     F.names.BAR = b[0];
     A(`[BAR] est son bar préféré, ${times(b[1])} en 30 jours`);
   }
-  if (r && r[1] >= 2) {
+  if (H.on.gras && r && r[1] >= 2) {
     F.names.GRAS = r[0];
     A(`[GRAS] est son fast-food préféré, ${times(r[1])} en 30 jours`);
   }
   vanBias()
+    .filter(x => H.big((x.k[0] === 'g' ? H.g : H.c)[x.k.slice(2)] || 0))
     .slice(0, 2)
     .forEach(x => A(`${x.n} : il croit dépenser bien ${x.up ? 'moins' : 'plus'} qu'en vrai`));
   return F;
@@ -156,7 +167,7 @@ Relis-toi avant de répondre et réécris ce qui est plat. Réponds UNIQUEMENT e
   save();
 }
 const LIFE_ASK = `Écris 12 phrases d'accueil pour le propriétaire d'une app de budget, un jeune en France qui a demandé à se faire démonter sur sa façon de dépenser. Tutoiement, français parlé.
-Croise les faits entre eux : ce qu'il gagne contre comment il vit, ce qu'il mange contre ce qu'il boit, ses nuits, ses week-ends. Varie : au moins 3 sur le modèle « T'as le salaire d'un X, tu vis comme un Y ».
+Ne parle que de ce qui est dans les faits : pas de livreur, de fast-food, de bar ou de VTC s'ils n'y sont pas. Croise les faits entre eux : ce qu'il gagne contre comment il vit, ce qu'il mange contre ce qu'il boit, ses nuits, ses week-ends. Varie : au moins 3 sur le modèle « T'as le salaire d'un X, tu vis comme un Y ».
 120 caractères max. Aucun chiffre qui ne soit pas dans les faits. Garde [BAR] et [GRAS] tels quels. Moque-toi de ses choix et de son train de vie, jamais de son physique, sa santé, sa famille, ses origines ou sa sexualité. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de conseil.`;
 function lifeTake(P) {
   const x = rnd(P);
@@ -172,33 +183,35 @@ const lifePool = () =>
       ])
     : [];
 // Sans Claude : le même genre de phrases, choisies par l'app
-function lifeFacts() {
-  const F = vanLife(),
+function lifeFacts(H = vanHab()) {
+  const F = vanLife(H),
+    on = H.on,
     L = [],
     A = (k, t, lv = 2) => L.push([k, t, lv, 5]),
     { g, n, rev, tot } = F,
-    gras = g['fast-food et livraison'] || 0,
+    gras = (on.gras && g['fast-food']) || 0,
     co = g['courses au supermarché'] || 0,
     N = k => n[k] || 0;
   if (rev && rev < 185000) {
     const job = rev < 50000 ? "d'un baby-sitter" : rev < 135000 ? "d'un stagiaire" : "d'un smicard";
     if (tot > rev * 0.9) {
       A('lr1', `T'as le salaire ${job}, tu vis comme un footballeur en fin de contrat.`, 1);
-      A('lr2', `Le salaire ${job}, le train de vie d'un émir, le frigo d'un prisonnier.`, 1);
+      if (on.dehors)
+        A('lr2', `Le salaire ${job}, le train de vie d'un émir, le frigo d'un prisonnier.`, 1);
       A('lr3', `Tu gagnes comme un gosse, tu claques comme un divorcé à Ibiza. Putain, choisis.`);
       A('lr4', `Ta paie est pas petite. Enfin si. Mais c'est surtout toi qui es con.`);
     }
-    if (N('VTC') >= 3)
+    if (on.vtc && N('VTC') >= 3)
       A('lr5', `Le salaire ${job} et un chauffeur privé. Louis XIV avait au moins le château.`, 1);
-    if (N('fast-food et livraison') >= 5)
+    if (on.livraison && N('livraison de repas') >= 3)
       A(
         'lr6',
         `Le salaire ${job}, et ça se fait monter un burger tiède au troisième. Monseigneur.`,
         1,
       );
-    if (N('vêtements') >= 3)
+    if (on.sapes && N('vêtements') >= 3)
       A('lr7', `Le salaire ${job}, le dressing d'une influenceuse, et zéro endroit où aller.`, 1);
-    if (N('alcool') >= 4)
+    if (on.alcool && N('alcool') >= 4)
       A('lr8', `T'as le salaire ${job} et la note de bar d'un ministre. En moins utile, bordel.`);
   } else if (rev && tot > rev * 0.9) {
     A('lr9', `Un vrai salaire d'adulte, géré par un gamin de six ans sous sucre.`, 1);

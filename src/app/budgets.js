@@ -18,9 +18,8 @@ function respectCard() {
       .map(r => ({ g: r.g, d: r.x - (ma.m[r.g] || 0) * done }))
       .sort((a, b) => b.d - a.d)[0],
     tight = over || (gap != null && gap > 0),
-    state = over
-      ? ['bad', `Budget dépassé de ${f0(-s.rav)}`]
-      : gap == null
+    state =
+      over || gap == null
         ? null
         : gap > 0
           ? ['warn', `À ce rythme, tu dépasses de ${f0(gap)}`]

@@ -243,7 +243,7 @@ const nightRows = L =>
   ).join('');
 function nightLevel(r) {
   let x = $('nlv');
-  if (r == null) return x?.remove();
+  if (r == null || !bill()) return x?.remove();
   if (!x) {
     x = document.createElement('div');
     x.id = 'nlv';
@@ -260,6 +260,7 @@ function renderNight() {
       !n && last && !nightAmt && Date.now() - (last.done || last.end) < 18 * 36e5 ? last : null,
     big = (x, cls = '') =>
       `<h1 class="num ntb ${cls}" id="ntB" style="${bigS([0, 190, 176, 138, 104][Math.min(4, Math.round(len0(x)))] || 104)}">${bigN(x)}</h1>`;
+  if (!bill()) return nightClassic(v, n, fresh);
   if (n || fresh) {
     const N = n || fresh,
       L = nightOps(N),
@@ -299,8 +300,12 @@ function renderNight() {
     ${P.length > 1 ? `<div class="ntp" style="height:${H}px" role="img" aria-label="Tes dernières sorties, ${esc(f0(usual))} d'habitude">${P.map(r => `<i data-v="${r.v}" style="height:${Math.max(3, Math.round((H * r.v) / max))}px"></i>`).join('')}<u id="ntU"></u></div><p class="ntc" id="ntC"></p>` : ''}
     <input class="ntg" id="ntG" type="range" min="5" max="${max / 100}" step="5" value="${nightAmt / 100}" aria-label="Somme pour ce soir, en euros">
     <div class="acts"><button class="cta" data-ntgo>C'est parti</button></div>`;
+  nightDraw(v, P, max, H);
+}
+// La somme se règle au doigt, avec les dernières sorties en face.
+function nightDraw(v, P, max, H) {
   const draw = () => {
-    $('ntB').innerHTML = bigN(nightAmt);
+    $('ntB').innerHTML = bill() ? bigN(nightAmt) : esc(f0(nightAmt));
     $('ntS').textContent = nightSay();
     if (!$('ntU')) return;
     $('ntU').style.bottom = Math.round((H * nightAmt) / max) + 'px';

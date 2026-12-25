@@ -41,6 +41,7 @@ const scripts = [
   'jokes-days',
   'jokes-hard',
   'jokes-life',
+  'jokes-habits',
   'quiz',
   'quiz-more',
   'home',
@@ -66,6 +67,7 @@ const scripts = [
   'dues',
   'bill-work',
   'bill-dues',
+  'classic',
   'cash',
   'analysis',
   'subscriptions',
@@ -95,6 +97,7 @@ const styles = [
   'bill',
   'bill-screens',
   'incoming',
+  'classic',
 ];
 
 const read = file => readFile(new URL(file, import.meta.url), 'utf8');

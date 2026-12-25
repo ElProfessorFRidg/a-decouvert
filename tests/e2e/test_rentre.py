@@ -342,7 +342,7 @@ with sync_playwright() as p:
         go(v)
         ok(f'320 px : {v} tient', g.evaluate('() => document.documentElement.scrollWidth') <= 320)
 
-    # Classique : mêmes comptes, ses feuilles. Un autre téléphone : le premier a gardé Billet
+    # Classique : mêmes comptes, ses pages. Un autre téléphone : le premier a gardé Billet
     h = phone()
     h.add_init_script(FAKE)
     h.on('pageerror', lambda e: errs.append(str(e)))
@@ -350,10 +350,11 @@ with sync_playwright() as p:
     h.wait_for_function("!!window.__T && !document.getElementById('boot')")
     H = lambda js: h.evaluate('js => __T(js)', js)
     H("(()=>{demo=false;onbShown=true;S.wiped=true;S.jobs=[];S.dus=[{id:'a',who:'Paul',v:1200,at:mToday()}];owedAll()})()")
-    ok('classique : la feuille des comptes', 'Paul' in h.evaluate("() => document.querySelector('#sheet').innerText"))
-    h.evaluate("() => { location.hash = '#dettes'; }")
     h.wait_for_timeout(200)
-    ok("classique : un lien vers les dettes ouvre l'accueil", H('view') == 'accueil', H('view'))
+    ok('classique : la page des comptes', H('view') == 'dettes' and 'Paul' in h.evaluate("() => document.querySelector('#v-dettes').innerText"), H('view'))
+    h.evaluate("() => { location.hash = '#plan'; }")
+    h.wait_for_timeout(200)
+    ok("classique : un lien vers « Plan » ouvre les budgets", H('view') == 'budgets', H('view'))
     ok('aucune erreur', not errs, errs)
 
 print(f'\n{len(fails)} échec(s)')

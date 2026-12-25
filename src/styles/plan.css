@@ -125,7 +125,7 @@
   border-color: var(--line);
 }
 .cd.now b {
-  color: var(--acc);
+  color: color-mix(in srgb, var(--soft-ink) 78%, var(--ink));
   font-weight: 800;
 }
 .cd[aria-pressed="true"] {

@@ -17,7 +17,7 @@ open('.tmp/tva.html', 'w').write(
     classique()
     .replace(
         'selWatch();\nboot();',
-        "selWatch();window.__T={vanLife,lifeText,lifePool,lifeFacts,lifeAsk,lifeRev,HARD_ANY,HARD_FEST,HARD_QUIZ,festOf,jokesFest,jokesAny,JOKES_FEST,TX:()=>TX,S:()=>S,VAN,vanHome,vanFacts,vanQuiz,vanEnd,vanAdd,vanCheck,vanData,vanBias,quizOpen,quizAnswer,quizStep,qz:()=>QZ,render,save,E,f0,stats,disp,quizDraw,setQ:q=>{QZ.q=q}};boot();",
+        "selWatch();window.__T={vanPool,vanHab,vanFits,HAB_TALK,HAB_LINES,habLines,vanLife,lifeText,lifePool,lifeFacts,lifeAsk,lifeRev,HARD_ANY,HARD_FEST,HARD_QUIZ,festOf,jokesFest,jokesAny,JOKES_FEST,TX:()=>TX,S:()=>S,VAN,vanHome,vanFacts,vanQuiz,vanEnd,vanAdd,vanCheck,vanData,vanBias,quizOpen,quizAnswer,quizStep,qz:()=>QZ,render,save,E,f0,stats,disp,quizDraw,setQ:q=>{QZ.q=q}};boot();",
         1,
     )
 )
@@ -72,7 +72,7 @@ with sync_playwright() as p:
     ok('phrases de fête propres et sans doublon', not r['long'] and not r['few'] and r['dup'] == 0 and r['n'] > 140, r)
     r = pg.evaluate(
         r"""()=>{const T=__T,L=new Set(),F=T.vanFacts(),seq=[];T.S().vq=[];for(let i=0;i<300;i++){const x=T.vanHome();L.add(x);seq.push(x)}T.S().vannes='soft';const G=new Set();for(let i=0;i<150;i++)G.add(T.vanHome());T.S().vannes='trash';
-      let alc=0,n=0,ff=0;T.TX().forEach(t=>{const d=T.E.effDate(t),s=T.stats(0);});const s=T.stats(0);s.cur.forEach(t=>{if(t.amt<0&&['bar','boite','alcool_mag'].includes(t.cat)){alc-=t.amt;n++}if(t.amt<0&&['fastfood','livraison'].includes(t.cat))ff-=t.amt});return{L:[...L],G:[...G],F:{alc:F.alc,n:F.alcN,ff:F.ff},V:{alc,n,ff},rep:seq.slice(1).filter((x,i)=>x===seq[i]).length}}"""
+      let alc=0,n=0,ff=0;T.TX().forEach(t=>{const d=T.E.effDate(t),s=T.stats(0);});const s=T.stats(0);s.cur.forEach(t=>{if(t.amt<0&&['bar','boite','alcool_mag'].includes(t.cat)){alc-=t.amt;n++}if(t.amt<0&&t.cat==='fastfood')ff-=t.amt});return{L:[...L],G:[...G],F:{alc:F.alc,n:F.alcN,ff:F.ff},V:{alc,n,ff},rep:seq.slice(1).filter((x,i)=>x===seq[i]).length}}"""
     )
     print('   ', len(r['L']), 'phrases possibles,', len(r['G']), 'en gentil')
     [print('     ·', x) for x in r['L'][:40]]
@@ -192,6 +192,35 @@ with sync_playwright() as p:
     pg.select_option('#sVa', 'soft')
     ok('réglage enregistré', pg.evaluate("__T.S().vannes") == 'soft')
     ok('aucune erreur', not pg.errs, pg.errs)
+    # les phrases ne parlent que de ce que la personne fait vraiment
+    PROF = r'''(k)=>{const T=__T,X=T.TX(),keep=X.map(t=>[t.cat,t.amt,t.d,t.noTime,t.dOverride]),pose=(t,cat,amt,j,h)=>Object.assign(t,{cat,amt,d:j+'T'+(h||'00:00'),noTime:!h,dOverride:j}),O=T.S().vannes,out=new Set();let last='';
+      const reel=['fastfood','livraison','pizza','bar','boite','alcool_mag','vtc','vetements','cafe','boulangerie','resto'],day=n=>{const d=new Date(last+'T12:00');d.setDate(d.getDate()-n);while(d.getDay()%6===0)d.setDate(d.getDate()-1);return d.toLocaleDateString('sv')};
+      X.forEach(t=>{const d=T.E.effDate(t);if(d>last)last=d;if(reel.includes(t.cat))t.cat='courses'});
+      const D=X.filter(t=>t.cat==='courses'&&t.amt<0);
+      if(k==='peu')D.slice(0,2).forEach((t,i)=>pose(t,'fastfood',-500,day(5+i*20),'20:10'));
+      if(k==='midi')D.slice(0,24).forEach((t,i)=>pose(t,'fastfood',-990,day(1+i*2),'12:30'));
+      if(k==='midiSansHeure')D.slice(0,24).forEach((t,i)=>pose(t,'fastfood',-990,day(1+i*2)));
+      if(k==='soir')D.slice(0,24).forEach((t,i)=>pose(t,'livraison',-2490,day(1+i*2),'21:30'));
+      const H=T.vanHab(),F=T.vanLife().facts,C=[T.vanFacts().ffN+' fast-food'];
+      // Toutes les phrases possibles à ce moment-là, sans attendre qu'elles sortent au hasard
+      for(const l of['hard','trash','soft']){T.S().vannes=l;const P=T.vanPool();[P.mine,P.fete,P.any,P.life].flat().forEach(x=>out.add(x[1]))}
+      T.S().vannes=O;T.S().vq=[];X.forEach((t,i)=>{[t.cat,t.amt,t.d,t.noTime,t.dOverride]=keep[i]});return{L:[...out],C,on:Object.keys(H.on).filter(x=>H.on[x]),F}}'''
+    GRAS = r'livreu|livrais|commander|fast.?food|kebab|burger|frite|\bverres?\b|\bbars?\b|alcool|bière|picole|gueule de bois|\bvtc\b|taxi|fringue|sapes|frigo'
+    # Une page à part : l'heure y est figée
+    pf = page(False)
+    FIN = pf.evaluate("__T.TX().map(t=>__T.E.effDate(t)).sort().at(-1)")
+    for quand in ['2026-12-25T20:00', '2026-12-28T12:30', '2027-01-01T02:10', '2027-02-14T21:00', '2027-07-14T13:00', '2027-04-01T09:00', '2027-01-07T22:00']:
+        pf.clock.set_fixed_time(quand)
+        for k in ['peu', 'midi', 'midiSansHeure']:
+            r = pf.evaluate(PROF, k)
+            bad = [x for x in r['L'] + r['F'] if re.search(GRAS, x, re.I)]
+            ok(f'{quand[:10]}, {k} : ni livreur, ni fast-food, ni bar', not bad and len(r['L']) > 30, bad or r)
+    pf.clock.set_fixed_time(FIN + 'T22:00')
+    r = pf.evaluate(PROF, 'soir')
+    fini = pf.evaluate(PROF, 'midi')
+    ok('repas du midi en semaine : comptés, mais pas moqués', int(fini['C'][0].split()[0]) >= 3 and 'gras' not in fini['on'], fini)
+    ok('livraisons tous les deux soirs : on en parle, et pas de fast-food', any('livr' in x.lower() for x in r['L']) and 'livraison' in r['on'] and 'gras' not in r['on'], r)
+    print('     ·', r['on'], r['F'])
     b.close()
 print('ÉCHECS', fails)
 sys.exit(bool(fails))

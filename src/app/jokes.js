@@ -5,8 +5,7 @@
 // à partir de totaux par catégorie seulement.
 const VAN = () => S.vannes || 'trash',
   vanOn = () => VAN() !== 'non';
-const ALCO = new Set(['bar', 'boite', 'alcool_mag']),
-  GRAIL = new Set(['fastfood', 'livraison']);
+const ALCO = new Set(['bar', 'boite', 'alcool_mag']);
 // Tire une phrase vraie, pas déjà vue récemment. L = [clé, texte, niveau (1 = trash, 2 = sans pitié), poids]
 function vanPick(L) {
   const lv = { hard: 2, trash: 1 }[VAN()] || 0,
@@ -59,15 +58,16 @@ function vanFacts() {
       boul: 0,
       n: 0,
       max: 0,
+      nuitG: 0,
+      hab: {},
     },
     B = {},
     G = {};
-  let lastA = '';
-  TX.forEach(t => {
-    if (t.demo || t.amt >= 0 || isTr(t.cat)) return;
-    const d = E.effDate(t);
-    if (ALCO.has(t.cat) && d > lastA && d <= td) lastA = d;
-  });
+  const al = TX.filter(t => ALCO.has(t.cat) && !t.demo && t.amt < 0)
+      .map(t => E.effDate(t))
+      .filter(d => d <= td)
+      .sort(),
+    lastA = al.at(-1);
   s.cur.forEach(t => {
     if (t.amt >= 0 || isTr(t.cat)) return;
     const c = t.cat,
@@ -78,7 +78,12 @@ function vanFacts() {
       F.alcN++;
       if (n && c === 'bar') B[n] = (B[n] || 0) + 1;
     }
-    if (GRAIL.has(c)) {
+    for (const h of HAB_CAT[c] || []) {
+      const o = (F.hab[h] = F.hab[h] || [0, 0]);
+      o[0] += v;
+      o[1]++;
+    }
+    if (c === 'fastfood') {
       F.ff += v;
       F.ffN++;
       if (n) G[n] = (G[n] || 0) + 1;
@@ -92,15 +97,19 @@ function vanFacts() {
     if (c === 'vtc') F.vtc += v;
     if (c === 'courses') F.co = (F.co || 0) + v;
     if (/claude|anthropic|openai|chatgpt/i.test(t.lbl || '')) F.ia += v;
-    if (!t.noTime && +t.d.slice(11, 13) < 5 && (ALCO.has(c) || GRAIL.has(c))) F.nuit++;
+    if (!t.noTime && +t.d.slice(11, 13) < 5) {
+      if (ALCO.has(c) || c === 'fastfood') F.nuit++;
+      if (c === 'fastfood') F.nuitG++;
+    }
   });
   const top = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0];
   F.bar = top(B);
   F.gr = top(G);
-  F.sec = lastA ? E.dayDiff(td, lastA) : null;
-  F.abo = subs()
-    .filter(x => x.status === 'confirmé' && !x.stop)
-    .reduce((a, x) => a + x.mon, 0);
+  // Compter les jours sans alcool n'a de sens que pour quelqu'un qui en achetait
+  F.sec =
+    lastA && al.filter(d => E.dayDiff(lastA, d) <= 60).length >= 4 ? E.dayDiff(td, lastA) : null;
+  F.ab = subs().filter(x => x.status === 'confirmé' && !x.stop);
+  F.abo = F.ab.reduce((a, x) => a + x.mon, 0);
   const n = balNow();
   F.bal = n ? n.v : null;
   const sat = addD(now, -((now.getDay() + 1) % 7)),
@@ -133,15 +142,17 @@ function vanBias() {
 const VANG = new Set(['bouffe', 'soiree', 'transport', 'abo', 'shopping', 'loisirs', 'sport']);
 const fois = x =>
   x >= 9.5 ? Math.round(x) + ' fois' : (Math.round(x * 2) / 2).toLocaleString('fr-FR') + ' fois';
-function vanHome() {
-  if (!vanOn() || demo || TX.length < 15) return '';
+/** Toutes les phrases possibles là, tout de suite : sur toi, de fête, de tous les jours, de Claude. */
+function vanPool() {
   const F = vanFacts(),
+    H = vanHab(F),
+    on = H.on,
     e = fcap,
     p = F.per,
     r = F.s.rav,
     L = [];
   const A = (k, t, tr, w) => L.push([k, t, tr, w]);
-  if (F.alc >= 500) {
+  if (on.alcool && F.alc >= 1000) {
     const v = e(F.alc);
     A('a1', `${v} d'alcool ${p}. Ton foie a demandé une rupture conventionnelle.`, 1, 2);
     A('a2', `Tu viens vérifier ton budget alcool ? ${v}. Et t'es même pas plus drôle après.`, 1, 2);
@@ -181,7 +192,7 @@ function vanHome() {
     A('z1', `${F.sec} jours sans alcool. On t'a volé ton téléphone ?`, 0, 2);
     A('z2', `${F.sec} jours sans payer un verre. Soit t'es sage, soit tu grattes.`, 1, 2);
   }
-  if (F.ff >= 1000) {
+  if (on.gras && F.ff >= 1000) {
     const v = e(F.ff);
     A('f1', `${v} de fast-food ${p}. À ce prix-là t'aurais pu apprendre à cuire des pâtes.`, 0, 2);
     A('f2', `${v} de fast-food ${p}. T'es plus un client, t'es un investisseur.`, 0, 2);
@@ -200,21 +211,21 @@ function vanHome() {
       A('f7', `${F.gr[0]} a payé une nouvelle hotte grâce à toi.`, 1);
     }
   }
-  if (F.fr >= 3000) {
+  if (on.sapes && F.fr >= 3000) {
     A('v1', `${e(F.fr)} de fringues ${p}. Et t'as toujours « rien à te mettre ».`, 0);
     A('v2', `${e(F.fr)} de sapes ${p}. Pour finir en jogging tous les jours.`, 1);
   }
-  if (F.ia >= 500)
+  if (F.ia >= 1500)
     A(
       'i1',
       `${e(F.ia)} d'IA ${p}, pour qu'elle se foute de ta gueule. Investissement rentable.`,
       1,
     );
-  if (F.abo >= 1500) {
+  if (on.abo) {
     A('b1', `${e(F.abo)} d'abonnements par mois. Dont un que t'ouvres par pitié.`, 0);
     A('b2', `${e(F.abo)} par mois d'abonnements. La moitié te regarde dormir.`, 1);
   }
-  if (F.vtc >= 1500) A('t1', `${e(F.vtc)} de VTC ${p}. T'as des jambes, pour info.`, 1);
+  if (on.vtc && F.vtc >= 1500) A('t1', `${e(F.vtc)} de VTC ${p}. T'as des jambes, pour info.`, 1);
   if (F.nuit >= 2)
     A(
       'n1',
@@ -247,7 +258,7 @@ function vanHome() {
       3,
     );
   }
-  if (F.wd === 5 && F.h >= 8) {
+  if (F.wd === 5 && F.h >= 8 && on.we) {
     A('d1', "C'est vendredi. Ton compte fait déjà semblant de dormir.", 0, 2);
     A('d2', 'Vendredi. Dans 48 h tu rouvriras cette app avec un œil fermé.', 1, 2);
   }
@@ -258,14 +269,16 @@ function vanHome() {
       0,
       4,
     );
-    A(
-      'h2',
-      "À cette heure-ci, soit t'as bu, soit tu cogites. Dans les deux cas pose ta carte.",
-      1,
-      4,
-    );
+    if (on.alcool)
+      A(
+        'h2',
+        "À cette heure-ci, soit t'as bu, soit tu cogites. Dans les deux cas pose ta carte.",
+        1,
+        4,
+      );
   }
   vanBias()
+    .filter(b => H.big((b.k[0] === 'g' ? H.g : H.c)[b.k.slice(2)] || 0))
     .slice(0, 2)
     .forEach(b => {
       if (b.up) {
@@ -288,24 +301,41 @@ function vanHome() {
       }
     });
   if (S.vIA && S.vIA.lv === VAN() && Date.now() - S.vIA.at < 10 * DAY)
-    S.vIA.L.forEach((t, i) => A('ia' + S.vIA.at + i, t, 0, 3));
+    S.vIA.L.forEach((t, i) => vanFits(t, H) && A('ia' + S.vIA.at + i, t, 0, 3));
   if (F.cad >= 2000)
     A('c0', `${e(F.cad)} de cadeaux ${p}. Le Père Noël, c'est toi. En moins bien payé.`, 0, 2);
-  if (F.cafe >= 3)
+  if (on.cafe && F.cafe >= 3)
     A('k0', `${nx(F.cafe, 'café')} ${p}. À ce stade, c'est plus une pause, c'est un loyer.`, 0, 2);
-  if (F.boul >= 4)
+  if (on.boul && F.boul >= 4)
     A('k9', `${nx(F.boul, 'passage')} à la boulangerie ${p}. T'es à deux croissants du CAP.`, 0, 2);
   if (F.n >= 40) A('n0', `${F.n} paiements ${p}. Ta carte a pris plus l'air que toi.`, 0, 2);
   if (F.max >= 10000)
     A('m0', `Ta plus grosse dépense ${p} : ${e(F.max)}. On en reparle ou on fait comme si ?`, 0, 2);
-  // Un jour de fête, la plupart des phrases sont pour elle
-  const H = jokesFest(),
-    X = VAN() === 'hard' ? [...hardFacts(F), ...hardAny()] : [];
+  const ok = x => vanFits(x[1], H),
+    hard = VAN() === 'hard';
+  return {
+    mine: [...L, ...habLines(F, H), ...lifeFacts(H), ...(hard ? hardFacts(F, H) : [])],
+    fete: jokesFest().filter(ok),
+    any: [...jokesAny(), ...(hard ? hardAny() : [])].filter(ok),
+    life: lifePool().filter(ok),
+  };
+}
+function vanHome() {
+  if (!vanOn() || demo || TX.length < 15) return '';
+  const { mine, fete, any, life } = vanPool(),
+    neuf = x => !(S.vq || []).includes(x[0]);
   // Celles que Claude a écrites sur ta vie passent d'abord, tant qu'il en reste de nouvelles
-  const P = lifePool().filter(x => !(S.vq || []).includes(x[0]));
+  const P = life.filter(neuf);
   if (P.length && Math.random() < 0.65) return lifeTake(P);
-  if (H.length && !X.length && Math.random() < 0.6) return vanPick(H);
-  return vanPick([...L, ...jokesAny(), ...H, ...X, ...lifeFacts()]);
+  // Un jour de fête, la plupart des phrases sont pour elle
+  if (fete.length && VAN() !== 'hard' && Math.random() < 0.6) return vanPick(fete);
+  // Tes habitudes avant les phrases passe-partout
+  const M = mine.filter(neuf);
+  if (M.length > 2 && Math.random() < 0.6) {
+    const t = vanPick(M);
+    if (t) return t;
+  }
+  return vanPick([...mine, ...fete, ...any]);
 }
 let _van = '',
   _vanAt = 0,
@@ -460,22 +490,25 @@ function vanAdd(t) {
   const h = t.noTime ? null : +t.d.slice(11, 13),
     L = [],
     A = (k, x, tr) => L.push([k, x, tr]);
+  // « Encore » n'est vrai que si ça revient souvent ; un repas du midi ne mérite aucune remarque
+  const d0 = E.effDate(t),
+    gras = t.cat === 'fastfood' || t.cat === 'livraison',
+    again =
+      TX.filter(x => {
+        const d = E.dayDiff(d0, E.effDate(x));
+        return x.cat === t.cat && x.amt < 0 && d >= 0 && d <= 14;
+      }).length >= 3;
+  if (gras && (!again || (t.cat === 'fastfood' && isMidi(t)))) return '';
   if (ALCO.has(t.cat)) {
-    A('x1', 'Encore ? Ok, je note, je juge pas.', 0);
+    if (again) A('x1', 'Encore ? Ok, je note, je juge pas.', 0);
     A('x2', 'Noté. Ton foie est en copie.', 1);
     if (h != null && h < 6) A('x3', `À ${h} h. Que des bonnes décisions.`, 0);
-  } else if (GRAIL.has(t.cat)) {
+  } else if (gras) {
     A('x4', 'Noté. Ton frigo fait la gueule.', 0);
     A('x5', 'Noté. La cuisine, ce sera demain.', 0);
   } else if (t.cat === 'vetements') A('x6', "Noté. Il t'en fallait un dixième, c'est sûr.", 0);
-  const m = ALCO.has(t.cat)
-    ? 'bar'
-    : GRAIL.has(t.cat)
-      ? 'gras'
-      : t.cat === 'vetements'
-        ? 'sapes'
-        : '';
-  return vanPick([...L, ...(m ? hardQuiz(m) : [])]);
+  const m = ALCO.has(t.cat) ? 'bar' : gras ? 'gras' : t.cat === 'vetements' ? 'sapes' : '';
+  return vanPick([...L, ...(m ? hardQuiz(m) : [])].filter(x => again || !/encore/i.test(x[1])));
 }
 // Claude : la vanne de fin de partie, et quelques-unes pour l'accueil
 // Envoyé : noms de catégories, montants devinés et réels, écart moyen. Ni libellé, ni

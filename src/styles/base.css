@@ -384,7 +384,7 @@ button {
   background: var(--surf2);
   border-radius: 999px;
   padding: 10px 16px;
-  min-height: 42px;
+  min-height: 44px;
   font-weight: 600;
   transition:
     transform var(--t),
@@ -415,7 +415,7 @@ button.soft {
   color: var(--acc);
 }
 .ib {
-  width: 42px;
+  width: 44px;
   padding: 0;
   display: inline-grid;
   place-items: center;

@@ -232,7 +232,8 @@ const hrs = h =>
 function renderCan() {
   const v = $('v-jepeux'),
     a = canArgs(),
-    c = canBuy(a.v || 1, a.name),
+    c0 = canBuy(a.v || 1, a.name),
+    c = bill() ? c0 : budgetCaps(c0),
     [word, tone] = a.v ? CANW[c.k] : ['Combien ?', 'blu'];
   toneSet(tone);
   const say = !a.v
@@ -244,51 +245,60 @@ function renderCan() {
             : `Tu passerais à ${m0(c.low)} le ${dSay(c.lowAt)}.${c.when ? ` Oui à partir du ${dSay(c.when)}.` : ''}`
           : `Il te manque ${f0(-c.left)}${c.pay ? ` d'ici le ${dNear(c.pay.k)}` : ' sur ton budget'}.`
         : c.k === 'serre'
-          ? `Il te restera ${f0(Math.max(0, c.after))} par jour${c.pay ? ` jusqu'au ${dSay(c.pay.k)}` : ''}.`
+          ? c.over
+            ? `Ton compte suit, mais ${c.spent ? 'ton budget est déjà dépassé' : `tu dépasses ton budget de ${f0(c.over)}`}.`
+            : `Il te restera ${f0(Math.max(0, c.after))} par jour${c.pay ? ` jusqu'au ${dSay(c.pay.k)}` : ''}.`
           : c.pay
             ? `Tu gardes ${f0(c.after)} par jour jusqu'au ${dSay(c.pay.k)}.`
             : `Tu gardes ${f0(c.after)} par jour.`,
-    row = (n, was, now) =>
-      `<div class="cr"><span class="sp">${esc(n)}</span>${was ? `<s>${esc(was)}</s>` : ''}<b class="num">${esc(now)}</b></div>`;
-  const rows = a.v
+    row = (n, was, now) => ({ n, was, now });
+  const L = a.v
     ? [
         row('Par jour', f0(c.before), f0(Math.max(0, c.after))),
-        c.low != null ? row(`Au plus bas, ${dNear(c.lowAt)}`, m0(c.low + a.v), m0(c.low)) : '',
-        c.hours ? row('Ton travail', '', hrs(c.hours)) : '',
-        c.goal && c.goal.days
-          ? row(
-              c.goal.n,
-              '',
-              c.goal.days > 730
-                ? `+${Math.round(c.goal.days / 365)} ans`
-                : c.goal.days > 45
-                  ? `+${Math.round(c.goal.days / 30.4)} mois`
-                  : `+${c.goal.days} jour${c.goal.days > 1 ? 's' : ''}`,
-            )
-          : '',
-      ].join('')
-    : '';
+        c.low != null && row(`Au plus bas, ${dNear(c.lowAt)}`, m0(c.low + a.v), m0(c.low)),
+        c.hours && row('Ton travail', '', hrs(c.hours)),
+        c.goal?.days &&
+          row(
+            c.goal.n,
+            '',
+            c.goal.days > 730
+              ? `+${Math.round(c.goal.days / 365)} ans`
+              : c.goal.days > 45
+                ? `+${Math.round(c.goal.days / 30.4)} mois`
+                : `+${c.goal.days} jour${c.goal.days > 1 ? 's' : ''}`,
+          ),
+      ].filter(Boolean)
+    : [];
+  if (!bill()) {
+    canClassic(v, a, c, say, L);
+    return canEnd(a, c);
+  }
   if (!$('cnV')) {
     v.innerHTML = `${headB(backB('Fermer'))}<div id="cnB"></div><div class="cnf"><label class="cni"><span class="sr">Quoi</span><input id="cnN" maxlength="40" placeholder="Quoi" autocomplete="off"></label><label class="cni cnp"><span class="sr">Prix en euros</span><input id="cnV" inputmode="decimal" placeholder="0" autocomplete="off"><b>€</b></label></div>`;
-    const put = () => {
-      const x = Math.abs(cents($('cnV').value) || 0);
-      subView = lastSub = x + ($('cnN').value.trim() ? '|' + $('cnN').value.trim() : '');
-      history.replaceState(null, '', '#' + pageOf('jepeux', subView));
-      trail[trail.length - 1] = pageOf('jepeux', subView);
-      renderCan();
-    };
-    $('cnV').oninput = $('cnN').oninput = put;
-  }
-  if (!document.activeElement?.closest('.cnf')) {
-    $('cnN').value = a.name;
-    $('cnV').value = a.v ? eur2(a.v).replace(/,00$/, '') : '';
+    canBind();
   }
   $('cnB').innerHTML =
-    `<p class="cnw">${a.v ? `${esc(cap(a.name || 'Ça'))}, ${esc(fm(a.v).replace(/,00/, ''))}` : ''}</p><h1 class="num cnh" style="${bigS(word.length > 5 ? 74 : word.length > 3 ? 116 : 168)}">${word}</h1><p class="cns">${esc(say)}</p><div class="crs">${rows}</div>${a.v && c.known ? '<div id="cnG"></div>' : ''}${
+    `<p class="cnw">${a.v ? `${esc(cap(a.name || 'Ça'))}, ${esc(fm(a.v).replace(/,00/, ''))}` : ''}</p><h1 class="num cnh" style="${bigS(word.length > 5 ? 74 : word.length > 3 ? 116 : 168)}">${word}</h1><p class="cns">${esc(say)}</p><div class="crs">${L.map(r => `<div class="cr"><span class="sp">${esc(r.n)}</span>${r.was ? `<s>${esc(r.was)}</s>` : ''}<b class="num">${esc(r.now)}</b></div>`).join('')}</div>${a.v && c.known ? '<div id="cnG"></div>' : ''}${
       a.v && !demo
         ? `<div class="acts">${c.when ? `<button class="cta" data-cwait="${c.when}">Attendre le ${esc(dNear(c.when))}</button>` : `<button class="cta" data-ctake>Je le prends</button>`}<button class="cta alt" ${c.when ? 'data-ctake>Quand même' : 'data-cplan>Plus tard'}</button></div>`
         : ''
     }${!c.known && a.v ? `<button class="lnk" data-act="bal">Ajouter mon solde pour une vraie réponse${svgI('i-r', 18)}</button>` : ''}`;
+  canEnd(a, c);
+}
+function canBind() {
+  $('cnV').oninput = $('cnN').oninput = () => {
+    const x = Math.abs(cents($('cnV').value) || 0);
+    subView = lastSub = x + ($('cnN').value.trim() ? '|' + $('cnN').value.trim() : '');
+    history.replaceState(null, '', '#' + pageOf('jepeux', subView));
+    trail[trail.length - 1] = pageOf('jepeux', subView);
+    renderCan();
+  };
+}
+function canEnd(a, c) {
+  if (!document.activeElement?.closest('.cnf')) {
+    $('cnN').value = a.name;
+    $('cnV').value = a.v ? eur2(a.v).replace(/,00$/, '') : '';
+  }
   if ($('cnG')) {
     const n = Math.min(45, c.V.length - 1);
     lineBox($('cnG'), {
@@ -305,7 +315,12 @@ function renderCan() {
 $('v-jepeux').addEventListener('click', e => {
   const q = s => e.target.closest(s),
     a = canArgs(),
-    name = cap(a.name || 'Achat');
+    name = cap(a.name || 'Achat'),
+    p = (S.plans || []).find(x => x.id === q('[data-cgo]')?.dataset.cgo);
+  if (p) {
+    goTo(pageOf('jepeux', `${p.amt}|${p.name.slice(0, 40)}`));
+    return scrollTo(0, 0);
+  }
   if (q('[data-ctake]')) {
     const c = guess({ lbl: name, amt: -1, d: iso(new Date()) }),
       p = planFor(a.v, a.name);

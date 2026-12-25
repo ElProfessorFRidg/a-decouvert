@@ -209,8 +209,8 @@ async function liveSend() {
 function liveBar(d) {
   const todo = (S.liveTodo || []).length,
     lost = todo ? 0 : liveList().filter(t => liveState(t) === 'absent').length,
-    // Classique garde sa phrase du haut et n'a ni sortie ni boulot : seuls les paiements y comptent
-    n = bill() && nightNow(),
+    // Classique garde sa phrase du haut : une sortie n'y paraît que si la personne l'a lancée
+    n = nightNow(),
     h = new Date().getHours(),
     row = (a, icon, text, v = '') =>
       `<button class="lvb" ${a}>${icon}<span class="sp">${esc(text)}</span>${v ? `<b class="num">${esc(v)}</b>` : ''}${svgI('i-r', 18)}</button>`;

@@ -136,7 +136,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 10px 16px;
   border-radius: 99px;
   background: var(--surf2);

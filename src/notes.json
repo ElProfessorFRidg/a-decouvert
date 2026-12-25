@@ -1,5 +1,18 @@
 [
   {
+    "version": "5.1.0",
+    "date": "2026-12-25",
+    "items": [
+      "Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude",
+      "Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera",
+      "Dettes : qui te doit combien, depuis quand, et un partage en deux touches",
+      "Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule",
+      "Ce soir : fixe une somme avant de sortir et suis ce qu'il reste",
+      "Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus",
+      "Le bouton retour ramène à l'écran d'où tu viens"
+    ]
+  },
+  {
     "version": "5.0.2",
     "date": "2026-12-25",
     "items": [

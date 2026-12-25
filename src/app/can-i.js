@@ -83,3 +83,21 @@ function canBuy(v, name) {
     K: f.K,
   };
 }
+/** L'accueil classique parle de budget : quand il est plus court que le compte, c'est lui qui limite. */
+function budgetCaps(c) {
+  const s = stats(0);
+  if (!c.known || !c.pay || !(s.dispo > 0) || s.rav >= c.left + c.v) return c;
+  const end = s.roll ? 30 : s.dl || 1,
+    before = Math.max(0, s.rav) / end,
+    after = (s.rav - c.v) / end,
+    out = { ...c, before, after };
+  if (c.k === 'non') return out;
+  return {
+    ...out,
+    k: after < 0 || after < Math.min(c.tight, before * 0.6) ? 'serre' : 'oui',
+    left: s.rav - c.v,
+    over: Math.max(0, c.v - Math.max(0, s.rav)),
+    spent: s.rav < 0,
+    pay: { ...c.pay, k: dkey(addD(s.b, -1)) },
+  };
+}

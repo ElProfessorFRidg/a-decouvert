@@ -49,19 +49,34 @@ function renderDues() {
       .filter(d => !dueLeft(d))
       .slice(-5)
       .reverse();
+  const bars = `<div class="dub" style="--ax:${ax}%">${B.map(p => {
+    const w = p.net > 0 ? ((100 - ax) * p.net) / hi : (ax * -p.net) / Math.max(1, lo);
+    return `<button data-dup="${esc(p.k)}" class="${p.net < 0 ? 'mi' : ''}"><span class="duh"><b>${esc(p.who)}</b><small>${esc(dueSince(p))}</small><b class="num">${esc(fx(Math.abs(p.net)))}</b></span><i style="${p.net < 0 ? `right:${100 - ax}%` : `left:${ax}%`};width:${Math.max(2, w).toFixed(1)}%"></i></button>`;
+  }).join('')}</div>`;
   v.innerHTML = `${headB(backB('Fermer'), `<button class="nb box" data-dun>${svgI('i-plus', 20)}Ajouter</button>`)}
     ${
-      B.length
-        ? `<p class="cnw">${esc(net < 0 ? 'Tu dois' : 'On te doit')}</p><h1 class="num jbn ${net < 0 ? 'neg' : 'pos'}" style="${bigS([0, 160, 150, 140, 112][fx(Math.abs(net)).replace(/\D/g, '').length] || 104)}">${bigX(Math.abs(net))}</h1>${inn && out ? `<p class="jbs1">${esc(fx(inn))} à recevoir, ${esc(fx(out))} à rendre</p>` : ''}`
-        : `<h1 class="bt">Personne ne te doit rien</h1>${out ? '' : '<p class="jbs1">Et tu ne dois rien à personne.</p>'}`
+      !bill()
+        ? heroC({
+            over: net < 0 ? 'Tu dois' : 'On te doit',
+            num: esc(fx(Math.abs(net))),
+            sub:
+              inn && out
+                ? `${fx(inn)} à recevoir, ${fx(out)} à rendre`
+                : B.length
+                  ? B.map(p => p.who)
+                      .slice(0, 3)
+                      .join(', ')
+                  : 'Les comptes sont bons',
+            tone: net < 0 ? 'red' : '',
+          })
+        : B.length
+          ? `<p class="cnw">${esc(net < 0 ? 'Tu dois' : 'On te doit')}</p><h1 class="num jbn ${net < 0 ? 'neg' : 'pos'}" style="${bigS([0, 160, 150, 140, 112][fx(Math.abs(net)).replace(/\D/g, '').length] || 104)}">${bigX(Math.abs(net))}</h1>${inn && out ? `<p class="jbs1">${esc(fx(inn))} à recevoir, ${esc(fx(out))} à rendre</p>` : ''}`
+          : `<h1 class="bt">Personne ne te doit rien</h1>${out ? '' : '<p class="jbs1">Et tu ne dois rien à personne.</p>'}`
     }
     ${A.map(a => `<div class="duq"><span class="sp"><b>${esc(fms(a.t.amt))}, ${esc(disp(a.t))}</b><small>${esc(a.said ? `${a.p.who} ${a.t.amt > 0 ? 'te doit' : 'attend'} ${fx(Math.abs(a.p.net))}. C'est pour ça ?` : `C'est ${a.p.who} ?`)}</small></span><button data-duy="${esc(a.t.id)}|${esc(a.p.k)}">Oui</button><button data-dux="${esc(a.t.id)}">Non</button></div>`).join('')}
-    <div class="dub" style="--ax:${ax}%">${B.map(p => {
-      const w = p.net > 0 ? ((100 - ax) * p.net) / hi : (ax * -p.net) / Math.max(1, lo);
-      return `<button data-dup="${esc(p.k)}" class="${p.net < 0 ? 'mi' : ''}"><span class="duh"><b>${esc(p.who)}</b><small>${esc(dueSince(p))}</small><b class="num">${esc(fx(Math.abs(p.net)))}</b></span><i style="${p.net < 0 ? `right:${100 - ax}%` : `left:${ax}%`};width:${Math.max(2, w).toFixed(1)}%"></i></button>`;
-    }).join('')}</div>
-    ${L.length ? `<div class="bh2"><h2>Partager une dépense</h2></div>${L.map(t => `<button class="lrow" data-dus="${esc(t.id)}">${catI(t.cat, 22)}<span class="sp"><b>${esc(disp(t))}</b><small>${esc(dNear(t.d))}</small></span><b class="num">${esc(fm(-t.amt))}</b></button>`).join('')}` : ''}
-    ${old.length ? `<div class="bh2"><h2>Réglé</h2></div>${old.map(d => `<button class="lrow" data-duo="${esc(d.id)}"><span class="sp"><b>${esc(d.who)}</b><small>${esc([dueName(d), dNear(d.at)].filter(Boolean).join(', '))}</small></span><b class="num mut">${esc(fm(Math.abs(d.v)))}</b></button>`).join('')}` : ''}`;
+    ${bill() ? bars : sect(B.length ? 'Qui et combien' : '', `${B.length ? bars : ''}<button class="soft wide" data-dun>Ajouter une dette</button>`)}
+    ${L.length ? sect('Partager une dépense', L.map(t => `<button class="lrow" data-dus="${esc(t.id)}">${catI(t.cat, 22)}<span class="sp"><b>${esc(disp(t))}</b><small>${esc(dNear(t.d))}</small></span><b class="num">${esc(fm(-t.amt))}</b></button>`).join('')) : ''}
+    ${old.length ? sect('Réglé', old.map(d => `<button class="lrow" data-duo="${esc(d.id)}"><span class="sp"><b>${esc(d.who)}</b><small>${esc([dueName(d), dNear(d.at)].filter(Boolean).join(', '))}</small></span><b class="num mut">${esc(fm(Math.abs(d.v)))}</b></button>`).join('')) : ''}`;
   shrink(v.querySelector('.jbn'));
 }
 const dueDone = () => {
@@ -390,17 +405,7 @@ function shareSheet(id, add = []) {
   };
   paint();
 }
-// Classique garde ses feuilles : les mêmes comptes, sans l'écran.
 function owedAll() {
-  if (bill()) {
-    closeSheet(true);
-    return goTo('dettes');
-  }
-  const B = dueBook();
-  openSheet(
-    `${HEAD('Tes comptes')}${B.map(p => `<button class="lrow" data-dup="${esc(p.k)}"><span class="sp"><b>${esc(p.who)}</b><small>${esc(dueSince(p))}</small></span><b class="num ${p.net < 0 ? 'neg' : 'pos'}">${esc(fms(p.net))}</b><svg class="i"><use href="#i-r"/></svg></button>`).join('') || '<p class="mut">Personne ne te doit rien.</p>'}<div class="sfoot"><button class="soft" id="owN">Ajouter</button></div>`,
-    'Tes comptes',
-  );
-  sh.querySelectorAll('[data-dup]').forEach(b => (b.onclick = () => duePal(b.dataset.dup)));
-  $('owN').onclick = () => dueSheet();
+  closeSheet(true);
+  goTo('dettes');
 }

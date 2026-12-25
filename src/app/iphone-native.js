@@ -96,7 +96,6 @@ function phoneGo(target) {
   }
   // Le Centre de contrôle dit « écrire » : la feuille dépend de l'habillage
   if (target === 'ecrire') target = bill() ? 'act:write' : 'act:add';
-  if (target === 'dettes' && !bill()) target = 'act:owed';
   sheetNext = null;
   if ($('wrap') && !$('wrap').hidden) wrapClose();
   if ($('qz') && !$('qz').hidden) quizClose();

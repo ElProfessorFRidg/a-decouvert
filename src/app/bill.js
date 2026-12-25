@@ -11,11 +11,6 @@ const TO_BILL = { accueil: 'mois', plus: 'toi' },
     plan: 'budgets',
     part: 'analyse',
     fiche: 'operations',
-    jepeux: 'accueil',
-    demande: 'analyse',
-    sortie: 'accueil',
-    boulot: 'accueil',
-    dettes: 'accueil',
   };
 const ROOTS = ['mois', 'operations', 'plan', 'toi'];
 // Écrans qui dessinent eux-mêmes leur en-tête, et ceux qui parlent d'une chose précise.
@@ -50,11 +45,15 @@ const UPOF = {
 };
 // Chemin parcouru depuis un onglet : « retour » ramène d'où l'on vient, pas à un menu.
 let trail = [];
-const rootOf = v =>
-  ROOTS.includes(v) ? v : ROOTS.includes(trail[0]) ? trail[0] : UPOF[v] || 'mois';
+const rootOf = v => {
+  const R = bill() ? ROOTS : CROOTS;
+  return R.includes(v) ? v : R.includes(trail[0]) ? trail[0] : bill() ? UPOF[v] || 'mois' : 'plus';
+};
 const homeOf = v => (bill() ? TO_BILL : TO_CLASSIC)[v] || v;
 function trailTo(h, v) {
-  if (ROOTS.includes(v)) trail = [h];
+  // Remonter à une liste oublie ses parties : le retour suivant n'y replonge pas
+  while (trail.at(-1)?.startsWith(h + '/')) trail.pop();
+  if ((bill() ? ROOTS : CROOTS).includes(v)) trail = [h];
   else if (trail.at(-2) === h) trail.pop();
   else if (trail.at(-1) !== h) trail.push(h);
 }
@@ -97,6 +96,8 @@ function uiApply() {
       : navClassic,
   );
   const side = document.querySelector('.side');
+  // Ces écrans gardent leurs champs d'un rendu à l'autre : ils repartent de zéro
+  ['jepeux', 'demande'].forEach(k => ($('v-' + k).innerHTML = ''));
   sideClassic = sideClassic || [...side.querySelectorAll('a')].map(a => a.outerHTML);
   side.querySelectorAll('a').forEach(a => a.remove());
   side.querySelector('.brand').insertAdjacentHTML(
@@ -115,7 +116,7 @@ function uiApply() {
 // La couleur plein écran d'une réponse ou du tri, posée derrière tout l'écran.
 function toneSet(t) {
   const d = document.documentElement.dataset;
-  if (t) d.tone = t;
+  if (t && bill()) d.tone = t;
   else delete d.tone;
 }
 
@@ -139,7 +140,6 @@ function zoomIn(el) {
   );
 }
 document.addEventListener('click', e => {
-  if (!bill()) return;
   const b = e.target.closest('[data-page]');
   if (!b) return;
   if (b.classList.contains('pc')) zoomBox = b.getBoundingClientRect();
@@ -194,7 +194,9 @@ const SHORT = {
   admin: 'Papiers',
 };
 const grpN = g => SHORT[g] || GROUPS[g]?.[0] || 'Divers';
-const headB = (left, right = '') => `<div class="bh">${left}<span class="sp"></span>${right}</div>`;
+// Classique a déjà son titre et sa flèche en haut de l'écran.
+const headB = (left, right = '') =>
+  bill() ? `<div class="bh">${left}<span class="sp"></span>${right}</div>` : '';
 const backB = (label = '') =>
   `<button class="nb box" data-back>${svgI('i-l', 20)}${esc(label || BACKN[trail.at(-2)?.split('/')[0]] || 'Retour')}</button>`;
 const BACKN = {

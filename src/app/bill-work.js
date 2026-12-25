@@ -32,6 +32,7 @@ const jbLive = v =>
 function jbTop(j) {
   const now = workNow(),
     p = payNext(j);
+  if (!bill()) return workTop(j, now, p);
   if (now) {
     const v = earned(now);
     return `<p class="cnw">Au boulot depuis ${esc(hAt(now.a))}</p><h1 class="num jbn live" id="jbN" style="${bigS(92)}">${jbLive(v)}</h1><p class="jbs1">${esc(f0(shiftCents(now)))} à ${esc(hAt(now.b))}</p><span class="jbl"><i id="jbL" style="transform:scaleX(${(v / Math.max(1, shiftCents(now))).toFixed(4)})"></i></span>`;
@@ -115,7 +116,10 @@ function jbHours() {
       : '';
   });
   const over = H.spent - own;
-  return `<div class="bh2"><h2>Où sont passées tes heures</h2></div><p class="jbw">${esc(over > 0.5 ? `${hDur(H.min)} de boulot ce mois-ci, ${hAbout(H.spent)} dépensées. ${['non', 'soft'].includes(VAN()) ? '' : over > own ? "Le reste, c'est quelqu'un d'autre qui l'a sué." : "T'as mangé plus d'heures que t'en as fait."}` : `${hDur(H.min)} de boulot ce mois-ci, ${hAbout(H.spent)} dépensées. ${hAbout(-over)} encore à toi.`)}</p>${rows.join('')}`;
+  return sect(
+    'Où sont passées tes heures',
+    `<p class="jbw">${esc(over > 0.5 ? `${hDur(H.min)} de boulot ce mois-ci, ${hAbout(H.spent)} dépensées. ${['non', 'soft'].includes(VAN()) ? '' : over > own ? "Le reste, c'est quelqu'un d'autre qui l'a sué." : "T'as mangé plus d'heures que t'en as fait."}` : `${hDur(H.min)} de boulot ce mois-ci, ${hAbout(H.spent)} dépensées. ${hAbout(-over)} encore à toi.`)}</p>${rows.join('')}`,
+  );
 }
 const canPlan = () => !!(sample && S.ia && canImg);
 function renderWork() {
@@ -132,12 +136,25 @@ function renderWork() {
   if (jbSel && !shiftBy(jbSel)) jbSel = null;
   v.innerHTML = `${headB(backB('Fermer'), `<button class="nb box" data-jbjob aria-label="Régler ${esc(j.n)}">${svgI('i-gear', 20)}</button>`)}
     ${jbTop(j)}
-    <div class="jbw1"><button class="nb" data-jbw="-1" aria-label="Semaine d'avant">${svgI('i-l', 22)}</button><b class="sp">${esc(`${a.getDate()}${a.getMonth() === b.getMonth() ? '' : ' ' + a.toLocaleDateString('fr-FR', { month: 'short' })} – ${b.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`)}</b><b class="num" id="jbT">${esc(jbSum(L))}</b><button class="nb" data-jbw="1" aria-label="Semaine d'après">${svgI('i-r', 22)}</button></div>
+    ${bill() ? '' : '<section class="card cl">'}<div class="jbw1"><button class="nb" data-jbw="-1" aria-label="Semaine d'avant">${svgI('i-l', 22)}</button><b class="sp">${esc(`${a.getDate()}${a.getMonth() === b.getMonth() ? '' : ' ' + a.toLocaleDateString('fr-FR', { month: 'short' })} – ${b.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`)}</b><b class="num" id="jbT">${esc(jbSum(L))}</b><button class="nb" data-jbw="1" aria-label="Semaine d'après">${svgI('i-r', 22)}</button></div>
     ${jbGrid(K)}
     <div id="jbP">${jbPanel()}</div>
-    ${was.length || canPlan() ? `<div class="acts jba">${was.length ? `<button class="cta alt" data-jbcopy>Comme la semaine d'avant</button>` : ''}${canPlan() ? `<button class="cta alt" data-jbphoto ${jbBusy ? 'disabled' : ''}>${jbBusy ? 'Lecture du planning' : 'Photo du planning'}</button><input type="file" id="jbF" accept="image/*" hidden>` : ''}</div>` : ''}
-    ${(x => (x ? `<div class="bh2"><h2>Tes paies</h2></div>${x}` : ''))(payRows())}
-    ${jbHours()}`;
+    ${was.length || canPlan() ? `<div class="acts jba">${was.length ? `<button class="cta alt" data-jbcopy>Comme la semaine d'avant</button>` : ''}${canPlan() ? `<button class="cta alt" data-jbphoto ${jbBusy ? 'disabled' : ''}>${jbBusy ? 'Lecture du planning' : 'Photo du planning'}</button><input type="file" id="jbF" accept="image/*" hidden>` : ''}</div>` : ''}${bill() ? '' : '</section>'}
+    ${(x => (x ? sect('Tes paies', x) : ''))(payRows())}
+    ${jbHours()}
+    ${
+      bill()
+        ? ''
+        : sect(
+            '',
+            jobsOf()
+              .map(
+                x =>
+                  `<button class="lrow" data-jbjob="${esc(x.id)}"><span class="sp"><b>${esc(x.n)}</b><small>${esc(`${fm(x.r)} net de l'heure, payé le ${x.pd}`)}</small></span>${svgI('i-r', 18)}</button>`,
+              )
+              .join(''),
+          )
+    }`;
   shrink(v.querySelector('.jbn'));
   if (workNow())
     jbTimer = setInterval(() => {
@@ -159,12 +176,12 @@ const jbSum = L =>
 function renderJob0(v) {
   const s = regIncomes().find(x => x.cat === 'rev_job'),
     last = s && BYID.get(s.ids.at(-1));
-  v.innerHTML = `${headB(backB('Fermer'))}<h1 class="bt">Combien tu gagnes de l'heure ?</h1>
+  v.innerHTML = `${headB(backB('Fermer'))}${bill() ? '' : '<section class="card cl">'}<h1 class="bt">Combien tu gagnes de l'heure ?</h1>
     <div class="jb0"><input id="j0R" class="num" inputmode="decimal" enterkeyhint="done" placeholder="9,40" aria-label="Montant de l'heure en euros" value="${S.taux > 0 && S.taux !== DEF.taux ? esc(eur2(S.taux)) : ''}"><span class="num">€</span></div>
     <div class="jbk" role="group" aria-label="Net ou brut"><button data-j0n="1" aria-pressed="true">Net</button><button data-j0n="0" aria-pressed="false">Brut</button></div>
     <label class="f" for="j0N">Où ça</label><input id="j0N" maxlength="40" value="${last ? esc(iname(last)) : ''}" placeholder="Boulangerie">
     <label class="f" for="j0D">Jour de paie</label><select id="j0D">${[...Array(31)].map((_, i) => `<option ${i + 1 === (s?.dom || 5) ? 'selected' : ''}>${i + 1}</option>`).join('')}</select>
-    <div class="acts"><button class="cta" data-j0ok>Poser mes heures</button></div>`;
+    <div class="acts"><button class="cta" data-j0ok>Poser mes heures</button></div>${bill() ? '' : '</section>'}`;
 }
 function jobSheet(id) {
   const j = id && jobsOf().find(x => x.id === id),
@@ -517,7 +534,7 @@ $('v-boulot').addEventListener('click', e => {
     jbKeep();
     shiftToast(add);
   } else if (q('[data-jbphoto]')) $('jbF').click();
-  else if (q('[data-jbjob]')) jobSheet(jobsOf()[0].id);
+  else if ((b = q('[data-jbjob]'))) jobSheet(b.dataset.jbjob || jobsOf()[0].id);
   else if ((b = q('[data-jbm]'))) paySheet(...b.dataset.jbm.split('|'));
   else if ((b = q('[data-j0n]')))
     b.parentElement

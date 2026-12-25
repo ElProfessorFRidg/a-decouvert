@@ -67,7 +67,7 @@ function renderPlus() {
     )
     .join(
       '',
-    )}</div><button class="quizb" data-act="quiz" style="margin:0 0 12px"><span class="qi">?</span><span class="sp"><b>Devine tes dépenses</b></span><svg class="i"><use href="#i-r"/></svg></button><button class="wrapb" data-act="wrap" style="margin-bottom:12px"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button><button class="recap" data-act="month" style="margin:0 0 12px"><span><small>Ton mois</small><b>${esc(cap(periodName(period(-1))))}</b></span><svg class="i" style="fill:#fff;stroke:none;width:24px;height:24px"><use href="#i-spark"/></svg></button>`;
+    )}</div>${bill() ? '' : toolTiles()}<button class="quizb" data-act="quiz" style="margin:0 0 12px"><span class="qi">?</span><span class="sp"><b>Devine tes dépenses</b></span><svg class="i"><use href="#i-r"/></svg></button><button class="wrapb" data-act="wrap" style="margin-bottom:12px"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button><button class="recap" data-act="month" style="margin:0 0 12px"><span><small>Ton mois</small><b>${esc(cap(periodName(period(-1))))}</b></span><svg class="i" style="fill:#fff;stroke:none;width:24px;height:24px"><use href="#i-spark"/></svg></button>`;
 }
 const NUMF = [
   ['rev', 'Revenu prévu par période (€)', 'eur'],

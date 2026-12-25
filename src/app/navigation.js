@@ -38,7 +38,8 @@ function route() {
     if (
       v === 'part'
         ? !partOk(subView)
-        : !subView && !['jepeux', 'sortie', 'boulot', 'dettes'].includes(v)
+        : !subView &&
+          !['jepeux', 'sortie', 'boulot', 'dettes', ...(bill() ? [] : ['demande'])].includes(v)
     ) {
       v = 'mois';
       subView = '';
@@ -73,9 +74,7 @@ function route() {
           }),
         )
       : '';
-  const inPlus = bill()
-    ? !ROOTS.includes(v)
-    : ['calendrier', 'abonnements', 'imports', 'reglages', 'budgets', 'trier'].includes(v);
+  const inPlus = !(bill() ? ROOTS : CROOTS).includes(v);
   $('back').hidden = !inPlus;
   $('back').classList.toggle('deep', !!subView);
   document.querySelectorAll('.side a,.bnav a').forEach(a => {
@@ -90,7 +89,7 @@ function route() {
   requestAnimationFrame(() => dockMove());
   barSend();
   document.body.classList.toggle('on-trier', v === 'trier');
-  document.body.classList.toggle('own', OWN.includes(v));
+  document.body.classList.toggle('own', bill() && OWN.includes(v));
   document.body.dataset.view = v;
   // « Annuler » et « Voir » restent valables sur l'écran suivant.
   if (!$('toast').classList.contains('act')) $('toast').hidden = true;
@@ -112,7 +111,8 @@ addEventListener('hashchange', () => {
   route();
   scrollTo(0, scrolls[hereKey()] || 0);
 });
-$('back').onclick = () => (bill() ? goBack() : (location.hash = subView ? '#reglages' : '#plus'));
+$('back').onclick = () =>
+  view === 'reglages' && subView && !bill() ? (location.hash = '#reglages') : goBack();
 function badges() {
   const n = TX.filter(t => toCheck(t) && !t.userCat).length;
   document.querySelectorAll('[data-badge]').forEach(b => {

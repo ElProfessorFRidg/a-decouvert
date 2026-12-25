@@ -69,12 +69,13 @@ function hardAny() {
   ];
 }
 const hardUp = x => [x[0], x[1], 2, x[3]];
-function hardFacts(F) {
+function hardFacts(F, H) {
   const e = fcap,
+    on = H.on,
     p = F.per,
     L = [],
     A = (k, t) => L.push([k, t, 2, 3]);
-  if (F.alc >= 500) {
+  if (on.alcool && F.alc >= 1000) {
     const v = e(F.alc);
     A('ha1', `${v} de picole ${p}. T'as littéralement payé pour pisser, champion.`);
     A('ha2', `${v} d'alcool ${p}. Et le seul souvenir qu'il te reste, c'est ce putain de relevé.`);
@@ -90,27 +91,28 @@ function hardFacts(F) {
         `${F.bar[0]}, ${F.bar[1]} fois ${p}. À ce stade, fais-toi livrer ton courrier là-bas, bordel.`,
       );
   }
-  if (F.ff >= 1000) {
+  if (on.gras && F.ff >= 1000) {
     const v = e(F.ff);
     A('hf1', `${v} de bouffe grasse ${p}. Une casserole coûte quinze balles, abruti.`);
     A('hf2', `${v} de fast-food ${p}. Même la friteuse te trouve lourd.`);
     if (F.gr && F.gr[1] >= 3)
       A('hf3', `${F.gr[0]}, ${F.gr[1]} fois ${p}. Apprends à cuire un œuf, putain.`);
   }
-  if (F.nuit >= 2)
+  if (F.nuitG >= 2)
     A(
       'hn1',
-      `${nx(F.nuit, 'paiement')} après minuit ${p}. Kebab, regrets, sauce blanche. Du grand toi.`,
+      `${nx(F.nuitG, 'paiement')} après minuit ${p}. Kebab, regrets, sauce blanche. Du grand toi.`,
     );
-  if (F.fr >= 3000)
+  if (on.sapes && F.fr >= 3000)
     A('hv1', `${e(F.fr)} de sapes ${p}. Tout ça pour ressembler à un mec qui a claqué ${e(F.fr)}.`);
-  if (F.vtc >= 1500) A('ht1', `${e(F.vtc)} de VTC ${p}. Le bus existe, monseigneur de mes deux.`);
-  if (F.abo >= 1500)
+  if (on.vtc && F.vtc >= 1500)
+    A('ht1', `${e(F.vtc)} de VTC ${p}. Le bus existe, monseigneur de mes deux.`);
+  if (on.abo)
     A(
       'hb1',
       `${e(F.abo)} d'abonnements par mois. T'en utilises la moitié, et t'engraisses l'autre comme un con.`,
     );
-  if (F.ia >= 500)
+  if (F.ia >= 1500)
     A(
       'hi1',
       `${e(F.ia)} d'IA ${p}. T'as payé une machine pour qu'elle te traite de con. Voilà : con.`,
@@ -121,7 +123,8 @@ function hardFacts(F) {
       A('hs1', `${e(F.bal)} sur le compte. C'est pas un solde, c'est un putain de pourboire.`);
     else if (F.bal < 30000)
       A('hs2', `${e(F.bal)} sur le compte. Je te laisse une semaine pour tout foutre en l'air.`);
-    else A('hs3', `${e(F.bal)}. Pas mal. On sait tous les deux que tu vas tout niquer.`);
+    else if (!on.sage)
+      A('hs3', `${e(F.bal)}. Pas mal. On sait tous les deux que tu vas tout niquer.`);
   }
   if (F.s.dispo > 0 && F.s.rav < 0)
     A('hr1', `Budget explosé de ${e(-F.s.rav)}. T'avais UN truc à faire, bordel.`);

@@ -60,6 +60,7 @@ function renderAsk() {
   const v = $('v-demande'),
     th = threadOf(subView),
     keep = $('akI')?.value || '';
+  if (!bill() && !subView) return askHome(v);
   if (!th?.L?.length) {
     v.innerHTML = `${headB(backB())}<h1 class="bt">Question effacée</h1>`;
     return;
@@ -76,7 +77,10 @@ function renderAsk() {
     from = x.C.length
       ? `<details class="akd"><summary>D'où viennent ces chiffres${svgI('i-r', 18)}</summary>${x.C.map(c => `<div><b>${esc(c.d)}</b><ul>${c.l.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')}</details>`
       : '';
-  v.innerHTML = `${headB(backB('Fermer'), `<button class="nb box ic1" data-akx aria-label="Effacer cette question">${svgI('i-trash', 20)}</button>`)}
+  if (!bill())
+    askClassic(v, th, x, { busy, r, err, act, past, from, art: pic ? qView(pic, 96) : '' });
+  else
+    v.innerHTML = `${headB(backB('Fermer'), `<button class="nb box ic1" data-akx aria-label="Effacer cette question">${svgI('i-trash', 20)}</button>`)}
   <p class="akq">${esc(x.q)}</p>
   <div aria-live="polite">${
     busy
@@ -93,7 +97,7 @@ function renderAsk() {
   ${!busy && r?.suites?.length && canQ() ? `<div class="wrg aksu">${r.suites.map(q => `<button data-akq="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}
   ${!busy && canQ() ? `<form class="wri aki"><input id="akI" type="text" enterkeyhint="send" autocomplete="off" maxlength="300" placeholder="Et ensuite ?" aria-label="Poser une autre question"><button class="wrx" aria-label="Demander">${svgI('i-up', 20)}</button></form>` : ''}
   ${past.length ? `<div class="bh2"><h2>Juste avant</h2></div>${past.map(o => `<details class="akd akp"><summary><span class="sp">${esc(o.q)}</span><b class="num">${esc(o.r.titre)}</b></summary><p>${esc(o.r.texte)}</p></details>`).join('')}` : ''}`;
-  shrink($('akT'));
+  if (bill()) shrink($('akT'));
   if ($('akI')) $('akI').value = keep;
   if ($('akG') && pic.V?.length > 1) {
     const day = i => ymd(addD(E.pYMD(pic.K0), i));
