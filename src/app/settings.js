@@ -106,6 +106,7 @@ function renderSet() {
       .join(
         '',
       )}</select></div><div><label class="f" for="sSt">Écran au démarrage</label><select id="sSt" data-set="start" data-t="txt">${['accueil', 'operations', 'trier', 'analyse', 'budgets'].map(k => `<option value="${k}" ${(ALIAS[S.start] || S.start) === k ? 'selected' : ''}>${VIEWS[k]}</option>`).join('')}</select></div><div><label class="f" for="sTo">Ton des textes de Claude</label><select id="sTo" data-set="ton" data-t="txt"><option value="neutre" ${S.ton !== 'cash' ? 'selected' : ''}>Neutre</option><option value="cash" ${S.ton === 'cash' ? 'selected' : ''}>Direct</option></select></div><div><label class="f" for="sVa">Vannes</label><select id="sVa" data-set="vannes" data-t="txt">${[
+      ['hard', 'Sans pitié'],
       ['trash', 'Trash'],
       ['soft', 'Gentilles'],
       ['non', 'Aucune'],

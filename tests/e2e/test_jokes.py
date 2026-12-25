@@ -18,7 +18,7 @@ open('.tmp/tva.html', 'w').write(
     .read()
     .replace(
         'selWatch();\nboot();',
-        "selWatch();window.__T={festOf,jokesFest,jokesAny,JOKES_FEST,TX:()=>TX,S:()=>S,VAN,vanHome,vanFacts,vanQuiz,vanEnd,vanAdd,vanCheck,vanData,vanBias,quizOpen,quizAnswer,quizStep,qz:()=>QZ,render,save,E,f0,stats,disp,quizDraw,setQ:q=>{QZ.q=q}};boot();",
+        "selWatch();window.__T={HARD_ANY,HARD_FEST,HARD_QUIZ,festOf,jokesFest,jokesAny,JOKES_FEST,TX:()=>TX,S:()=>S,VAN,vanHome,vanFacts,vanQuiz,vanEnd,vanAdd,vanCheck,vanData,vanBias,quizOpen,quizAnswer,quizStep,qz:()=>QZ,render,save,E,f0,stats,disp,quizDraw,setQ:q=>{QZ.q=q}};boot();",
         1,
     )
 )
@@ -63,6 +63,12 @@ with sync_playwright() as p:
       const all=[],few=[];for(const k in T.JOKES_FEST){const L=T.JOKES_FEST[k][1].split('\\n');all.push(...L);if(L.filter(x=>x[0]!=='!').length<2)few.push(k)}
       const A=T.jokesAny(new Date('2026-05-12T12:30'));all.push(...A.map(x=>x[1]));return{bad,few,n:all.length,long:all.filter(x=>x.length>130||/—|undefined/.test(x)),dup:all.length-new Set(all).size}}""")
     print('   ', r['n'], 'phrases de fête et de tous les jours')
+    h = pg.evaluate("""()=>{const T=__T,O=T.S().vannes,pick=(l,n)=>{T.S().vannes=l;T.S().vq=[];return Array.from({length:n},()=>T.vanHome())},
+      own=[T.HARD_ANY,...Object.values(T.HARD_FEST),...Object.values(T.HARD_QUIZ)].flatMap(x=>x.split('\\n')),S=new Set(own),
+      hard=pick('hard',200),leak=[...pick('trash',200),...pick('soft',200)].filter(x=>S.has(x)||/putain|merde|bordel|niqu/i.test(x));T.S().vannes=O;
+      return{leak,n:hard.filter(x=>S.has(x)||/putain|merde|bordel|abruti|con\\b/i.test(x)).length,long:[...own,...hard].filter(x=>x.length>130||/—|undefined|NaN/.test(x)),dup:own.length-S.size}}""")
+    ok('sans pitié : seulement si choisi', not h['leak'], h['leak'])
+    ok('sans pitié : ça se voit, phrases propres dans la forme', h['n'] > 50 and not h['long'] and h['dup'] == 0, h)
     ok('la bonne fête le bon jour', not r['bad'], r['bad'])
     ok('phrases de fête propres et sans doublon', not r['long'] and not r['few'] and r['dup'] == 0 and r['n'] > 140, r)
     r = pg.evaluate(

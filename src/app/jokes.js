@@ -1,5 +1,5 @@
 // Vannes : des phrases drôles tirées de tes vrais chiffres
-// Réglage S.vannes : trash (défaut), soft, non. Jamais sur la santé, la famille, les dettes,
+// Réglage S.vannes : hard, trash (défaut), soft, non. Jamais sur la santé, la famille, les dettes,
 // le logement, les impôts ou les virements.
 // Les phrases locales marchent sans Claude ; Claude en ajoute à la fin d'une partie de Devine,
 // à partir de totaux par catégorie seulement.
@@ -7,11 +7,14 @@ const VAN = () => S.vannes || 'trash',
   vanOn = () => VAN() !== 'non';
 const ALCO = new Set(['bar', 'boite', 'alcool_mag']),
   GRAIL = new Set(['fastfood', 'livraison']);
-// Tire une phrase vraie, pas déjà vue récemment. L = [clé, texte, niveau (1 = trash), poids]
+// Tire une phrase vraie, pas déjà vue récemment. L = [clé, texte, niveau (1 = trash, 2 = sans pitié), poids]
 function vanPick(L) {
-  const tr = VAN() === 'trash',
+  const lv = { hard: 2, trash: 1 }[VAN()] || 0,
     seen = S.vq || [],
-    ok = L.filter(x => x && x[1] && (tr || !x[2]));
+    ok = L.filter(x => x && x[1] && (x[2] || 0) <= lv).map(x =>
+      // Sans pitié : les phrases gentilles deviennent rares
+      lv === 2 ? [x[0], x[1], x[2], (x[3] || 1) * [0.15, 0.6, 2][x[2] || 0]] : x,
+    );
   if (!ok.length) return '';
   let P = ok.filter(x => !seen.includes(x[0]));
   if (!P.length) {
@@ -296,9 +299,10 @@ function vanHome() {
   if (F.max >= 10000)
     A('m0', `Ta plus grosse dépense ${p} : ${e(F.max)}. On en reparle ou on fait comme si ?`, 0, 2);
   // Un jour de fête, la plupart des phrases sont pour elle
-  const H = jokesFest();
-  if (H.length && Math.random() < 0.6) return vanPick(H);
-  return vanPick([...L, ...jokesAny(), ...H]);
+  const H = jokesFest(),
+    X = VAN() === 'hard' ? [...hardFacts(F), ...hardAny()] : [];
+  if (H.length && !X.length && Math.random() < 0.6) return vanPick(H);
+  return vanPick([...L, ...jokesAny(), ...H, ...X]);
 }
 let _van = '',
   _vanAt = 0,
@@ -420,7 +424,8 @@ function vanQuiz(q, a, p) {
     A('c5', 'Tu dépenses en mode avion ou quoi ?', 0);
     A('c6', 'Confiant et faux. Tout un art de vivre.', 1);
   }
-  return vanPick(L.filter(x => x[2] !== 9));
+  const m = est ? (p >= 80 ? 'juste' : up ? 'plus' : 'moins') : p ? 'oui' : 'non';
+  return vanPick([...L.filter(x => x[2] !== 9), ...hardQuiz(m)]);
 }
 function vanEnd(sc) {
   if (!vanOn()) return '';
@@ -441,7 +446,7 @@ function vanEnd(sc) {
     A('e9', "Au pif, t'aurais fait mieux. Littéralement.", 1);
     A('e10', "On va dire que t'étais bourré.", 1);
   }
-  return vanPick(L);
+  return vanPick([...L, ...hardQuiz(sc >= 80 ? 'haut' : sc >= 30 ? 'milieu' : 'bas')]);
 }
 // Une réaction quand tu ajoutes une dépense à la main
 function vanAdd(t) {
@@ -457,7 +462,14 @@ function vanAdd(t) {
     A('x4', 'Noté. Ton frigo fait la gueule.', 0);
     A('x5', 'Noté. La cuisine, ce sera demain.', 0);
   } else if (t.cat === 'vetements') A('x6', "Noté. Il t'en fallait un dixième, c'est sûr.", 0);
-  return vanPick(L);
+  const m = ALCO.has(t.cat)
+    ? 'bar'
+    : GRAIL.has(t.cat)
+      ? 'gras'
+      : t.cat === 'vetements'
+        ? 'sapes'
+        : '';
+  return vanPick([...L, ...(m ? hardQuiz(m) : [])]);
 }
 // Claude : la vanne de fin de partie, et quelques-unes pour l'accueil
 // Envoyé : noms de catégories, montants devinés et réels, écart moyen. Ni libellé, ni
@@ -515,11 +527,16 @@ function vanCheck(t, D) {
     ok = new Set(nums(JSON.stringify(D)));
   return nums(t).every(n => ok.has(n)) ? t : '';
 }
+const VAN_TON = {
+  cru: 'pote qui le démonte sans aucune pitié, humour noir et sale, gros mots bienvenus (putain, merde, abruti, bordel), toujours pour rire',
+  trash: 'pote qui le clashe sec, second degré, un peu trash, sans pitié',
+  gentil: 'pote qui taquine gentiment',
+};
 async function vanClaude(st, sc) {
   const D = vanData(st, sc),
-    tr = VAN() === 'trash';
+    ton = { hard: 'cru', trash: 'trash' }[VAN()] || 'gentil';
   const r = await ask(
-    `Tu écris les vannes d'une app de budget pour un jeune en France. Il vient de jouer à deviner ses propres dépenses. Ton : ${tr ? 'pote qui le clashe sec, second degré, un peu trash, sans pitié' : 'pote qui taquine gentiment'}, tutoiement, français parlé.
+    `Tu écris les vannes d'une app de budget pour un jeune en France. Il vient de jouer à deviner ses propres dépenses. Ton : ${VAN_TON[ton]}, tutoiement, français parlé.
 Écris UNE vanne sur son résultat : compare ce qu'il croyait et la réalité, avec le détail le plus ridicule. Puis 5 vannes courtes pour l'écran d'accueil, sans aucun chiffre, sur ses postes de dépenses ci-dessous.
 Règles : une phrase ou deux courtes, 120 caractères max, une vraie chute. N'invente aucun chiffre, lieu ou événement : seulement les données. Pas d'emoji, pas de tiret long, pas de morale ni de conseil. Moque-toi de ses dépenses et de sa mauvaise foi, jamais de son physique, sa santé, sa famille, ses origines, sa sexualité ou sa pauvreté. N'encourage jamais à boire.
 Exemples du ton : « Tu pensais 50 €, c'est 23. T'es moins fêtard que tu le racontes. » « Ton frigo se sent trompé. »
@@ -527,7 +544,7 @@ Données : ${JSON.stringify(D)}
 Réponds UNIQUEMENT en JSON : {"bilan":"…","accueil":["…","…","…","…","…"]}`,
     { cache: false },
     'vanne',
-    () => ['vannes', { ...D, score: String(D.score), ton: tr ? 'trash' : 'gentil' }],
+    () => ['vannes', { ...D, score: String(D.score), ton }],
   );
   const L = (Array.isArray(r?.accueil) ? r.accueil : [])
     .map(t => vanCheck(t, {}))

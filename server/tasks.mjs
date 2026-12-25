@@ -334,7 +334,7 @@ Un objet par groupe. l : numéros dans commerces, en partant de 0, au moins 2, c
 
   vannes: {
     input: object({
-      ton: oneOf(() => ['gentil', 'trash']),
+      ton: oneOf(() => Object.keys(TON_VANNES)),
       score: text(60),
       reponses: list(
         object({ quoi: text(60), periode: text(60), il_pensait: text(40), en_vrai: text(40) }),
@@ -343,7 +343,7 @@ Un objet par groupe. l : numéros dans commerces, en partant de 0, au moins 2, c
       habitudes: list(text(160), 6),
     }),
     rules: (web, { ton }) =>
-      `Écris les vannes d'une app de budget pour un jeune en France. Il vient de jouer à deviner ses propres dépenses. Ton : ${ton === 'trash' ? 'pote qui le clashe sec, second degré, un peu trash, sans pitié' : 'pote qui taquine gentiment'}, tutoiement, français parlé.
+      `Écris les vannes d'une app de budget pour un jeune en France. Il vient de jouer à deviner ses propres dépenses. Ton : ${TON_VANNES[ton]}, tutoiement, français parlé.
 bilan : UNE vanne sur son résultat, qui compare ce qu'il croyait et la réalité, avec le détail le plus ridicule. accueil : 5 vannes courtes pour l'écran d'accueil, sans aucun chiffre, sur ses postes de dépenses.
 Règles : une phrase ou deux courtes, 120 caractères max, une vraie chute. N'invente aucun chiffre, lieu ou événement : seulement les données. Pas d'emoji, pas de tiret long, pas de morale ni de conseil. Moque-toi de ses dépenses et de sa mauvaise foi, jamais de son physique, sa santé, sa famille, ses origines, sa sexualité ou sa pauvreté. N'encourage jamais à boire.
 Exemples du ton : « Tu pensais 50 €, c'est 23. T'es moins fêtard que tu le racontes. » « Ton frigo se sent trompé. »`,
@@ -402,6 +402,12 @@ function compact({ categories: all, ...data }) {
 /** `<` échappé : aucune donnée ne peut fermer la balise ni en ouvrir une autre. */
 const wrap = data =>
   `<donnees>${JSON.stringify(compact(data)).replaceAll('<', '\\u003c')}</donnees>`;
+
+const TON_VANNES = {
+  cru: 'pote qui le démonte sans aucune pitié, humour noir et sale, gros mots bienvenus (putain, merde, abruti, bordel), toujours pour rire',
+  trash: 'pote qui le clashe sec, second degré, un peu trash, sans pitié',
+  gentil: 'pote qui taquine gentiment',
+};
 
 export function prepare(name, raw, web) {
   if (typeof name !== 'string' || !Object.hasOwn(TASKS, name)) throw new Invalid('tâche inconnue');
