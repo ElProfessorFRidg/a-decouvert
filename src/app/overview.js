@@ -11,15 +11,14 @@ function balNow() {
       (B.acct && t.acct && t.acct !== B.acct)
     )
       return;
-    if (t.src === 'import') {
+    if (fromBank(t)) {
       if (t.bd && t.bd > B.at) {
         v += t.amt;
         add.push(t);
       }
     } else if (
-      !t.linked &&
-      (t.d.slice(0, 10) > B.at ||
-        (t.d.slice(0, 10) === B.at && !(B.ts && (t.created || 0) <= B.ts)))
+      t.d.slice(0, 10) > B.at ||
+      (t.d.slice(0, 10) === B.at && !(B.ts && (t.created || 0) <= B.ts))
     ) {
       v += t.amt;
       add.push(t);
@@ -129,7 +128,7 @@ function cardRoll(today = dkey(new Date())) {
   }
   let last = '';
   TX.forEach(t => {
-    if (t.src === 'import' && !t.demo) {
+    if (fromBank(t) && !t.demo) {
       const d = t.bd || E.effDate(t);
       if (d > last) last = d;
     }

@@ -30,7 +30,18 @@ const QUICK = [
   { open: 'act:import', title: 'Importer un relevé', symbol: 'square.and.arrow.down' },
   { open: 'analyse', title: 'Analyse', symbol: 'chart.bar' },
 ];
-const PHONE_ACTS = ['write', 'menu', 'add', 'import', 'cash', 'quiz', 'month', 'period', 'wrap'];
+const PHONE_ACTS = [
+  'write',
+  'menu',
+  'add',
+  'import',
+  'cash',
+  'quiz',
+  'month',
+  'period',
+  'wrap',
+  'live',
+];
 
 const barTint = ([light, dark]) =>
   S.theme === 'dark' ? dark : S.theme === 'light' ? light : `${light}|${dark}`;
@@ -82,6 +93,8 @@ function phoneGo(target) {
     askDiscard(() => phoneGo(target));
     return;
   }
+  // Le Centre de contrôle dit « écrire » : la feuille dépend de l'habillage
+  if (target === 'ecrire') target = bill() ? 'act:write' : 'act:add';
   sheetNext = null;
   if ($('wrap') && !$('wrap').hidden) wrapClose();
   if ($('qz') && !$('qz').hidden) quizClose();
@@ -172,12 +185,16 @@ async function phoneSend(ask) {
   if (lockPending || $('lock')) return true;
   let ok = true;
   try {
+    // D'abord ranger ce qui est arrivé : les compteurs envoyés ensuite en tiennent compte
+    if (!(await liveSend())) ok = false;
+    await nightSync();
     if (phoneCan('widgets')) {
       const book = phoneSet.widgets ? phoneWidgets() : null,
         text = JSON.stringify(book);
       if (text !== widgetsSent) {
-        ok = (await nativeApp.tell('widgets', book)).saved;
-        widgetsSent = ok ? text : '';
+        const { saved } = await nativeApp.tell('widgets', book);
+        widgetsSent = saved ? text : '';
+        ok = ok && saved;
       }
     }
     if (phoneCan('reminders')) {
@@ -214,6 +231,9 @@ function extrasCard() {
           'Chaque semaine, quand la banque est à jour',
           phoneSet.imports,
         )
+      : '') +
+    (liveCan()
+      ? `<button class="row lvgo" data-act="live"><span class="sp">Paiements en direct<small class="sm mut">${phoneSet.live ? liveLast() : 'Apple Pay, Siri et soirée'}</small></span>${svgI('i-r', 18)}</button>`
       : '') +
     (window.nativeApp ? row('exV', 'Vibrations', 'Au toucher', !phoneSet.still) : '');
   return rows && `<div class="card" style="margin-top:12px" id="extC"><h2>iPhone</h2>${rows}</div>`;
@@ -275,5 +295,6 @@ function nativeStart() {
     barSend();
   }
   if (phoneCan('shortcuts')) nativeApp.tell('shortcuts', QUICK).catch(() => {});
+  window.nativeArrival = () => liveDrain();
   phoneData();
 }

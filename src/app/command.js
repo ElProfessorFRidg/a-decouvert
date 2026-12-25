@@ -48,6 +48,8 @@ const GOTO = [
   ['devine|jeu|quiz', 'act:quiz'],
   ['especes|liquide', 'act:cash'],
   ['bilan|mon annee|wrapped', 'act:wrap'],
+  ['(?:ma )?(?:sortie|soiree)|je sors', 'sortie'],
+  ['(?:paiements )?en direct|apple pay', 'act:live'],
 ].map(([re, to]) => [new RegExp(`^(?:${re})$`), to]);
 const SAIDM =
   'janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre'.split(' ');
@@ -230,6 +232,12 @@ function readBar(text, { now = new Date(), names = [] } = {}) {
         ),
       ),
     };
+  if (
+    amt &&
+    /^(?:sortie|ce soir|je sors)\b/.test(n) &&
+    !strip(amt.rest.replace(/^(?:sortie|ce soir|je sors)(?: avec)?/, ''))
+  )
+    return { k: 'night', v: amt.v };
   let m = n.match(/^(?:budget|enveloppe|limite|max(?:imum)?|pas plus de)\b(.*)$/);
   if (m && amt) {
     const who = saidWho(

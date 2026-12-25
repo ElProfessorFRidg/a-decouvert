@@ -227,12 +227,18 @@ const QRUN = {
       B = qPick(c, a2, b2),
       [x, y] = [qSum(A), qSum(B)],
       n = (p, q) => E.dayDiff(q, p) + 1,
-      by = L => new Map(qSplit(L, 'commerce', a, b).map(r => [r.page, r])),
-      [P, Q] = [by(A), by(B)],
-      D = [...new Set([...P.keys(), ...Q.keys()])]
-        .map(k => ({ n: (P.get(k) || Q.get(k)).n, d: (P.get(k)?.v || 0) - (Q.get(k)?.v || 0) }))
-        .sort((p, q) => Math.abs(q.d) - Math.abs(p.d))
-        .slice(0, 6),
+      moved = (par, max) => {
+        const by = L => new Map(qSplit(L, par, a, b).map(r => [r.page, r])),
+          [P, Q] = [by(A), by(B)];
+        return [...new Set([...P.keys(), ...Q.keys()])]
+          .map(k => ({ n: (P.get(k) || Q.get(k)).n, d: (P.get(k)?.v || 0) - (Q.get(k)?.v || 0) }))
+          .filter(r => Math.abs(r.d) >= 100)
+          .sort((p, q) => Math.abs(q.d) - Math.abs(p.d))
+          .slice(0, max);
+      },
+      D = ['famille', 'categorie', 'commerce'].includes(c.par)
+        ? moved(c.par, 8)
+        : [...moved('famille', 4), ...moved('commerce', 5)],
       // Un mois entamé face à un mois entier dirait toujours « tu dépenses moins »
       open =
         b >= mToday() &&
@@ -242,7 +248,11 @@ const QRUN = {
         b2.slice(8) > mToday().slice(8),
       z = open ? qSum(B.filter(o => o.t.d.slice(8, 10) <= mToday().slice(8))) : 0,
       name = (p, q) =>
-        p.slice(8) === '01' && p.slice(0, 7) === q.slice(0, 7) ? monY(p) : qWhen(p, q),
+        p.slice(8) === '01' &&
+        p.slice(0, 7) === q.slice(0, 7) &&
+        (q >= mToday() || ymd(addD(E.pYMD(q), 1)).slice(8) === '01')
+          ? monY(p)
+          : qWhen(p, q),
       same = n(a, b) === n(a2, b2) || (a.slice(8) === '01' && a2.slice(8) === '01');
     return {
       lignes: [
@@ -258,7 +268,7 @@ const QRUN = {
               `${monY(a2)} aux mêmes dates : ${f0(z)}, écart ${signed(x - z)}`,
             ]
           : []),
-        ...D.filter(r => Math.abs(r.d) >= 100).map(r => `${r.n} : ${signed(r.d)}`),
+        ...D.map(r => `${r.n} : ${signed(r.d)}`),
       ],
       vue: {
         k: 'cols',
@@ -457,7 +467,8 @@ function qRun(c) {
     [a, b] = qSpan(c),
     label = {
       compter: () => `${qWhat(c)}, ${qWhen(a, b)}${PARN[c.par] ? `, ${PARN[c.par]}` : ''}`,
-      comparer: () => `${qWhat(c)}, deux périodes comparées`,
+      comparer: () =>
+        `${qWhat(c)}, deux périodes comparées${PARN[c.par] ? `, ${PARN[c.par]}` : ''}`,
       lister: () => `${qWhat(c)}, une par une, ${qWhen(a, b)}`,
       budget: () => 'Budget du mois',
       solde: () => `Solde${c.au ? ` jusqu'au ${qDay(c.au)}` : ' à venir'}`,
@@ -548,10 +559,11 @@ async function qDo(th, x, ctl) {
     paint = () => view === 'demande' && subView === th.id && renderAsk();
   delete x.err;
   x.C = [];
-  let sim = null;
+  let sim = null,
+    stuck = false;
   try {
     for (let i = 0; ; i++) {
-      const last = i >= QTOURS || !!base.chiffre_faux,
+      const last = i >= QTOURS || stuck || !!base.chiffre_faux,
         r = await ask('', { cache: false, run: run + i, signal: ctl.signal }, 'demande', () => [
           'repondre',
           {
@@ -562,9 +574,13 @@ async function qDo(th, x, ctl) {
         ]);
       if (ctl.signal.aborted) return;
       if (r.calculs?.length && !last) {
+        // Redemander un calcul déjà fait ne mène nulle part : au tour suivant, il répond
+        stuck = true;
         for (const c of r.calculs) {
           const o = qRun(c);
-          if (!o || x.C.length >= 12) continue;
+          if (!o || x.C.length >= 12 || x.C.some(k => k.d === o.d && k.l.join() === o.l.join()))
+            continue;
+          stuck = false;
           if (o.sim) sim = o.sim;
           x.C.push({ d: o.d, l: o.l, ...(o.vue && { vue: o.vue }) });
           paint();

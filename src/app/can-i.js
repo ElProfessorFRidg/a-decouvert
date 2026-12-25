@@ -62,6 +62,9 @@ function canBuy(v, name) {
     v,
     known: f.known,
     before: Math.max(0, before),
+    // Le seuil entre « oui » et « serré », et les jours jugés
+    tight: Math.min(pace * 0.6, before * 0.6),
+    n,
     after,
     end,
     pay: up?.pay || null,

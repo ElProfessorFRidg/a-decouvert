@@ -1,3 +1,4 @@
+import ActivityKit
 import AppIntents
 import SwiftUI
 import WidgetKit
@@ -5,7 +6,14 @@ import WidgetKit
 /// Un seul widget vide : la page décide de la liste, des noms et de tout ce qui s'affiche.
 @main
 struct Widgets: WidgetBundle {
-    var body: some Widget { PageWidget() }
+    var body: some Widget {
+        PageWidget()
+        NightWidget()
+        if #available(iOS 18.0, *) {
+            WriteControl()
+            BuyControl()
+        }
+    }
 }
 
 struct PageWidget: Widget {
@@ -75,6 +83,7 @@ struct Entry: TimelineEntry {
     var id = ""
     var page = "0"
     var views: [String: Node] = [:]
+    var counters: [String: Int] = [:]
 }
 
 struct Provider: AppIntentTimelineProvider {
@@ -93,7 +102,8 @@ struct Provider: AppIntentTimelineProvider {
     }
 
     private func entries(_ choice: Choose) -> [Entry] {
-        let widgets = WidgetBook.load().widgets
+        let book = WidgetBook.load()
+        let widgets = book.widgets
         guard let item = widgets.first(where: { $0.id == choice.widget?.id }) ?? widgets.first
         else { return [] }
         let page = UserDefaults.standard.string(forKey: "volet-\(item.id)") ?? "0"
@@ -101,7 +111,7 @@ struct Provider: AppIntentTimelineProvider {
             .map {
                 Entry(
                     date: Date(timeIntervalSince1970: $0.at / 1000), id: item.id, page: page,
-                    views: $0.views)
+                    views: $0.views, counters: book.counters ?? [:])
             }
             .sorted { $0.date < $1.date }
     }
@@ -123,10 +133,14 @@ struct EntryView: View {
     var body: some View {
         Group {
             if let node {
-                NodeView(node: node, page: entry.page) { page, content in
-                    AnyView(
-                        Button(intent: Flip(widget: entry.id, page: page)) { content }
-                            .buttonStyle(.plain))
+                NodeView(node: node, page: entry.page, counters: entry.counters) { node, content in
+                    if let flip = node.flip {
+                        AnyView(
+                            Button(intent: Flip(widget: entry.id, page: flip)) { content }
+                                .buttonStyle(.plain))
+                    } else {
+                        AnyView(AddButton(node: node, content: content))
+                    }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .widgetURL(WidgetBook.link(node.open ?? ""))
@@ -144,5 +158,88 @@ struct EntryView: View {
                 Color(uiColor: .systemBackground)
             }
         }
+    }
+}
+
+struct AddButton: View {
+    let node: Node
+    let content: AnyView
+
+    var body: some View {
+        Button(intent: QuickAdd(text: node.add ?? "", cents: node.cents ?? 0)) { content }
+            .buttonStyle(.plain)
+    }
+}
+
+/// La sortie en cours. La page dessine chaque place, y compris dans la Dynamic Island.
+struct NightWidget: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: NightAttributes.self) { context in
+            NightPart(state: context.state, name: "lock")
+                .activityBackgroundTint(NightPart.tint(context.state))
+                .widgetURL(WidgetBook.link("sortie"))
+        } dynamicIsland: { context in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) { NightPart(state: context.state, name: "left") }
+                DynamicIslandExpandedRegion(.trailing) {
+                    NightPart(state: context.state, name: "right")
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    NightPart(state: context.state, name: "bottom")
+                }
+            } compactLeading: {
+                NightPart(state: context.state, name: "start")
+            } compactTrailing: {
+                NightPart(state: context.state, name: "end")
+            } minimal: {
+                NightPart(state: context.state, name: "dot")
+            }
+            .widgetURL(WidgetBook.link("sortie"))
+        }
+    }
+}
+
+struct NightPart: View {
+    let state: NightAttributes.ContentState
+    let name: String
+
+    var body: some View {
+        if let node = Self.views(state)[name] {
+            NodeView(node: node, page: "0", counters: state.counters) { node, content in
+                AnyView(AddButton(node: node, content: content))
+            }
+        }
+    }
+
+    static func views(_ state: NightAttributes.ContentState) -> [String: Node] {
+        (try? JSONDecoder().decode([String: Node].self, from: Data(state.views.utf8))) ?? [:]
+    }
+
+    static func tint(_ state: NightAttributes.ContentState) -> Color? {
+        views(state)["lock"]?.fill.first.map { Color(page: $0) }
+    }
+}
+
+@available(iOS 18.0, *)
+struct WriteControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "ecrire") {
+            ControlWidgetButton(action: OpenPage("ecrire")) {
+                Label("Noter une dépense", systemImage: "square.and.pencil")
+            }
+        }
+        .displayName("Noter une dépense")
+    }
+}
+
+@available(iOS 18.0, *)
+struct BuyControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "jepeux") {
+            ControlWidgetButton(action: OpenPage("jepeux")) {
+                Label("Je peux ?", systemImage: "questionmark.circle")
+            }
+        }
+        .displayName("Je peux ?")
     }
 }

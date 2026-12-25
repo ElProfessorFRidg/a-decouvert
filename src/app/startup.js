@@ -10,6 +10,10 @@ document.addEventListener('click', e => {
     writeSheet();
     return;
   }
+  if (k === 'live') {
+    liveSheet();
+    return;
+  }
   if (k === 'cash') {
     cashSheet();
     return;

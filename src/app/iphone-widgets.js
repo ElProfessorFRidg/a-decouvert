@@ -136,6 +136,8 @@ function wDaily(from, n) {
   return d.map(k => (by[k] ? Math.max(0, spendBy(by[k]).tot) : 0));
 }
 
+// Un paiement reçu app fermée baisse ce compteur : le widget suit sans attendre la page.
+let wLive = false;
 function wLeft(s, i, ups) {
   const days = s.dl - i,
     over = s.rav < 0,
@@ -143,10 +145,12 @@ function wLeft(s, i, ups) {
     each =
       over || s.roll
         ? `${f0(s.sp.tot)} dépensés`
-        : `${f0(Math.round(s.rav / Math.max(1, days)))} par jour`,
+        : wLive
+          ? `{reste/${Math.max(1, days)}} par jour`
+          : `${f0(Math.round(s.rav / Math.max(1, days)))} par jour`,
     left = days > 1 ? `encore ${days} jours` : 'dernier jour',
     title = over ? 'Au-dessus du budget' : 'Il te reste',
-    value = f0(Math.abs(s.rav));
+    value = wLive && !over ? '{reste}' : f0(Math.abs(s.rav));
   const face = size => [
     wText(title, 13, { weight: 'semibold', color: W_SOFT }),
     wText(value, size, { weight: 'heavy', color: 'white', secret: true }),
@@ -1178,7 +1182,9 @@ function phoneWidgets() {
     fresh = wEmpty('act:import', 'Nouveau mois', 'Importe ton relevé'),
     end = s.roll ? [] : [{ at: s.b.getTime(), views: fresh }],
     joke = wJoke();
+  wLive = liveOn() && s.dispo > 0;
   return {
+    ...(wLive && { counters: { reste: Math.round(s.rav) } }),
     widgets: [
       {
         id: 'reste',

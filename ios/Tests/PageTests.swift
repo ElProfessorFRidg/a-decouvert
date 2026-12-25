@@ -220,6 +220,56 @@ final class PageTests: XCTestCase {
         try image.pngData()?.write(to: URL(fileURLWithPath: "\(folder)/\(name).png"))
     }
 
+    func testPaymentsArriveWithoutThePage() async throws {
+        for (text, cents) in [
+            ("12,50 €", 1250), ("€12.50", 1250), ("1 234,50 €", 123_450), ("1.234,5", 123_450),
+            ("8 EUR", 800), ("1,234", 123_400), ("$8.20", nil), ("12 CHF", nil), ("", nil),
+        ] as [(String, Int?)] {
+            XCTAssertEqual(Live.cents(text), cents, text)
+        }
+        XCTAssertEqual(
+            Counters.fill("{reste/2} et {-soir}, {rien}.", ["reste": 8100, "soir": -500])
+                .replacingOccurrences(of: "\u{00a0}", with: " ")
+                .replacingOccurrences(of: "\u{202f}", with: " "), "41 € et 5 €, .")
+
+        let off = await Live.pay(amount: "5,00 €", merchant: "Trop tôt", card: "")
+        XCTAssertFalse(off, "rien n'est gardé tant que ce n'est pas activé")
+        XCTAssertTrue(Live.waiting.isEmpty)
+
+        let kept = try await js("return JSON.stringify(localStorage)") as? String ?? "{}"
+        _ = try await js("localStorage.setItem('budget-perso-iphone', '{\"live\":true}')")
+        page.loadPage()
+        try await usable()
+        try await wait("livre envoyé") { Live.answer("note") == "C'est noté." }
+        for _ in 0..<2 {
+            let on = await Live.pay(amount: "12,50 €", merchant: "Le Comptoir", card: "Carte")
+            XCTAssertTrue(on)
+        }
+        await Live.note("+850|Kebab du coin|fastfood", cents: 850)
+        try await wait("rangés par la page") { Live.waiting.isEmpty }
+        page.open("operations")
+        try await wait("dans le relevé") {
+            try await js(
+                "const t = document.getElementById('v-operations').textContent;"
+                    + "return t.split('Le Comptoir').length === 2 && t.includes('Kebab du coin')")
+                as? Bool == true
+        }
+        try await check(
+            """
+            typeof (await nativeApp.tell('night', { id: 'n1', until: Date.now() + 36e5,
+              counters: { soir: 4000 }, views: { lock: { type: 'text', text: '{soir}' } } })).on === 'boolean'
+            """)
+        _ = try await js(
+            """
+            await nativeApp.tell('night', null);
+            await nativeApp.tell('live', null);
+            localStorage.clear();
+            Object.entries(\(kept)).forEach(([key, value]) => localStorage.setItem(key, value));
+            """)
+        XCTAssertEqual(Live.answer("reste"), "Ouvre l'app et active les paiements en direct.")
+        page.loadPage()
+    }
+
     func testMenuShortcutsAndRefusals() async throws {
         _ = try await js(
             "window.pick = nativeApp.tell('menu', { title: 'Choix', items: [{ id: 'x', title: 'X' }] }); return true")

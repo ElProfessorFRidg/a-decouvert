@@ -268,12 +268,14 @@ const domOf = L => {
     ? Math.max(...D.filter(x => x.getDate() >= l.getDate()).map(x => x.getDate()))
     : l.getDate();
 };
+// Une saisie rattachée à sa ligne compte comme la ligne elle-même.
+const fromBank = t => t.src === 'import' || !!t.linked;
 // Dernier jour couvert par un relevé : un prélèvement prévu après cette date mais avant
 // aujourd'hui est sans doute passé, il compte encore
 function bankEnd() {
   let m = '';
   TX.forEach(t => {
-    if (!t.demo && t.src === 'import' && (t.bd || '') > m) m = t.bd;
+    if (!t.demo && fromBank(t) && (t.bd || '') > m) m = t.bd;
   });
   return m;
 }

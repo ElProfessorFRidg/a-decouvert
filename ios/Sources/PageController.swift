@@ -66,6 +66,15 @@ final class PageController: UIViewController {
         backgroundObservation = webView.observe(\.underPageBackgroundColor) { [weak self] _, _ in
             DispatchQueue.main.async { self?.matchStatusBar() }
         }
+        for (name, act) in [
+            (Live.arrived, { (page: PageController) in page.call("nativeArrival", with: "") }),
+            (Door.knock, { (page: PageController) in page.open(Door.take()) }),
+        ] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) {
+                [weak self] _ in
+                MainActor.assumeIsolated { if let self { act(self) } }
+            }
+        }
         loadPage()
     }
 
@@ -210,6 +219,7 @@ final class PageController: UIViewController {
             "coffre": link(vault.isLinked, vault.address),
             "version": [
                 "version": page.version, "build": String(page.build), "updated": page.updated,
+                "system": UIDevice.current.systemVersion,
             ],
             "can": Native.abilities,
         ])

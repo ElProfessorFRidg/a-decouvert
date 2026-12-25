@@ -8,7 +8,9 @@ import WidgetKit
 @MainActor
 final class Native: NSObject, UITabBarDelegate {
     /// Donné à la page, qui n'utilise que ce que cet IPA connaît.
-    static let abilities = ["bar", "menu", "widgets", "reminders", "shortcuts", "badge", "owner"]
+    static let abilities = [
+        "bar", "menu", "widgets", "reminders", "shortcuts", "badge", "owner", "live", "night", "go",
+    ]
 
     struct Bar: Decodable {
         struct Item: Decodable {
@@ -114,6 +116,23 @@ final class Native: NSObject, UITabBarDelegate {
             guard let value = read(Int.self) else { return nil }
             try? await UNUserNotificationCenter.current().setBadgeCount(max(0, value))
             return [:]
+        case "live": return ["saved": Live.keep(json == "null" ? nil : data)]
+        case "arrivals":
+            let items = try? JSONSerialization.jsonObject(with: JSONEncoder().encode(Live.waiting))
+            return ["items": items ?? []]
+        case "arrived":
+            guard let ids = read([String].self) else { return nil }
+            Live.forget(ids)
+            return [:]
+        case "night":
+            guard #available(iOS 16.2, *) else { return ["on": false] }
+            return ["on": await Night.show(read(Night.Plan.self))]
+        case "go":
+            // Seulement Raccourcis : la page ne doit pouvoir lancer aucune autre app.
+            guard let text = read(String.self), let url = URL(string: text),
+                url.scheme == "shortcuts"
+            else { return nil }
+            return ["opened": await UIApplication.shared.open(url)]
         case "owner":
             guard let reason = read(String.self), !reason.isEmpty else { return nil }
             return ["confirmed": await Owner.confirm(reason)]

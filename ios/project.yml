@@ -46,6 +46,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [fr]
         LSRequiresIPhoneOS: true
+        NSSupportsLiveActivities: true
         AppGroup: group.$(APP_ID)
         OtaChannel: $(OTA_CHANNEL)
         OtaAddress: https://budget-ota.57.128.183.60.sslip.io/
@@ -86,6 +87,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).widgets
         APPLICATION_EXTENSION_API_ONLY: true
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) EXTENSION
     entitlements: *group
     info:
       path: build/Widgets-Info.plist

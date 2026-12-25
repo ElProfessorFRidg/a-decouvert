@@ -180,6 +180,72 @@ const B = csv([
       t.mer === 'Kebab du Nord',
   );
 }
+/* Paiements reçus en direct : la ligne du relevé les rejoint, même sous un autre nom */
+{
+  const live = (id, lbl, amt, ud) => ({
+    id,
+    src: 'manuel',
+    lbl,
+    amt,
+    ud,
+    cat: 'bar',
+    live: { at: 1 },
+  });
+  let y = imp(
+    [live('d1', 'Le Comptoir', -1250, '2026-11-10T22:40')],
+    [csv([['2026-11-12', 'CARTE 10/11/26 SARL JMB LILLE', '-12,50']])],
+  );
+  ok(
+    'direct : même montant et même jour, nom différent, rattaché seul',
+    y.H.length === 1 && y.H[0].linked && y.H[0].mer === 'Le Comptoir' && y.H[0].bd === '2026-11-12',
+  );
+  y = imp(
+    [live('d1', 'Le Comptoir', -1250, '2026-11-10T22:40')],
+    [
+      csv([
+        ['2026-11-12', 'CARTE 10/11/26 BILLETTERIE GARE', '-12,50'],
+        ['2026-11-12', 'CARTE 10/11/26 LE COMPTOIR LILLE', '-12,50'],
+      ]),
+    ],
+  );
+  ok(
+    'direct : deux lignes au même prix, chacun la sienne',
+    y.H.length === 2 &&
+      /COMPTOIR/.test(y.H.find(t => t.id === 'd1').bankLbl || y.H.find(t => t.id === 'd1').lbl),
+  );
+  y = imp(
+    [
+      live('d1', 'Le Comptoir', -200, '2026-11-10T22:40'),
+      live('d2', 'Le Comptoir', -200, '2026-11-10T23:10'),
+    ],
+    [
+      csv([
+        ['2026-11-12', 'CARTE 10/11/26 LE COMPTOIR', '-2,00'],
+        ['2026-11-12', 'CARTE 10/11/26 LE COMPTOIR', '-2,00'],
+      ]),
+    ],
+  );
+  ok(
+    'direct : deux verres au même prix, deux lignes',
+    y.H.length === 2 && y.H.every(t => t.linked),
+  );
+  y = imp(
+    [live('d1', 'Le Comptoir', -1250, '2026-11-10T22:40')],
+    [csv([['2026-11-13', 'SARL JMB LILLE', '-12,50']])],
+  );
+  ok(
+    "direct : sans date d'achat et sous un autre nom, la question est posée",
+    cnt(y.p, 'manual') === 1 && y.p.items[0].decision === 'pending' && !y.H[0].linked,
+  );
+  y = imp(
+    [live('d1', 'Le Comptoir', -1250, '2026-11-02T22:40')],
+    [csv([['2026-11-12', 'CARTE 10/11/26 LE COMPTOIR', '-12,50']])],
+  );
+  ok(
+    'direct : une autre fois au même endroit reste une autre opération',
+    y.H.length === 2 && !y.H[0].linked,
+  );
+}
 /* L : correction puis réimport */
 {
   let x = imp([], [A]);

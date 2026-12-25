@@ -1,5 +1,22 @@
 [
   {
+    "version": "4.0.0",
+    "date": "2026-12-25",
+    "items": [
+      "Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone",
+      "Une notification te dit combien il te reste, sans ouvrir l'app",
+      "Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon",
+      "Un paiement que ta banque ne montre jamais t'est signalé",
+      "Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui",
+      "Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island",
+      "Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc",
+      "Écrire et Je peux ? s'ajoutent au Centre de contrôle",
+      "Le solde reste juste quand une saisie rejoint la ligne du relevé",
+      "Claude compare mieux deux périodes, et répond plus vite",
+      "Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"
+    ]
+  },
+  {
     "version": "3.0.0",
     "date": "2026-12-25",
     "items": [

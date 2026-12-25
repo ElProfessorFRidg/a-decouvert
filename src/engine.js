@@ -29,6 +29,7 @@ const Engine = (() => {
     MANUAL_SIM: 0.5,
     MANUAL_AUTO_SIM: 0.8,
     MANUAL_AUTO_DAYS: 1,
+    LIVE_BANK_DAYS: 5,
     FUZZY_DAYS: 3,
     FUZZY_SIM: 0.5,
     FUZZY_MAX: 100,
@@ -807,7 +808,46 @@ const Engine = (() => {
     history.forEach(t => {
       if (!t.demo) reg(t);
     });
-    const reserved = new Set();
+    const reserved = new Set(),
+      byAmt = new Map();
+    // Jours entre l'achat et ce que dit la ligne : sans date d'achat, la banque a pu traîner
+    const liveGap = (t, l) => {
+        const d = dayDiff(l.pdate || l.bd, effDate(t));
+        return l.pdate ? Math.abs(d) <= 1 : d >= -1 && d <= T.LIVE_BANK_DAYS;
+      },
+      liveSim = (t, l) => sim(t.mer || t.lbl, (l.sug || '') + ' ' + l.lbl);
+    function liveFor(f, l, free) {
+      const L = (idx.man.get(l.amt) || []).filter(
+        t => t.live && free(t) && !t.linked && liveGap(t, l),
+      );
+      if (!L.length) return null;
+      if (!byAmt.has(f)) {
+        const m = new Map();
+        f.lines.forEach(x => x.status === 'ok' && add(m, x.amt, x));
+        byAmt.set(f, m);
+      }
+      // Une autre ligne du même montant lui ressemble plus, et n'est pas déjà dans l'app
+      const taken = (t, s) =>
+        byAmt
+          .get(f)
+          .get(l.amt)
+          .some(
+            x =>
+              x !== l &&
+              liveGap(t, x) &&
+              liveSim(t, x) > s &&
+              !(idx.key.get(ckey(x.acct || '*', x)) || []).some(y => !y._staged),
+          );
+      return (
+        L.map(t => {
+          const s = liveSim(t, l),
+            dd = Math.abs(dayDiff(l.pdate || l.bd, effDate(t)));
+          return { t, s, dd, sure: s >= T.MANUAL_SIM || (!!l.pdate && !dd) };
+        })
+          .sort((a, b) => b.s - a.s || a.dd - b.dd)
+          .find(x => !taken(x.t, x.s)) || null
+      );
+    }
     files.forEach((f, fi) => {
       const used = new Set(),
         passed = new Map(),
@@ -893,7 +933,21 @@ const Engine = (() => {
             'Ancien import : même libellé, montant et date',
           );
         }
-        // 4. saisie manuelle : même montant signé, date proche, commerçant ressemblant
+        // 4. paiement reçu en direct : montant et jour d'achat sûrs, seul le nom peut changer
+        const lv = liveFor(f, l, free);
+        if (lv) {
+          reserved.add(lv.t.id);
+          Object.assign(it, {
+            status: 'manual',
+            target: lv.t.id,
+            cands: [lv.t.id],
+            reason: lv.sure ? 'MANUAL_STRONG' : 'MANUAL_WEAK',
+            why: `Reçu en direct chez « ${lv.t.mer || lv.t.lbl} » : même montant, ${lv.dd ? `${lv.dd} j d'écart` : 'même jour'}`,
+            decision: lv.sure ? 'link' : 'pending',
+          });
+          return;
+        }
+        // 5. saisie manuelle : même montant signé, date proche, commerçant ressemblant
         const ld = l.pdate || l.bd,
           mc = (idx.man.get(l.amt) || [])
             .filter(t => free(t) && !t.linked && Math.abs(dayDiff(effDate(t), ld)) <= T.MANUAL_DAYS)
@@ -927,7 +981,7 @@ const Engine = (() => {
           });
           return;
         }
-        // 5. libellé différent mais proche, même compte et montant : jamais fusionné sans toi
+        // 6. libellé différent mais proche, même compte et montant : jamais fusionné sans toi
         const fz = near(l.bd)
           .flatMap(d =>
             (idx.fz.get((l.acct || '?') + '|' + l.amt + '|' + d) || []).slice(0, T.FUZZY_MAX),
@@ -1453,7 +1507,7 @@ const Engine = (() => {
     ),
   );
   const LISTS =
-      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz asks'.split(
+      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz asks nights liveTodo'.split(
         ' ',
       ),
     MAPS =
@@ -1506,6 +1560,16 @@ const Engine = (() => {
               (!o.r || (plainObj(o.r) && typeof o.r.titre === 'string')),
           ),
       );
+    if (S.liveSeen && !(Array.isArray(S.liveSeen) && S.liveSeen.every(x => typeof x === 'string')))
+      delete S.liveSeen;
+    if (S.nights)
+      S.nights = S.nights.filter(
+        n =>
+          ['at', 'end', 'amt'].every(k => Number.isSafeInteger(n[k])) &&
+          (n.done == null || Number.isSafeInteger(n.done)),
+      );
+    if (S.liveTodo)
+      S.liveTodo = S.liveTodo.filter(a => typeof a.id === 'string' && Number.isFinite(a.at));
     if (S.defis)
       S.defis = S.defis.filter(
         d => Number.isInteger(d.n) && d.n > 0 && d.n < 400 && /^\d{4}-\d\d-\d\d$/.test(d.a),

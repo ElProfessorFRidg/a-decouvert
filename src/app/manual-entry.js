@@ -287,10 +287,10 @@ const JRS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'sam
   };
 // « kebab 8,50 samedi soir », « 12/12 cinéma 9,90 », « remboursement paul 10 » : montant,
 // jour, moment, sens de l'argent ; sans Claude
-function localParse(s) {
+function localParse(s, now = new Date()) {
   const n = E.stripAcc(s).toLowerCase();
   let rest = s;
-  const d = new Date();
+  const d = new Date(now);
   let dayKnown = true,
     moved = false;
   const cut = re => {
@@ -300,7 +300,7 @@ function localParse(s) {
   if (dm) {
     const y = dm[3] ? (dm[3].length === 2 ? 2000 + +dm[3] : +dm[3]) : d.getFullYear();
     d.setFullYear(y, +dm[2] - 1, +dm[1]);
-    if (!dm[3] && d > new Date()) d.setFullYear(y - 1);
+    if (!dm[3] && d > now) d.setFullYear(y - 1);
     moved = true;
     cut(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/);
   } else {
@@ -309,7 +309,7 @@ function localParse(s) {
     );
     if (mm) {
       d.setMonth(MOISP[mm[2]], +mm[1]);
-      if (d > new Date()) d.setFullYear(d.getFullYear() - 1);
+      if (d > now) d.setFullYear(d.getFullYear() - 1);
       moved = true;
       cut(new RegExp('\\b' + mm[1] + '(?:er)?\\s+\\S+?\\.?(?=\\s|$)', 'i'));
     } else if (/avant[- ]hier/.test(n)) {

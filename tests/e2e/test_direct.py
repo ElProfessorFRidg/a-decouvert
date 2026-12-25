@@ -1,0 +1,191 @@
+# Paiements en direct et sortie : ce que l'iPhone a reçu app fermée, ce qu'il peut répondre seul, la soirée. iPhone simulé, données synthétiques.
+import sys
+from playwright.sync_api import sync_playwright
+from common import TMP_URL, billet
+
+ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
+fails = []
+
+
+def ok(n, c, i=''):
+    print(('OK ' if c else 'ÉCHEC ') + n, '' if c else str(i)[:900], flush=True)
+    if not c:
+        fails.append(n)
+
+
+open('.tmp/direct.html', 'w').write(
+    billet().replace('selWatch();\nboot();', 'selWatch();window.__T=x=>eval(x);\nboot();', 1)
+)
+FAKE = """(() => {
+  window.sent = []; window.phone = [];
+  window.nativeUsable = async () => { while (document.getElementById('boot')) await new Promise(r => setTimeout(r, 50)); };
+  window.nativeVault = window.nativeClaude = { linked: false, address: '' };
+  window.nativeApp = {
+    version: '1', build: '1', system: '18.5', can: n => ['live', 'night', 'go', 'widgets', 'reminders'].includes(n),
+    check: async () => ({}), restart() {}, copy() {},
+    tell: async (action, value) => {
+      sent.push([action, JSON.parse(JSON.stringify(value ?? null))]);
+      if (action === 'arrivals') return { items: JSON.parse(JSON.stringify(phone)) };
+      if (action === 'arrived') { if (window.cut) throw new Error('coupé'); phone = phone.filter(a => !value.includes(a.id)); }
+      return { saved: true, allowed: true, on: true, opened: true };
+    },
+  };
+  localStorage.setItem('budget-perso-iphone', JSON.stringify({ live: true, widgets: true }));
+})()"""
+SEED = """() => {
+  const now = new Date(), D = n => __T('ymd')(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n)), L = [];
+  let i = 0;
+  const add = (n, h, lbl, amt, cat) => L.push({ id: 'q' + i++, src: 'import', lbl, amt, bd: D(n), pdate: D(n), time: h, d: D(n) + 'T' + h, acct: 'A', cat, conf: 1, csrc: 'toi', userCat: true });
+  for (const n of [7, 14, 21, 28, 35]) { add(n, '21:30', 'Le Comptoir', -700, 'bar'); add(n, '22:30', 'Le Comptoir', -700, 'bar'); add(n, '23:40', 'Kebab du Port', -850, 'fastfood'); add(n, '12:30', 'Bibliobus', -500, 'courses'); }
+  add(1, '12:30', 'Epicerie des Halles', -1000, 'courses');
+  window.__L = L;
+  return __T(`(()=>{demo=false;onbShown=true;TX=__L;S={...JSON.parse(JSON.stringify(DEF)),wiped:true,budget:50000,imports:[{id:'i',at:Date.now(),status:'ok'}]};reindex();_ba=null;location.hash='#mois';render()})()`);
+}"""
+LAST = "a => sent.filter(x => x[0] === a).at(-1)?.[1]"
+
+
+def say(book, name, counters, cents=None):
+    """Ce que Swift dira : la première ligne vraie."""
+    known = dict(book['counters'], **counters)
+    if cents is not None and 'libre' in known:
+        known['apres'] = known['libre'] - cents
+    for x in book['lines'][name]:
+        if 'when' not in x:
+            return x['text']
+        v = known.get(x['when'])
+        if v is not None and x.get('min', -1e12) <= v <= x.get('max', 1e12):
+            return x['text']
+
+
+with sync_playwright() as p:
+    g = getattr(p, ENG).launch().new_context(viewport={'width': 390, 'height': 844}).new_page()
+    g.add_init_script(FAKE)
+    errs = []
+    g.on('pageerror', lambda e: errs.append(str(e)))
+    g.goto(TMP_URL + '/direct.html')
+    g.wait_for_function("!!window.__T && !document.getElementById('boot')")
+    T = lambda js: g.evaluate('js => __T(js)', js)
+    g.evaluate(SEED)
+    g.wait_for_timeout(1100)
+    now = g.evaluate('Date.now()')
+    pay = lambda i, amount, who, ago=60: {'id': i, 'kind': 'pay', 'at': g.evaluate('Date.now()') - ago * 1000, 'amount': amount, 'merchant': who, 'card': 'Carte', 'text': ''}
+    note = lambda i, text: {'id': i, 'kind': 'note', 'at': now - 30000, 'amount': '', 'merchant': '', 'card': '', 'text': text}
+
+    def arrive(*L):
+        g.evaluate('L => { phone.push(...L); return nativeArrival("") }', list(L))
+        g.wait_for_timeout(200)
+
+    # Ce qui part vers l'iPhone
+    book = g.evaluate(LAST, 'live')
+    ok('le livre part avec les compteurs', book and {'reste', 'libre'} <= set(book['counters']) and book['until'] > now, book)
+    left = T('stats(0).rav')
+    ok('le compteur est bien ce qui reste', abs(book['counters']['reste'] - left) <= 1, (book['counters'], left))
+    w = g.evaluate(LAST, 'widgets')
+    ok('le widget suit le même compteur', w['counters'] == {'reste': book['counters']['reste']} and '{reste}' in str(w['widgets'][0]), w.get('counters'))
+
+    # Siri répond comme l'app
+    def same(what):
+        b = g.evaluate(LAST, 'live')
+        seen = set()
+        for v in range(500, 90000, 1500):
+            r = T(f'(()=>{{const c=canBuy({v});return [c.k,c.when?dSay(c.when):""]}})()')
+            t = say(b, 'achat', {}, v)
+            seen.add(r[0] + ('+' if r[1] else ''))
+            if not t.startswith({'oui': 'Oui', 'serre': 'Serré', 'non': 'Non'}[r[0]]) or r[1] not in t or (r[0] == 'non' and not r[1] and 'avant' in t):
+                return ok(f'« je peux ? », {what}', False, (v, r, t))
+        ok(f'« je peux ? », {what} : même réponse que l\'app de 5 à 900 €', len(seen) > 1, seen)
+
+    same('sans solde')
+    T("""(()=>{S.bal={amt:21000,at:mToday(),ts:Date.now(),src:'toi'};const D=n=>ymd(addD(new Date(),n));
+      for(const n of [12,42,72,102])TX.push(E.derive({id:'s'+n,src:'import',lbl:'VIR SALAIRE BOULANGERIE',amt:52000,bd:D(-n),pdate:D(-n),acct:'A',cat:'rev_job',conf:1,csrc:'toi',userCat:true}));
+      reindex();_ba=null;render()})()""")
+    g.wait_for_timeout(1100)
+    same('avec solde et salaire')
+    ok('budget dépassé app fermée', 'dépassé' in say(book, 'paye.suite', {'reste': -300}))
+    ok('chiffres trop vieux : aucun montant', '{' not in say(dict(book, counters={}), 'reste', {}))
+
+    # Les arrivées
+    n0 = T('TX.length')
+    arrive(pay('A', '12,50 €', 'Le Comptoir'), pay('B', '€8.20', 'Primeur Neuf'), note('C', 'kebab 8,50 hier'), note('D', '+700|Verre|bar'))
+    ok('quatre arrivées, quatre opérations', T('TX.length') == n0 + 4, T('TX.length') - n0)
+    ok('l\'iPhone peut les oublier', g.evaluate('phone.length') == 0)
+    ok('un commerçant connu garde sa catégorie', T("BYID.get('dA').cat") == 'bar' and T("BYID.get('dA').amt") == -1250, T("JSON.stringify(BYID.get('dA'))"))
+    ok('« hier » se lit depuis le jour de la note', T("BYID.get('dC').d.slice(0,10)") == T('ymd(addD(new Date(),-1))'), T("BYID.get('dC').d"))
+    ok('un appui sur un bouton garde nom et catégorie', T("BYID.get('dD').cat+BYID.get('dD').lbl+BYID.get('dD').amt") == 'barVerre-700')
+
+    g.evaluate('window.cut = true')
+    arrive(pay('E', '3,00 €', 'Le Comptoir'))
+    g.evaluate('window.cut = false')
+    n1 = T('TX.length')
+    arrive()
+    ok('accusé perdu : jamais compté deux fois', T('TX.length') == n1 and g.evaluate('phone.length') == 0, T('TX.length') - n1)
+    T("trashTx(['dE'])")
+    arrive(pay('E', '3,00 €', 'Le Comptoir'))
+    ok('supprimé puis renvoyé : il ne revient pas', not T("BYID.has('dE')"))
+
+    T("(()=>{const l=document.createElement('div');l.id='lock';document.body.append(l)})()")
+    arrive(pay('F', '4,00 €', 'Le Comptoir'))
+    ok('verrouillée, l\'app laisse tout sur l\'iPhone', g.evaluate('phone.length') == 1 and not T("BYID.has('dF')"))
+    T("document.getElementById('lock').remove()")
+    arrive()
+    ok('puis le range une fois ouverte', T("BYID.has('dF')"))
+
+    # Montant absent ou étranger
+    arrive(pay('G', '', 'Station Azur'), pay('H', '$8.20', 'Blue Kiosk'))
+    ok('sans montant sûr : rien n\'est inventé', T('S.liveTodo.length') == 2 and not T("BYID.has('dG')"))
+    T("location.hash='#mois'"); g.wait_for_timeout(300)
+    ok('le mois le dit', '2 montants manquent' in g.inner_text('#mV'), g.inner_text('#mV'))
+    g.click('#mV button')
+    g.wait_for_selector('.lvq')
+    g.fill('.lvq input', '31,40')
+    g.click('.lvq .nb')
+    g.wait_for_timeout(200)
+    ok('complété à la main', T("BYID.get('dG').amt") == -3140 and T('S.liveTodo.length') == 1)
+
+    # Absent du relevé
+    T("(()=>{const t=BYID.get('dB');t.ud=ymd(addD(new Date(),-9))+'T12:00';E.derive(t)})()")
+    ok('neuf jours sans la banque : absent du relevé', T("liveState(BYID.get('dB'))") == 'absent', T("liveState(BYID.get('dB'))"))
+    ok('tout frais : en attente', T("liveState(BYID.get('dA'))") == 'attente')
+    T('closeSheet(true);liveSheet()')
+    g.click('[data-lvk="dB"]')
+    ok('gardé : la question ne revient pas', T("liveState(BYID.get('dB'))") == 'relevé')
+    T('closeSheet(true)')
+
+    # Sauvegarde
+    back = T("JSON.stringify(E.checkBackup({app:'budget-perso',S:JSON.parse(JSON.stringify(S)),TX:JSON.parse(JSON.stringify(TX))},DEF).S.liveSeen)")
+    ok('la sauvegarde garde ce qui a déjà été reçu', '"A"' in (back or ''), back)
+
+    # Sortie
+    T("location.hash='#sortie'")
+    g.wait_for_selector('#ntG')
+    ok('la somme proposée vient des sorties passées', T('nightUsual()') == 2250 and T('nightAmt') in (2000, 2500), (T('nightUsual()'), T('nightAmt')))
+    g.evaluate("() => { const r = document.getElementById('ntG'); r.value = 30; r.dispatchEvent(new Event('input')) }")
+    ok('le curseur change la phrase', 'suffi' in g.inner_text('#ntC') and '30' in g.inner_text('#ntB'), g.inner_text('#v-sortie'))
+    g.click('[data-ntgo]')
+    adds = g.inner_text('.nta')
+    ok('les boutons sont mes habitudes', 'Le Comptoir' in adds and 'Kebab du Port' in adds, adds)
+    g.click('[data-nta="0"]')
+    g.wait_for_timeout(900)
+    ok('un appui, une dépense', '23' in g.inner_text('#ntB') and g.evaluate("document.querySelectorAll('.ntr').length") == 1, g.inner_text('#v-sortie'))
+    plan = g.evaluate(LAST, 'night')
+    ok('l\'écran verrouillé reçoit la soirée', plan and plan['counters'] == {'soir': 2300} and set(plan['views']) == {'lock', 'left', 'right', 'bottom', 'start', 'end', 'dot'}, plan)
+    ok('en moins de 4 Ko', len(g.evaluate('p => JSON.stringify(p.views)', plan).encode()) < 3700)
+    arrive(pay('I', '25,00 €', 'Le Comptoir', 0))
+    ok('un paiement reçu compte dans la soirée', 'de trop' in g.inner_text('#v-sortie') and g.evaluate("document.documentElement.dataset.tone") == 'red', g.inner_text('#v-sortie'))
+    g.click('[data-nts]')
+    g.wait_for_timeout(900)
+    ok('bilan, et l\'écran verrouillé s\'efface', 'Nouvelle sortie' in g.inner_text('#v-sortie') and g.evaluate(LAST, 'night') is None)
+    T("location.hash='#mois'"); g.wait_for_timeout(300)
+    ok('la couleur de la soirée ne reste pas', not g.evaluate("document.documentElement.dataset.tone || document.getElementById('nlv')"))
+
+    ok('« sortie 40 » se comprend, « sortie ciné 12 » reste une dépense', T("readBar('sortie 40').k+readBar('sortie ciné 12').k") == 'nightadd', T("readBar('sortie ciné 12').k"))
+
+    # Éteint
+    T('liveSheet()')
+    g.evaluate("document.getElementById('lvT').click()")
+    g.wait_for_timeout(400)
+    ok('éteint : l\'iPhone oublie tout', g.evaluate(LAST, 'live') is None and not T('phoneSet.live'), g.evaluate(LAST, 'live'))
+    ok('aucune erreur', not errs, errs)
+
+print('\n' + ('TOUT OK' if not fails else f'{len(fails)} ÉCHEC(S) : {fails}'))
+sys.exit(1 if fails else 0)

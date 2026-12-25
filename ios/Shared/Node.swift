@@ -4,6 +4,9 @@ import UIKit
 /// Un élément de widget décrit par la page. Un champ faux ou inconnu est ignoré : une page plus
 /// récente que cet IPA s'affiche quand même, sans ce qu'il ne connaît pas.
 struct Node: Decodable {
+    /// Le même, tel que la page l'a écrit.
+    typealias Raw = JSONValue
+
     var type = ""
     var items: [Node] = []
     var text = ""
@@ -42,11 +45,18 @@ struct Node: Decodable {
     var date: Double?
     var style: String?
     var secret = false
+    /// `value` vaut alors ce compteur sur `full`, et suit chaque dépense.
+    var count: String?
+    var full: Double?
+    /// Une dépense notée au toucher, sans ouvrir l'app, et ses centimes.
+    var add: String?
+    var cents: Int?
 
     private enum Key: String, CodingKey {
         case type, items, text, size, weight, design, color, align, gap, lines, value, values, colors
         case tall, rotate, shift, points, until, strike
         case width, height, grow, pad, fill, radius, opacity, open, flip, when, date, style, secret
+        case count, full, add, cents
     }
 
     init() {}
@@ -86,6 +96,45 @@ struct Node: Decodable {
         date = get(.date)
         style = get(.style)
         secret = get(.secret) ?? false
+        count = get(.count)
+        full = get(.full)
+        add = get(.add)
+        cents = get(.cents)
+    }
+}
+
+/// Du JSON gardé tel quel, pour repartir vers l'extension.
+enum JSONValue: Codable {
+    case object([String: JSONValue]), array([JSONValue]), text(String), flag(Bool), number(Double)
+    case nothing
+
+    init(from decoder: Decoder) throws {
+        let box = try decoder.singleValueContainer()
+        if let value = try? box.decode(Bool.self) {
+            self = .flag(value)
+        } else if let value = try? box.decode(Double.self) {
+            self = .number(value)
+        } else if let value = try? box.decode(String.self) {
+            self = .text(value)
+        } else if let value = try? box.decode([JSONValue].self) {
+            self = .array(value)
+        } else if let value = try? box.decode([String: JSONValue].self) {
+            self = .object(value)
+        } else {
+            self = .nothing
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var box = encoder.singleValueContainer()
+        switch self {
+        case .object(let value): try box.encode(value)
+        case .array(let value): try box.encode(value)
+        case .text(let value): try box.encode(value)
+        case .flag(let value): try box.encode(value)
+        case .number(let value): try box.encode(value)
+        case .nothing: try box.encodeNil()
+        }
     }
 }
 
@@ -102,6 +151,7 @@ struct WidgetBook: Decodable {
         let entries: [Entry]
     }
     var widgets: [Item] = []
+    var counters: [String: Int]?
 
     static func load() -> WidgetBook {
         WidgetStore.read().flatMap { try? JSONDecoder().decode(WidgetBook.self, from: $0) }
@@ -160,11 +210,12 @@ struct Fill: View {
     }
 }
 
-/// `tap` habille ce qui change de volet : seule l'extension sait le faire.
+/// `tap` habille ce qui agit au toucher sans ouvrir l'app : seule l'extension sait le faire.
 struct NodeView: View {
     let node: Node
     let page: String
-    let tap: (String, AnyView) -> AnyView
+    var counters: [String: Int] = [:]
+    let tap: (Node, AnyView) -> AnyView
     var depth = 0
 
     var body: some View {
@@ -174,8 +225,8 @@ struct NodeView: View {
     }
 
     @ViewBuilder private var wrapped: some View {
-        if let flip = node.flip {
-            tap(flip, AnyView(styled))
+        if node.flip != nil || node.add != nil {
+            tap(node, AnyView(styled))
         } else if let open = node.open, depth > 0, let url = WidgetBook.link(open) {
             Link(destination: url) { styled }
         } else {
@@ -204,7 +255,7 @@ struct NodeView: View {
 
     private var children: some View {
         ForEach(Array(node.items.prefix(40).enumerated()), id: \.offset) { _, item in
-            NodeView(node: item, page: page, tap: tap, depth: depth + 1)
+            NodeView(node: item, page: page, counters: counters, tap: tap, depth: depth + 1)
         }
     }
 
@@ -218,7 +269,7 @@ struct NodeView: View {
             }
         case "layers": ZStack { children }
         case "space": Spacer(minLength: points(node.size, 0))
-        case "text": lettering(Text(node.text))
+        case "text": lettering(Text(Counters.fill(node.text, counters)))
         case "date":
             lettering(moment)
         case "symbol":
@@ -272,7 +323,13 @@ struct NodeView: View {
 
     private func points(_ value: Double?, _ usual: Double) -> CGFloat { CGFloat(value ?? usual) }
 
-    private var part: Double { min(1, max(0, node.value ?? 0)) }
+    private var part: Double {
+        var value = node.value ?? 0
+        if let name = node.count, let full = node.full, full > 0 {
+            value = Double(counters[name] ?? 0) / full
+        }
+        return min(1, max(0, value))
+    }
 
     private var ring: some View {
         let width = points(node.size, 6)

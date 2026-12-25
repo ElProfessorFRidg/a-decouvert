@@ -114,8 +114,7 @@ function timeline(back = 90, fwd = 90) {
         (B.acct && t.acct && t.acct !== B.acct)
       )
         return;
-      if (t.src !== 'import' && t.linked) return;
-      const k = (t.src === 'import' && t.bd) || t.d.slice(0, 10);
+      const k = (fromBank(t) && t.bd) || t.d.slice(0, 10);
       by[k] = (by[k] || 0) + t.amt;
     });
   let v = f.now;

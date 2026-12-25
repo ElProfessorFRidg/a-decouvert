@@ -652,7 +652,9 @@ function renderDash() {
   if (!d || (demo && !TX.length)) return;
   if (!homeOff)
     try {
-      vanBar(d);
+      const l = document.createElement('div');
+      if (liveBar(l)) d.prepend(l);
+      else vanBar(d);
     } catch (e) {
       console.error(e);
     }

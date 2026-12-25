@@ -70,6 +70,7 @@ function writeSheet(q = '') {
     ),
     ideas = [
       'je peux 30 ?',
+      `sortie ${Math.max(5, Math.round((nightUsual() || 2500) / 500) * 5)}`,
       g && g !== 'a_classer' ? `combien en ${grpN(g).toLowerCase()} en ${lm}` : '',
       top || '',
       'plus grosse dépense du mois',
@@ -132,6 +133,8 @@ function wrDraw(q) {
     },
     budget: () =>
       `<div class="wrl">${c.g ? grpI(c.g, 26) : svgI('i-target', 26)}<span class="sp"><b>${esc(c.g ? GROUPS[c.g][0] : 'Budget du mois')}</b><small>${c.g ? (envOf(c.g) ? `${esc(f0(envOf(c.g)))} aujourd'hui` : 'pas encore de part') : `${esc(f0(stats(0).dispo))} aujourd'hui${S.autoBud?.on ? ', coupe le budget auto' : ''}`}</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn('Régler')}</div>`,
+    night: () =>
+      `<div class="wrl">${svgI('g-soiree', 26)}<span class="sp"><b>Ce soir</b><small>${nightNow() ? `${esc(f0(nightNow().amt))} aujourd'hui` : 'la somme de ta sortie'}</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn("C'est parti")}</div>`,
     goal: () =>
       `<div class="wrl">${svgI('i-flag', 26)}<span class="sp"><b>${esc(cap(c.name || 'Objectif'))}</b><small>objectif</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn('Créer')}</div>`,
     open: () =>
@@ -239,6 +242,10 @@ function wrRun(q) {
     out();
     quickAdd({ ...r, label: r.label || 'Dépense' });
     return;
+  }
+  if (c.k === 'night') {
+    nightStart(c.v);
+    return out('sortie');
   }
   if (c.k === 'budget') {
     out();

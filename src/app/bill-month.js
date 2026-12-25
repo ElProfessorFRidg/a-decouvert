@@ -90,7 +90,7 @@ function renderMonth() {
   rulerPaint();
   $('mV').innerHTML = '';
   try {
-    if (!mDay) vanBar($('mV'));
+    if (!mDay && !liveBar($('mV'))) vanBar($('mV'));
   } catch (e) {
     console.error(e);
   }

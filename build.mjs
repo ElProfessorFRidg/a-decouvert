@@ -60,6 +60,8 @@ const scripts = [
   'bill-ask',
   'bill-plan',
   'bill-you',
+  'live',
+  'night',
   'cash',
   'analysis',
   'subscriptions',

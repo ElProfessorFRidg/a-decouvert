@@ -22,6 +22,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self.window = window
         receive(shared)
         page.open(options.shortcutItem?.type ?? "")
+        page.open(Door.take())
     }
 
     private func receive(_ urls: [URL]) {

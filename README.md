@@ -10,6 +10,8 @@ Une app de budget pour téléphone. Tu importes ton relevé bancaire, elle trie 
 - Écrire : une barre pour noter une dépense, chercher, régler un budget ou demander « casque 89 »
 - Plan : la date de tes objectifs, et ce qui la rapproche
 - Toi : où part ton argent, tes habitudes, tes défis, et une page par commerçant
+- Paiements en direct : un paiement Apple Pay arrive dans l'app à la seconde, et la ligne du relevé le rejoint plus tard
+- Ce soir : une somme pour la sortie, qui se vide à chaque verre, jusque sur l'écran verrouillé
 - Import CSV ou ZIP, sans doublon même si les périodes se chevauchent
 - Contrôle au centime avec le solde de chaque jour quand la banque le donne
 - Remboursements liés aux achats, abonnements détectés, budgets, espèces, voyages
@@ -41,6 +43,16 @@ L'app se met aussi à jour sans réinstaller. À l'ouverture, elle regarde sur G
 Les mises à jour gardent tes données, supprimer l'app les efface. Fais une sauvegarde avant de passer d'AltStore à KSign : iOS peut y voir deux apps différentes.
 
 Pour importer, partage ton relevé depuis l'app de ta banque ou Fichiers et choisis Budget perso.
+
+## Paiements en direct
+
+Facultatif, iOS 17 ou plus. Dans Réglages, iPhone, « Paiements en direct », l'app montre les étapes : une automatisation de l'app Raccourcis se déclenche à chaque paiement Apple Pay et passe le montant et le commerçant à l'action « Ajouter un paiement ». Rien ne sort du téléphone. L'app répond par une notification avec ce qu'il te reste, même fermée.
+
+Ce qu'Apple impose : seulement les paiements sans contact en magasin, pas ceux sur internet, et le montant ou le nom manquent parfois. L'app demande alors de compléter, elle n'invente jamais une somme. À l'import, la ligne du relevé rejoint le paiement reçu : même montant, même jour d'achat. Un paiement que la banque ne montre jamais est signalé au bout de six jours.
+
+Siri et Raccourcis ont aussi « Noter une dépense », « Combien il me reste » et « Je peux me l'acheter ? ». Sur iOS 18, « Écrire » et « Je peux ? » vont dans le Centre de contrôle.
+
+Pour répondre app fermée, le budget restant est gardé hors du chiffrement, comme pour les widgets. Éteindre le réglage l'efface.
 
 ## Lancer
 
@@ -137,7 +149,7 @@ L'app iPhone se teste sur un Mac avec `npm run build && ios/test.sh`. Pour publi
 
 GitHub Actions range la page sur la branche `ota`, un canal pour la version publique et un par pull request. Le serveur de `ota/` relit cette branche toutes les minutes, signe chaque page avec sa variable `OTA_SIGNING_KEY` et la donne aux iPhone. GitHub n'a aucun secret. Si ce serveur s'arrête, l'app garde sa page. L'app n'accepte qu'une page signée par la clé de `ios/ota.pem`, faite pour son canal et plus récente que la sienne. Si elle ne s'affiche pas en vingt secondes, ou n'arrive jamais jusqu'aux données en cinq ouvertures, l'app revient à celle de l'IPA.
 
-La barre du bas, les widgets, les menus, les rappels et les raccourcis sont ceux d'iOS, mais l'app n'en contient aucun : `ios/Sources/Native.swift` et `ios/Widgets/` dessinent ce que la page leur décrit. Un widget est un arbre d'éléments (`column`, `row`, `text`, `chart`, `ring`, `path`…, liste dans `ios/Shared/Node.swift`), avec un dessin par format et par date. Un élément inconnu est ignoré. Ce qu'iOS impose : cinq onglets au plus, pas de HTML ni de code dans un widget, et ses chiffres ne changent que quand l'app a été ouverte.
+La barre du bas, les widgets, les menus, les rappels et les raccourcis sont ceux d'iOS, mais l'app n'en contient aucun : `ios/Sources/Native.swift` et `ios/Widgets/` dessinent ce que la page leur décrit. Un widget est un arbre d'éléments (`column`, `row`, `text`, `chart`, `ring`, `path`…, liste dans `ios/Shared/Node.swift`), avec un dessin par format et par date. Un élément inconnu est ignoré. Ce qu'iOS impose : cinq onglets au plus, pas de HTML ni de code dans un widget, et ses chiffres ne changent que quand l'app a été ouverte. Seule exception, les compteurs : la page écrit « {reste} » dans un texte, et Swift baisse ce nombre à chaque paiement reçu en direct.
 
 Les widgets sont éteints au départ : leurs montants sortent du chiffrement de l'app pour qu'iOS puisse les afficher. Les éteindre efface ce fichier. Ils demandent iOS 17 et un certificat qui autorise un groupe d'apps.
 

@@ -16,6 +16,7 @@ const VIEWS = {
   fiche: 'Commerçant',
   jepeux: 'Je peux ?',
   demande: 'Question',
+  sortie: 'Ce soir',
 };
 const ALIAS = { transactions: 'accueil', apercu: 'accueil' };
 let view = 'accueil';
@@ -32,12 +33,13 @@ function route() {
     try {
       subView = decodeURIComponent(part);
     } catch (e) {}
-    if (v === 'part' ? !partOk(subView) : !subView && v !== 'jepeux') {
+    if (v === 'part' ? !partOk(subView) : !subView && !['jepeux', 'sortie'].includes(v)) {
       v = 'mois';
       subView = '';
     }
   }
   trailTo(subView ? pageOf(v, subView) : v, v);
+  if (v !== 'sortie') nightLeave();
   toneSet(v === 'trier' && bill() && triList().length ? 'org' : '');
   const changed = lastView && (lastView !== v || lastSub !== subView);
   lastSub = subView;
@@ -150,6 +152,7 @@ function render() {
       fiche: renderFiche,
       jepeux: renderCan,
       demande: renderAsk,
+      sortie: renderNight,
     })[view]();
   } catch (e) {
     console.error(e);
