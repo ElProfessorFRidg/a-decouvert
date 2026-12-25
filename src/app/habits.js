@@ -415,8 +415,8 @@ function setIncomeCat(k, c) {
       : TX.filter(t => t.amt > 0 && mkey(t) === k);
   L.forEach(t => {
     setCat(t, c);
-    S.mem[mkey(t)] = c;
   });
+  holdOthers(L);
   save();
   render();
   toast(CAT[c].n);

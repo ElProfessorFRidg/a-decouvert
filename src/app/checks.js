@@ -415,11 +415,9 @@ function audDraw() {
 }
 function audFix(o, c) {
   const L = o.ids.map(i => BYID.get(i)).filter(Boolean),
-    pv = L.map(t => [t, t.cat, t.userCat, t.csrc, t.conf, t.why, t.sugCat]),
-    k = mkey(L[0]),
-    m = S.mem[k];
+    undo = catSnap(L);
   L.forEach(t => setCat(t, c));
-  sameFollow(L[0]);
+  holdOthers(L);
   save();
   audDraw();
   renderTx(true);
@@ -427,16 +425,7 @@ function audFix(o, c) {
   toast(`${disp(L[0])} → ${CAT[c].n}${L.length > 1 ? ' (' + L.length + ')' : ''}`, {
     label: 'Annuler',
     fn: () => {
-      pv.forEach(([t, a, b, c1, d, e, f]) => {
-        t.cat = a;
-        t.userCat = b;
-        t.csrc = c1;
-        t.conf = d;
-        t.why = e;
-        t.sugCat = f;
-      });
-      if (m === undefined) delete S.mem[k];
-      else S.mem[k] = m;
+      undo();
       save();
       audWhere();
       renderTx(true);

@@ -327,6 +327,18 @@ function adopt(st) {
       }
     }),
   );
+  if (!S.memN) {
+    S.memN = {};
+    TX.filter(t => t.userCat && !t.demo && CAT[t.cat] && t.cat !== 'a_classer')
+      .sort((a, b) => (a.edited || 0) - (b.edited || 0))
+      .forEach(t => (S.memN[nameKey(t)] = t.cat));
+    // Un nom classé de deux façons ne doit rien déplacer : ce qui est rangé reste rangé
+    TX.forEach(t => {
+      const c = S.memN[nameKey(t)];
+      if (c && c !== t.cat && !t.userCat && CAT[t.cat] && t.cat !== 'a_classer') t.hold = 1;
+    });
+    migDirty = true;
+  }
   TX.forEach(t => {
     if (!t.cat || !CAT[t.cat]) t.cat = 'a_classer';
     classify(t);

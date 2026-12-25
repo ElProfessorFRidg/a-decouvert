@@ -100,13 +100,13 @@ function renderTriage() {
   }
   const cnt = {};
   L.forEach(t => {
-    const k = mkey(t);
+    const k = nameKey(t);
     cnt[k] = (cnt[k] || 0) + 1;
   });
   const seen = new Set(),
     cards = [];
   L.forEach(t => {
-    const k = mkey(t);
+    const k = nameKey(t);
     if (seen.has(k)) return;
     seen.add(k);
     cards.push([t, cnt[k]]);
@@ -166,16 +166,36 @@ function triDone(v) {
        : ''
    }</div>`;
 }
-function applyTri(t, c, onlySame) {
-  const k = mkey(t),
-    group = triList().filter(o => mkey(o) === k && (!onlySame || proposed(o) === proposed(t)));
-  const prev = group.map(o => [o.id, o.cat, o.userCat, o.csrc, o.conf, o.sugCat]);
+function applyTri(t, c) {
+  const k = nameKey(t),
+    group = triList().filter(o => nameKey(o) === k);
+  if (group.length < 2) {
+    triSet([t], c);
+    return;
+  }
+  // Glissée hors de l'écran, la carte revient le temps de choisir
   const card = document.querySelector(`.tc[data-id="${CSS.escape(t.id)}"]`);
-  if (card) card.classList.add('out');
-  group.forEach(o => setCat(o, c));
-  TX.forEach(o => {
-    if (!o.userCat && mkey(o) === k) classify(o);
+  if (card) card.style.transform = card.style.opacity = '';
+  askSame({
+    title: `${group.length} × ${disp(t)}`,
+    c,
+    same: group,
+    ok: 'Classer',
+    no: 'Annuler',
+    fn: L => triSet(L, c),
   });
+}
+function triSet(L, c) {
+  const t = L[0],
+    undo = catSnap(L),
+    k = nameKey(t),
+    left = triList().some(o => nameKey(o) === k && !L.includes(o)),
+    card = [...document.querySelectorAll('.tc[data-id]')].find(
+      x => BYID.get(x.dataset.id) && nameKey(BYID.get(x.dataset.id)) === k,
+    );
+  if (card && !left) card.classList.add('out');
+  L.forEach(o => setCat(o, c));
+  holdOthers(L);
   save();
   setTimeout(
     () => {
@@ -187,20 +207,10 @@ function applyTri(t, c, onlySame) {
     },
     card ? 220 : 0,
   );
-  toast(`${disp(t)} → ${CAT[c].n}${group.length > 1 ? ' (' + group.length + ')' : ''}`, {
+  toast(`${disp(t)} → ${CAT[c].n}${L.length > 1 ? ' (' + L.length + ')' : ''}`, {
     label: 'Annuler',
     fn: () => {
-      prev.forEach(([id, cat, u, s, cf, sg]) => {
-        const o = BYID.get(id);
-        if (o) {
-          o.cat = cat;
-          o.userCat = u;
-          o.csrc = s;
-          o.conf = cf;
-          o.sugCat = sg;
-        }
-      });
-      delete S.mem[k];
+      undo();
       save();
       render();
     },
@@ -233,17 +243,18 @@ $('v-trier').addEventListener('click', e => {
   if (b.dataset.tdfix) {
     const t = BYID.get(b.dataset.tdfix);
     if (!t) return;
-    const pv = [t.cat, t.userCat, t.csrc, t.conf];
     catPick(
       t.cat,
       c => {
+        const undo = catSnap([t]);
         setCat(t, c);
+        holdOthers([t]);
         save();
         renderTriage();
         toast(`${disp(t)} → ${CAT[c].n}`, {
           label: 'Annuler',
           fn: () => {
-            [t.cat, t.userCat, t.csrc, t.conf] = pv;
+            undo();
             save();
             render();
           },
@@ -275,7 +286,7 @@ $('v-trier').addEventListener('click', e => {
   }
   if (b.dataset.ok) {
     const t = BYID.get(b.dataset.ok);
-    applyTri(t, proposed(t), true);
+    applyTri(t, proposed(t));
   } else if (b.dataset.pick) {
     const [id, c] = b.dataset.pick.split('|');
     applyTri(BYID.get(id), c);
@@ -288,23 +299,15 @@ $('v-trier').addEventListener('click', e => {
     setTimeout(() => openDetail(id), 50);
   } else if (b.id === 'triAll') {
     const L = triList().filter(proposed);
-    const prev = L.map(o => [o.id, o.cat, o.userCat, o.csrc, o.conf, o.sugCat]);
+    const undo = catSnap(L);
     L.forEach(o => setCat(o, proposed(o)));
+    holdOthers(L);
     save();
     renderTriage();
     toast(`${L.length} opération${L.length > 1 ? 's' : ''} validée${L.length > 1 ? 's' : ''}`, {
       label: 'Annuler',
       fn: () => {
-        prev.forEach(([id, cat, u, s, cf, sg]) => {
-          const o = BYID.get(id);
-          if (o) {
-            o.cat = cat;
-            o.userCat = u;
-            o.csrc = s;
-            o.conf = cf;
-            o.sugCat = sg;
-          }
-        });
+        undo();
         save();
         render();
       },

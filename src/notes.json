@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.14.0",
+    "date": "2026-12-25",
+    "items": [
+      "Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer",
+      "Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé",
+      "Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée",
+      "Au tri aussi, une case par opération quand il y en a plusieurs du même nom",
+      "Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"
+    ]
+  },
+  {
     "version": "0.13.0",
     "date": "2026-12-25",
     "items": [

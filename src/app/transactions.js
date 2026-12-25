@@ -496,25 +496,17 @@ $('bulk').addEventListener('click', e => {
     catPick(
       '',
       c => {
-        const prev = ids.map(id => {
-          const t = BYID.get(id);
-          return [id, t.cat, t.userCat, t.csrc];
-        });
-        ids.forEach(id => setCat(BYID.get(id), c));
+        const L = ids.map(id => BYID.get(id)),
+          undo = catSnap(L);
+        L.forEach(t => setCat(t, c));
+        holdOthers(L);
         save();
         renderTx();
         badges();
         toast(`${ids.length} → ${CAT[c].n}`, {
           label: 'Annuler',
           fn: () => {
-            prev.forEach(([id, cat, u, s]) => {
-              const t = BYID.get(id);
-              if (t) {
-                t.cat = cat;
-                t.userCat = u;
-                t.csrc = s;
-              }
-            });
+            undo();
             save();
             renderTx();
             badges();

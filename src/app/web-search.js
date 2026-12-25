@@ -601,8 +601,8 @@ function recatClick(t, b) {
       if (aiKey(x) === mk && !merName(x)) x.ai = { ...(x.ai || {}), name: r.name, nc: r.nc };
     });
   }
+  nmReset();
   quickCat(c);
-  sameFollow(t);
   save();
   renderTx(true);
 }

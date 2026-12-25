@@ -177,6 +177,9 @@ function addSheet(o = {}) {
     TX.push(E.derive(t));
     reindex();
     S.mem[mkey(t)] = t.cat;
+    S.memN = S.memN || {};
+    S.memN[nameKey(t)] = t.cat;
+    holdOthers([t]);
     const rf = kind === 'in' && $('aR').value;
     if (rf) {
       t.userCat = false;

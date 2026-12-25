@@ -153,7 +153,8 @@ function renderDetail() {
       : t.legacyDate && !t.bd
         ? 'ancien import'
         : 'date bancaire';
-  const merch = TX.filter(x => mkey(x) === mkey(t)),
+  const mk = mkey(t),
+    merch = TX.filter(x => mkey(x) === mk),
     mt = merch.reduce((s, x) => s + x.amt, 0),
     lastM = merch.reduce((m, x) => (x.d > m ? x.d : m), '');
   const chk = toCheck(t) && !t.userCat;
@@ -246,7 +247,10 @@ function setCat(t, c) {
   t.why = '';
   t.sugCat = null;
   t.edited = Date.now();
+  delete t.hold;
   S.mem[mkey(t)] = c;
+  S.memN = S.memN || {};
+  S.memN[nameKey(t)] = c;
   if (t.amt < 0) {
     const pk = placeKey(t);
     if (pk) {
@@ -254,6 +258,113 @@ function setCat(t, c) {
       S.memP[pk] = c;
     }
   }
+}
+const catSnap = L => {
+  const pv = L.map(t => [t, t.cat, t.userCat, t.csrc, t.conf, t.why, t.sugCat, t.hold, t.edited]),
+    box = ['mem', 'memN', 'memP'].map(k => [k, S[k] && { ...S[k] }]),
+    rules = S.rules.slice();
+  return () => {
+    pv.forEach(([t, ...v]) =>
+      ['cat', 'userCat', 'csrc', 'conf', 'why', 'sugCat', 'hold', 'edited'].forEach((k, i) =>
+        v[i] === undefined ? delete t[k] : (t[k] = v[i]),
+      ),
+    );
+    box.forEach(([k, v]) => (v ? (S[k] = v) : delete S[k]));
+    S.rules = rules;
+  };
+};
+// Les autres opérations au même nom gardent leur catégorie tant que tu ne les as pas cochées
+function holdOthers(L) {
+  const done = new Set(L),
+    want = new Map(L.map(t => [nameKey(t), t.cat]));
+  return TX.filter(o => {
+    if (done.has(o) || o.demo || o.split || o.covers?.length) return false;
+    const c = want.get(nameKey(o));
+    if (!c || c === o.cat) return false;
+    if (!o.userCat) o.hold = (o.hold || 0) + 1;
+    return true;
+  });
+}
+/** Une case par opération : seules les cochées changent. `on` : celles cochées d'avance. */
+function askSame({ title, c, same, near = [], on: pre = () => true, ok, no, fn }) {
+  const one = (o, on) =>
+      `<label class="ri row" style="flex-wrap:nowrap;cursor:pointer;margin:0"><input type="checkbox" value="${esc(o.id)}" ${on ? 'checked' : ''}>${mono(o, 's')}<span class="sp" style="min-width:0"><span class="ell" style="display:block">${esc(disp(o))}</span><span class="sm mut">${esc(dShort(o.d))} · ${esc(CAT[o.cat]?.n || '')}${o.userCat ? ', choisie par toi' : ''}</span></span><b class="tn">${esc(fms(o.amt))}</b></label>`,
+    by = (a, b) => b.d.localeCompare(a.d);
+  openSheet(
+    `${HEAD(esc(title))}<div class="row" style="margin-bottom:8px"><span class="row sp" style="gap:8px;flex-wrap:nowrap">${cic(c, 's')}<b>${esc(CAT[c].n)}</b></span><button class="soft" id="saAll"></button></div><div class="menu" id="saL">${same
+      .sort(by)
+      .map(o => one(o, pre(o)))
+      .join('')}${
+      near.length
+        ? `<h3 style="margin:14px 0 4px">Noms proches</h3>${near
+            .sort(by)
+            .map(o => one(o, false))
+            .join('')}`
+        : ''
+    }</div><div class="sfoot"><button data-close>${esc(no)}</button><button class="pri" id="saOk"></button></div>`,
+    title,
+  );
+  const L = [...sh.querySelectorAll('#saL input')],
+    upd = () => {
+      const n = L.filter(i => i.checked).length;
+      $('saOk').textContent = `${ok} (${n})`;
+      $('saOk').disabled = !n;
+      $('saAll').textContent = n ? 'Tout décocher' : 'Tout cocher';
+    };
+  L.forEach(i => (i.onchange = upd));
+  $('saAll').onclick = () => {
+    const on = !L.some(i => i.checked);
+    L.forEach(i => (i.checked = on));
+    upd();
+  };
+  upd();
+  $('saOk').onclick = () => {
+    const ids = L.filter(i => i.checked).map(i => i.value);
+    closeSheet(true);
+    fn(ids.map(id => BYID.get(id)).filter(Boolean));
+  };
+}
+function offerSame(t) {
+  const c = t.cat,
+    same = holdOthers([t]);
+  if (same.every(o => o.userCat)) return;
+  const k = mkey(t),
+    has = new Set(same);
+  askSame({
+    title: `Et les autres « ${disp(t)} » ?`,
+    c,
+    same,
+    near: isAgg(t)
+      ? []
+      : TX.filter(
+          o =>
+            o !== t &&
+            !has.has(o) &&
+            !o.demo &&
+            !o.split &&
+            !o.covers?.length &&
+            o.cat !== c &&
+            mkey(o) === k,
+        ).slice(-60),
+    // Déjà refusée une fois, ou choisie par toi : à toi de la cocher
+    on: o => !o.userCat && o.hold < 2,
+    ok: 'Changer aussi',
+    no: 'Juste celle-ci',
+    fn: L => {
+      const undo = catSnap(L);
+      L.forEach(o => setCat(o, c));
+      save();
+      render();
+      toast(`${L.length} autre${L.length > 1 ? 's' : ''} → ${CAT[c].n}`, {
+        label: 'Annuler',
+        fn: () => {
+          undo();
+          save();
+          render();
+        },
+      });
+    },
+  });
 }
 let noteT = null;
 $('dBody').addEventListener('input', e => {
@@ -308,6 +419,7 @@ $('dBody').addEventListener('click', e => {
   if (b.dataset.c) {
     if (b.dataset.c === '__ok') {
       setCat(t, proposed(t));
+      holdOthers([t]);
       save();
       refreshRow(t);
       renderDetail();
@@ -445,49 +557,60 @@ function refreshRow(t) {
 function quickCat(c) {
   const t = BYID.get(detId);
   setTimeout(badges, 0);
-  const old = [t.cat, t.userCat, t.csrc, t.conf];
+  const nk = nameKey(t),
+    old = catSnap(TX.filter(o => nameKey(o) === nk));
   setCat(t, c);
+  offerSame(t);
   save();
   refreshRow(t);
   renderDetail();
-  const m = mkey(t).slice(1);
+  const m = wholeName(ctext(t));
   const scope = { m, c, s: t.amt < 0 ? '-' : '+' };
-  const n = TX.filter(
-    o =>
-      o !== t &&
-      !o.split &&
-      !o.covers?.length &&
-      ctext(o).includes(m) &&
-      o.amt < 0 === t.amt < 0 &&
-      o.cat !== c,
-  ).length;
   $('ruleBox').innerHTML =
     m && !(interOf(t)?.blind && !merName(t))
-      ? `<div class="ri" style="margin-top:10px"><div class="sm">Toujours classer « ${esc(m)} » en ${esc(CAT[c].n)} ? ${n ? `${n} autre${n > 1 ? 's' : ''} opération${n > 1 ? 's' : ''} changera${n > 1 ? 'ont' : ''}.` : "Aucune autre opération ne change pour l'instant."}</div><div class="row" style="margin-top:6px"><button class="pri" data-rule='${esc(JSON.stringify(scope))}'>Créer la règle</button>${t.acct ? `<button data-rule='${esc(JSON.stringify({ ...scope, acct: t.acct }))}'>Seulement ce compte</button>` : ''}<button class="ghost" id="undoCat">Annuler</button></div></div>`
+      ? `<div class="ri" style="margin-top:10px"><div class="sm">Toujours classer « ${esc(m)} » en ${esc(CAT[c].n)} ?</div><div class="row" style="margin-top:6px"><button class="pri" data-rule='${esc(JSON.stringify(scope))}'>Créer la règle</button>${t.acct ? `<button data-rule='${esc(JSON.stringify({ ...scope, acct: t.acct }))}'>Seulement ce compte</button>` : ''}<button class="ghost" id="undoCat">Annuler</button></div></div>`
       : '';
   const u = $('undoCat');
   if (u)
     u.onclick = () => {
-      [t.cat, t.userCat, t.csrc, t.conf] = old;
+      old();
       save();
-      refreshRow(t);
+      renderTx();
       renderDetail();
     };
 }
 function applyRule(r) {
-  S.rules = S.rules.filter(x => !(x.m === r.m && x.s === r.s && x.acct === r.acct));
-  r.at = Date.now();
-  S.rules.push(r);
-  let n = 0;
-  TX.forEach(o => {
-    const b = o.cat;
-    classify(o);
-    if (o.cat !== b) n++;
+  const L = TX.filter(
+      o => !o.demo && !o.split && !o.covers?.length && o.cat !== r.c && ruleHit(o, r),
+    ),
+    make = on => {
+      const undo = catSnap(L);
+      S.rules = S.rules.filter(x => !(x.m === r.m && x.s === r.s && x.acct === r.acct));
+      S.rules.push({ ...r, at: Date.now() });
+      L.forEach(o => (o.hold = 1));
+      on.forEach(o => setCat(o, r.c));
+      save();
+      renderTx();
+      renderDetail();
+      toast(`Règle créée${on.length ? `, ${on.length} → ${CAT[r.c].n}` : ''}`, {
+        label: 'Annuler',
+        fn: () => {
+          undo();
+          save();
+          render();
+        },
+      });
+    };
+  if (!L.length) return make([]);
+  askSame({
+    title: `Règle « ${r.m} »`,
+    c: r.c,
+    same: L,
+    on: o => !o.userCat && !o.hold,
+    ok: 'Créer et changer',
+    no: 'Annuler',
+    fn: make,
   });
-  save();
-  renderTx();
-  renderDetail();
-  toast(`Règle créée, ${n} opération${n > 1 ? 's' : ''} reclassée${n > 1 ? 's' : ''}`);
 }
 function linkPicker(t) {
   const d0 = E.pYMD(t.d.slice(0, 10)).getTime();
@@ -618,6 +741,7 @@ function saveEdit(t) {
   if (dv && !/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?/.test(dv)) return err('Date invalide');
   const before = JSON.stringify(t);
   const c = $('eC').value;
+  const cat0 = t.cat;
   if (c !== t.cat) setCat(t, c);
   const mer = $('eM').value.trim(),
     m0 = merName(t);
@@ -652,7 +776,8 @@ function saveEdit(t) {
   else delete t.note;
   if (JSON.stringify(t) !== before) t.edited = Date.now();
   E.derive(t);
-  if (mer !== m0 || t.userCat) sameFollow(t);
+  const recat = t.userCat && t.cat !== cat0;
+  if (recat) offerSame(t);
   editing = false;
   dirty = false;
   save();

@@ -154,8 +154,9 @@ function catsBind(v) {
           if (ids.includes(s.c)) s.c = 'divers';
         });
     });
-    for (const k in S.mem) if (ids.includes(S.mem[k])) delete S.mem[k];
-    S.rules = (S.rules || []).filter(r => !ids.includes(r.cat));
+    for (const M of [S.mem, S.memN || {}, S.memP || {}])
+      for (const k in M) if (ids.includes(M[k])) delete M[k];
+    S.rules = (S.rules || []).filter(r => !ids.includes(r.c));
   };
   v.querySelectorAll('[data-ucx]').forEach(
     b =>

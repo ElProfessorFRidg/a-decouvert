@@ -48,7 +48,17 @@ function clean0(l) {
     .replace(/\s+/g, ' ')
     .trim();
 }
+const _cl = new Map();
 function clean(l) {
+  let c = _cl.get(l);
+  if (c === undefined) {
+    c = clean1(l);
+    if (_cl.size > 20000) _cl.clear();
+    _cl.set(l, c);
+  }
+  return c;
+}
+function clean1(l) {
   let s = E.stripAcc(debk(l)).toLowerCase();
   s = s
     .replace(/\bcb\*?\d+\b/g, ' ')
@@ -122,15 +132,6 @@ function nameMap() {
   }
   _nmK = k;
   return (_nmV = V);
-}
-// Même libellé, même nom : les paiements que tu n'as pas classés toi-même suivent tout de
-// suite
-function sameFollow(t) {
-  nmReset();
-  const q = nkey(t);
-  TX.forEach(x => {
-    if (x !== t && !x.userCat && !x.demo && nkey(x) === q) classify(x);
-  });
 }
 const memName = t => {
     if (t.mer || t.merNo || t.src !== 'import') return '';
@@ -223,6 +224,28 @@ const kcore = c => {
 };
 const mkey = t =>
   (t.amt > 0 ? '+' : '-') + kcore(ctext(t)) + (isAgg(t) ? '#' + Math.abs(t.amt) : '');
+// Le nom entier, sans la ville ni le numéro de magasin. Le premier mot (mkey) sert à regrouper, il ne
+// suffit pas pour classer : « Grand Frais » et « Grand Hôtel » n'ont rien à voir.
+const _wk = new Map();
+function wholeName(c) {
+  let n = _wk.get(c);
+  if (n === undefined) {
+    const s = c
+        .replace(/\b\d+\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim(),
+      m = s.match(CITYRE),
+      o = m && m.index >= 2 ? s.slice(0, m.index).trim() : s;
+    n = o.length >= 3 ? o : c;
+    if (_wk.size > 20000) _wk.clear();
+    _wk.set(c, n);
+  }
+  return n;
+}
+const nameKey = (t, c = ctext(t)) =>
+  (t.amt > 0 ? '+' : '-') +
+  wholeName(c) +
+  (AGG.test(c) || interOf(t)?.blind ? '#' + Math.abs(t.amt) : '');
 // Mise en forme locale des noms, sans Claude : abréviations bancaires dépliées, petits mots en
 // minuscules, accents courants
 const ABBR = {
@@ -600,30 +623,36 @@ function guess(t) {
     neg = t.amt < 0,
     a = Math.abs(t.amt);
   for (const r of S.rules)
-    if (
-      r.m &&
-      cl.includes(r.m) &&
-      (!r.s || (r.s === '-') === neg) &&
-      (!r.acct || r.acct === t.acct)
-    )
-      return { cat: r.c, src: 'règle', conf: 1, why: `règle « ${r.m} »` };
+    if (ruleHit(t, r, cl))
+      // Laissée de côté quand la règle a été créée : seulement proposée
+      return { cat: r.c, src: 'règle', conf: t.hold ? 0.55 : 1, why: `règle « ${r.m} »` };
   if (!neg && STRONG_IN.test(cl))
     for (const [re, c] of DICT_IN)
       if (re.test(cl)) return { cat: c, src: 'dictionnaire', conf: 0.9, why: 'mot clé explicite' };
-  const k = mkey(t);
-  if (S.mem[k])
-    return { cat: S.mem[k], src: 'mémoire', conf: 0.95, why: 'comme ta dernière correction' };
-  if (merName(t)) {
-    const k0 = (t.amt > 0 ? '+' : '-') + kcore(clean(sugOk(t.sug) || t.lbl || ''));
-    if (S.mem[k0] && !interOf(t))
-      return { cat: S.mem[k0], src: 'mémoire', conf: 0.95, why: 'comme ta dernière correction' };
-  }
+  const known =
+    S.memN?.[nameKey(t)] ||
+    (merName(t) && !interOf(t) && S.memN?.[nameKey(t, clean(sugOk(t.sug) || t.lbl || ''))]);
+  if (known && CAT[known])
+    return {
+      cat: known,
+      src: 'mémoire',
+      conf: t.hold ? 0.55 : 0.95,
+      why: 'comme ta dernière correction',
+    };
+  // Classée par l'ancienne mémoire, qui se contentait du premier mot : elle ne bouge plus toute seule
+  if (t.csrc === 'mémoire' && CAT[t.cat] && t.cat !== 'a_classer')
+    return { cat: t.cat, src: 'mémoire', conf: 0.95, why: 'comme ta dernière correction' };
   for (const [re, c] of neg ? DICT : DICT_IN)
     if (re.test(cl)) return { cat: c, src: 'dictionnaire', conf: 0.9, why: 'commerçant connu' };
   {
     const pm = neg && S.memP && S.memP[placeKey(t)];
     if (pm && CAT[pm])
-      return { cat: pm, src: 'mémoire', conf: 0.93, why: 'même lieu que ta correction' };
+      return {
+        cat: pm,
+        src: 'mémoire',
+        conf: t.hold ? 0.55 : 0.93,
+        why: 'même lieu que ta correction',
+      };
   }
   {
     const cm = neg && commHint(t);
@@ -660,6 +689,9 @@ function guess(t) {
           why: 'catégorie de ta banque : ' + b,
         };
     }
+  const near = S.mem[mkey(t)];
+  if (near && CAT[near])
+    return { cat: near, src: 'mémoire', conf: 0.55, why: 'un nom proche que tu as classé' };
   if (!neg)
     return /rembours|\brbt\b|refund|\bavoir\b/.test(E.normSearch(t.lbl || ''))
       ? { cat: 'rev_remb', src: 'heuristique', conf: 0.7, why: 'remboursement' }
@@ -705,15 +737,15 @@ function mirrorTransfers() {
   });
   return n;
 }
-// Une règle s'applique à toutes les opérations qui correspondent, y compris celles corrigées
-// ou validées avant elle ; une correction faite après la règle reste une exception
-const ruleHit = (t, r) =>
+// Une règle cherche des mots entiers (« bar » ne prend pas « barbier ») et vaut aussi pour les
+// opérations corrigées avant elle, sauf celles que tu as décochées (hold)
+const ruleHit = (t, r, cl = ctext(t)) =>
   r.m &&
-  ctext(t).includes(r.m) &&
+  ` ${cl} `.includes(` ${r.m} `) &&
   (!r.s || (r.s === '-') === t.amt < 0) &&
   (!r.acct || r.acct === t.acct);
 function ruleOver(t) {
-  if (!t.userCat || t.split || t.covers?.length) return null;
+  if (!t.userCat || t.hold || t.split || t.covers?.length) return null;
   const ed = t.edited || t.created || 0;
   for (let i = S.rules.length - 1; i >= 0; i--) {
     const r = S.rules[i];
@@ -726,7 +758,7 @@ function classify(t) {
   if (ro) {
     t.userCat = false;
   }
-  if (t.userCat) return t;
+  if (t.userCat || (t.hold && CAT[t.cat] && t.cat !== 'a_classer')) return t;
   if (t.amt > 0 && t.covers?.length) {
     t.cat = 'rev_remb';
     t.csrc = 'association';

@@ -45,7 +45,7 @@ const swEnd = () => {
     c.style.transform = 'translateX(120%)';
     c.style.opacity = '0';
     buzz(8);
-    applyTri(t, proposed(t), true);
+    applyTri(t, proposed(t));
   } else {
     c.style.transform = '';
     c.style.opacity = '';
