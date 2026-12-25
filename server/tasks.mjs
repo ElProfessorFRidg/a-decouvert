@@ -409,18 +409,23 @@ Exemples du ton : « Tu pensais 50 €, c'est 23. T'es moins fêtard que tu le r
   accueil: {
     input: object({
       ton: oneOf(() => Object.keys(TON_VANNES)),
-      faits: list(text(120), 20),
+      faits: list(text(120), 40),
       deja: list(text(160), 20),
     }),
     rules: (web, { ton }) =>
-      `Écris 12 phrases d'accueil pour le propriétaire d'une app de budget, un jeune en France qui a demandé à se faire démonter sur sa façon de dépenser. Ton : ${TON_VANNES[ton]}. Tutoiement, français parlé, comme un texto.
-faits : sa vraie vie sur 30 jours, et rien d'autre. Un thème absent de faits (livreur, fast-food, bar, VTC, vêtements, abonnements…) ne le concerne pas : n'en parle pas, même en passant. Croise les faits entre eux : ce qu'il gagne contre comment il vit, ce qu'il mange contre ce qu'il boit, ses nuits, ses week-ends, sa paie qui file. Chaque phrase part d'un fait précis et finit sur une chute qui pique.
-Varie les formes : 3 ou 4 sur le modèle « T'as le salaire d'un X, tu vis comme un Y », avec un X qui colle à ce qu'il gagne et un Y ridicule et précis ; les autres en portrait, en fausse citation, en constat sec, en comparaison humiliante. Jamais deux fois la même image. Rien qui ressemble à deja.
-120 caractères max. Aucun chiffre qui ne soit pas dans faits, et 4 phrases sur 12 au plus en citent un. [BAR] et [GRAS] sont des noms que l'app remplit : garde-les tels quels, et seulement s'ils sont dans faits. N'invente ni lieu, ni événement, ni objet acheté.
-Moque-toi de ses choix, de son train de vie et de sa mauvaise foi, jamais de son physique, sa santé, sa famille, ses origines, sa religion ou sa sexualité. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de conseil, pas de morale.
-Exemples du niveau attendu, à ne pas reprendre : « T'as le salaire d'un stagiaire, tu vis comme un rappeur en procès. » « Ton frigo a deux sauces et un citron. Ton livreur, lui, a une maison. » « La moitié de ta paie en trois jours. Même un braquage dure plus longtemps. »`,
-    review: `Relis tes 12 phrases comme un humoriste qui jette les trois quarts de ses vannes. Pour chacune : on comprend en une lecture ? ça se dit à voix haute ? la chute surprend et fait mal ? elle parle de lui, pas de n'importe qui ? Réécris celles qui sont molles, vagues, bancales, répétées ou proches des exemples. Vérifie les chiffres, [BAR], [GRAS] et la longueur. Rends les 12, sous la même forme.`,
-    output: object({ phrases: list(text(160), 12, { loose: true }) }),
+      `Écris 20 phrases d'accueil pour le propriétaire d'une app de budget, un jeune en France qui a demandé à se faire démonter sur sa façon de dépenser. Il touche la phrase pour voir la suivante, et il envoie les meilleures en capture à ses potes. Ton : ${TON_VANNES[ton]}. Tutoiement, français parlé, comme un texto.
+faits : sa vraie vie sur 30 jours, et rien d'autre. Chaque phrase part d'un fait précis : cet endroit, cette heure, cette date, cet écart entre deux chiffres. Test : si on peut dire la phrase à son voisin sans rien changer, elle est ratée. Un thème absent de faits (livreur, fast-food, bar, VTC, vêtements, abonnements…) ne le concerne pas : n'en parle pas, même en passant.
+Utilise au moins 12 faits différents, et croise-les : ce qu'il gagne contre comment il vit, ce qu'il mange contre ce qu'il boit, le jour de la paie contre le soir même, la première heure d'une soirée contre la dernière. Une phrase sur deux cite un chiffre, une heure ou un endroit des faits.
+Mélange trois registres, dans le désordre :
+- 10 vannes : une situation qu'on voit, puis une chute qu'on n'attend pas.
+- 5 sérieuses : un constat calme, très court, qui tape juste et fait taire. Aucune blague, aucun conseil.
+- 5 clashs : tu l'attaques de face sur un fait, ${ton === 'cru' ? 'avec une vraie insulte bien placée' : ton === 'trash' ? 'sans pitié mais sans insulte' : 'gentiment'}.
+Deux phrases au plus sur le modèle « T'as le salaire d'un X, tu vis comme un Y ». Jamais deux fois la même image, la même chute ou le même début. Rien qui ressemble à deja.
+120 caractères max. Aucun chiffre qui ne soit pas dans faits : n'en calcule aucun. Les repères entre crochets ([L1], [L2], [BAR], [GRAS]) sont des noms propres que l'app remplit : garde-les tels quels, seulement ceux de faits, sans article ni « au » devant ; tu peux aussi dire « là-bas ». N'invente ni lieu, ni événement, ni objet acheté, ni personne. Jamais « hier », « aujourd'hui », « ce soir » : dis le jour.
+Moque-toi de ses choix, de son train de vie et de sa mauvaise foi, jamais de son physique, sa santé, sa famille, ses origines, sa religion ou sa sexualité. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de morale.
+Exemples du niveau attendu, à ne pas reprendre. Vanne : « Ton frigo a deux sauces et un citron. Ton livreur, lui, a une maison. » « La moitié de ta paie en trois jours. Même un braquage dure plus longtemps. » Sérieuse : « Ce que t'as laissé là-bas ce mois-ci, tu l'as gagné debout. » « Trois fois dans la même journée. T'avais besoin de quoi, en vrai ? » Clash : « 2 h 54, un samedi. Personne t'a obligé. Personne t'a retenu non plus. »`,
+    review: `Relis tes 20 phrases comme un humoriste qui jette les trois quarts de ses vannes. Pour chacune : on comprend en une lecture ? ça se dit à voix haute ? elle parle de lui, avec un fait à lui ? la chute surprend, ou le constat fait taire ? on aurait envie de l'envoyer à un pote ? Réécris celles qui sont molles, vagues, bancales, répétées ou proches des exemples. Vérifie les chiffres, les repères entre crochets et la longueur. Rends les 20, sous la même forme.`,
+    output: object({ phrases: list(text(160), 20, { loose: true }) }),
   },
 
   devine: {

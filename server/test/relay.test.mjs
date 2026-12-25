@@ -429,10 +429,11 @@ test('accueil : des faits en mots, ton fermé, phrases relues', async t => {
   const r = await ask({ task: 'accueil', modelTier: 'quick', data });
   assert.deepEqual(r.value, { phrases: ['Qui pique.'] });
   assert.equal(sent.length, 2);
-  assert.equal(
-    (await ask({ task: 'accueil', modelTier: 'quick', data: { ...data, ton: 'libre' } })).status,
-    400,
-  );
+  for (const faux of [{ ton: 'libre' }, { faits: Array(41).fill('Un fait') }, { deja: 'non' }])
+    assert.equal(
+      (await ask({ task: 'accueil', modelTier: 'quick', data: { ...data, ...faux } })).status,
+      400,
+    );
 });
 
 test('une connexion coupée ne perd pas la réponse, et ne la paie pas deux fois', async t => {
