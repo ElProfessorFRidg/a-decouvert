@@ -9110,6 +9110,304 @@ div.audh {
     transition: none !important;
   }
 }
+#qz .ic svg {
+  width: 56%;
+  height: 56%;
+}
+#qz .qst {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 340px;
+  margin: 18px 0 0;
+}
+#qz .qst.g {
+  position: relative;
+  min-height: 120px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+#qz .qst .col {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 112px;
+  height: var(--r);
+  transform: translateX(-50%);
+  border-radius: 22px 22px 0 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.16) 0 9px,
+    rgba(255, 255, 255, 0.26) 9px 18px
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-bottom: 14px;
+  transition: height 0.8s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+#qz .qst .col > b {
+  position: absolute;
+  top: -44px;
+  font-size: 32px;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+#qz .qst .col .ic {
+  width: 44px;
+  height: 44px;
+}
+#qz .qst .ln {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 50%;
+  border-bottom: 3px dashed #fff;
+}
+#qz .qst .ln span {
+  position: absolute;
+  left: 14px;
+  bottom: 8px;
+  font-size: 21px;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+#qz .qst .ln small {
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0;
+  opacity: 0.85;
+}
+#qz.rv .qst .col {
+  background: #fff;
+}
+#qz.rv .qst .col .ic {
+  background: var(--k);
+}
+#qz.rv .qst .ln {
+  border-color: color-mix(in srgb, var(--c) 60%, #fff);
+}
+#qz ul.qst.c {
+  list-style: none;
+  padding: 0;
+  flex: none;
+  max-height: none;
+  display: grid;
+  gap: 10px;
+}
+#qz .qst.c li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 19px;
+  letter-spacing: -0.015em;
+  animation: qzin 0.45s var(--e-soft) backwards;
+}
+#qz .qst.c li:nth-child(2) {
+  animation-delay: 0.12s;
+}
+#qz .qst.c li:nth-child(3) {
+  animation-delay: 0.24s;
+}
+#qz .qst.c li:nth-child(4) {
+  animation-delay: 0.36s;
+}
+#qz .qst.c .ic {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+#qz .qhint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+#qz .qhint span:not(.ic) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px 6px 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.13);
+  font-size: 15px;
+  font-weight: 700;
+}
+#qz .qhint .ic {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+/* Les réponses prennent la place libre au lieu de la laisser vide */
+#qz .qos:not(.k-hl) {
+  flex: 1 1 auto;
+  max-height: 400px;
+  grid-auto-rows: 1fr;
+}
+#qz.rv .qos {
+  flex-grow: 0;
+}
+#qz .qo {
+  font-size: 20px;
+  letter-spacing: -0.015em;
+}
+#qz .qo .ic {
+  width: 52px;
+  height: 52px;
+  border-radius: 17px;
+}
+#qz .k-hl .qo,
+#qz .k-vf .qo {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 84px;
+  padding: 14px 16px;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+#qz .k-vf {
+  grid-template-columns: 1fr 1fr;
+}
+#qz .k-vf .qo {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 150px;
+  padding: 18px;
+}
+#qz .k-vf .qo .t {
+  flex: none;
+}
+#qz .k-vf .qo .n,
+#qz .k-hl .qo .n {
+  display: none;
+}
+#qz .k-duel .qo .ic,
+#qz .k-vf .qo .ic {
+  width: 72px;
+  height: 72px;
+  border-radius: 24px;
+}
+#qz .k-duel .qo .t {
+  font-size: 23px;
+}
+#qz.rv .qst.g {
+  flex-grow: 1;
+  max-height: 230px;
+}
+#qz.rv .k-duel .qo,
+#qz.rv .k-vf .qo {
+  min-height: 130px;
+}
+@media (max-width: 360px) {
+  #qz .k-hl .qo {
+    font-size: 21px;
+    gap: 10px;
+    padding: 12px;
+  }
+}
+@media (max-height: 700px) {
+  #qz .qo .ic {
+    width: 44px;
+    height: 44px;
+  }
+  #qz .k-duel .qo .ic,
+  #qz .k-vf .qo .ic {
+    width: 54px;
+    height: 54px;
+    border-radius: 18px;
+  }
+  #qz .k-hl .qo {
+    min-height: 68px;
+  }
+}
+#qz .k-hl .qo:first-child .ic svg {
+  transform: rotate(180deg);
+}
+#qz .k-duel .qo,
+#qz .k-vf .qo {
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+#qz .k-duel .qo .ic,
+#qz .k-vf .qo .ic {
+  width: clamp(56px, 24vw, 100px);
+  height: clamp(56px, 24vw, 100px);
+  margin: 0;
+  border-radius: 30px;
+}
+#qz .k-duel .qo .n:empty {
+  display: none;
+}
+#qz .qos.k-duel,
+#qz .qos.k-vf {
+  max-height: 460px;
+}
+#qz.rv .k-duel .qo .ic,
+#qz.rv .k-vf .qo .ic {
+  width: 56px;
+  height: 56px;
+  border-radius: 19px;
+}
+#qz.rv .k-duel .qo,
+#qz.rv .k-vf .qo {
+  gap: 8px;
+  padding: 14px;
+}
+#qz .qst.g {
+  max-height: 420px;
+}
+#qz .qst .col .ic {
+  --c: #fff !important;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.2);
+}
+#qz.rv .qst .col {
+  width: 132px;
+  justify-content: flex-start;
+  padding: 8px 0 0;
+}
+#qz.rv .qst .col > b {
+  position: static;
+  font-size: 25px;
+  color: #111;
+}
+#qz.rv .qst .col .ic {
+  display: none;
+}
+@media (max-height: 620px) {
+  #qz ul.qst.c {
+    gap: 6px;
+    margin-top: 12px;
+  }
+  #qz .qst.c li {
+    font-size: 16px;
+    gap: 10px;
+  }
+  #qz .qst.c .ic {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+  }
+  #qz .k-qui .qo {
+    min-height: 56px;
+    padding: 6px 12px;
+  }
+  #qz .qst.g {
+    min-height: 90px;
+  }
+  #qz .k-vf .qo {
+    min-height: 120px;
+  }
+}
 
 #wrap {
   position: fixed;
@@ -11959,7 +12257,7 @@ const Engine = (() => {
   const LISTS =
       'rules goals imports held trash accounts manualSubs plans trips ucats ugroups'.split(' '),
     MAPS =
-      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen'.split(
+      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend'.split(
         ' ',
       );
   const DAYS = ['bd', 'ud', 'pdate', 'vd', 'dOverride', 'legacyDate'];
@@ -23451,8 +23749,36 @@ const AIACT = [
   ['ticket', 'Lire un ticket', 'default'],
   ['subs', "Trouver l'app d'un abonnement", 'quick'],
   ['bilan', 'Bilan du mois', 'quick'],
-  ['vanne', 'Vannes', 'default'],
+  ['vanne', 'Vannes et Devine', 'quick'],
 ];
+// Ce que le relais a compté ce mois-ci, au dernier appel
+const AITASK = {
+  classer: 'Classer les opérations',
+  noms: 'Noms des commerçants',
+  nommer: 'Chercher un nom sur internet',
+  decoder: 'Noms bizarres, avec recherche',
+  revoir: 'Revoir une opération',
+  verifier: 'Contrôle, avec recherche',
+  controler: 'Contrôle des opérations',
+  regrouper: 'Regrouper les noms',
+  vannes: 'Vannes',
+  devine: 'Devine',
+};
+function aiSpendHTML() {
+  const s = S.aiSpend,
+    $$ = v =>
+      v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $';
+  if (
+    !s?.budget ||
+    new Date(s.at).toISOString().slice(0, 7) !== new Date().toISOString().slice(0, 7)
+  )
+    return '';
+  const L = Object.entries(s.tasks || {})
+    .filter(x => x[1] >= 0.005)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+  return `<div class="rl" style="margin-top:12px"><b>Ce mois-ci</b><b class="tn">${$$(Math.min(s.total, s.budget))} sur ${$$(s.budget)}</b></div>${L.map(([k, v]) => `<div class="rl sm"><span>${esc(AITASK[k] || cap(k))}</span><span class="tn">${$$(v)}</span></div>`).join('')}`;
+}
 const SEEDM = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'];
 let tierList = null,
   modelBusy = false,
@@ -23985,6 +24311,7 @@ async function ask(prompt, opts, act, task) {
   if (sample.task) {
     const x = await sample.task(...task(), o);
     S.aiUsed = true;
+    if (x.spend) S.aiSpend = x.spend;
     return JSON.parse(x.text);
   }
   if (typeof prompt === 'string') prompt = DATA_ONLY + prompt;
@@ -28702,6 +29029,8 @@ function vanQuiz(q, a, p) {
     d = est ? Math.abs(q.real - a) : 0,
     eur = q.unit === '€';
   if (!VANG.has(gr) && gr && t0 !== 't' && t0 !== 'w' && t0 !== 'n') return '';
+  const own = p >= 55 ? q.good : q.bad;
+  if (own) return own;
   if (
     est
       ? p >= 80 && Math.random() < 0.45
@@ -29487,7 +29816,6 @@ const rnd = a => a[Math.floor(Math.random() * a.length)],
       .map(x => x[1]);
 const WDN = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 const QN = 8,
-  QPLAN = ['duel', 'est', 'qcm', 'est', 'op', 'est', 'hl', 'order'],
   QACC = '#3b5bdb';
 let QZ = null;
 function quizData() {
@@ -29682,6 +30010,7 @@ function quizAll(X, P) {
           ...h,
           q: `Plus ou moins de ${f0(n)} ${p.lab} ?`,
           ref: n,
+          lab: p.lab,
           real: v,
           unit: '€',
           opts: [{ t: 'Moins' }, { t: 'Plus' }],
@@ -29925,7 +30254,7 @@ function quizAll(X, P) {
       };
     });
   });
-  const N = nights('2000-01-01', '2999-01-01');
+  quizMore(X, P, { push, by, est, gT, cT, mT });
   P.filter(p => E.dayDiff(p.to, p.from) >= 20).forEach(p => {
     const ns = nights(p.from, p.to),
       h = { ic: icon('soiree'), t: 'Tes soirées', col: GROUPS.soiree[1] },
@@ -29968,13 +30297,13 @@ function quizAll(X, P) {
 const quizShown = q =>
   [
     q.k === 'est' || q.k === 'hl' ? q.t : '',
-    ...(q.k === 'op' ? [] : (q.opts || []).filter(o => o.v).map(o => o.t)),
-    ...(q.unit === 'fois' && q.k === 'est'
-      ? []
-      : (q.proof || []).map(p => p[0].replace(/ ×\d+$/, ''))),
+    q.k === 'qui' ? q.opts[q.ans].t : '',
+    ...(q.k === 'op' || q.k === 'qui' ? [] : (q.opts || []).filter(o => o.v).map(o => o.t)),
+    ...(qCnt(q.unit) && q.k === 'est' ? [] : (q.proof || []).map(p => p[0].replace(/ ×\d+$/, ''))),
   ].filter(Boolean);
 const quizLeak = (q, st) =>
   q.k !== 'op' &&
+  q.k !== 'qui' &&
   (q.k === 'est' || q.k === 'hl'
     ? st.seen.has(q.t)
     : q.opts.filter(o => st.seen.has(o.t)).length > 1);
@@ -29986,12 +30315,17 @@ function quizWeight(c, st) {
     Math.sqrt(c.imp) * c.w * (k ? (0.45 + 1.9 * (1 - k.s / 100)) * (days < 0.5 ? 0.5 : 1) : 1.1);
   if (st.topics.has(c.topic)) w *= 0.04;
   if ((S.qr || []).includes(c.key)) w *= 0.05;
+  // Le même genre de question lasse, même sur un autre sujet
+  const f = qFam(c.key);
+  if (st.fams?.has(f)) w *= 0.1;
+  w *= 0.65 ** (S.qr || []).slice(-24).filter(k => qFam(k) === f).length;
   if (st.keys.has(c.key)) return 0;
   return w;
 }
 function quizNext(st) {
-  const kind = QPLAN[st.i % QPLAN.length],
-    all = ['est', 'duel', 'qcm', 'op', 'hl', 'order'],
+  const plan = st.plan || (st.plan = quizPlan()),
+    kind = plan[st.i % plan.length],
+    all = ['est', 'duel', 'qcm', 'op', 'hl', 'order', 'vf', 'qui'],
     skip = new Set();
   // Le type prévu d'abord, puis les autres, puis en dernier recours un montant déjà aperçu
   for (const [K, strict] of [
@@ -30025,6 +30359,7 @@ function quizNext(st) {
         continue;
       st.keys.add(c.key);
       st.topics.add(c.topic);
+      (st.fams || (st.fams = new Set())).add(qFam(c.key));
       quizShown(q).forEach(x => st.seen.add(x));
       q.topic = c.topic;
       q.key = c.key;
@@ -30038,7 +30373,7 @@ function quizScore(q, a) {
   if (q.k !== 'est') return q.k === 'order' ? [0, 25, 60, 100][a] : a === q.ans ? 100 : 0;
   const d = Math.abs(a - q.real);
   if (q.unit === '%') return Math.max(0, Math.round(100 - 5 * d));
-  if (q.unit === 'fois') return Math.max(0, Math.round(100 - (100 * d) / (q.real * 0.5 + 2)));
+  if (qCnt(q.unit)) return Math.max(0, Math.round(100 - (100 * d) / (q.real * 0.5 + 2)));
   if (d <= Math.max(60, q.real * 0.03)) return 100;
   const r = Math.max(a, q.real) / Math.max(1, Math.min(a, q.real));
   return Math.max(0, Math.min(99, Math.round(100 * (1 - Math.log(r) / Math.log(3)))));
@@ -30079,7 +30414,12 @@ const QT = (() => {
   QW = 12;
 const quizTicks = u =>
     u === '€' ? QT : Array.from({ length: u === '%' ? 101 : 121 }, (_, i) => i),
-  quizFmt = (v, u) => (u === '€' ? f0(v) : u === '%' ? v + ' %' : v + ' fois');
+  quizFmt = (v, u) =>
+    u === '€'
+      ? f0(v)
+      : u === '%'
+        ? v + ' %'
+        : v + ' ' + (v < 2 && u !== 'fois' ? u.replace(/s$/, '') : u);
 const quizIdx = (T, v) => {
   let a = 0,
     b = T.length - 1;
@@ -30107,11 +30447,21 @@ function quizOpen() {
     topics: new Set(),
     seen: new Set(),
   };
-  if (!(QZ.q = quizNext(QZ))) {
+  // Toute la partie est tirée d'avance : Claude a le temps de réécrire la suite
+  const Q = [];
+  for (; QZ.i < QN; QZ.i++) {
+    const q = quizNext(QZ);
+    if (!q) break;
+    Q.push(q);
+  }
+  QZ.i = 0;
+  QZ.Q = Q;
+  if (!(QZ.q = Q[0])) {
     QZ = null;
     toast("Pas encore assez d'opérations");
     return;
   }
+  quizCustom(QZ).catch(() => {});
   quizMount();
   quizDraw();
 }
@@ -30176,14 +30526,14 @@ function quizDraw() {
   QZ.done = null;
   QZ.sel = [];
   el.className = '';
-  el.style.setProperty('--c', q.col || QACC);
+  el.style.setProperty('--c', q.col && q.col !== QACC ? q.col : QPAL[(QZ.i + (QZ.at % 6)) % 6]);
   const h = q.t
       ? `<div class="qh">${q.ic}<b>${esc(q.t)}</b></div>`
-      : `<div class="qh"><b>${esc(q.sub)}</b></div>`,
+      : `<div class="qh">${qIc('i-cal')}<b>${esc(q.sub)}</b></div>`,
     O = (q.opts || [])
       .map(
         (o, i) =>
-          `<button class="qo" data-qi="${i}">${o.ic || ''}<span class="t">${esc(o.t)}</span><span class="n tn"></span><i></i></button>`,
+          `<button class="qo" data-qi="${i}">${o.ic || (q.k === 'hl' ? qIc('i-up') : '')}<span class="t">${esc(o.t)}</span><span class="n tn"></span><i></i></button>`,
       )
       .join('');
   let m = '';
@@ -30201,7 +30551,7 @@ function quizDraw() {
           : v % 10 === 0;
     m = `<div class="qv"><label><span class="sr">Ta réponse</span><input id="qzI" inputmode="numeric" autocomplete="off" enterkeyhint="done"></label><span>${q.unit}</span></div><div class="qrw"><div class="qr" id="qzR" role="slider" tabindex="0" aria-label="Règle" aria-valuemin="0" aria-valuemax="${T[T.length - 1] / (q.unit === '€' ? 100 : 1)}"><div class="qt" style="width:${(T.length - 1) * QW}px">${T.map((v, i) => `<i style="left:${i * QW}px"${mj(v) ? ` class="m"><b>${(q.unit === '€' ? v / 100 : v).toLocaleString('fr-FR')}</b>` : '>'}</i>`).join('')}<u></u><em></em></div></div><b class="ndl"></b></div>`;
   }
-  el.innerHTML = `${quizBar()}<main><section class="qq">${h}${q.big ? `<strong class="qbig tn">${esc(q.big)}</strong>` : ''}<h2>${esc(q.q)}</h2></section>${q.k === 'est' ? m : `<div class="qos k-${q.k}">${O}</div>`}<div class="qres" aria-live="polite"></div></main><footer>${q.k === 'est' ? '<button class="qgo" data-qz="ok">Valider</button>' : ''}</footer>`;
+  el.innerHTML = `${quizBar()}<main><section class="qq">${h}${q.big ? `<strong class="qbig tn">${esc(q.big)}</strong>` : ''}<h2>${esc(q.q)}</h2></section>${quizStage(q)}${q.k === 'est' ? m : `<div class="qos k-${q.k}">${O}</div>`}<div class="qres" aria-live="polite"></div></main><footer>${q.k === 'est' ? '<button class="qgo" data-qz="ok">Valider</button>' : ''}</footer>`;
   if (!RM() && el.animate && QZ.i)
     el.querySelector('main').animate(
       [
@@ -30350,9 +30700,9 @@ function quizAnswer(a) {
     bars = q.proof?.length
       ? `<ul class="qp">${q.proof.map(([n, v]) => `<li><span>${esc(n)}</span><b class="tn">${esc(f0(v))}</b><i style="--w:${pct(v, q.proof[0][1])}%"></i></li>`).join('')}</ul>`
       : '',
-    say = q.k === 'hl' ? f0(q.real) : quizSay(q, a, p),
+    say = q.say ? q.say : q.k === 'hl' ? f0(q.real) : quizSay(q, a, p),
     vn = vanQuiz(q, a, p),
-    mv = ['.qv', '.qrw', '.qos'].map(x => el.querySelector(x)).filter(Boolean),
+    mv = ['.qst', '.qv', '.qrw', '.qos'].map(x => el.querySelector(x)).filter(Boolean),
     pos = () => mv.map(x => x.getBoundingClientRect().top);
   let y0 = pos();
   const fin = () => {
@@ -30381,6 +30731,11 @@ function quizAnswer(a) {
     return;
   }
   el.classList.add('rv');
+  const G = el.querySelector('.qst.g');
+  if (G) {
+    G.style.setProperty('--r', quizGauge(q) + '%');
+    G.querySelector('.col b').textContent = f0(q.real);
+  }
   const mx = Math.max(...q.opts.map(o => o.v || 0));
   [...el.querySelectorAll('.qo')].forEach((b, i) => {
     const o = q.opts[i];
@@ -30390,7 +30745,7 @@ function quizAnswer(a) {
       b.querySelector('.n').textContent = f0(o.v);
     } else {
       b.classList.add(i === q.ans ? 'ok' : i === a ? 'ko' : 'no');
-      if (o.v) b.querySelector('.n').textContent = f0(o.v);
+      if (o.v || o.f) b.querySelector('.n').textContent = o.f || f0(o.v);
     }
     if (o.v) b.style.setProperty('--w', Math.max(3, (o.v / mx) * 100) + '%');
   });
@@ -30420,7 +30775,7 @@ function quizStep(quiet) {
   cancelAnimationFrame(st.raf);
   st.i++;
   if (st.i < QN) {
-    const q = quizNext(st);
+    const q = st.Q[st.i];
     if (q) {
       st.q = q;
       if (!quiet) quizDraw();
@@ -30572,7 +30927,12 @@ function quizEnd() {
     const q = r.q,
       g = r.p >= 55,
       t =
-        q.t || (q.k === 'op' ? q.opts[q.ans].t : q.k === 'order' ? 'Classement' : q.opts[q.ans].t),
+        (q.k !== 'qcm' && q.t) ||
+        (q.k === 'op' || q.k === 'qui'
+          ? q.opts[q.ans].t
+          : q.k === 'order'
+            ? 'Classement'
+            : q.opts[q.ans].t),
       s =
         q.k === 'est'
           ? q.q.replace(/ \?$/, '')
@@ -30582,7 +30942,7 @@ function quizEnd() {
               ? q.q.replace(/ \?$/, '')
               : q.k === 'order'
                 ? q.sub
-                : q.q.replace(/ \?$/, '') + ', ' + q.sub.toLowerCase();
+                : q.q.replace(/ \?$/, '') + (q.sub ? ', ' + q.sub.toLowerCase() : '');
     let dm = '';
     if (q.k === 'est') {
       const m = Math.max(r.a, q.real) || 1;
@@ -30632,6 +30992,448 @@ function quizEnd() {
     requestAnimationFrame(f);
   }
   el.querySelector('.qgo').focus({ preventScroll: true });
+}
+
+// Devine : questions de plus, et textes sur mesure écrits par Claude.
+// L'app calcule toujours la question et la réponse ; Claude ne change que la formulation.
+const qIc = id => `<span class="ic"><svg class="i"><use href="#${id}"/></svg></span>`,
+  qCnt = u => u !== '€' && u !== '%';
+// Le genre exact d'une question (« est|avg »), pour ne pas revoir le même à chaque partie
+const qFam = key => {
+  const [k, x] = key.split('|');
+  return k + '|' + x.split(':')[0];
+};
+// Un ordre différent à chaque partie, avec au moins six genres
+const quizPlan = () =>
+  shuf([
+    'est',
+    'est',
+    ...shuf(['duel', 'hl', 'vf', 'qui', 'op', 'qcm', 'qcm', 'order']).slice(0, 6),
+  ]);
+function quizMore(X, P, { push, by, est, gT, cT, mT }) {
+  if (!X.length) return;
+  const first = X.reduce((a, x) => (x.d < a ? x.d : a), X[0].d),
+    last = X.reduce((a, x) => (x.d > a ? x.d : a), ''),
+    TOT = { ic: qIc('g-cash'), t: 'Toutes tes dépenses', col: QACC },
+    day = d =>
+      cap(
+        E.pYMD(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }),
+      ),
+    cal = qIc('i-cal'),
+    vf = (key, topic, imp, w, h, q, yes, say, ids) =>
+      push('vf', key, topic, imp, w, () => ({
+        k: 'vf',
+        x: 1,
+        ...h,
+        q,
+        opts: [
+          { t: 'Vrai', ic: qIc('i-check') },
+          { t: 'Faux', ic: qIc('i-x') },
+        ],
+        ans: yes ? 0 : 1,
+        say,
+        ids,
+      })),
+    pick = (key, topic, imp, w, q, sub, L, extra) =>
+      push('qcm', key, topic, imp, w, () => {
+        const o = shuf(L.map((x, i) => ({ ...x, s: !i })));
+        return { k: 'qcm', x: 1, sub, q, opts: o, ans: o.findIndex(x => x.s), col: QACC, ...extra };
+      }),
+    more = (h, q, real, unit, proof, ids) => ({ ...est(h, q, real, unit, proof, ids), x: 1 });
+  const ALL = by(X, 'm', x => x.name && x.g !== 'abo' && x.g !== 'logement');
+  for (const p of P) {
+    const L = p.L,
+      tot = p.tot,
+      H = cap(p.lab),
+      G = by(L, 'g', x => x.g !== 'a_classer').filter(o => o.v >= 500),
+      M = by(L, 'm', x => x.name && x.g !== 'abo' && x.g !== 'logement').filter(o => o.v >= 400),
+      D = by(L, 'd'),
+      days = E.dayDiff(p.to, p.from),
+      // Une période à moitié couverte par les relevés compterait de faux jours sans dépense
+      full = p.from >= first && p.to <= dkey(addD(E.pYMD(last), 1)),
+      wk = days >= 7;
+    for (let i = 0; i < Math.min(5, G.length); i++)
+      for (let j = i + 1; j < Math.min(6, G.length); j++) {
+        const [a, b] = Math.random() < 0.5 ? [G[i], G[j]] : [G[j], G[i]];
+        if (G[i].v < G[j].v * 1.08) continue;
+        vf(
+          'gg:' + a.k + b.k + '|' + p.lab,
+          'g:' + a.k,
+          b.v / tot,
+          p.w,
+          { ...TOT, t: 'Vrai ou faux' },
+          `T'as mis plus d'argent dans «\u00a0${GROUPS[a.k][0]}\u00a0» que dans «\u00a0${GROUPS[b.k][0]}\u00a0» ${p.lab}.`,
+          a.v > b.v,
+          `${f0(a.v)} contre ${f0(b.v)}`,
+          a.L,
+        );
+      }
+    M.slice(0, 8).forEach(o => {
+      if (o.n < 3 || !wk) return;
+      const n = Math.max(
+        2,
+        o.n + (Math.random() < 0.5 ? -1 : 1) * Math.max(1, Math.round(o.n / 4)),
+      );
+      vf(
+        'pass:' + o.k + '|' + p.lab,
+        'm:' + o.k,
+        o.v / tot,
+        p.w,
+        mT(o),
+        `T'as payé là-bas plus de ${n} fois ${p.lab}.`,
+        o.n > n,
+        `${o.n} fois en vrai`,
+        o.L,
+      );
+      push('est', 'eq:' + o.k + '|' + p.lab, 'eq', 0.5, p.w * 0.5, () => {
+        const one = Math.round(o.v / o.n),
+          A = G.filter(g => g.k !== o.g && g.v / one >= 2 && g.v / one <= 60);
+        if (!A.length || one < 300) return null;
+        const g = rnd(A);
+        return more(
+          gT(g),
+          `${H}, ça fait combien de passages chez ${o.name} ?`,
+          Math.round(g.v / one),
+          'passages',
+          [
+            [GROUPS[g.k][0], g.v],
+            ['Un passage chez ' + o.name, one],
+          ],
+          g.L,
+        );
+      });
+      const one = o.v / o.n;
+      if (one >= 400)
+        pick(
+          'price:' + o.k + '|' + p.lab,
+          'm:' + o.k,
+          o.v / tot,
+          p.w * 0.6,
+          'Un passage te coûte combien, en moyenne ?',
+          H,
+          [1, ...shuf([0.55, 0.72, 1.4, 1.75]).slice(0, 2)].map(r => ({
+            t: f0(Math.round((one * r) / 100) * 100),
+            ic: qIc('i-card'),
+          })),
+          { ...mT(o), ids: o.L },
+        );
+    });
+    if (wk && M.length >= 3) {
+      const F = M.slice().sort((a, b) => b.n - a.n);
+      if (F[0].n > F[1].n && F[0].n >= 3)
+        pick(
+          'often|' + p.lab,
+          'm:' + F[0].k,
+          F[0].v / tot,
+          p.w,
+          "Où t'es passé le plus souvent ?",
+          H,
+          [F[0], ...shuf(F.slice(1, 6)).slice(0, 2)].map(o => ({
+            ic: mT(o).ic,
+            t: o.name,
+            f: o.n + ' fois',
+            z: o.n,
+          })),
+          { ids: F[0].L },
+        );
+      const out = ALL.filter(o => !L.some(x => x.m === o.k || x.name === o.name));
+      if (out.length)
+        pick(
+          'intrus|' + p.lab,
+          'intrus',
+          0.4,
+          p.w,
+          "Trouve l'intrus : rien payé là-bas",
+          H,
+          [rnd(out.slice(0, 8)), ...shuf(M.slice(0, 7)).slice(0, 2)].map(o => ({
+            ic: mT(o).ic,
+            t: o.name,
+          })),
+          { ids: [] },
+        );
+    }
+    if (wk && D.length >= 4 && D[0].v > D[1].v * 1.08) {
+      pick(
+        'day|' + p.lab,
+        'day',
+        0.5,
+        p.w,
+        'Ta journée la plus chère ?',
+        H,
+        [D[0], ...shuf(D.slice(1, 7)).slice(0, 2)].map(o => ({ ic: cal, t: day(o.k), v: o.v })),
+        { ids: D[0].L },
+      );
+      push('est', 'maxd|' + p.lab, 'day', 0.5, p.w * 0.6, () =>
+        more(
+          TOT,
+          `Ta journée la plus chère ${p.lab}, c'était combien ?`,
+          D[0].v,
+          '€',
+          D.slice(0, 3).map(o => [day(o.k), o.v]),
+          D[0].L,
+        ),
+      );
+    }
+    const hr = L.filter(x => x.h != null);
+    if (wk && hr.length >= 8 && hr.length > L.length * 0.6) {
+      const S4 = [
+          ['Le matin', 5, 12, 'c-cafe'],
+          ["L'après-midi", 12, 18, 'c-plage'],
+          ['Le soir', 18, 24, 'c-bar'],
+          ['La nuit', 0, 5, 'c-boite'],
+        ]
+          .map(([t, a, b, ic]) => ({
+            t,
+            ic: qIc(ic),
+            v: hr.filter(x => x.h >= a && x.h < b).reduce((s, x) => s + x.v, 0),
+          }))
+          .sort((a, b) => b.v - a.v),
+        nt = hr.filter(x => x.h < 5);
+      if (S4[0].v > S4[1].v * 1.1)
+        pick(
+          'slot|' + p.lab,
+          'slot',
+          0.5,
+          p.w,
+          'Tu dépenses le plus à quel moment ?',
+          H,
+          S4.slice(0, 3),
+          { ids: [] },
+        );
+      vf(
+        'night|' + p.lab,
+        'slot',
+        0.4,
+        p.w * 0.6,
+        { ...TOT, t: 'Vrai ou faux' },
+        `T'as payé au moins un truc entre minuit et 5 h ${p.lab}.`,
+        nt.length > 0,
+        nt.length ? `${nx(new Set(nt.map(x => x.id)).size, 'fois', 'fois')}` : 'Pas une seule fois',
+        nt,
+      );
+    }
+    if (full && wk && days <= 95) {
+      const on = new Set(D.map(o => o.k));
+      let run = 0,
+        best = 0,
+        off = 0;
+      for (let i = 0; i < days; i++) {
+        if (on.has(dkey(addD(E.pYMD(p.from), i)))) run = 0;
+        else {
+          off++;
+          best = Math.max(best, ++run);
+        }
+      }
+      if (off >= 2)
+        push('est', 'zero|' + p.lab, 'zero', 0.5, p.w * 0.8, () =>
+          more(TOT, `Combien de jours sans rien dépenser ${p.lab} ?`, off, 'jours', [], []),
+        );
+      const n = rnd([2, 3, 4]);
+      vf(
+        'run|' + p.lab,
+        'zero',
+        0.4,
+        p.w * 0.7,
+        { ...TOT, t: 'Vrai ou faux' },
+        `T'as tenu ${n} jours de suite sans rien dépenser ${p.lab}.`,
+        best >= n,
+        best ? `Ton record : ${best} jour${best > 1 ? 's' : ''}` : 'Pas un seul jour',
+        [],
+      );
+      const we = L.filter(x => x.wd % 6 === 0).reduce((a, x) => a + x.v, 0);
+      if (days >= 20 && Math.abs(we * 2 - tot) > tot * 0.08)
+        vf(
+          'we|' + p.lab,
+          'wd',
+          0.5,
+          p.w * 0.8,
+          { ...TOT, t: 'Vrai ou faux' },
+          `T'as dépensé plus le week-end que tout le reste de la semaine ${p.lab}.`,
+          we * 2 > tot,
+          `${f0(we)} le week-end, ${f0(tot - we)} la semaine`,
+          [],
+        );
+    }
+    const pl = new Set(L.filter(x => x.name).map(x => x.name)).size;
+    if (wk && pl >= 4)
+      push('est', 'places|' + p.lab, 'places', 0.4, p.w * 0.6, () =>
+        more(TOT, `T'as payé dans combien d'endroits différents ${p.lab} ?`, pl, 'endroits', [], L),
+      );
+    if (p.prev && p.prev.from >= first)
+      G.slice(0, 6).forEach(o => {
+        const was = X.filter(x => x.g === o.k && x.d >= p.prev.from && x.d < p.prev.to).reduce(
+          (a, x) => a + x.v,
+          0,
+        );
+        if (was < 1000 || Math.abs(o.v - was) < was * 0.08) return;
+        push('hl', 'trend:' + o.k + '|' + p.lab, 'g:' + o.k, o.v / tot, p.w * 1.3, () => ({
+          k: 'hl',
+          x: 1,
+          ...gT(o),
+          q: `${H}, plus ou moins que ${p.prevLab.replace(/^en /, '')} ?`,
+          ref: was,
+          refT: cap(p.prevLab.replace(/^en /, '')),
+          real: o.v,
+          unit: '€',
+          opts: [{ t: 'Moins' }, { t: 'Plus' }],
+          ans: o.v > was ? 1 : 0,
+          say: `${f0(o.v)} contre ${f0(was)}`,
+          ids: o.L,
+        }));
+      });
+    if (wk)
+      M.filter(o => o.n >= 3)
+        .slice(0, 10)
+        .forEach(o => {
+          const same = shuf(M.filter(x => x.k !== o.k && x.name !== o.name)),
+            wd = by(o.L, 'wd'),
+            T = o.L.filter(x => x.h != null),
+            ev = T.filter(x => x.h >= 18 || x.h < 5).length;
+          if (same.length < 2) return;
+          push('qui', 'qui:' + o.k + '|' + p.lab, 'm:' + o.k, (o.v / tot) * 1.4, p.w, () => {
+            const opts = shuf([{ ...mT(o), s: 1 }, ...same.slice(0, 2).map(mT)]).map(
+              ({ col, ...z }) => z,
+            );
+            return {
+              k: 'qui',
+              x: 1,
+              sub: H,
+              q: 'Qui suis-je ?',
+              clues: [
+                ['i-repeat', `Tu es venu ${o.n} fois`],
+                ['i-card', `Tu laisses ${f0(o.v / o.n)} en moyenne`],
+                wd[0].n >= 2 && wd[0].n > (wd[1]?.n || 0)
+                  ? ['i-cal', `Surtout le ${WDN[wd[0].k]}`]
+                  : null,
+                T.length >= 3 && T.length === o.L.length
+                  ? ev > T.length * 0.6
+                    ? ['c-boite', 'Plutôt le soir']
+                    : ev < T.length * 0.2
+                      ? ['c-plage', 'Plutôt en journée']
+                      : null
+                  : null,
+              ].filter(Boolean),
+              opts,
+              ans: opts.findIndex(z => z.s),
+              col: QACC,
+              ids: o.L,
+            };
+          });
+        });
+  }
+  // Le plus ancien des deux ; les premiers jours du relevé ne disent rien de l'ordre réel
+  const F = ALL.slice(0, 14)
+    .map(o => ({ ...o, at: o.L.reduce((a, x) => (x.d < a ? x.d : a), '9999') }))
+    .filter(o => E.dayDiff(o.at, first) >= 15);
+  for (let i = 0; i < F.length; i++)
+    for (let j = i + 1; j < F.length; j++) {
+      if (Math.abs(E.dayDiff(F[i].at, F[j].at)) < 20) continue;
+      push('duel', 'old:' + F[i].k + F[j].k + '|x', 'old', 0.3, 1, () => {
+        const o = shuf([F[i], F[j]]).map(x => ({
+          ic: mT(x).ic,
+          t: x.name,
+          f: dShort(x.at),
+          z: x.at,
+        }));
+        return {
+          k: 'duel',
+          x: 1,
+          sub: 'Dans tes relevés',
+          q: "Où t'as payé en premier ?",
+          opts: o,
+          ans: o[0].z < o[1].z ? 0 : 1,
+          col: QACC,
+          ids: [],
+        };
+      });
+    }
+}
+// Le vide sous la question montre de quoi on parle, jamais la réponse
+function quizStage(q) {
+  if (q.k === 'hl')
+    return `<div class="qst g" style="--r:50%"><div class="col"><b class="tn">?</b>${q.ic}</div><div class="ln"><span class="tn">${q.refT ? `<small>${esc(q.refT)}</small>` : ''}${esc(f0(q.ref))}</span></div></div>`;
+  if (q.clues)
+    return `<ul class="qst c">${q.clues.map(([i, t]) => `<li>${qIc(i)}<b>${esc(t)}</b></li>`).join('')}</ul>`;
+  if (q.k === 'est' && q.unit === '€' && q.ids?.length) {
+    const n = new Set(q.ids.map(x => x.id)).size,
+      d = new Set(q.ids.map(x => x.d)).size;
+    return n > 1
+      ? `<div class="qhint"><span>${qIc('i-card')}${n} paiements</span>${d > 1 ? `<span>${qIc('i-cal')}${d} jours</span>` : ''}</div>`
+      : '';
+  }
+  return '';
+}
+// Les questions sans thème changent de couleur, sinon la partie est toute bleue
+const QPAL = [QACC, '#0c8599', '#7048e8', '#c2255c', '#2b8a3e', '#d9480f'];
+/** Sur la jauge, le repère est à mi-hauteur : la vraie valeur monte ou descend de là. */
+const quizGauge = q => Math.max(24, Math.min(96, (q.real / q.ref) * 50));
+
+const QASK = ['est', 'hl'];
+/** Thèmes et montants des questions à venir, jamais un nom de commerçant. */
+function quizAsk(st) {
+  return st.Q.map((q, i) => ({ q, i })).filter(({ q, i }) => {
+    const [k, id] = [q.topic[0], q.topic.slice(2)],
+      g = k === 'g' ? id : k === 'c' ? grp(id) : 'bouffe';
+    return (
+      i > st.i &&
+      !q.x &&
+      QASK.includes(q.k) &&
+      q.lab &&
+      (q.topic === 'tot' || 'gc'.includes(k)) &&
+      VANG.has(g) &&
+      q.t
+    );
+  });
+}
+async function quizCustom(st) {
+  const A = quizAsk(st).slice(0, 5);
+  if (!vanAI() || !A.length) return;
+  const ton = { hard: 'cru', trash: 'trash' }[VAN()] || 'gentil',
+    D = A.map(({ q }) => ({
+      theme: q.t,
+      question: q.q,
+      periode: q.lab,
+      reponse: quizFmt(q.real, q.unit),
+    }));
+  const r = await ask(
+    `Tu écris le texte d'un jeu où un jeune en France devine ses propres dépenses. Ton : ${VAN_TON[ton]}, tutoiement, français parlé. Pour chaque ligne : {"i": numéro, "q": la question reformulée, même sens, avec la période recopiée telle quelle et « combien », « quelle part » ou « plus ou moins » gardé, "juste": réaction s'il a bon, "faux": réaction s'il se trompe}. 90 caractères max chacun. Aucun chiffre qui ne soit pas dans la question. Ne donne jamais la réponse dans "q". Relis chaque texte avant de répondre et réécris ceux qui sont plats. Réponds UNIQUEMENT avec un tableau JSON.\n${D.map((d, i) => `${i} | ${JSON.stringify(d)}`).join('\n')}`,
+    { cache: false },
+    'vanne',
+    () => ['devine', { ton, questions: D }],
+  );
+  if (QZ !== st) return;
+  (Array.isArray(r) ? r : r?.items || []).forEach(o => {
+    const a = A[+o?.i];
+    // La question affichée ne change pas sous ses yeux
+    if (!a || a.i <= st.i) return;
+    const t = quizText(o.q, a.q);
+    if (t) a.q.q = t;
+    a.q.good = quizReact(o.juste, a.q);
+    a.q.bad = quizReact(o.faux, a.q);
+  });
+}
+const quizNums = t =>
+  (
+    String(t)
+      .replace(/(\d)[\s\u00a0\u202f](?=\d{3})/g, '$1')
+      .match(/\d+/g) || []
+  ).join();
+/** La question réécrite, ou '' si elle a perdu son sens, sa période ou ajouté un chiffre. */
+function quizText(t, q) {
+  t = vanCheck(t, { q: q.q });
+  if (!t || t.length > 105 || !/\?$/.test(t) || !t.toLowerCase().includes(q.lab.toLowerCase()))
+    return '';
+  if (quizNums(t) !== quizNums(q.q)) return '';
+  const need =
+    q.k === 'hl' ? /plus ou (?:de )?moins/i : q.unit === '%' ? /part|pourcent/i : /combien/i;
+  return need.test(t) ? t : '';
+}
+function quizReact(t, q) {
+  t = vanCheck(t, { q: q.q, r: quizFmt(q.real, q.unit) });
+  // Sa réponse peut être trop haute ou trop basse : une réaction qui tranche serait fausse
+  return /\b(de plus|de moins|plus que|moins que|sous-estim|surestim|trop (haut|bas|peu))/i.test(t)
+    ? ''
+    : t;
 }
 
 let homeOff = 0;
@@ -33410,7 +34212,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
@@ -35137,7 +35939,7 @@ function renderSet() {
               : ''
           }</div>`
         : '',
-    claude: `<div class="card"><label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><b class="sp">Utiliser Claude</b><span class="sw"><input type="checkbox" id="sIa" ${S.ia ? 'checked' : ''} aria-label="Utiliser Claude"><i></i></span></label><p class="sm mut" style="margin:8px 0 0">Reçoit des libellés masqués (sans IBAN, carte ni nom), leurs montants et dates, tes voyages et ce que tu lui précises. Jamais ton solde ni ton fichier.</p>${window.nativeClaude ? `<button class="soft" style="margin-top:12px" id="ncBtn">${nativeClaude.linked ? 'Changer la connexion' : 'Connecter Claude'}</button>` : ''}
+    claude: `<div class="card"><label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><b class="sp">Utiliser Claude</b><span class="sw"><input type="checkbox" id="sIa" ${S.ia ? 'checked' : ''} aria-label="Utiliser Claude"><i></i></span></label><p class="sm mut" style="margin:8px 0 0">Reçoit des libellés masqués (sans IBAN, carte ni nom), leurs montants et dates, tes voyages et ce que tu lui précises. Jamais ton solde ni ton fichier.</p>${aiSpendHTML()}${window.nativeClaude ? `<button class="soft" style="margin-top:12px" id="ncBtn">${nativeClaude.linked ? 'Changer la connexion' : 'Connecter Claude'}</button>` : ''}
    ${
      S.ia
        ? `<label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><span class="sp">Noms des commerçants automatiques</span><span class="sw"><input type="checkbox" id="autoNm" ${S.autoNames !== false ? 'checked' : ''} aria-label="Noms des commerçants automatiques"><i></i></span></label>${webState !== 'off' ? `<label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><span class="sp">Recherche internet<small class="sm mut" style="display:block">${webState === 'ready' ? (window.nativeClaude ? 'Google, Bing et DuckDuckGo' : 'Parallel Search') : webState === 'reauth' ? 'Parallel Search à reconnecter' : 'Parallel Search non connecté'}</small></span><span class="sw"><input type="checkbox" id="webNm" ${S.web !== false && webState === 'ready' ? 'checked' : ''} ${webState === 'ready' ? '' : 'disabled'} aria-label="Recherche internet"><i></i></span></label>` : ''}<details class="adv"><summary>Modèles</summary><div class="g2" style="margin-top:10px">${AIACT.map(a => `<div><label class="f" for="aim-${a[0]}">${a[1]}</label>${modelSelect(a[0])}</div>`).join('')}</div>
