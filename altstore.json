@@ -1,7 +1,7 @@
 {
   "name": "Budget perso",
   "subtitle": "Ton budget, sur ton iPhone et nulle part ailleurs",
-  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-42/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-46/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
   "website": "https://github.com/ElProfessorFRidg/a-decouvert",
   "tintColor": "#2f5bff",
   "apps": [
@@ -11,23 +11,23 @@
       "developerName": "ElProfessorFRidg",
       "subtitle": "Importe tes relevés, vois où part ton argent",
       "localizedDescription": "Tu importes ton relevé bancaire, elle trie tes dépenses et te chambre dessus.\n\nImport CSV ou ZIP sans doublon, abonnements détectés, budgets, espèces, voyages, un jeu sur tes propres chiffres et un bilan par année.\n\nTout reste sur ton iPhone, chiffré si tu crées un code. L'app marche sans réseau.",
-      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-42/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-46/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
       "tintColor": "#2f5bff",
       "category": "utilities",
       "screenshots": [
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-42/docs/iphone/accueil.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-42/docs/iphone/operations.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-42/docs/iphone/devine.jpg"
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-46/docs/iphone/accueil.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-46/docs/iphone/operations.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-46/docs/iphone/devine.jpg"
       ],
       "versions": [
         {
-          "version": "0.1.42",
-          "buildVersion": "42",
-          "date": "2026-12-25T15:53:46Z",
-          "localizedDescription": "Version 0.21.1\n\n- Une mise à jour ratée rend toujours la main à la page d'avant\n\nPR 1, commit 4fabd1f",
-          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-42/BudgetPerso-0.1.42.ipa",
-          "size": 1028924,
-          "sha256": "528bf15d7b818b7550ebfd973584b20a9536d1f3248d97ef3abacfd3b2dad392",
+          "version": "0.1.46",
+          "buildVersion": "46",
+          "date": "2026-12-25T18:08:33Z",
+          "localizedDescription": "Version 4.0.0\n\n- Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone\n- Une notification te dit combien il te reste, sans ouvrir l'app\n- Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon\n- Un paiement que ta banque ne montre jamais t'est signalé\n- Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui\n- Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island\n- Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc\n- Écrire et Je peux ? s'ajoutent au Centre de contrôle\n- Le solde reste juste quand une saisie rejoint la ligne du relevé\n- Claude compare mieux deux périodes, et répond plus vite\n- Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà\n\nPR 1, commit 17c12c3",
+          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-46/BudgetPerso-0.1.46.ipa",
+          "size": 1226129,
+          "sha256": "2b3d9a437008134531173060347f69418837b42afe6556ac0fc3868c697017c2",
           "minOSVersion": "16.0"
         }
       ],
