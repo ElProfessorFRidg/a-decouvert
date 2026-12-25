@@ -1,7 +1,7 @@
 {
   "name": "Budget perso",
   "subtitle": "Ton budget, sur ton iPhone et nulle part ailleurs",
-  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-46/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-47/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
   "website": "https://github.com/ElProfessorFRidg/a-decouvert",
   "tintColor": "#2f5bff",
   "apps": [
@@ -11,23 +11,23 @@
       "developerName": "ElProfessorFRidg",
       "subtitle": "Importe tes relevés, vois où part ton argent",
       "localizedDescription": "Tu importes ton relevé bancaire, elle trie tes dépenses et te chambre dessus.\n\nImport CSV ou ZIP sans doublon, abonnements détectés, budgets, espèces, voyages, un jeu sur tes propres chiffres et un bilan par année.\n\nTout reste sur ton iPhone, chiffré si tu crées un code. L'app marche sans réseau.",
-      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-46/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-47/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
       "tintColor": "#2f5bff",
       "category": "utilities",
       "screenshots": [
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-46/docs/iphone/accueil.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-46/docs/iphone/operations.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-46/docs/iphone/devine.jpg"
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-47/docs/iphone/accueil.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-47/docs/iphone/operations.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-47/docs/iphone/devine.jpg"
       ],
       "versions": [
         {
-          "version": "0.1.46",
-          "buildVersion": "46",
-          "date": "2026-12-25T18:08:33Z",
-          "localizedDescription": "Version 4.0.0\n\n- Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone\n- Une notification te dit combien il te reste, sans ouvrir l'app\n- Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon\n- Un paiement que ta banque ne montre jamais t'est signalé\n- Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui\n- Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island\n- Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc\n- Écrire et Je peux ? s'ajoutent au Centre de contrôle\n- Le solde reste juste quand une saisie rejoint la ligne du relevé\n- Claude compare mieux deux périodes, et répond plus vite\n- Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà\n\nPR 1, commit 17c12c3",
-          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-46/BudgetPerso-0.1.46.ipa",
-          "size": 1226129,
-          "sha256": "2b3d9a437008134531173060347f69418837b42afe6556ac0fc3868c697017c2",
+          "version": "0.1.47",
+          "buildVersion": "47",
+          "date": "2026-12-25T18:49:01Z",
+          "localizedDescription": "Version 5.0.0\n\n- Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit\n- Prends ton planning en photo, Claude pose tes créneaux et tu valides\n- Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé\n- Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit\n- Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message\n- Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus\n- Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense\n- Dettes : qui te doit quoi, ce que tu dois, et le solde par personne\n- Partage une dépense en tirant sur une barre, à deux ou à dix\n- Relance prête à envoyer : gentil, cash ou sans pitié\n- Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre\n- Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »\n- Un widget Boulot avec ton prochain service\n- Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois\n- Devine : plus rien de coupé sur les petits iPhone\n- Le nom de tes potes ne part jamais chez Claude\n\nPR 1, commit 321c481",
+          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-47/BudgetPerso-0.1.47.ipa",
+          "size": 1252970,
+          "sha256": "633b8f189d35326fbb7a35feffaee3a7ad87476961dd85353d6d86211e88deb6",
           "minOSVersion": "16.0"
         }
       ],
