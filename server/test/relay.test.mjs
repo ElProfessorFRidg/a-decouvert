@@ -192,10 +192,39 @@ test('une réponse détournée ne passe pas', async t => {
   ];
   const { ask } = await start(t, [{ items: bad, poeme: 'x' }]);
   const { value } = await ask(classer());
-  assert.equal(value.length, 1);
-  assert.equal(value[0].conf, 1);
-  assert.match(value[0].why, /^va sur z+$/);
-  assert.ok(value[0].why.length <= 120);
+  // Une catégorie jamais proposée revient à ne pas savoir.
+  assert.deepEqual(
+    value.map(o => o.cat),
+    ['a_classer', 'courses'],
+  );
+  assert.equal(value[1].conf, 1);
+  assert.match(value[1].why, /^va sur z+$/);
+  assert.ok(value[1].why.length <= 120);
+});
+
+test('les champs que Claude omet reviennent vides', async t => {
+  const { ask, sent } = await start(t, [{ items: [{ i: 0, cat: 'resto', conf: 0.9 }] }]);
+  const { value } = await ask(classer());
+  assert.deepEqual(value, [
+    { i: 0, what: '', name: '', nc: 0, fmt: '', city: '', cat: 'resto', conf: 0.9, why: '', q: '' },
+  ]);
+  const { required, properties } = sent[0].output_config.format.schema.properties.items.items;
+  assert.deepEqual(required, ['i', 'cat', 'conf']);
+  // Les catégories sont déjà dans le message : les répéter ici coûterait à chaque demande.
+  assert.deepEqual(properties.cat, { type: 'string' });
+});
+
+test('le plafond compte au tarif du modèle qui a répondu', async t => {
+  const one = async (modelTier, usage) => {
+    const { ask, spent } = await start(t, [{ items: [], message: { usage } }]);
+    await ask({ ...classer(), modelTier });
+    return Number((spent() * 1e6).toFixed(3));
+  };
+  const usage = { input_tokens: 1000, output_tokens: 100, cache_read_input_tokens: 10_000 };
+  assert.equal(await one('quick', usage), 1000 * 0.1 + 1000 * 0.1 + 100 * 0.5);
+  assert.equal(await one('default', usage), 1000 * 2 + 500 * 2 + 100 * 10);
+  assert.equal(await one('complex', usage), 1000 * 4 + 500 * 4 + 100 * 20);
+  assert.equal(await one('quick', { ...usage, input_tokens: 200_000 }), 5 * (20_100 + 50));
 });
 
 test('les remboursements restent parmi les dépenses proposées', async t => {

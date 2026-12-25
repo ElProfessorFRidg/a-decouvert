@@ -3,11 +3,13 @@ import {
   bool,
   index,
   list,
+  listed,
   maybe,
   number,
   object,
   oneOf,
   pattern,
+  spare,
   text,
 } from './shapes.mjs';
 
@@ -38,7 +40,7 @@ Si tu hésites, mets conf sous 0.6 et donne dans q une recherche courte pour vé
 const KNOWN = `connus : ce que l'utilisateur a déjà nommé ou classé lui-même (libellé -> nom qu'il a donné -> sa catégorie). C'est la vérité : même libellé ou même lieu = même nom et même catégorie, et ça dit aussi ce qu'il fréquente. habitudes : ses heures habituelles.`;
 const CATS = `categories : par famille, id = nom. Réponds avec un id de cette liste ; prends la sous-catégorie la plus précise dont tu es sûr, sinon la générale. a_classer veut dire que tu ne sais pas. Montant négatif = dépense, positif = entrée.`;
 const DECODE = `Décode les abréviations (PHIE = pharmacie, BOUL = boulangerie, CTR = centre, EQU = équestre, STE = société, BRAS = brasserie, REST = restaurant, SUP/SM = supermarché, ASS = association, AUTOROUT = péage), ignore les préfixes de terminal de paiement (SUMUP *, ZTL*/ZETTLE, SQ *, PAYPAL *, STRIPE, PAYPLUG, LYDIA, NAYAX), les suffixes de ville ou de numéro de magasin et les formes juridiques (SARL, SAS, EURL).`;
-const FIELDS = `conf et nc : de 0 à 1 (sûreté de la catégorie, sûreté du nom). what : ce que c'est, 4 mots max. why : raison en 6 mots max, cite l'heure si elle a compté. q : recherche courte nom + ville si tu hésites, sinon vide. name : vrai nom de l'enseigne ou de l'entreprise, bien écrit (majuscules, accents, sans forme juridique ni ville ni numéro), vide si tu ne le connais pas. fmt : le nom du libellé réécrit proprement en français : accents, apostrophes, espaces, majuscules (LETINCELLE -> L'Étincelle, CAFEDELAPAIX -> Café de la Paix), avec exactement les mêmes lettres mais sans préfixe de paiement (CB, CARTE), même si tu ne connais pas le lieu ; vide si rien à corriger. city : ville si elle est connue, sinon vide.`;
+const FIELDS = `conf et nc : de 0 à 1 (sûreté de la catégorie, sûreté du nom). what : ce que c'est, 4 mots max. why : raison en 6 mots max, cite l'heure si elle a compté. q : recherche courte nom + ville si tu hésites, sinon vide. name : vrai nom de l'enseigne ou de l'entreprise, bien écrit (majuscules, accents, sans forme juridique ni ville ni numéro), vide si tu ne le connais pas. fmt : le nom du libellé réécrit proprement en français : accents, apostrophes, espaces, majuscules (LETINCELLE -> L'Étincelle, CAFEDELAPAIX -> Café de la Paix), avec exactement les mêmes lettres mais sans préfixe de paiement (CB, CARTE), même si tu ne connais pas le lieu ; vide si rien à corriger. city : ville si elle est connue, sinon vide. N'écris pas les champs vides : omets-les, ainsi que nc sans name.`;
 
 const DATE = /^\d{4}-\d\d-\d\d$/;
 const TIME = /^\d\d:\d\d$/;
@@ -53,20 +55,21 @@ const category = object({
   famille: text(40),
 });
 const categories = list(category, 500);
-const catId = oneOf(({ data }) => [...new Set(['a_classer', ...data.categories.map(c => c.id)])]);
+const catId = listed(({ data }) => data.categories.map(c => c.id), 'a_classer');
+const words = max => spare(text(max), '');
 const known = { connus: list(text(260), 60), habitudes: text(500) };
 const operation = { libelle: label, montant: amount, contexte: text(700) };
 
 const line = shapes => index(({ data }) => data[shapes].length);
 const answers = (shapes, max) => object({ items: list(object(shapes), max, { loose: true }) });
 const named = {
-  what: text(60),
-  name: text(60),
-  nc: share,
-  fmt: text(60),
-  city: text(40),
+  what: words(60),
+  name: words(60),
+  nc: spare(share, 0),
+  fmt: words(60),
+  city: words(40),
 };
-const sorted = { ...named, cat: catId, conf: share, why: text(120), q: text(80) };
+const sorted = { ...named, cat: catId, conf: share, why: words(120), q: words(80) };
 const sources = max => list(text(300, { url: true }), max, { loose: true });
 
 /**
@@ -103,7 +106,7 @@ export const TASKS = {
     input: object({ operations: list(object(operation), 60), categories, ...known }),
     rules: web =>
       `Ces libellés bancaires d'un jeune en France n'ont pas été reconnus. Décode-les avant de classer ; i est leur numéro dans operations, en partant de 0. ${DECODE} Une enseigne ou une chaîne connue que tu reconnais compte. web : true si tu as cherché cette ligne sur internet.\n${WEB[web]}\n${PLACES}\n${CATS}\n${KNOWN}\n${FIELDS}`,
-    output: answers({ i: line('operations'), ...sorted, web: bool }, 60),
+    output: answers({ i: line('operations'), ...sorted, web: spare(bool, false) }, 60),
   },
 
   nommer: {

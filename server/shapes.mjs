@@ -51,6 +51,22 @@ export const oneOf = values => ({
   clean: (value, ctx) => (values(ctx).includes(value) ? value : invalid()),
 });
 
+/**
+ * Comme `oneOf`, pour une longue liste déjà donnée dans le message : la répéter dans la forme
+ * coûterait des milliers de jetons à chaque demande. Une valeur hors liste devient `other`.
+ */
+export const listed = (values, other) => ({
+  schema: () => ({ type: 'string' }),
+  clean: (value, ctx) => (values(ctx).includes(value) ? value : other),
+});
+
+/** Que Claude omet au lieu d'écrire une valeur vide : ce qu'il n'écrit pas ne coûte rien. */
+export const spare = (shape, empty) => ({
+  optional: true,
+  schema: shape.schema,
+  clean: (value, ctx) => (value === null || value === undefined ? empty : shape.clean(value, ctx)),
+});
+
 /** Le numéro d'une ligne envoyée, de 0 à `count(ctx)` exclu. */
 export const index = count => ({
   schema: () => ({ type: 'integer' }),
@@ -84,7 +100,7 @@ export const object = shapes => ({
   schema: ctx => ({
     type: 'object',
     properties: Object.fromEntries(Object.entries(shapes).map(([k, s]) => [k, s.schema(ctx)])),
-    required: Object.keys(shapes),
+    required: Object.keys(shapes).filter(k => !shapes[k].optional),
     additionalProperties: false,
   }),
   clean(value, ctx) {

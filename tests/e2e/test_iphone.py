@@ -60,7 +60,7 @@ with sync_playwright() as p:
         g.clock.set_fixed_time('2026-03-10T09:00:00')
         g.add_init_script(FAKE + can)
         g.goto(TMP_URL + '/tip.html')
-        g.wait_for_function('window.nativeTap')
+        g.wait_for_function('!!window.nativeTap')
         g.wait_for_timeout(300)
         return g
 

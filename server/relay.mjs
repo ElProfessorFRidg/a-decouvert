@@ -3,6 +3,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { Refused, toJSON } from './auth.mjs';
 import { SEARCH_TOOL, searchWeb, toQuery } from './search.mjs';
 import { Invalid } from './shapes.mjs';
+import { costOf } from './prices.mjs';
 import { prepare } from './tasks.mjs';
 
 // Les trois niveaux des réglages de l'app.
@@ -10,18 +11,6 @@ const TIERS = {
   quick: 'claude-haiku-5-5',
   default: 'claude-sonnet-5-6',
   complex: 'claude-opus-5-6',
-};
-// Dollars par million de jetons. Un modèle inconnu compte au tarif le plus haut de sa famille, et
-// Haiku à celui des longues demandes : le plafond ne doit jamais sous-estimer.
-const PRICES = {
-  'claude-haiku-5-5': [0.5, 2.5],
-  'claude-sonnet-5-5': [2, 10],
-  'claude-sonnet-5-6': [2, 10],
-  'claude-opus-5-5': [4, 20],
-  'claude-opus-5-6': [4, 20],
-  haiku: [1, 5],
-  sonnet: [3, 15],
-  opus: [5, 25],
 };
 const MODEL = /^claude-(haiku|sonnet|opus)-[\d-]{1,20}$/;
 const MAX_DATA = 300_000;
@@ -81,16 +70,11 @@ export function createRelay({
       model = usual;
       return send(model);
     });
-    const [read, written] = PRICES[model] || PRICES[MODEL.exec(model)[1]];
     const u = message.usage;
     const [stored, reread] = [u.cache_creation_input_tokens || 0, u.cache_read_input_tokens || 0];
-    ledger.add(
-      ((u.input_tokens + stored * 1.25 + reread * 0.1) * read + u.output_tokens * written) / 1e6,
-    );
-    usage.input += u.input_tokens;
-    usage.stored += stored;
-    usage.reread += reread;
-    usage.output += u.output_tokens;
+    const used = { input: u.input_tokens, stored, reread, output: u.output_tokens };
+    ledger.add(costOf(message.model || model, used));
+    for (const key in used) usage[key] += used[key];
     return { message, model };
   }
 

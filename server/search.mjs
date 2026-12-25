@@ -31,7 +31,7 @@ const page = ({ title, url, content }) => {
   return {
     title: plain(String(title || '')).slice(0, 120),
     url,
-    text: plain(String(content || '')).slice(0, 1200),
+    text: plain(String(content || '')).slice(0, 500),
   };
 };
 
