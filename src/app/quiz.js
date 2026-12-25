@@ -893,7 +893,7 @@ function quizAnswer(a) {
     bars = q.proof?.length
       ? `<ul class="qp">${q.proof.map(([n, v]) => `<li><span>${esc(n)}</span><b class="tn">${esc(f0(v))}</b><i style="--w:${pct(v, q.proof[0][1])}%"></i></li>`).join('')}</ul>`
       : '',
-    say = q.say ? q.say : q.k === 'hl' ? f0(q.real) : quizSay(q, a, p),
+    say = q.say ? q.say : q.k === 'hl' ? quizGap(q) : quizSay(q, a, p),
     vn = vanQuiz(q, a, p),
     mv = ['.qst', '.qv', '.qrw', '.qos'].map(x => el.querySelector(x)).filter(Boolean),
     pos = () => mv.map(x => x.getBoundingClientRect().top);

@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.18.1",
+    "date": "2026-12-25",
+    "items": [
+      "Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"
+    ]
+  },
+  {
     "version": "0.18.0",
     "date": "2026-12-25",
     "items": [

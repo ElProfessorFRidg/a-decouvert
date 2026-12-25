@@ -1071,3 +1071,41 @@
     min-height: 120px;
   }
 }
+
+/* La barre à droite, le repère à gauche : ni le trait ni son montant ne passent sur elle */
+#qz .qst .col {
+  left: auto;
+  right: 22px;
+  width: 132px;
+  transform: none;
+}
+#qz .qst .ln span {
+  max-width: calc(100% - 180px);
+  line-height: 1.15;
+}
+#qz.rv .qst.g {
+  min-height: 124px;
+}
+#qz.rv .qst .col {
+  min-height: 46px;
+  background: #fff;
+}
+#qz.rv .qst .ln {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+#qz.rv .qst.g {
+  max-height: 340px;
+}
+@media (max-width: 360px) {
+  #qz .qst .col,
+  #qz.rv .qst .col {
+    width: 108px;
+    right: 16px;
+  }
+  #qz .qst .ln span {
+    max-width: calc(100% - 146px);
+  }
+  #qz.rv .qst.g {
+    min-height: 136px;
+  }
+}

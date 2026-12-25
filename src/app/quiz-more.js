@@ -281,7 +281,6 @@ function quizMore(X, P, { push, by, est, gT, cT, mT }) {
           unit: '€',
           opts: [{ t: 'Moins' }, { t: 'Plus' }],
           ans: o.v > was ? 1 : 0,
-          say: `${f0(o.v)} contre ${f0(was)}`,
           ids: o.L,
         }));
       });
@@ -355,7 +354,7 @@ function quizMore(X, P, { push, by, est, gT, cT, mT }) {
 // Le vide sous la question montre de quoi on parle, jamais la réponse
 function quizStage(q) {
   if (q.k === 'hl')
-    return `<div class="qst g" style="--r:50%"><div class="col"><b class="tn">?</b>${q.ic}</div><div class="ln"><span class="tn">${q.refT ? `<small>${esc(q.refT)}</small>` : ''}${esc(f0(q.ref))}</span></div></div>`;
+    return `<div class="qst g" style="--r:50%"><div class="ln"><span class="tn">${q.refT ? `<small>${esc(q.refT)}</small>` : ''}${esc(f0(q.ref))}</span></div><div class="col"><b class="tn">?</b>${q.ic}</div></div>`;
   if (q.clues)
     return `<ul class="qst c">${q.clues.map(([i, t]) => `<li>${qIc(i)}<b>${esc(t)}</b></li>`).join('')}</ul>`;
   if (q.k === 'est' && q.unit === '€' && q.ids?.length) {
@@ -369,6 +368,11 @@ function quizStage(q) {
 }
 // Les questions sans thème changent de couleur, sinon la partie est toute bleue
 const QPAL = [QACC, '#0c8599', '#7048e8', '#c2255c', '#2b8a3e', '#d9480f'];
+/** Le montant est déjà sur la barre : la ligne dessous dit l'écart avec le repère. */
+function quizGap(q) {
+  const d = Math.round(q.real / 100) - Math.round(q.ref / 100);
+  return d ? `${f0(Math.abs(d) * 100)} de ${d > 0 ? 'plus' : 'moins'}` : 'À quelques centimes près';
+}
 /** Sur la jauge, le repère est à mi-hauteur : la vraie valeur monte ou descend de là. */
 const quizGauge = q => Math.max(24, Math.min(96, (q.real / q.ref) * 50));
 

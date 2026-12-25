@@ -63,6 +63,10 @@ def rep(pg):
 
 
 LARGE = """()=>{const q=document.getElementById('qz'),W=innerWidth,o=[];if(q.scrollWidth>W+1)o.push('déborde '+q.scrollWidth);q.querySelectorAll('button,h2,.qv,.qres>*').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&(r.left<-1||r.right>W+1))o.push(e.className+' '+Math.round(r.right))});const f=q.querySelector('.qgo');if(f&&f.getBoundingClientRect().bottom>innerHeight+1)o.push('bouton hors écran');const m=q.querySelector('main');if(!q.classList.contains('end')&&!q.classList.contains('rv')&&m.scrollHeight>m.clientHeight+2)o.push('question coupée '+m.scrollHeight+'/'+m.clientHeight);return o}"""
+JAUGE = r"""async()=>{const T=__T,o=[];T.quizOpen();const hl=(ref,real,refT)=>({k:'hl',topic:'g:shopping',key:'hl|x|x',t:'Shopping',ic:'',q:'Plus ou moins ?',ref,real,refT,unit:'€',opts:[{t:'Moins'},{t:'Plus'}],ans:real>ref?1:0,ids:[]});
+for(const [a,b,c] of [[2500,3300],[2500,2400],[2500,2510],[1000000,1234500,'Le week-end du 12 décembre'],[50000,400]]){T.qz().q=hl(a,b,c);T.qz().done=null;T.quizDraw();document.querySelector('#qz [data-qi="0"]').click();await new Promise(f=>setTimeout(f,1500));const z=document.querySelector('#qz .qst.g'),R=e=>e.getBoundingClientRect(),g=R(z),bar=R(z.querySelector('.col')),m=R(z.querySelector('.col b')),l=R(z.querySelector('.ln span')),n=R(z.querySelector('.ln'));
+if(l.right>bar.left)o.push([a,b,'repère sur la barre']);if(m.top<bar.top||m.bottom>g.bottom+1||m.left<bar.left||m.right>bar.right)o.push([a,b,'montant hors de la barre']);if(Math.abs(a-b)>a*.03&&(bar.top<n.bottom-1)!==(b>a))o.push([a,b,'mauvais côté du trait']);if(l.top<g.top)o.push([a,b,'repère coupé']);if(z.querySelector('.ln').compareDocumentPosition(z.querySelector('.col'))!==4)o.push('trait devant');if(b===3300&&!document.querySelector('#qz .qres p').textContent.replace(/\s/g,' ').includes('8 € de plus'))o.push('écart')}
+T.quizClose();T.quizReset();return o}"""
 with sync_playwright() as p:
     b = getattr(p, ENG).launch()
     pg = page(b, 390, 844, 'tests/fixtures/riche.csv')
@@ -237,6 +241,8 @@ with sync_playwright() as p:
     pg.keyboard.press('Escape')
     pg.wait_for_timeout(200)
     ok('Échap ferme', pg.evaluate("document.getElementById('qz').hidden"))
+    r = pg.evaluate(JAUGE)
+    ok('jauge : montant dans la barre, repère à côté, bon côté du trait', not r, r)
     ok('aucune erreur', not pg.errs, pg.errs)
     # petits écrans, ordinateur, animations réduites, peu d'achats
     for w, h, csv, rm in (
@@ -245,6 +251,9 @@ with sync_playwright() as p:
         (390, 664, 'tests/fixtures/mini.csv', True),
     ):
         q = page(b, w, h, csv, rm)
+        if w == 320:
+            r = q.evaluate(JAUGE)
+            ok('jauge à 320 px', not r, r)
         q.evaluate("__T.quizOpen()")
         W = []
         n = 0
