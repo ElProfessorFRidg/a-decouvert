@@ -9409,6 +9409,44 @@ div.audh {
   }
 }
 
+/* La barre à droite, le repère à gauche : ni le trait ni son montant ne passent sur elle */
+#qz .qst .col {
+  left: auto;
+  right: 22px;
+  width: 132px;
+  transform: none;
+}
+#qz .qst .ln span {
+  max-width: calc(100% - 180px);
+  line-height: 1.15;
+}
+#qz.rv .qst.g {
+  min-height: 124px;
+}
+#qz.rv .qst .col {
+  min-height: 46px;
+  background: #fff;
+}
+#qz.rv .qst .ln {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+#qz.rv .qst.g {
+  max-height: 340px;
+}
+@media (max-width: 360px) {
+  #qz .qst .col,
+  #qz.rv .qst .col {
+    width: 108px;
+    right: 16px;
+  }
+  #qz .qst .ln span {
+    max-width: calc(100% - 146px);
+  }
+  #qz.rv .qst.g {
+    min-height: 136px;
+  }
+}
+
 #wrap {
   position: fixed;
   inset: 0;
@@ -30700,7 +30738,7 @@ function quizAnswer(a) {
     bars = q.proof?.length
       ? `<ul class="qp">${q.proof.map(([n, v]) => `<li><span>${esc(n)}</span><b class="tn">${esc(f0(v))}</b><i style="--w:${pct(v, q.proof[0][1])}%"></i></li>`).join('')}</ul>`
       : '',
-    say = q.say ? q.say : q.k === 'hl' ? f0(q.real) : quizSay(q, a, p),
+    say = q.say ? q.say : q.k === 'hl' ? quizGap(q) : quizSay(q, a, p),
     vn = vanQuiz(q, a, p),
     mv = ['.qst', '.qv', '.qrw', '.qos'].map(x => el.querySelector(x)).filter(Boolean),
     pos = () => mv.map(x => x.getBoundingClientRect().top);
@@ -31277,7 +31315,6 @@ function quizMore(X, P, { push, by, est, gT, cT, mT }) {
           unit: '€',
           opts: [{ t: 'Moins' }, { t: 'Plus' }],
           ans: o.v > was ? 1 : 0,
-          say: `${f0(o.v)} contre ${f0(was)}`,
           ids: o.L,
         }));
       });
@@ -31351,7 +31388,7 @@ function quizMore(X, P, { push, by, est, gT, cT, mT }) {
 // Le vide sous la question montre de quoi on parle, jamais la réponse
 function quizStage(q) {
   if (q.k === 'hl')
-    return `<div class="qst g" style="--r:50%"><div class="col"><b class="tn">?</b>${q.ic}</div><div class="ln"><span class="tn">${q.refT ? `<small>${esc(q.refT)}</small>` : ''}${esc(f0(q.ref))}</span></div></div>`;
+    return `<div class="qst g" style="--r:50%"><div class="ln"><span class="tn">${q.refT ? `<small>${esc(q.refT)}</small>` : ''}${esc(f0(q.ref))}</span></div><div class="col"><b class="tn">?</b>${q.ic}</div></div>`;
   if (q.clues)
     return `<ul class="qst c">${q.clues.map(([i, t]) => `<li>${qIc(i)}<b>${esc(t)}</b></li>`).join('')}</ul>`;
   if (q.k === 'est' && q.unit === '€' && q.ids?.length) {
@@ -31365,6 +31402,11 @@ function quizStage(q) {
 }
 // Les questions sans thème changent de couleur, sinon la partie est toute bleue
 const QPAL = [QACC, '#0c8599', '#7048e8', '#c2255c', '#2b8a3e', '#d9480f'];
+/** Le montant est déjà sur la barre : la ligne dessous dit l'écart avec le repère. */
+function quizGap(q) {
+  const d = Math.round(q.real / 100) - Math.round(q.ref / 100);
+  return d ? `${f0(Math.abs(d) * 100)} de ${d > 0 ? 'plus' : 'moins'}` : 'À quelques centimes près';
+}
 /** Sur la jauge, le repère est à mi-hauteur : la vraie valeur monte ou descend de là. */
 const quizGauge = q => Math.max(24, Math.min(96, (q.real / q.ref) * 50));
 
@@ -34212,7 +34254,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
