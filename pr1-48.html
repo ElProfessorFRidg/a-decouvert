@@ -9487,14 +9487,19 @@ div.audh {
   #qz header {
     height: 52px;
   }
+  #qz h2 {
+    margin-top: 10px;
+    font-size: 23px;
+  }
   #qz .qv {
-    font-size: 60px;
+    padding-top: 6px;
+    font-size: 48px;
   }
   #qz .qrw {
     margin-top: 0;
   }
   #qz .qr {
-    height: 104px;
+    height: 98px;
   }
   #qz .k-duel .qo {
     min-height: 128px;
@@ -13329,6 +13334,620 @@ div.audh {
 #lvO {
   width: 100%;
 }
+
+/* Ce qui rentre : le boulot à l'échelle de la semaine, et les comptes avec les autres */
+.jbn {
+  margin: 0 0 0 -4px;
+  line-height: 0.92;
+  letter-spacing: -0.06em;
+}
+.jbn.live {
+  letter-spacing: -0.05em;
+}
+.jbs1 {
+  margin: 8px 0 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+.jbl {
+  display: block;
+  height: 12px;
+  margin-top: 14px;
+  border-radius: 6px;
+  background: var(--surf3);
+  overflow: hidden;
+}
+.jbl i {
+  display: block;
+  height: 100%;
+  background: var(--pos);
+  transform-origin: left;
+}
+.jbw1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px -8px 4px;
+}
+.jbw1 .nb {
+  width: 44px;
+  justify-content: center;
+}
+.jbw1 .num {
+  font-size: 17px;
+}
+.jbh,
+.jbb {
+  display: grid;
+  grid-template-columns: 30px repeat(7, minmax(0, 1fr));
+}
+.jbg {
+  margin-right: -4px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.jbh span {
+  display: grid;
+  justify-items: center;
+  padding: 4px 0 6px;
+}
+.jbh small {
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 600;
+}
+.jbh .num {
+  font-size: 16px;
+}
+.jbh .now {
+  border-radius: 8px 8px 0 0;
+  background: var(--ink);
+  color: var(--bg);
+}
+.jbh .now small {
+  color: inherit;
+}
+.jbh .hol:not(.now) {
+  color: var(--acc);
+}
+.jbb {
+  position: relative;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: repeating-linear-gradient(
+      transparent 0 calc(2 * var(--h) - 1px),
+      var(--line) calc(2 * var(--h) - 1px) calc(2 * var(--h))
+    )
+    30px 0 no-repeat;
+}
+.jbo span {
+  display: block;
+  height: var(--h);
+  color: var(--mut);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.jbd {
+  position: relative;
+  border-left: 1px solid var(--line);
+  cursor: pointer;
+}
+.jbd.now {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.jbd > u {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 3;
+  height: 2px;
+  background: var(--dan);
+  pointer-events: none;
+}
+.jbs {
+  position: absolute;
+  inset-inline: 1px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid var(--fut);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--fut) 16%, var(--bg));
+  color: var(--ink);
+  line-height: 1.15;
+  touch-action: pan-y;
+}
+.jbs .num {
+  font-size: 14px;
+}
+.jbs small {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.jbs.done {
+  border-color: var(--pos);
+  background: var(--pos);
+  color: var(--onpos);
+}
+.jbs[aria-pressed="true"] {
+  z-index: 4;
+  border-color: var(--ink);
+  touch-action: none;
+  cursor: grab;
+}
+.jbs i {
+  position: absolute;
+  inset-inline: -6px;
+  height: 34px;
+  touch-action: none;
+  cursor: ns-resize;
+}
+.jbs i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 26px;
+  height: 12px;
+  margin-left: -13px;
+  border: 2px solid var(--bg);
+  border-radius: 8px;
+  background: var(--ink);
+}
+.jbs i[data-jbh="a"] {
+  top: -24px;
+}
+.jbs i[data-jbh="a"]::after {
+  bottom: 4px;
+}
+.jbs i[data-jbh="b"] {
+  bottom: -24px;
+}
+.jbs i[data-jbh="b"]::after {
+  top: 4px;
+}
+.jbp {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  margin: 14px -6px 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surf);
+}
+.jbp .row b {
+  font-size: 18px;
+}
+.jbt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.jbt input {
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+.jbk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.jbk button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surf2);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: none;
+}
+.jbk.one {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.jbk.one span {
+  padding-right: 6px;
+  font-weight: 650;
+}
+.jbk.one button {
+  flex: 1 1 auto;
+  min-width: 44px;
+  padding: 0 4px;
+}
+@media (max-width: 359px) {
+  .jbk.one {
+    flex-wrap: wrap;
+  }
+  .jbk.one span {
+    flex: 0 0 100%;
+  }
+}
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 10px;
+}
+.two.thr {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.bill .acts + .cta.wide {
+  margin-top: 8px;
+}
+input + .jbk,
+.jbk + textarea {
+  margin-top: 8px;
+}
+.jbp .cta.alt {
+  background: var(--surf2);
+}
+.bill .lrow small.neg {
+  color: var(--dan);
+}
+.jbk.big button {
+  min-height: 52px;
+  font-size: 16px;
+}
+.jbk button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.jba {
+  margin-top: 14px;
+}
+.jb0 {
+  display: flex;
+  align-items: baseline;
+  margin: 18px 0 14px;
+  border-bottom: 3px solid var(--ink);
+}
+.jb0 input {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: min(112px, 28vw);
+  line-height: 1.05;
+}
+.jb0 input::placeholder {
+  color: var(--surf3);
+}
+.jb0 > span {
+  font-size: 52px;
+}
+.jbw {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.jbq {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.jbq > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+.jbq > div {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.jbq i {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--pos);
+}
+.jbq i.o {
+  background: var(--dan);
+}
+
+.ins {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.inx {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 6px;
+  padding: 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surf);
+  color: var(--ink);
+  text-align: left;
+  box-shadow: none;
+}
+.inx small {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inx .num {
+  grid-column: 1 / -1;
+  font-size: min(48px, 12.4vw);
+  line-height: 1.05;
+}
+.inx .num + small {
+  grid-column: 1 / -1;
+  color: var(--mut);
+}
+.bill .inx .num small {
+  overflow: visible;
+}
+.inx.on {
+  background: var(--pos);
+  color: var(--onpos);
+}
+.inx.on small {
+  color: inherit;
+}
+.inx.mi .num {
+  color: var(--dan);
+}
+
+.duq {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 10px 10px 10px 14px;
+  border-radius: 14px;
+  background: var(--fut);
+  color: var(--onfut);
+}
+.duq .sp {
+  min-width: 0;
+}
+.duq b,
+.duq small {
+  display: block;
+  color: inherit;
+}
+.duq b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.duq small {
+  font-size: 14px;
+}
+.duq button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--onfut) 18%, transparent);
+  color: inherit;
+  font-weight: 750;
+  box-shadow: none;
+}
+.dub {
+  position: relative;
+  margin-top: 18px;
+}
+.dub:has(.mi)::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: var(--ax);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+.dub button {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  padding: 0 0 34px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  box-shadow: none;
+}
+.dub button i {
+  position: absolute;
+  bottom: 8px;
+  height: 22px;
+  border-radius: 0 8px 8px 0;
+  background: var(--pos);
+}
+.dub button.mi i {
+  border-radius: 8px 0 0 8px;
+  background: var(--dan);
+}
+.duh {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-block: 6px 2px;
+  background: var(--bg);
+}
+.duh > b:first-child {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.duh small {
+  flex: 1 1000 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mut);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.duh .num {
+  flex: none;
+  font-size: 22px;
+}
+
+.shb {
+  display: flex;
+  height: 84px;
+  margin: 14px 0;
+}
+.shb span {
+  flex: 1 1 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--k);
+  color: #fff;
+}
+.shb span:first-child {
+  border-radius: 12px 0 0 12px;
+  color: var(--bg);
+}
+.shb span:last-child {
+  border-radius: 0 12px 12px 0;
+}
+.shb span:only-child {
+  border-radius: 12px;
+}
+.shb b {
+  max-width: 100%;
+  padding: 0 4px;
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shb .thin b {
+  visibility: hidden;
+}
+.shb button {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 44px;
+  min-height: 0;
+  margin: 0 -22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  touch-action: none;
+  cursor: ew-resize;
+}
+.shb button::after {
+  content: "";
+  position: absolute;
+  inset-block: -5px;
+  left: 50%;
+  width: 8px;
+  margin-left: -4px;
+  border: 2px solid var(--surf);
+  border-radius: 6px;
+  background: var(--ink);
+}
+.shr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  border-bottom: 1px solid var(--line);
+}
+.shr > i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+.shr .sp {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shr input {
+  width: 96px;
+  text-align: right;
+}
+.shr button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  box-shadow: none;
+}
+.shr .num {
+  padding-right: 58px;
+  font-size: 18px;
+}
+.shp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+:root:not(.bill) .shn {
+  font-size: 40px;
+  font-weight: 750;
+}
+:root:not(.bill) .lrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+:root:not(.bill) .lrow small {
+  display: block;
+  color: var(--mut);
+}
+@media (max-width: 350px) {
+  .jbs .num {
+    font-size: 12px;
+  }
+  .jbs small {
+    font-size: 10px;
+  }
+}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -13566,6 +14185,8 @@ div.audh {
   <main class="view" id="v-jepeux" hidden></main>
   <main class="view" id="v-demande" hidden></main>
   <main class="view" id="v-sortie" hidden></main>
+  <main class="view" id="v-boulot" hidden></main>
+  <main class="view" id="v-dettes" hidden></main>
  </div>
 
  <div class="dscrim" id="dscrim" hidden></div>
@@ -13602,11 +14223,37 @@ const Engine = (() => {
   const DAY = 864e5,
     p2 = n => String(n).padStart(2, '0');
   const ymd = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  // Appelés des dizaines de milliers de fois par écran : les chiffres sont lus sans découper le
+  // texte. Rien n'est gardé en mémoire, le fuseau peut changer en voyage.
+  const digits = (s, i, n) => {
+    let v = 0;
+    for (const z = i + n; i < z; i++) {
+      const c = s.charCodeAt(i) - 48;
+      if (!(c >= 0 && c <= 9)) return NaN;
+      v = v * 10 + c;
+    }
+    return v;
+  };
+  const parts = s => {
+    s = String(s);
+    if (s[4] === '-' && s[7] === '-') {
+      const y = digits(s, 0, 4),
+        m = digits(s, 5, 2),
+        d = digits(s, 8, 2);
+      if (!Number.isNaN(y + m + d)) return [y, m, d];
+    }
+    return s.slice(0, 10).split('-').map(Number);
+  };
   const pYMD = s => {
-    const [y, m, d] = String(s).slice(0, 10).split('-').map(Number);
+    const [y, m, d] = parts(s);
     return new Date(y, m - 1, d);
   };
-  const dayDiff = (a, b) => Math.round((pYMD(a) - pYMD(b)) / DAY);
+  // Le même jour à minuit UTC : sans heure d'été, un écart en jours tombe juste
+  const utcYMD = s => {
+    const [y, m, d] = parts(s);
+    return Date.UTC(y, m - 1, d);
+  };
+  const dayDiff = (a, b) => Math.round((utcYMD(a) - utcYMD(b)) / DAY);
   const stripAcc = s =>
     String(s ?? '')
       .normalize('NFD')
@@ -15103,11 +15750,11 @@ const Engine = (() => {
     ),
   );
   const LISTS =
-      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz asks nights liveTodo'.split(
+      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz asks nights liveTodo jobs shifts dus'.split(
         ' ',
       ),
     MAPS =
-      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP revOff recat aud sim'.split(
+      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP revOff recat aud sim pals'.split(
         ' ',
       );
   const DAYS = ['bd', 'ud', 'pdate', 'vd', 'dOverride', 'legacyDate'];
@@ -15164,6 +15811,39 @@ const Engine = (() => {
           ['at', 'end', 'amt'].every(k => Number.isSafeInteger(n[k])) &&
           (n.done == null || Number.isSafeInteger(n.done)),
       );
+    const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi,
+      day = x => /^\d{4}-\d\d-\d\d$/.test(x);
+    if (S.jobs)
+      S.jobs = S.jobs.filter(
+        j =>
+          typeof j.id === 'string' &&
+          typeof j.n === 'string' &&
+          int(j.r, 1, 1e5) &&
+          int(j.pd, 1, 31) &&
+          ['cut', 'sun', 'hol', 'nt'].every(k => j[k] == null || int(j[k], 0, 200)),
+      );
+    if (S.shifts)
+      S.shifts = S.shifts.filter(
+        s =>
+          typeof s.id === 'string' &&
+          day(s.d) &&
+          int(s.a, 0, 1800) &&
+          int(s.b, s.a + 1, 1800) &&
+          (s.p == null || int(s.p, 0, 1440)) &&
+          (s.r == null || int(s.r, 1, 1e5)),
+      );
+    if (S.dus)
+      S.dus = S.dus.filter(
+        d =>
+          typeof d.id === 'string' &&
+          typeof d.who === 'string' &&
+          d.who.trim() &&
+          Number.isSafeInteger(d.v) &&
+          d.v &&
+          day(d.at) &&
+          (d.by == null || (plainObj(d.by) && Object.values(d.by).every(Number.isSafeInteger))),
+      );
+    for (const k of ['pren', 'dueTon']) if (S[k] != null && typeof S[k] !== 'string') delete S[k];
     if (S.liveTodo)
       S.liveTodo = S.liveTodo.filter(a => typeof a.id === 'string' && Number.isFinite(a.at));
     if (S.defis)
@@ -15231,7 +15911,7 @@ const Engine = (() => {
   function recur(items, o) {
     const F = o.F,
       near = (x, y) => Math.abs(x - y) <= Math.max(0.05, y * 0.03),
-      byD = (a, b) => a.d.localeCompare(b.d);
+      byD = (a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
     const it = items.filter(x => !ONEOFF.test(normSearch(x.lbl || ''))).sort(byD);
     const test = l => {
       if (l.length < 2) return null;
@@ -15788,6 +16468,7 @@ const Engine = (() => {
     p2,
     ymd,
     pYMD,
+    utcYMD,
     dayDiff,
     stripAcc,
     normSearch,
@@ -17184,8 +17865,22 @@ function nice(s) {
     .join(' ')
     .replace(/\b([dl])\s(?=[aeiouyhéè])/gi, (m, c) => c.toLowerCase() + "'");
 }
+// Les mêmes libellés reviennent des milliers de fois : une fonction qui ne dépend que de son texte
+// se souvient de sa réponse.
+const recall = f => {
+  const M = new Map();
+  return s => {
+    let v = M.get(s);
+    if (v === undefined) {
+      if (M.size > 4000) M.clear();
+      M.set(s, (v = f(s)));
+    }
+    return v;
+  };
+};
+const PRETTY = recall(s => pretty0(s));
 function pretty(s) {
-  return pretty0(s);
+  return PRETTY(String(s || ''));
 }
 function pretty0(s) {
   s = debk(s);
@@ -17421,7 +18116,7 @@ function cityName(c) {
   return r + (m[2] ? ' ' + m[2] + (m[2] === '1' ? 'er' : 'e') : '');
 }
 function cityOf(t) {
-  const s = E.stripAcc(pretty0(merName(t) ? '' : t.sug && sugOk(t.sug) ? t.sug : t.lbl || ''))
+  const s = E.stripAcc(pretty(merName(t) ? '' : t.sug && sugOk(t.sug) ? t.sug : t.lbl || ''))
     .toLowerCase()
     .replace(/[^a-z0-9 -]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -17724,7 +18419,8 @@ function allocOf(r) {
   (r.covers || []).forEach(id => {
     const e = BYID.get(id);
     if (!e || e.amt >= 0) return;
-    const a = Math.min(rem, -e.amt);
+    // Un virement qui solde plusieurs dettes dit combien va à chaque dépense
+    const a = Math.min(rem, -e.amt, r.split?.[id] ?? Infinity);
     if (a > 0) {
       out.set(id, a);
       rem -= a;
@@ -17771,6 +18467,7 @@ function unlinkRefund(r, silent) {
   });
   delete r.covers;
   delete r.coverAuto;
+  delete r.split;
   if (!silent) r.noAuto = true;
 }
 const HINTCAT = [
@@ -17801,20 +18498,20 @@ const GENERIC = new Set([
   'sepa',
   'inst',
 ]);
+// Chaque virement est comparé à un mois d'achats
+const normR = recall(E.normSearch),
+  toksR = recall(s => [
+    ...new Set(E.merchantTokens(s).filter(w => w.length >= 4 && !GENERIC.has(w))),
+  ]),
+  synsR = recall(s => LSYN.reduce((x, re, i) => (re.test(s) ? x | (1 << i) : x), 0));
 function hintOf(r, e) {
   if (memHit(S.linkNo, r, e)) return -1;
-  const rl = E.normSearch(r.lbl + ' ' + (r.sug || '') + ' ' + (r.note || ''));
+  const rl = normR(r.lbl + ' ' + (r.sug || '') + ' ' + (r.note || ''));
   let h = memHit(S.linkMem, r, e) ? 3 : 0;
-  const el = E.normSearch(disp(e) + ' ' + e.lbl + ' ' + (e.sug || ''));
-  if (e.owed && !e.owed.done) {
-    const w = E.normSearch(e.owed.who)
-      .split(' ')
-      .filter(x => x.length >= 3);
-    if (w.length && w.some(x => rl.includes(x))) h = Math.max(h, 3);
-  }
-  LSYN.forEach(re => {
-    if (re.test(rl) && re.test(el)) h = Math.max(h, 2);
-  });
+  const name = disp(e),
+    el = normR(name + ' ' + e.lbl + ' ' + (e.sug || ''));
+  if (dusOf().some(d => d.tx === e.id && d.v > 0 && !d.done && saysWho(r, d.who))) h = 3;
+  if (synsR(rl) & synsR(el)) h = Math.max(h, 2);
   const ed = E.effDate(e),
     eb = e.bd || ed;
   for (const m of rl.matchAll(/\b(\d{1,2})\/(\d{1,2})\b/g)) {
@@ -17828,14 +18525,8 @@ function hintOf(r, e) {
       }
     });
   }
-  const toks = new Set(
-    E.merchantTokens(disp(e) + ' ' + (e.sug || '') + ' ' + ctext(e)).filter(
-      w => w.length >= 4 && !GENERIC.has(w),
-    ),
-  );
-  toks.forEach(w => {
-    if (rl.includes(w)) h = Math.max(h, 3);
-  });
+  if (toksR(name + ' ' + (e.sug || '') + ' ' + ctext(e)).some(w => rl.includes(w)))
+    h = Math.max(h, 3);
   HINTCAT.forEach(([re, f]) => {
     if (re.test(rl) && f(e.cat, grp(e.cat))) h = Math.max(h, 1);
   });
@@ -17843,13 +18534,7 @@ function hintOf(r, e) {
 }
 // Ce que tu corriges est retenu : paires (mots du remboursement, commerçant) validées ou
 // refusées
-const rToks = r => [
-  ...new Set(
-    E.merchantTokens(r.lbl + ' ' + (r.sug || '') + ' ' + (r.note || '')).filter(
-      w => w.length >= 4 && !GENERIC.has(w),
-    ),
-  ),
-];
+const rToks = r => toksR(r.lbl + ' ' + (r.sug || '') + ' ' + (r.note || '')).slice();
 function learnLink(r, ids, ok) {
   const rt = rToks(r);
   if (!rt.length || !ids.length) return;
@@ -17886,18 +18571,32 @@ const LSYN = [
 ];
 const near = (a, b) => Math.abs(a - b) <= Math.max(100, Math.round(b * 0.05));
 function autoLink() {
+  const paid = dueLink(),
+    used = dueUsed();
   const exps = TX.filter(e => e.amt < 0 && !isTr(e.cat) && !e.demo).sort((a, b) =>
     a.d.localeCompare(b.d),
   );
-  let n = 0;
+  let n = paid;
   const free = e => -e.amt - refundShare(e);
-  TX.filter(r => isRefundable(r) && !r.covers?.length && !r.noAuto && !r.demo)
+  // Triés par date : les achats d'une période se suivent
+  const during = (lo, hi) => {
+    let a = 0,
+      b = exps.length;
+    while (a < b) {
+      const m = (a + b) >> 1;
+      if (exps[m].d < lo) a = m + 1;
+      else b = m;
+    }
+    for (b = a; b < exps.length && exps[b].d < hi;) b++;
+    return exps.slice(a, b);
+  };
+  TX.filter(r => isRefundable(r) && !r.covers?.length && !r.noAuto && !r.demo && !used.has(r.id))
     .sort((a, b) => a.d.localeCompare(b.d))
     .forEach(r => {
       const lo = dkey(addD(E.pYMD(r.d.slice(0, 10)), -30)),
         hi = dkey(addD(E.pYMD(r.d.slice(0, 10)), 2));
-      const W = exps
-        .filter(e => e.d >= lo && e.d < hi && free(e) > 0)
+      const W = during(lo, hi)
+        .filter(e => free(e) > 0)
         .map(e => ({ e, h: hintOf(r, e), f: free(e), dd: Math.abs(E.dayDiff(r.d, e.d)) }))
         .filter(x => x.h >= 0);
       if (!W.length) return;
@@ -17960,27 +18659,27 @@ function autoLink() {
     });
   // Liens auto déjà faits : si le remboursement dépasse et qu'un autre achat du même commerçant
   // comble l'écart, on l'ajoute
-  TX.filter(r => r.covers?.length && r.coverAuto && !r.noAuto && !r.demo && r.amt > 0).forEach(
-    r => {
-      const cur = r.covers.map(id => BYID.get(id)).filter(Boolean);
-      if (!cur.length) return;
-      const lo = dkey(addD(E.pYMD(r.d.slice(0, 10)), -30)),
-        hi = dkey(addD(E.pYMD(r.d.slice(0, 10)), 2));
-      const W = exps
-        .filter(e => e.d >= lo && e.d < hi && !r.covers.includes(e.id) && free(e) > 0)
-        .map(e => ({ e, h: hintOf(r, e), f: free(e), dd: Math.abs(E.dayDiff(r.d, e.d)) }))
-        .filter(x => x.h >= 0);
-      const nx = refundExtend(r, cur, W, true);
-      if (nx.length > cur.length) {
-        linkRefund(
-          r,
-          nx.map(e => e.id),
-          true,
-        );
-        n++;
-      }
-    },
-  );
+  TX.filter(
+    r => r.covers?.length && r.coverAuto && !r.split && !r.noAuto && !r.demo && r.amt > 0,
+  ).forEach(r => {
+    const cur = r.covers.map(id => BYID.get(id)).filter(Boolean);
+    if (!cur.length) return;
+    const lo = dkey(addD(E.pYMD(r.d.slice(0, 10)), -30)),
+      hi = dkey(addD(E.pYMD(r.d.slice(0, 10)), 2));
+    const W = during(lo, hi)
+      .filter(e => !r.covers.includes(e.id) && free(e) > 0)
+      .map(e => ({ e, h: hintOf(r, e), f: free(e), dd: Math.abs(E.dayDiff(r.d, e.d)) }))
+      .filter(x => x.h >= 0);
+    const nx = refundExtend(r, cur, W, true);
+    if (nx.length > cur.length) {
+      linkRefund(
+        r,
+        nx.map(e => e.id),
+        true,
+      );
+      n++;
+    }
+  });
   return n;
 }
 // Complète un lien : ajoute 1 ou 2 achats du même commerçant (indice fort) si la somme colle
@@ -18016,6 +18715,7 @@ function refundExtend(r, pick, W, linked) {
   return best;
 }
 function migrateLinks() {
+  if (dueMigrate()) migDirty = true;
   TX.forEach(t => {
     if (!t.link) return;
     const o = BYID.get(t.link);
@@ -18142,7 +18842,7 @@ function regIncomes() {
           : sf);
     }
   });
-  return out.sort((a, b) => b.mon - a.mon);
+  return workIncomes(out).sort((a, b) => b.mon - a.mon);
 }
 
 const inR = (a, b) =>
@@ -18750,25 +19450,24 @@ const cents = v => {
   const x = E.pNum(v);
   return typeof x === 'number' && !Number.isNaN(x) ? x : null;
 };
-const dLong = s =>
-  E.pYMD(s).toLocaleDateString('fr-FR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: s.slice(0, 4) !== String(new Date().getFullYear()) ? 'numeric' : undefined,
-  });
-const dShort = s =>
-  E.pYMD(s)
-    .toLocaleDateString('fr-FR', {
-      day: 'numeric',
-      month: 'short',
-      year: s.slice(0, 4) !== String(new Date().getFullYear()) ? 'numeric' : undefined,
-    })
-    .replace(/^1 /, '1er ');
-const dFull = s =>
-  E.pYMD(s)
-    .toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
-    .replace(/^1 /, '1er ');
+// Préparer un format coûte cent fois plus que de s'en servir. En UTC des deux côtés, le jour écrit
+// ne dépend pas du fuseau.
+const dateFmt = o => {
+  const f = new Intl.DateTimeFormat('fr-FR', { ...o, timeZone: 'UTC' });
+  return s => {
+    const t = E.utcYMD(s);
+    return Number.isNaN(t) ? 'Invalid Date' : f.format(t);
+  };
+};
+const thisYear = s => s.slice(0, 4) === String(new Date().getFullYear()),
+  dLong0 = dateFmt({ weekday: 'long', day: 'numeric', month: 'long' }),
+  dLong1 = dateFmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+  dShort0 = dateFmt({ day: 'numeric', month: 'short' }),
+  dShort1 = dateFmt({ day: 'numeric', month: 'short', year: 'numeric' }),
+  dFull0 = dateFmt({ day: 'numeric', month: 'long', year: 'numeric' });
+const dLong = s => (thisYear(s) ? dLong0 : dLong1)(s);
+const dShort = s => (thisYear(s) ? dShort0 : dShort1)(s).replace(/^1 /, '1er ');
+const dFull = s => dFull0(s).replace(/^1 /, '1er ');
 const ago = ms => {
   const d = Math.round((Date.now() - ms) / DAY);
   return d <= 0 ? "aujourd'hui" : d === 1 ? 'hier' : `il y a ${d} j`;
@@ -21020,6 +21719,8 @@ const VIEWS = {
   jepeux: 'Je peux ?',
   demande: 'Question',
   sortie: 'Ce soir',
+  boulot: 'Boulot',
+  dettes: 'Dettes',
 };
 const ALIAS = { transactions: 'accueil', apercu: 'accueil' };
 let view = 'accueil';
@@ -21036,13 +21737,18 @@ function route() {
     try {
       subView = decodeURIComponent(part);
     } catch (e) {}
-    if (v === 'part' ? !partOk(subView) : !subView && !['jepeux', 'sortie'].includes(v)) {
+    if (
+      v === 'part'
+        ? !partOk(subView)
+        : !subView && !['jepeux', 'sortie', 'boulot', 'dettes'].includes(v)
+    ) {
       v = 'mois';
       subView = '';
     }
   }
   trailTo(subView ? pageOf(v, subView) : v, v);
   if (v !== 'sortie') nightLeave();
+  if (v !== 'boulot') jbLeave();
   toneSet(v === 'trier' && bill() && triList().length ? 'org' : '');
   const changed = lastView && (lastView !== v || lastSub !== subView);
   lastSub = subView;
@@ -21156,6 +21862,8 @@ function render() {
       jepeux: renderCan,
       demande: renderAsk,
       sortie: renderNight,
+      boulot: renderWork,
+      dettes: renderDues,
     })[view]();
   } catch (e) {
     console.error(e);
@@ -25241,11 +25949,11 @@ function refSection(t) {
   return (t.amt < 0 && !isTr(t.cat) ? owedRow(t) : '') + refSection0(t);
 }
 function owedRow(t) {
-  const o = t.owed;
-  if (!o)
-    return `<div class="dsec"><button class="soft" data-owe="${esc(t.id)}"><svg class="i" style="vertical-align:-4px"><use href="#i-user"/></svg> On me doit…</button></div>`;
-  const left = Math.max(0, o.amt - refundShare(t));
-  return `<div class="dsec"><button class="owed ${left ? '' : 'ok'}" data-owe="${esc(t.id)}"><span class="sp"><small>${left ? 'On te doit' : 'Réglé'}</small><b>${esc(o.who)}</b></span><b class="tn">${esc(fm(left || o.amt))}</b></button></div>`;
+  const L = dusOf().filter(d => d.tx === t.id && d.v > 0);
+  if (!L.length)
+    return `<div class="dsec"><button class="soft" data-owe="${esc(t.id)}"><svg class="i" style="vertical-align:-4px"><use href="#i-user"/></svg> Partager</button></div>`;
+  const left = L.reduce((x, d) => x + dueLeft(d), 0);
+  return `<div class="dsec"><button class="owed ${left ? '' : 'ok'}" data-owe="${esc(t.id)}"><span class="sp"><small>${left ? 'On te doit' : 'Réglé'}</small><b>${esc(L.map(d => d.who).join(', '))}</b></span><b class="tn">${esc(fm(left || L.reduce((x, d) => x + d.v, 0)))}</b></button></div>`;
 }
 function refSection0(t) {
   const line = (o, amt, act) =>
@@ -25663,7 +26371,7 @@ $('dBody').addEventListener('click', e => {
     }
   } else if (b.dataset.recat) recatClick(t, b);
   else if ('nmfind' in b.dataset) nameFind(t, b);
-  else if (b.dataset.owe) owedSheet(b.dataset.owe);
+  else if (b.dataset.owe) shareSheet(b.dataset.owe);
   else if ('linkpick' in b.dataset) linkPicker(t);
   else if (b.dataset.rule) {
     const r = JSON.parse(b.dataset.rule);
@@ -27049,6 +27757,7 @@ const AIACT = [
   ['link', 'Associer les remboursements', 'default'],
   ['saisie', 'Saisie en phrase', 'quick'],
   ['ticket', 'Lire un ticket', 'default'],
+  ['planning', 'Lire un planning', 'default'],
   ['subs', "Trouver l'app d'un abonnement", 'quick'],
   ['bilan', 'Bilan du mois', 'quick'],
   ['vanne', 'Vannes et Devine', 'quick'],
@@ -27662,6 +28371,15 @@ async function aiParse(text) {
         categories: taskCats(),
       },
     ],
+  );
+}
+async function aiPlan(blob, who) {
+  const today = mToday();
+  return ask(
+    `Lis cette photo d'un planning de travail. Nous sommes le ${today}. JSON strict {"creneaux":[{"date":"AAAA-MM-JJ","debut":"HH:MM","fin":"HH:MM","pause":minutes}],"noms":["..."]}. ${who ? `Seulement la ligne de ${who}.` : "S'il y a plusieurs personnes, creneaux vide et noms rempli."} N'invente rien d'illisible.`,
+    { images: [blob] },
+    'planning',
+    () => ['planning', { jour: today, qui: who || '' }],
   );
 }
 async function aiTicket(blob) {
@@ -31694,88 +32412,6 @@ function catsBind(v) {
           },
           true,
         );
-      }),
-  );
-}
-
-// On me doit : ce que tes potes te doivent, réglé tout seul quand leur virement est lié
-function owedList() {
-  return TX.filter(t => t.owed && !t.demo).map(t => {
-    const got = refundShare(t),
-      left = Math.max(0, t.owed.amt - got);
-    return { t, who: t.owed.who, amt: t.owed.amt, left, done: !!t.owed.done || left === 0 };
-  });
-}
-function owedSheet(id) {
-  const t = BYID.get(id);
-  if (!t) return;
-  const o = t.owed || {};
-  openSheet(
-    `${HEAD('On me doit')}<div class="kv"><div><span>${esc(disp(t))}</span><span class="tn">${esc(fm(-t.amt))}</span></div></div>
-   <label class="f" for="owW" style="margin-top:12px">Qui</label><input id="owW" maxlength="30" value="${esc(o.who || '')}" placeholder="Lucas, Emma…">
-   <label class="f" for="owA" style="margin-top:12px">Combien (€)</label><div class="row" style="flex-wrap:nowrap"><input id="owA" inputmode="decimal" value="${o.amt ? esc(eur2(o.amt)) : ''}" placeholder="${esc(eur2(Math.round(-t.amt / 2)))}" data-def="${esc(eur2(Math.round(-t.amt / 2)))}"><button class="soft" data-owp="2">Moitié</button><button class="soft" data-owp="1">Tout</button></div>
-   <div class="sfoot">${t.owed ? '<button class="dan" id="owX">Retirer</button>' : ''}<button class="pri" id="owOk">Enregistrer</button></div>`,
-    'On me doit',
-  );
-  sh.querySelectorAll('[data-owp]').forEach(
-    b =>
-      (b.onclick = () => {
-        $('owA').value = String(Math.round(-t.amt / +b.dataset.owp) / 100).replace('.', ',');
-      }),
-  );
-  $('owOk').onclick = () => {
-    const w = $('owW').value.trim(),
-      a = cents(fval('owA'));
-    if (!w || !a || a <= 0) {
-      toast('Qui et combien');
-      return;
-    }
-    t.owed = { who: w.slice(0, 30), amt: Math.min(Math.abs(a), -t.amt), at: dkey(new Date()) };
-    t.edited = Date.now();
-    autoLink();
-    save();
-    closeSheet(true);
-    render();
-    renderDetail?.();
-  };
-  $('owX')?.addEventListener('click', () => {
-    delete t.owed;
-    save();
-    closeSheet(true);
-    render();
-    renderDetail?.();
-  });
-}
-function owedAll() {
-  const L = owedList().filter(o => !o.done);
-  openSheet(
-    `${HEAD('On te doit')}${L.map(o => `<div class="ri"><div class="row" style="flex-wrap:nowrap"><b class="sp">${esc(o.who)}</b><b class="tn">${esc(fm(o.left))}</b></div><div class="sm mut">${esc(disp(o.t))} · ${esc(dShort(o.t.d))}${o.left < o.amt ? ' · ' + esc(fm(o.amt - o.left)) + ' déjà remboursés' : ''}</div><div class="row" style="margin-top:6px"><button class="ghost" data-owd="${esc(o.t.id)}">Réglé</button><button class="ghost" data-open="${esc(o.t.id)}">Voir</button></div></div>`).join('') || '<p class="mut">Personne ne te doit rien.</p>'}`,
-    'On te doit',
-  );
-  sh.querySelectorAll('[data-owd]').forEach(
-    b =>
-      (b.onclick = () => {
-        const t = BYID.get(b.dataset.owd);
-        if (t?.owed) {
-          t.owed.done = true;
-          save();
-          render();
-          owedAll();
-          toast('Réglé', {
-            label: 'Annuler',
-            fn: () => {
-              delete t.owed.done;
-              save();
-              render();
-            },
-          });
-        }
-      }),
-  );
-  sh.querySelectorAll('[data-open]').forEach(
-    b =>
-      (b.onclick = () => {
-        detailFrom(b.dataset.open, owedAll);
       }),
   );
 }
@@ -36380,6 +37016,7 @@ function forecast(days, mod = {}) {
       ev.push({ d: d < today ? today : d, v: s.exp ?? s.amt, name: s.name, cat: s.cat }),
     ),
   );
+  workEvents(ev, ri, from, to);
   (S.plans || []).forEach(p => {
     if (p.done || !p.when || p.id === mod.skip) return;
     const d = E.pYMD(p.when);
@@ -36731,6 +37368,8 @@ const GOTO = [
   ['especes|liquide', 'act:cash'],
   ['bilan|mon annee|wrapped', 'act:wrap'],
   ['(?:ma )?(?:sortie|soiree)|je sors', 'sortie'],
+  ['(?:mon )?(?:boulot|taf|travail|planning)|(?:mes )?heures|(?:ma )?paie', 'boulot'],
+  ["(?:mes )?dettes|(?:mes )?comptes|on me doit|qui me doit(?: de l'argent)?", 'dettes'],
   ['(?:paiements )?en direct|apple pay', 'act:live'],
 ].map(([re, to]) => [new RegExp(`^(?:${re})$`), to]);
 const SAIDM =
@@ -36897,6 +37536,12 @@ function readBar(text, { now = new Date(), names = [] } = {}) {
   const raw = String(text || '').trim(),
     n = plain(raw);
   if (!n) return null;
+  const sh = readShift(n, now),
+    due = readDue(raw),
+    cut = !due && readSplit(raw);
+  if (sh) return { k: 'shift', s: sh };
+  if (due) return { k: 'due', ...due };
+  if (cut) return { k: 'cut', ...cut };
   const amt = saidAmount(n);
   if (
     /\b(?:je peux|puis[- ]je|j'ai le droit|ca passe|c'est bon pour|me payer|m'acheter|m'offrir|abordable)\b/.test(
@@ -37413,11 +38058,24 @@ const TO_BILL = { accueil: 'mois', plus: 'toi' },
     jepeux: 'accueil',
     demande: 'analyse',
     sortie: 'accueil',
+    boulot: 'accueil',
+    dettes: 'accueil',
   };
 const ROOTS = ['mois', 'operations', 'plan', 'toi'];
 // Écrans qui dessinent eux-mêmes leur en-tête, et ceux qui parlent d'une chose précise.
-const OWN = ['mois', 'plan', 'toi', 'part', 'fiche', 'jepeux', 'demande', 'sortie'],
-  ABOUT = ['part', 'fiche', 'jepeux', 'demande', 'sortie'];
+const OWN = [
+    'mois',
+    'plan',
+    'toi',
+    'part',
+    'fiche',
+    'jepeux',
+    'demande',
+    'sortie',
+    'boulot',
+    'dettes',
+  ],
+  ABOUT = ['part', 'fiche', 'jepeux', 'demande', 'sortie', 'boulot', 'dettes'];
 const UPOF = {
   trier: 'mois',
   part: 'mois',
@@ -37431,6 +38089,8 @@ const UPOF = {
   fiche: 'toi',
   demande: 'toi',
   sortie: 'mois',
+  boulot: 'plan',
+  dettes: 'plan',
 };
 // Chemin parcouru depuis un onglet : « retour » ramène d'où l'on vient, pas à un menu.
 let trail = [];
@@ -38255,6 +38915,7 @@ function pocketSheet() {
   openSheet(
     `${HEAD('Ta poche')}<div class="pk">${row('data-act="bal"', 'Compte', f.known && !demo ? `au ${dShort(balNow().at)}, puis tes opérations` : '', f.known ? esc(fm(f.now)) : 'Ajouter')}
     ${row('data-act="cash"', 'Espèces', W.last ? `dernier retrait le ${dShort(W.last)}` : '', esc(W.on ? f0(W.bal) : 'Ajouter'))}
+    ${jobsOf()[0] && payNext(jobsOf()[0]) ? (p => row('data-page="boulot" data-close', 'Prochaine paie', `le ${dSay(p.at)}, ${hDur(p.min)}`, esc(f0(p.v)), 'pos'))(payNext(jobsOf()[0])) : ''}
     ${ow.length ? row('data-act="owed"', 'On te doit', [...new Set(ow.map(o => o.who))].slice(0, 3).join(', '), esc(f0(ow.reduce((a, o) => a + o.left, 0))), 'pos') : ''}
     ${c.cap || c.n ? row('data-act="cap"', 'Plafond carte', c.cap ? `${f0(c.used)} sur ${f0(c.cap)}, 30 jours` : `${f0(c.used)} payés sur 30 jours`, c.cap ? esc(f0(c.left)) : 'Définir', c.cap && c.left < 0 ? 'neg' : '') : ''}
     ${row('data-kp="inc"', 'Entrées', `prévu ${f0(s.revPlan || s.rev)}`, esc(f0(s.inc)), 'pos')}
@@ -39189,6 +39850,18 @@ function qRun(c) {
     sim: r.sim,
   };
 }
+// Les heures et les dettes, sans un seul nom de personne : Claude n'a pas à savoir qui doit quoi.
+function qIn() {
+  const j = jobsOf()[0],
+    p = j && payNext(j),
+    B = dueBook(),
+    due = s => B.reduce((x, y) => x + Math.max(0, s * y.net), 0);
+  return [
+    ...(p ? [`prochaine paie : ${f0(p.v)} le ${qDay(p.at)} pour ${hDur(p.min)} de travail`] : []),
+    ...(due(1) ? [`des proches lui doivent ${f0(due(1))}`] : []),
+    ...(due(-1) ? [`doit ${f0(due(-1))} à des proches`] : []),
+  ];
+}
 function qFacts() {
   const s = stats(0),
     n = balNow(),
@@ -39199,6 +39872,7 @@ function qFacts() {
     `mois compté du ${qDay(s.as)} au ${qDay(dkey(addD(s.b, -1)))}`,
     n ? `solde estimé : ${f0(n.v)}` : 'solde inconnu',
     ...(S.taux > 0 ? [`gagne ${fm(S.taux)} de l'heure`] : []),
+    ...qIn(),
     ...S.goals.slice(0, 5).map(g => `objectif ${g.n} : ${f0(g.s)} sur ${f0(g.t)}`),
   ].map(x => x.slice(0, 200));
 }
@@ -39366,7 +40040,6 @@ function quickAdd(r) {
       csrc: r.cat ? 'dictionnaire' : 'aucun',
       conf: r.cat ? 0.9 : 0,
       ...(r.cash && { acct: 'cash' }),
-      ...(r.owed && { owed: r.owed }),
     });
   TX.push(t);
   reindex();
@@ -39394,10 +40067,9 @@ const merNames = () => {
     .sort((a, b) => b[1] - a[1])
     .map(x => x[0]);
 };
-// « Léo me doit 5 », « 12 de Sarah en liquide » : la même phrase dit qui et comment.
+// « 12 kebab en liquide » : la même phrase dit combien et comment.
 function readMore(text, r) {
-  const n = plain(text),
-    m = text.match(/([\p{L}'-]+)\s+me\s+doi(?:t|vent)\s+(\d+(?:[.,]\d{1,2})?)/iu);
+  const n = plain(text);
   if (/\b(?:liquide|especes|cash)\b/.test(n)) {
     r.cash = true;
     r.label =
@@ -39406,9 +40078,13 @@ function readMore(text, r) {
         .replace(/\s+/g, ' ')
         .trim() || 'Espèces';
   }
-  if (m) r.owes = { who: cap(m[1]), amt: Math.round(parseFloat(m[2].replace(',', '.')) * 100) };
   return r;
 }
+// La dépense dont parle « Paul me doit 12 resto » : celle du mot dit, sinon celle d'aujourd'hui.
+const wrDue = c => {
+  const t = c.v > 0 && (c.why ? dueOn(c.why, 0, 14) : dueOn('', 0, 1, true));
+  return t && -t.amt >= c.v ? t : null;
+};
 let wrNames = [],
   wrC = null;
 function writeSheet(q = '') {
@@ -39423,6 +40099,8 @@ function writeSheet(q = '') {
     ideas = [
       'je peux 30 ?',
       `sortie ${Math.max(5, Math.round((nightUsual() || 2500) / 500) * 5)}`,
+      `${pals()[0] || 'Lucas'} me doit 12`,
+      jobsOf().length ? 'boulot samedi 14h-20h' : '',
       g && g !== 'a_classer' ? `combien en ${grpN(g).toLowerCase()} en ${lm}` : '',
       top || '',
       'plus grosse dépense du mois',
@@ -39479,14 +40157,26 @@ function wrDraw(q) {
     },
     add: () => {
       const r = readMore(q, localParse(q));
-      if (r.owes)
-        return `<div class="wrl">${grpI('revenus', 26)}<span class="sp"><b>${esc(r.owes.who)} te doit ${esc(f0(r.owes.amt))}</b><small>Sur ta dernière dépense</small></span></div><div class="acts">${goBtn('Noter')}</div>`;
       return `<div class="wrl">${r.cat ? catI(r.cat, 26) : svgI('i-plus', 26)}<span class="sp"><b>${esc(r.label || 'Dépense')}</b><small>${esc([r.cat ? CAT[r.cat].n : 'à trier', r.date === mToday() ? "aujourd'hui" : dShort(r.date), r.cash ? 'espèces' : ''].filter(Boolean).join(', '))}</small></span><b class="num ${r.amount > 0 ? 'pos' : ''}">${esc(fms(Math.round(r.amount * 100)))}</b></div><div class="acts">${goBtn('Noter')}</div>`;
     },
     budget: () =>
       `<div class="wrl">${c.g ? grpI(c.g, 26) : svgI('i-target', 26)}<span class="sp"><b>${esc(c.g ? GROUPS[c.g][0] : 'Budget du mois')}</b><small>${c.g ? (envOf(c.g) ? `${esc(f0(envOf(c.g)))} aujourd'hui` : 'pas encore de part') : `${esc(f0(stats(0).dispo))} aujourd'hui${S.autoBud?.on ? ', coupe le budget auto' : ''}`}</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn('Régler')}</div>`,
     night: () =>
       `<div class="wrl">${svgI('g-soiree', 26)}<span class="sp"><b>Ce soir</b><small>${nightNow() ? `${esc(f0(nightNow().amt))} aujourd'hui` : 'la somme de ta sortie'}</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn("C'est parti")}</div>`,
+    shift: () => {
+      const j = jobsOf()[0];
+      return `<div class="wrl">${grpI('travail', 26)}<span class="sp"><b>${esc(cap(dLong(c.s.d)))}</b><small>${esc(hSpan(c.s))}, ${esc(hDur(shiftMin(c.s)))}</small></span>${j ? `<b class="num pos">${esc(f0(shiftCents({ ...c.s, j: j.id })))}</b>` : ''}</div><div class="acts">${goBtn(j ? 'Poser' : "Régler mon prix de l'heure")}</div>`;
+    },
+    due: () => {
+      const t = wrDue(c);
+      return `<div class="wrl">${svgI('i-user', 26)}<span class="sp"><b>${esc(c.v > 0 ? `${c.who} te doit` : `Tu dois à ${c.who}`)}</b><small>${esc(t ? `sur ${disp(t)}, ${dNear(t.d)}` : c.why || "aujourd'hui")}</small></span><b class="num ${c.v > 0 ? 'pos' : 'neg'}">${esc(fm(Math.abs(c.v)))}</b></div><div class="acts">${goBtn('Noter')}</div>`;
+    },
+    cut: () => {
+      const t = BYID.get(c.id);
+      if (!t)
+        return `<div class="wrl">${svgI('i-user', 26)}<span class="sp"><b>Aucune dépense${c.v ? ` de ${esc(fx(c.v))}` : ''} ces deux semaines</b></span></div>`;
+      return `<div class="wrl">${catI(t.cat, 26)}<span class="sp"><b>${esc(disp(t))}</b><small>avec ${esc(c.who.join(', '))}</small></span><b class="num">${esc(fm(Math.floor(-t.amt / (c.who.length + 1))))}</b><small>chacun</small></div><div class="acts">${goBtn('Partager')}</div>`;
+    },
     goal: () =>
       `<div class="wrl">${svgI('i-flag', 26)}<span class="sp"><b>${esc(cap(c.name || 'Objectif'))}</b><small>objectif</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn('Créer')}</div>`,
     open: () =>
@@ -39572,28 +40262,38 @@ function wrRun(q) {
   }
   if (c.k === 'add') {
     const r = readMore(q, localParse(q));
-    if (r.owes) {
-      const t = TX.filter(x => x.amt < 0 && !isTr(x.cat) && !x.owed && !x.demo).sort((a, b) =>
-        b.d.localeCompare(a.d),
-      )[0];
-      if (!t) return toast('Aucune dépense à partager');
-      t.owed = { who: r.owes.who, amt: Math.min(-t.amt, r.owes.amt) };
-      t.edited = Date.now();
-      save();
-      out();
-      render();
-      return toast(`${r.owes.who} te doit ${f0(t.owed.amt)} sur ${disp(t)}`, {
-        label: 'Annuler',
-        fn: () => {
-          delete t.owed;
-          save();
-          render();
-        },
-      });
-    }
     out();
     quickAdd({ ...r, label: r.label || 'Dépense' });
     return;
+  }
+  if (c.k === 'shift') {
+    out('boulot');
+    if (!jobsOf().length) return;
+    const add = shiftAdd([c.s]);
+    save();
+    render();
+    buzz([6, 30, 10]);
+    return shiftToast(add, 1 - add.length);
+  }
+  if (c.k === 'due') {
+    const t = wrDue(c),
+      d = dueAdd(c.who, c.v, { ...(c.why && { why: c.why }), ...(t && { tx: t.id }) });
+    out();
+    dueLink();
+    dueDone();
+    buzz([6, 30, 10]);
+    return toast(`${c.v > 0 ? `${c.who} te doit` : `Tu dois à ${c.who}`} ${fx(Math.abs(c.v))}`, {
+      label: 'Annuler',
+      fn: () => {
+        S.dus = dusOf().filter(x => x !== d);
+        dueDone();
+      },
+    });
+  }
+  if (c.k === 'cut') {
+    if (!c.id) return;
+    closeSheet(true);
+    return shareSheet(c.id, c.who);
   }
   if (c.k === 'night') {
     nightStart(c.v);
@@ -39860,6 +40560,45 @@ function planCurve(r) {
   $('plL').innerHTML =
     `<span class="${b.under >= 0 ? 'neg' : ''}"><b class="num">${esc(m0(low))}</b> au plus bas${b.low ? `, le ${esc(dNear(b.K[b.low]))}` : ''}</span>${up ? `<span><b class="num ${up.left < 0 ? 'neg' : ''}">${esc(f0(Math.abs(up.left < 0 ? up.left : up.per)))}</b> ${up.left < 0 ? 'manquent' : 'par jour'} jusqu'au ${esc(dNear(up.pay.k))}</span>` : ''}`;
 }
+// Ce qui rentre : la prochaine paie et ce qu'on te doit, avant de parler de dépenser moins.
+function inTiles() {
+  const j = jobsOf()[0],
+    now = j && workNow(),
+    p = j && payNext(j),
+    B = dueBook(),
+    net = B.reduce((x, y) => x + y.net, 0),
+    nx = j && !now && workNext(),
+    tile = (to, icon, title, v, sub, cls = '') =>
+      `<button class="inx ${cls}" data-page="${to}">${icon}<small>${esc(title)}</small><b class="num">${v}</b><small>${esc(sub)}</small></button>`;
+  return `<div class="bh2"><h2>Ce qui rentre</h2></div><div class="ins">${tile(
+    'boulot',
+    grpI('travail', 22),
+    j ? j.n : 'Boulot',
+    now ? bigN(earned(now)) : p ? bigN(p.v) : j ? bigF(j.r) : '?',
+    now
+      ? `au boulot jusqu'à ${hAt(now.b)}`
+      : p
+        ? `le ${dNear(p.at)}, ${hDur(p.min)}`
+        : nx
+          ? `${dNear(nx.d)}, ${hAt(nx.a)}`
+          : j
+            ? "de l'heure"
+            : 'pose tes heures',
+    now ? 'on' : '',
+  )}${tile(
+    'dettes',
+    svgI('i-user', 22),
+    net < 0 ? 'Tu dois' : 'On te doit',
+    Math.abs(net) < 10000 ? bigX(Math.abs(net)) : bigN(Math.abs(net)),
+    B.length
+      ? B.filter(x => x.net >= 0 === net >= 0)
+          .slice(0, 3)
+          .map(x => x.who)
+          .join(', ')
+      : 'personne',
+    net < 0 ? 'mi' : '',
+  )}</div>`;
+}
 let plSlide = false;
 function renderPlan() {
   const v = $('v-plan'),
@@ -39876,6 +40615,7 @@ function renderPlan() {
   <div id="plT">${planTop(r)}</div>
   ${r.b.known ? '<div id="plG"></div><div class="pll" id="plL"></div>' : `<button class="cta alt wide" data-act="bal">Ajouter mon solde pour voir la suite</button>`}
   <div id="plK"></div>
+  ${inTiles()}
   ${
     lev.length || S0.length
       ? `<div class="bh2"><h2>Et si</h2><span class="mut">essaie, rien ne change</span></div>
@@ -40451,6 +41191,8 @@ function liveRead(a) {
   delete t.live;
   return E.derive(t);
 }
+const liveTwin = (o, t) =>
+  o.live && o.amt === t.amt && o.lbl === t.lbl && Math.abs(o.live.at - t.live.at) < 1e4;
 let liveBusy = false,
   // Arrivés depuis la dernière fois que la personne a regardé
   liveNew = 0;
@@ -40468,6 +41210,8 @@ async function liveDrain() {
       demoEnd();
       for (const a of fresh) {
         const t = liveRead(a);
+        // Raccourcis lance parfois deux fois la même automatisation : un seul paiement
+        if (t && a.kind === 'pay' && [...TX, ...made].some(o => liveTwin(o, t))) continue;
         if (t) made.push(t);
         else S.liveTodo = [...(S.liveTodo || []), a].slice(-30);
       }
@@ -40599,6 +41343,8 @@ function liveBar(d) {
     h = new Date().getHours(),
     row = (a, icon, text, v = '') =>
       `<button class="lvb" ${a}>${icon}<span class="sp">${esc(text)}</span>${v ? `<b class="num">${esc(v)}</b>` : ''}${svgI('i-r', 18)}</button>`;
+  const wk = !todo && !n && workNow(),
+    ask = !todo && !n && !wk && !lost && inNews();
   const html = todo
     ? row(
         'data-act="live"',
@@ -40607,21 +41353,25 @@ function liveBar(d) {
       )
     : n
       ? row('data-page="sortie"', svgI('g-soiree', 20), 'Ce soir', m0(n.amt - nightSpent(n)))
-      : lost
-        ? row(
-            'data-act="live"',
-            svgI('i-search', 20),
-            lost > 1 ? `${lost} paiements absents du relevé` : 'Un paiement absent du relevé',
-          )
-        : liveNew
-          ? row(
-              'data-act="live"',
-              svgI('i-check', 20),
-              liveNew > 1 ? `${liveNew} paiements reçus` : 'Un paiement reçu',
-            )
-          : !demo && (h >= 18 || h < 3) && nightDay()
-            ? row('data-page="sortie"', svgI('g-soiree', 20), 'Tu sors ce soir ?')
-            : '';
+      : wk
+        ? row('data-page="boulot"', grpI('travail', 20), 'Au boulot', m0(earned(wk)))
+        : ask
+          ? row(ask.a, ask.icon, ask.text, ask.v)
+          : lost
+            ? row(
+                'data-act="live"',
+                svgI('i-search', 20),
+                lost > 1 ? `${lost} paiements absents du relevé` : 'Un paiement absent du relevé',
+              )
+            : liveNew
+              ? row(
+                  'data-act="live"',
+                  svgI('i-check', 20),
+                  liveNew > 1 ? `${liveNew} paiements reçus` : 'Un paiement reçu',
+                )
+              : !demo && (h >= 18 || h < 3) && nightDay()
+                ? row('data-page="sortie"', svgI('g-soiree', 20), 'Tu sors ce soir ?')
+                : '';
   if (html) d.innerHTML = html;
   return !!html;
 }
@@ -40937,12 +41687,14 @@ let nightSent = '';
 async function nightSync() {
   if (!phoneOn || !phoneCan('night')) return;
   const n = nightNow(),
-    plan = n && {
-      id: n.id,
-      until: n.end,
-      counters: { soir: n.amt - nightSpent(n) },
-      views: nightViews(n),
-    },
+    plan = n
+      ? {
+          id: n.id,
+          until: n.end,
+          counters: { soir: n.amt - nightSpent(n) },
+          views: nightViews(n),
+        }
+      : workPlan(demo ? null : workNow()),
     text = JSON.stringify(plan);
   if (text === nightSent) return;
   nightSent = text;
@@ -41073,6 +41825,1682 @@ $('v-sortie').addEventListener('click', e => {
     render();
   }
 });
+
+// Les heures de boulot. Un créneau posé sur la semaine vaut des euros, la paie s'en déduit, puis se
+// vérifie avec le virement reçu. Montants nets en centimes, heures en minutes depuis minuit.
+
+// Du brut au net pour un salarié ordinaire. La première paie reçue remplace cette approximation.
+const NETOF = 0.78;
+const jobsOf = () => S.jobs || [];
+const shiftsOf = () => S.shifts || [];
+const jobBy = id => jobsOf().find(j => j.id === id) || jobsOf()[0];
+const shiftBy = id => shiftsOf().find(s => s.id === id);
+const hAt = m => `${Math.floor(m / 60) % 24} h${m % 60 ? ' ' + p2(m % 60) : ''}`;
+const hSpan = s => `${hAt(s.a)} – ${hAt(s.b)}`;
+const hDur = m => (m > 0 ? hrs(m / 60) : '0 h');
+const shiftMin = s => Math.max(0, s.b - s.a - (s.p || 0));
+const HOLY = {};
+function holiday(k) {
+  const y = +k.slice(0, 4);
+  if (!HOLY[y]) {
+    const e = easterOf(y);
+    HOLY[y] = new Set([
+      ...['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25'].map(
+        x => `${y}-${x}`,
+      ),
+      ...[1, 39, 50].map(n => ymd(addD(e, n))),
+    ]);
+  }
+  return HOLY[y].has(k);
+}
+const SHV = new Map();
+/** Ce que vaut un créneau, dimanche, jour férié et nuit compris. La pause pèse partout pareil. */
+function shiftCents(s) {
+  const j = jobBy(s.j);
+  if (!j || s.b <= s.a) return 0;
+  const r = s.r ?? j.r,
+    key = [s.d, s.a, s.b, s.p || 0, r, j.sun || 0, j.hol || 0, j.nt || 0].join();
+  if (SHV.has(key)) return SHV.get(key);
+  const up = k =>
+      Math.max(E.pYMD(k).getDay() === 0 ? j.sun || 0 : 0, holiday(k) ? j.hol || 0 : 0) / 100,
+    U = [up(s.d), up(ymd(addD(E.pYMD(s.d), 1)))];
+  let v = 0;
+  for (let m = s.a; m < s.b;) {
+    const end = Math.min(s.b, m - (m % 15) + 15),
+      h = Math.floor(m / 60) % 24;
+    v += (end - m) * (1 + U[m >= 1440 ? 1 : 0] + (h >= 21 || h < 6 ? (j.nt || 0) / 100 : 0));
+    m = end;
+  }
+  v = Math.round(((v / 60) * r * shiftMin(s)) / (s.b - s.a));
+  if (SHV.size > 3000) SHV.clear();
+  SHV.set(key, v);
+  return v;
+}
+const shiftTime = (s, m) => {
+  const d = E.pYMD(s.d);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, m).getTime();
+};
+const workNow = (now = Date.now()) =>
+  shiftsOf().find(s => shiftTime(s, s.a) <= now && now < shiftTime(s, s.b)) || null;
+const workNext = (now = Date.now()) =>
+  shiftsOf()
+    .filter(s => shiftTime(s, s.a) > now)
+    .sort((a, b) => shiftTime(a, a.a) - shiftTime(b, b.a))[0] || null;
+/** Déjà gagné sur un créneau, en centimes avec leurs fractions : le compteur tourne à la seconde. */
+function earned(s, now = Date.now()) {
+  const a = shiftTime(s, s.a),
+    b = shiftTime(s, s.b);
+  return now >= b ? shiftCents(s) : now <= a ? 0 : (shiftCents(s) * (now - a)) / (b - a);
+}
+
+/** Le virement d'un employeur se reconnaît à la clé des revenus, comparée à son nom. */
+const JKEY = new Map();
+function jobKey(j) {
+  const at = j.n + '|' + TX.length + '|' + (TX.at(-1)?.id || '');
+  if (JKEY.get(j.id)?.at === at) return JKEY.get(j.id).k;
+  const k = jobKey0(j);
+  JKEY.set(j.id, { at, k });
+  return k;
+}
+function jobKey0(j) {
+  const W = E.normSearch(j.n || '')
+    .split(' ')
+    .filter(x => x.length >= 4);
+  if (!W.length) return null;
+  const t = TX.findLast(x => {
+    if (x.amt <= 0 || (x.demo && !demo) || isTr(x.cat)) return false;
+    const l = E.normSearch(x.lbl);
+    return W.some(w => l.includes(w));
+  });
+  return t ? ikey(t) : null;
+}
+const shiftFrom = () => shiftsOf().reduce((x, s) => (s.d < x ? s.d : x), mToday());
+const ymOf = (n, from = new Date()) =>
+  ymd(new Date(from.getFullYear(), from.getMonth() + n, 1)).slice(0, 7);
+/** La paie d'un mois : ses créneaux, sa date, ce qu'elle devrait faire, le virement s'il est là. */
+function payOf(j, ym) {
+  const [y, m] = ym.split('-').map(Number),
+    c = j.cut || 0,
+    from = ymd(c ? new Date(y, m - 2, c + 1) : new Date(y, m - 1, 1)),
+    to = ymd(c ? new Date(y, m - 1, c) : new Date(y, m, 0)),
+    pm = m - 1 + (j.nx ? 1 : 0),
+    at = ymd(new Date(y, pm, Math.min(j.pd || 5, new Date(y, pm + 1, 0).getDate()))),
+    L = shiftsOf().filter(s => s.d >= from && s.d <= to && jobBy(s.j) === j),
+    k = jobKey(j);
+  let real = null;
+  if (k) {
+    const lo = ymd(addD(E.pYMD(at), -10)),
+      hi = ymd(addD(E.pYMD(at), 13)),
+      far = t => Math.abs(E.dayDiff(t.d, at));
+    TX.forEach(t => {
+      if (t.amt <= 0 || t.d < lo || t.d >= hi || (t.demo && !demo) || isTr(t.cat)) return;
+      if (ikey(t) === k && (!real || far(t) < far(real))) real = t;
+    });
+  }
+  return {
+    j,
+    ym,
+    from,
+    to,
+    at,
+    L,
+    // Heures commencées en cours de route : le total posé ne peut pas dire si la paie est juste
+    part: Math.max(0, E.dayDiff(shiftFrom(), from)),
+    min: L.reduce((x, s) => x + shiftMin(s), 0),
+    v: L.reduce((x, s) => x + shiftCents(s), 0),
+    real,
+  };
+}
+/** Les jours pas encore planifiés comptent au rythme d'avant : une semaine posée n'est pas un mois. */
+function payEst(p, usual = 0) {
+  const last = p.L.reduce((x, s) => (s.d > x ? s.d : x), ''),
+    from = last > mToday() ? last : mToday(),
+    open = E.dayDiff(p.to, from),
+    len = E.dayDiff(p.to, p.from) + 1;
+  return (
+    p.v +
+    (usual ? Math.round((usual * ((open > 5 ? open : 0) + (p.part > 7 ? p.part : 0))) / len) : 0)
+  );
+}
+/** La prochaine paie attendue, si des heures la disent. */
+function payNext(j, usual = 0) {
+  const today = mToday();
+  for (let n = -2; n <= 1; n++) {
+    const p = payOf(j, ymOf(n));
+    if (p.real || E.dayDiff(today, p.at) > 10) continue;
+    return p.L.length ? { ...p, est: payEst(p, usual) } : null;
+  }
+  return null;
+}
+/** Corrige les revenus réguliers avec les heures posées, plus sûres que la moyenne des paies. */
+function workIncomes(out) {
+  jobsOf().forEach(j => {
+    const k = jobKey(j),
+      s = k && out.find(x => x.k === k && x.step === 0 && x.next),
+      p = s && payNext(j, s.exp);
+    if (!p) return;
+    s.usual = s.exp;
+    s.exp = p.est;
+    s.next = E.pYMD(p.at);
+    s.dom = j.pd;
+  });
+  return out;
+}
+/** Mêmes heures dans la prévision jour par jour. Un employeur jamais vu au relevé y entre aussi. */
+function workEvents(ev, ri, from, to) {
+  const today = E.pYMD(mToday());
+  jobsOf().forEach(j => {
+    const k = jobKey(j),
+      s = k && ri.find(x => x.k === k),
+      own = new Set();
+    for (let n = -2; n <= 3; n++) {
+      const p = payOf(j, ymOf(n)),
+        d = E.pYMD(p.at);
+      if (!p.L.length || p.real || E.dayDiff(mToday(), p.at) > 10 || d < from || d >= to) continue;
+      const v = payEst(p, s?.usual || 0),
+        e = s && ev.find(x => x.name === s.name && Math.abs(E.dayDiff(ymd(x.d), p.at)) <= 12);
+      if (e) {
+        e.v = v;
+        own.add(e);
+      } else if (!s || s.vary) ev.push({ d: d < today ? today : d, v, name: j.n, cat: 'rev_job' });
+    }
+    // Les mois sans créneau reviennent à la paie habituelle, pas à celle du mois posé
+    if (s?.usual)
+      ev.forEach(e => {
+        if (e.name === s.name && !own.has(e)) e.v = s.usual;
+      });
+  });
+}
+// Moins de 3 € ou de 2 % : un arrondi de fiche de paie, pas une erreur.
+const payGap = p => {
+  const d = p.real ? p.real.amt - p.v : 0;
+  return p.L.length && p.part < 8 && Math.abs(d) > Math.max(300, p.v * 0.02) ? d : 0;
+};
+const payLate = p =>
+  !!p.L.length && !p.real && E.dayDiff(mToday(), p.at) > 3 && (bankEnd() || '') > p.at;
+/** Une heure change de prix : ce qui est déjà fait garde l'ancien. */
+function rateSet(j, r, from) {
+  shiftsOf().forEach(s => {
+    if (s.r == null && s.d < from && jobBy(s.j) === j) s.r = j.r;
+  });
+  j.r = r;
+  S.taux = r;
+}
+const shiftId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+/** Pose des créneaux. Un doublon exact, ou un qui en recouvre un autre, est laissé de côté. */
+function shiftAdd(L) {
+  const j = jobsOf()[0],
+    add = [];
+  L.forEach(x => {
+    if (
+      x.b > x.a &&
+      ![...shiftsOf(), ...add].some(
+        s => shiftTime(s, s.a) < shiftTime(x, x.b) && shiftTime(x, x.a) < shiftTime(s, s.b),
+      )
+    )
+      add.push({ id: shiftId(), j: x.j || j?.id, d: x.d, a: x.a, b: x.b, p: x.p || 0 });
+  });
+  S.shifts = [...shiftsOf(), ...add];
+  _ba = null;
+  return add;
+}
+const shiftDrop = ids => {
+  S.shifts = shiftsOf().filter(s => !ids.includes(s.id));
+  _ba = null;
+};
+/** Où sont passées les heures du mois : chaque famille en heures de travail. */
+function hoursSpent() {
+  const j = jobsOf()[0],
+    s = stats(0),
+    now = Date.now(),
+    L = shiftsOf().filter(x => x.d >= s.as && x.d < s.bs && shiftTime(x, x.b) <= now),
+    min = L.reduce((x, y) => x + shiftMin(y), 0);
+  if (!j?.r || !min) return null;
+  const v = L.reduce((x, y) => x + shiftCents(y), 0),
+    per = v / min,
+    rows = Object.entries(s.sp.m)
+      .filter(([, c]) => c > 0)
+      .map(([g, c]) => ({ g, c, h: c / per / 60 }))
+      .sort((a, b) => b.c - a.c);
+  return { min, rows, spent: rows.reduce((x, r) => x + r.h, 0) };
+}
+
+const DAYW = 'dimanche lundi mardi mercredi jeudi vendredi samedi'.split(' ');
+/** « boulot samedi 14h-20h30 », « je bosse demain de 9h à 13h ». */
+function readShift(n, now = new Date()) {
+  const m = n.match(
+    /^(?:boulot|taf|taff|travail|service|je (?:bosse|taffe|travaille)|j'ai (?:bosse|taffe|travaille))\b(.*?)\b(\d{1,2}) ?(?:h|:) ?(\d{2})? ?(?:-|–|a|jusqu'a|et) ?(\d{1,2}) ?(?:h|:)? ?(\d{2})?\s*$/,
+  );
+  if (!m) return null;
+  const a = +m[2] * 60 + +(m[3] || 0);
+  let b = +m[4] * 60 + +(m[5] || 0);
+  if (+m[2] > 24 || +m[4] > 24 || +(m[3] || 0) > 59 || +(m[5] || 0) > 59) return null;
+  if (b <= a) b += 1440;
+  if (b - a > 16 * 60) return null;
+  const said = m[1],
+    past = /^j'ai\b/.test(n),
+    w = DAYW.findIndex(x => said.includes(x)),
+    dm = said.match(/\b(\d{1,2})(?:\/(\d{1,2}))?\b/);
+  let d = E.pYMD(ymd(now));
+  if (/\bavant[- ]hier\b/.test(said)) d = addD(d, -2);
+  else if (/\bhier\b/.test(said)) d = addD(d, -1);
+  else if (/\bapres[- ]demain\b/.test(said)) d = addD(d, 2);
+  else if (/\bdemain\b/.test(said)) d = addD(d, 1);
+  else if (w >= 0) {
+    const gap = (w - d.getDay() + 7) % 7;
+    d = addD(d, past ? gap - (gap ? 7 : 0) : gap);
+  } else if (dm) {
+    const x = new Date(d.getFullYear(), dm[2] ? +dm[2] - 1 : d.getMonth(), +dm[1]);
+    if (x.getDate() !== +dm[1]) return null;
+    d = x;
+  }
+  return { d: ymd(d), a, b, p: 0 };
+}
+
+// Le créneau en cours sur l'écran verrouillé : une barre qu'iOS fait avancer seul.
+function workViews(s) {
+  const white = '#ffffff',
+    soft = '#ffffffb8',
+    from = shiftTime(s, s.a),
+    until = shiftTime(s, s.b),
+    v = f0(shiftCents(s)),
+    bar = { type: 'live', date: from, until, color: '#ffd479' },
+    clock = size => ({
+      type: 'date',
+      date: from,
+      style: 'timer',
+      size,
+      weight: 'heavy',
+      design: 'rounded',
+      color: white,
+      lines: 1,
+    });
+  return {
+    lock: w$(
+      'column',
+      { pad: [14, 16], gap: 10, fill: ['#14303f'], open: 'boulot' },
+      w$(
+        'row',
+        {},
+        w$(
+          'column',
+          { gap: 0 },
+          wText('Au boulot', 13, { weight: 'semibold', color: soft }),
+          clock(34),
+        ),
+        { type: 'space' },
+        w$(
+          'column',
+          { gap: 0, align: 'right' },
+          wText(v, 24, { weight: 'heavy', design: 'rounded', color: '#ffd479' }),
+          wText(`à ${hAt(s.b)}`, 13, { color: soft }),
+        ),
+      ),
+      bar,
+    ),
+    left: w$('column', { gap: 0, pad: [0, 6] }, wText('Au boulot', 12, { color: soft }), clock(22)),
+    right: w$(
+      'column',
+      { gap: 0, pad: [0, 6], align: 'right' },
+      wText(v, 20, { weight: 'heavy', design: 'rounded', color: '#ffd479' }),
+      wText(`à ${hAt(s.b)}`, 12, { color: soft }),
+    ),
+    bottom: bar,
+    start: { type: 'symbol', text: 'briefcase.fill', size: 13, color: '#ffd479' },
+    end: wText(v, 14, { weight: 'bold', color: '#ffd479' }),
+    dot: { type: 'symbol', text: 'briefcase.fill', size: 12, color: '#ffd479' },
+  };
+}
+const workPlan = s =>
+  s && { id: s.id, until: shiftTime(s, s.b), counters: {}, views: workViews(s) };
+function payReminders() {
+  return jobsOf().flatMap(j => {
+    const p = payNext(j);
+    if (!p) return [];
+    const at = E.pYMD(p.at);
+    at.setHours(9, 0, 0, 0);
+    return [
+      {
+        id: `paie-${j.id}-${p.ym}`,
+        title: `Paie de ${j.n} aujourd'hui`,
+        text: `${f0(p.v)} attendus pour ${hDur(p.min)}`,
+        at: at.getTime(),
+        open: 'boulot',
+      },
+    ].filter(r => r.at > Date.now());
+  });
+}
+
+// Qui doit quoi à qui. v > 0 : on te doit, v < 0 : tu dois. Une dépense se partage à plusieurs, un
+// virement reconnu solde les comptes, le doute devient une question.
+const dusOf = () => S.dus || [];
+const whoK = n => E.normSearch(n || '').trim();
+const dueTx = d => (d.tx && BYID.get(d.tx)) || null;
+const dueId = () => 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const dueNew = (who, v, o = {}) => ({
+  id: dueId(),
+  who: cap(who.trim().slice(0, 30)),
+  v,
+  at: mToday(),
+  ...o,
+});
+// Les mots d'un virement qui disent de qui il vient.
+const palKey = t =>
+  ctext(t)
+    .split(' ')
+    .filter(x => x.length > 1 && !IKW.test(x) && !GENERIC.has(x) && !/^\d+$/.test(x))
+    .slice(0, 3)
+    .join(' ');
+/** Ce virement parle-t-il de cette personne ? Son nom entier, ou un nom de compte déjà confirmé. */
+function saysWho(t, who) {
+  const k = whoK(who),
+    W = k.split(' ').filter(x => x.length > 1),
+    L = ' ' + E.normSearch(t.lbl + ' ' + (t.note || '')) + ' ';
+  if (!W.length) return false;
+  if (W.every(w => L.includes(` ${w} `))) return true;
+  const al = S.pals?.[k];
+  return Array.isArray(al) && al.includes(palKey(t));
+}
+/** Part d'une dette déjà rendue. Plusieurs personnes sur une dépense : chacun son virement. */
+function dueGot(d) {
+  const v = Math.abs(d.v);
+  if (d.done) return v;
+  let got = Object.entries(d.by || {}).reduce((x, [id, c]) => x + (BYID.has(id) ? c : 0), 0);
+  const t = d.v > 0 && dueTx(d);
+  if (t?.refundedBy?.length) {
+    const L = dusOf().filter(x => x.tx === d.tx && x.v > 0),
+      left = new Map(L.map(x => [x, x.done ? 0 : x.v]));
+    t.refundedBy.forEach(id => {
+      const r = BYID.get(id);
+      // Un avoir du magasin revient sur la carte : ce n'est pas l'ami qui a payé
+      if (!r || E.payKind(r.lbl) === 'card') return;
+      let c = allocOf(r).get(t.id) || 0;
+      while (c > 0) {
+        const W = L.filter(x => left.get(x) > 0),
+          x = W.find(y => saysWho(r, y.who)) || W.find(y => left.get(y) === c) || W[0];
+        if (!x) return;
+        const n = Math.min(c, left.get(x));
+        left.set(x, left.get(x) - n);
+        c -= n;
+        if (x === d) got += n;
+      }
+    });
+  }
+  return Math.min(v, got);
+}
+const dueLeft = d => Math.abs(d.v) - dueGot(d);
+/** Les comptes ouverts, une ligne par personne, les plus gros d'abord. */
+function dueBook() {
+  const by = new Map();
+  dusOf().forEach(d => {
+    const n = dueLeft(d);
+    if (!n) return;
+    const k = whoK(d.who),
+      p = by.get(k) || by.set(k, { k, who: d.who, L: [], net: 0 }).get(k);
+    p.L.push({ d, left: n });
+    p.net += d.v > 0 ? n : -n;
+  });
+  return [...by.values()].sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
+}
+const dueName = d => d.why || (dueTx(d) ? disp(dueTx(d)) : '');
+const dueSaid = d => (d.why ? d.why[0].toLowerCase() + d.why.slice(1) : dueName(d));
+// Ce qu'on te doit, dépense par dépense : l'accueil, les widgets et l'habillage Classique lisent ceci.
+const owedList = () =>
+  dusOf()
+    .filter(d => d.v > 0)
+    .map(d => {
+      const left = dueLeft(d);
+      return { d, t: dueTx(d), who: d.who, amt: d.v, left, at: d.at, done: !left };
+    });
+/** Les dettes d'une version d'avant étaient écrites sur la dépense. */
+function dueMigrate() {
+  let n = 0;
+  TX.forEach(t => {
+    if (!t.owed) return;
+    if (!dusOf().some(d => d.id === 'o' + t.id))
+      S.dus = [
+        ...dusOf(),
+        {
+          id: 'o' + t.id,
+          who: t.owed.who,
+          v: t.owed.amt,
+          at: t.owed.at || t.d.slice(0, 10),
+          tx: t.id,
+          ...(t.owed.done && { done: mToday() }),
+        },
+      ];
+    delete t.owed;
+    n++;
+  });
+  return n;
+}
+// Les dettes qui font pile cette somme, les plus vieilles d'abord.
+function dueSum(L, v) {
+  const N = L.slice(0, 12);
+  let best = null;
+  for (let m = 1; m < 1 << N.length; m++) {
+    let s = 0,
+      n = 0;
+    N.forEach((x, i) => {
+      if (m & (1 << i)) {
+        s += x.left;
+        n++;
+      }
+    });
+    if (s === v && (!best || n > best.n)) best = { m, n };
+  }
+  return best && N.filter((_, i) => best.m & (1 << i));
+}
+/** Ce qu'un virement de cette personne solde : une partie de ses dettes, ou les comptes nets. */
+function dueFor(t, p) {
+  const day = ymd(addD(E.pYMD(t.d.slice(0, 10)), 1)),
+    L = p.L.filter(x => x.d.at <= day).sort((a, b) => a.d.at.localeCompare(b.d.at)),
+    mine = L.filter(x => x.d.v > 0 === t.amt > 0),
+    back = L.filter(x => x.d.v > 0 !== t.amt > 0),
+    v = Math.abs(t.amt),
+    sum = l => l.reduce((x, y) => x + y.left, 0);
+  if (!mine.length) return null;
+  if (back.length && sum(mine) - sum(back) === v) return L;
+  return dueSum(mine, v) || (Math.abs(sum(mine) - v) <= 50 && !back.length ? mine : null);
+}
+function duePay(t, L) {
+  const tx = L.filter(x => x.d.v > 0 && dueTx(x.d));
+  if (t.amt > 0 && tx.length) {
+    linkRefund(t, [...new Set(tx.map(x => x.d.tx))], true);
+    t.split = {};
+    tx.forEach(x => (t.split[x.d.tx] = (t.split[x.d.tx] || 0) + x.left));
+  }
+  L.forEach(x => {
+    if (t.amt < 0 || !tx.includes(x)) x.d.by = { ...x.d.by, [t.id]: x.left };
+  });
+  if (t.amt > 0 && !tx.length && !t.userCat) {
+    t.cat = 'rev_remb';
+    t.csrc = 'association';
+    t.conf = 0.9;
+    t.sugCat = null;
+  }
+}
+const dueUsed = () => new Set(dusOf().flatMap(d => Object.keys(d.by || {})));
+const dueCan = (t, used) =>
+  !t.demo === !demo &&
+  !t.noDue &&
+  !used.has(t.id) &&
+  (t.amt > 0 ? isRefundable(t) && !t.covers?.length && !t.noAuto : payKind0(t));
+const payKind0 = t => E.payKind(t.lbl) !== 'card' && t.src === 'import';
+/** Solde ce qui ne fait aucun doute : le bon nom et la bonne somme. */
+function dueLink() {
+  let n = 0;
+  const from = dusOf().reduce((x, d) => (d.at < x ? d.at : x), '9');
+  if (from === '9') return 0;
+  const lo = ymd(addD(E.pYMD(from), -1)),
+    T = TX.filter(t => t.d >= lo).sort((a, b) => a.d.localeCompare(b.d));
+  T.forEach(t => {
+    if (!dueCan(t, dueUsed())) return;
+    for (const p of dueBook()) {
+      const L = saysWho(t, p.who) && dueFor(t, p);
+      if (!L) continue;
+      duePay(t, L);
+      n++;
+      return;
+    }
+  });
+  return n;
+}
+/** À confirmer : la somme est juste mais pas le nom, ou le nom est juste mais pas la somme. */
+function dueAsk() {
+  const B = dueBook(),
+    used = dueUsed(),
+    from = ymd(addD(E.pYMD(mToday()), -45)),
+    fixed = new Set(regIncomes().flatMap(s => s.ids)),
+    out = [];
+  if (!B.length) return out;
+  TX.filter(t => t.d >= from && dueCan(t, used) && !fixed.has(t.id) && E.payKind(t.lbl) !== 'card')
+    .sort((a, b) => b.d.localeCompare(a.d))
+    .forEach(t => {
+      const said = B.find(p => saysWho(t, p.who) && p.L.some(x => x.d.v > 0 === t.amt > 0)),
+        P = said ? [said] : B.filter(p => dueFor(t, p));
+      if (P.length !== 1 || out.some(x => x.p === P[0])) return;
+      if (said && t.d.slice(0, 10) < said.L.reduce((x, y) => (y.d.at < x ? y.d.at : x), '9'))
+        return;
+      out.push({ t, p: P[0], said: !!said });
+    });
+  return out.slice(0, 3);
+}
+function dueYes(t, p) {
+  let L = dueFor(t, p);
+  if (!saysWho(t, p.who) && palKey(t)) {
+    S.pals = S.pals || {};
+    S.pals[p.k] = [...new Set([...(S.pals[p.k] || []), palKey(t)])].slice(-6);
+  }
+  if (!L) {
+    // Une partie seulement : les plus vieilles dettes d'abord
+    let v = Math.abs(t.amt);
+    L = p.L.filter(x => x.d.v > 0 === t.amt > 0)
+      .sort((a, b) => a.d.at.localeCompare(b.d.at))
+      .flatMap(x => {
+        const n = Math.min(v, x.left);
+        v -= n;
+        return n ? [{ d: x.d, left: n }] : [];
+      });
+  }
+  duePay(t, L);
+}
+/** Rouvre une dette. Le virement qui la soldait est écarté, sinon il la solderait à nouveau. */
+function dueReopen(d) {
+  delete d.done;
+  Object.keys(d.by || {}).forEach(id => {
+    const r = BYID.get(id);
+    if (r) r.noDue = true;
+  });
+  delete d.by;
+  const t = dueTx(d);
+  if (t && !dueLeft(d))
+    (t.refundedBy || []).slice().forEach(id => {
+      const r = BYID.get(id);
+      if (r && allocOf(r).get(t.id)) unlinkRefund(r);
+    });
+}
+/** Le message à envoyer. Chaque relance change de phrase, pour ne pas sentir le copier-coller. */
+function dueText(p, ton, n = 0) {
+  const L = p.L.filter(x => x.d.v > 0),
+    v = fm(p.net).replace(/,00/, ''),
+    names = L.map(x => dueSaid(x.d)).filter(Boolean),
+    why = names.length
+      ? ` (${names.length > 3 ? names.slice(0, 2).join(', ') + ' et le reste' : names.join(', ')})`
+      : '',
+    days = Math.max(
+      0,
+      E.dayDiff(
+        mToday(),
+        L.reduce((x, y) => (y.d.at < x ? y.d.at : x), mToday()),
+      ),
+    ),
+    since = days > 13 ? `Ça fait ${days} jours. ` : '',
+    T = {
+      gentil: [
+        `Coucou ${p.who} ! Tu me dois encore ${v}${why}. Quand t'as deux minutes, tu m'envoies ça ? Merci !`,
+        `Hello ${p.who}, petit rappel : ${v}${why}. Pas de stress, mais j'y pense. Merci !`,
+      ],
+      cash: [
+        `${p.who}, tu me dois ${v}${why}. ${since}Tu m'envoies ça aujourd'hui ?`,
+        `Yo ${p.who}. ${v}${why}. ${since}Un virement et on n'en parle plus.`,
+      ],
+      cru: [
+        `${p.who}. ${v}${why}. ${since}J'ai pas ouvert une banque, bordel. Envoie.`,
+        `Bon ${p.who}, ${v}${why}. ${since}Tes stories je les vois, mon virement je l'attends toujours. Raque.`,
+        `${p.who}, je te facture bientôt des intérêts. ${v}${why}. ${since}Sors la carte, espèce de rat.`,
+      ],
+    }[ton];
+  return T[n % T.length];
+}
+/** Ce qui mérite d'être dit dès l'accueil : une paie courte, en retard, ou un virement à confirmer. */
+function inNews() {
+  for (const j of jobsOf())
+    for (const n of [0, -1, -2]) {
+      const p = payOf(j, ymOf(n)),
+        g = payGap(p);
+      if (j.ask === p.ym || E.dayDiff(mToday(), p.at) > 25) continue;
+      if (g < 0)
+        return {
+          a: `data-pay="${esc(j.id)}|${p.ym}"`,
+          icon: grpI('travail', 20),
+          text: 'Il manque sur ta paie',
+          v: m0(-g),
+        };
+      if (payLate(p))
+        return {
+          a: `data-pay="${esc(j.id)}|${p.ym}"`,
+          icon: grpI('travail', 20),
+          text: 'Ta paie est en retard',
+          v: m0(p.v),
+        };
+    }
+  const a = dueAsk()[0];
+  return (
+    a && {
+      a: 'data-page="dettes"',
+      icon: svgI('i-user', 20),
+      text: a.said ? `${a.p.who} a envoyé` : `Un virement de ${a.p.who} ?`,
+      v: fms(a.t.amt),
+    }
+  );
+}
+const NOTWHO = /^(?:on|il|elle|qui|quelqu'un|tu|je|ca|cela|personne)$/;
+/** « Paul me doit 12 resto », « je dois 8 à Léa pour le ciné », « partage 30 avec Tom et Léa ». */
+function readDue(raw) {
+  const N = '(\\d+(?:[.,]\\d{1,2})?)\\s*(?:€|euros?|balles)?',
+    // « Léa Petit » mais pas « Léa pour » : un nom de famille n'est jamais un petit mot
+    W =
+      "([\\p{L}][\\p{L}'-]*(?: (?!pour\\b|du\\b|des?\\b)[\\p{L}][\\p{L}'-]*(?= (?:me|pour|du|des?) |$))?)",
+    end = "(?:\\s+(?:pour|du|de la|de l|des|de)?\\s*(?:le |la |les |l['’])?(.+))?$",
+    c = x => Math.round(parseFloat(x.replace(',', '.')) * 100),
+    say = x => (x || '').trim().slice(0, 40),
+    s = raw.trim();
+  let m = s.match(new RegExp(`^${W} me doi(?:t|vent) ${N}${end}`, 'iu'));
+  if (m && !NOTWHO.test(plain(m[1]))) return { who: cap(m[1]), v: c(m[2]), why: say(m[3]) };
+  m = s.match(new RegExp(`^je dois ${N} (?:(?:à|a) )?${W}${end}`, 'iu'));
+  if (!m) return null;
+  // « à Tom kebab » : sans majuscule, le deuxième mot dit pour quoi
+  const [who, name] = m[2].split(' '),
+    low = name && name[0] === name[0].toLowerCase();
+  return { who: cap(low ? who : m[2]), v: -c(m[1]), why: say(low && !m[3] ? name : m[3]) };
+}
+function readSplit(raw) {
+  const m = raw.trim().match(/^partage[rz]?\b(.*?)\savec\s+(.+)$/iu);
+  if (!m) return null;
+  const who = m[2]
+      .split(/\s*,\s*|\s+et\s+/i)
+      .map(x => cap(x.trim()))
+      .filter(x => /^[\p{L}][\p{L}' -]{0,29}$/u.test(x)),
+    n = m[1].match(/(\d+(?:[.,]\d{1,2})?)\s*(?:€|euros?|balles)?/i),
+    v = n ? Math.round(parseFloat(n[1].replace(',', '.')) * 100) : 0,
+    word = plain(n ? m[1].replace(n[0], ' ') : m[1]).replace(/^(?:le|la|les|l'|mon|ma)\b\s*/, '');
+  if (!who.length) return null;
+  const t = dueOn(word, v, 14) || (!word && !v && dueOn('', 0, 14, true));
+  return { id: t?.id, v, who: [...new Set(who)].slice(0, 9) };
+}
+/** La dépense dont on parle : le mot dit, sinon la dernière assez récente pour que ce soit elle. */
+function dueOn(word, v, days, last) {
+  const lo = ymd(addD(E.pYMD(mToday()), -days)),
+    W = plain(word)
+      .split(' ')
+      .filter(x => x.length > 2),
+    L = TX.filter(t => t.amt < 0 && !isTr(t.cat) && t.d >= lo && !t.demo === !demo).sort((a, b) =>
+      b.d.localeCompare(a.d),
+    );
+  return L.find(
+    t =>
+      (W.length || v || last) &&
+      W.every(w =>
+        `${hay(t)} ${plain(CAT[t.cat]?.n || '')} ${t.cat} ${CKW[t.cat] || ''}`.includes(w),
+      ) &&
+      (!v || -t.amt === v),
+  );
+}
+
+// Boulot : la semaine à l'échelle. Un appui pose un créneau, les poignées l'étirent, et la somme suit.
+const JBH = 24;
+let jbWeek = 0,
+  jbSel = null,
+  jbTimer = 0,
+  jbBusy = false;
+const jbMonday = () => {
+  const t = E.pYMD(mToday());
+  return addD(t, jbWeek * 7 - ((t.getDay() + 6) % 7));
+};
+const jbDays = () => {
+  const a = jbMonday();
+  return [...Array(7)].map((_, i) => ymd(addD(a, i)));
+};
+const jbOf = K =>
+  shiftsOf()
+    .filter(s => K.includes(s.d))
+    .sort((a, b) => a.d.localeCompare(b.d) || a.a - b.a);
+// « 18h30 » : la colonne d'un jour n'a pas la place des espaces.
+const hTo = m => hAt(m).replace(/ /g, '');
+// Une durée tirée d'une somme n'est pas à la minute près.
+const hAbout = h => hrs(h >= 10 ? Math.round(h) : Math.max(5, Math.round(h * 12) * 5) / 60);
+const hIn = m => `${p2(Math.floor(m / 60) % 24)}:${p2(m % 60)}`;
+const jbLeave = () => {
+  clearInterval(jbTimer);
+  jbTimer = 0;
+  jbSel = null;
+};
+// Le centime ne bouge que toutes les trois secondes : un chiffre de plus et l'argent tombe à vue d'œil.
+const jbLive = v =>
+  `${esc((Math.floor(v * 10) / 1000).toLocaleString('fr-FR', { minimumFractionDigits: 3 }))}<small>€</small>`;
+function jbTop(j) {
+  const now = workNow(),
+    p = payNext(j);
+  if (now) {
+    const v = earned(now);
+    return `<p class="cnw">Au boulot depuis ${esc(hAt(now.a))}</p><h1 class="num jbn live" id="jbN" style="${bigS(92)}">${jbLive(v)}</h1><p class="jbs1">${esc(f0(shiftCents(now)))} à ${esc(hAt(now.b))}</p><span class="jbl"><i id="jbL" style="transform:scaleX(${(v / Math.max(1, shiftCents(now))).toFixed(4)})"></i></span>`;
+  }
+  if (!p)
+    return `<p class="cnw">${esc(j.n)}</p><h1 class="num jbn" style="${bigS(118)}">${bigF(j.r)}</h1><p class="jbs1">net de l'heure</p>`;
+  const d = E.dayDiff(p.at, mToday());
+  return `<p class="cnw">${esc(j.n)}</p><h1 class="num jbn" id="jbN" style="${bigS([0, 150, 150, 140, 112][Math.round(len0(p.v))] || 104)}">${bigN(p.v)}</h1><p class="jbs1">${esc(d < 0 ? `attendus depuis le ${dSay(p.at)}` : d ? `le ${dSay(p.at)}` : "aujourd'hui")}, pour ${esc(hDur(p.min))}</p>`;
+}
+function jbGrid(K) {
+  const L = jbOf(K),
+    lo = Math.min(8, ...L.map(s => Math.floor(s.a / 60))),
+    hi = Math.min(30, Math.max(22, ...L.map(s => Math.ceil(s.b / 60) + 1))),
+    today = mToday(),
+    now = new Date(),
+    at = now.getHours() * 60 + now.getMinutes();
+  const block = s => {
+    const v = f0(shiftCents(s)),
+      h = ((s.b - s.a) / 60) * JBH,
+      on = s.id === jbSel;
+    return `<button class="jbs ${shiftTime(s, s.b) <= Date.now() ? 'done' : ''}" data-jbs="${esc(s.id)}" aria-pressed="${on}" aria-label="${esc(`${dLong(s.d)}, ${hSpan(s)}, ${v}`)}" style="top:${((s.a / 60 - lo) * JBH).toFixed(1)}px;height:${h.toFixed(1)}px"><b class="num">${esc(v)}</b>${h > 58 ? `<small>${hTo(s.a)}</small><small>${hTo(s.b)}</small>` : ''}${on ? '<i data-jbh="a"></i><i data-jbh="b"></i>' : ''}</button>`;
+  };
+  return `<div class="jbg" id="jbG" data-lo="${lo}" data-hi="${hi}" style="--h:${JBH}px">
+    <div class="jbh"><span></span>${K.map(k => `<span class="${k === today ? 'now' : ''} ${holiday(k) || E.pYMD(k).getDay() === 0 ? 'hol' : ''}"><small>${esc('DLMMJVS'[E.pYMD(k).getDay()])}</small><b class="num">${+k.slice(8)}</b></span>`).join('')}</div>
+    <div class="jbb" style="height:${(hi - lo) * JBH}px"><div class="jbo" aria-hidden="true">${[...Array(hi - lo)].map((_, i) => `<span>${(lo + i) % 2 ? '' : ((lo + i) % 24) + ' h'}</span>`).join('')}</div>${K.map(
+      k =>
+        `<div class="jbd ${k === today ? 'now' : ''}" data-jbd="${k}">${jbOf([k]).map(block).join('')}${k === today && at >= lo * 60 && at < hi * 60 ? `<u style="top:${((at / 60 - lo) * JBH).toFixed(1)}px"></u>` : ''}</div>`,
+    ).join('')}</div></div>`;
+}
+function jbPanel() {
+  const s = jbSel && shiftBy(jbSel);
+  if (!s) return '';
+  return `<div class="jbp"><div class="row"><b class="sp">${esc(cap(dLong(s.d)))}</b><b class="num" id="jbV">${esc(fm(shiftCents(s)))}</b></div>
+    <div class="jbt"><input type="time" id="jbA" value="${hIn(s.a)}" aria-label="Début"><span>à</span><input type="time" id="jbZ" value="${hIn(s.b)}" aria-label="Fin"></div>
+    ${
+      jobsOf().length > 1
+        ? `<div class="jbk" role="group" aria-label="Employeur">${jobsOf()
+            .map(
+              j =>
+                `<button data-jbj="${esc(j.id)}" aria-pressed="${jobBy(s.j) === j}">${esc(j.n)}</button>`,
+            )
+            .join('')}</div>`
+        : ''
+    }
+    <div class="jbk one" role="group" aria-label="Pause non payée, en minutes"><span>Pause</span>${[0, 20, 30, 45, 60].map(n => `<button data-jbp="${n}" aria-pressed="${(s.p || 0) === n}">${n}${n === 60 ? ' min' : ''}</button>`).join('')}</div>
+    <div class="acts"><button class="cta alt" data-jbx>Supprimer</button><button class="cta" data-jbok>OK</button></div></div>`;
+}
+function payRows() {
+  const today = mToday(),
+    rows = [];
+  jobsOf().forEach(j => {
+    for (let n = 1; n >= -8; n--) {
+      const p = payOf(j, ymOf(n));
+      if (!p.L.length) continue;
+      const g = payGap(p),
+        late = payLate(p);
+      rows.push({
+        p,
+        html: `<button class="lrow" data-jbm="${esc(j.id)}|${p.ym}"><span class="sp"><b>${esc(cap(monthN(E.pYMD(p.ym + '-01'))))}${jobsOf().length > 1 ? `, ${esc(j.n)}` : ''}</b><small class="${g < 0 || late ? 'neg' : ''}">${esc(p.real ? (g < 0 ? `il manque ${f0(-g)}` : g > 0 ? `${f0(g)} de plus que prévu` : p.part > 7 ? `reçue le ${dSay(p.real.d)}` : 'le compte est bon') : late ? 'pas arrivée' : p.at < today ? `attendue depuis le ${dSay(p.at)}` : `le ${dSay(p.at)}`)}</small></span><b class="num ${p.real ? 'pos' : ''}">${esc(f0(p.real ? p.real.amt : p.v))}</b>${svgI('i-r', 18)}</button>`,
+      });
+    }
+  });
+  return rows
+    .sort((a, b) => b.p.at.localeCompare(a.p.at))
+    .slice(0, 8)
+    .map(r => r.html)
+    .join('');
+}
+// Une case, une heure travaillée. Ce qui dépasse a été payé par quelqu'un d'autre.
+function jbHours() {
+  const H = hoursSpent();
+  if (!H || !H.rows.length) return '';
+  const own = H.min / 60;
+  let used = 0;
+  const rows = H.rows.slice(0, 6).map(r => {
+    const n = Math.round(r.h),
+      from = used;
+    used += r.h;
+    return n
+      ? `<div class="jbq"><span>${grpI(r.g, 20)}${esc(grpN(r.g))}</span><b class="num">${esc(hAbout(r.h))}</b><div>${[...Array(Math.min(n, 60))].map((_, i) => `<i class="${from + i + 0.5 > own ? 'o' : ''}"></i>`).join('')}</div></div>`
+      : '';
+  });
+  const over = H.spent - own;
+  return `<div class="bh2"><h2>Où sont passées tes heures</h2></div><p class="jbw">${esc(over > 0.5 ? `${hDur(H.min)} de boulot ce mois-ci, ${hAbout(H.spent)} dépensées. ${['non', 'soft'].includes(VAN()) ? '' : over > own ? "Le reste, c'est quelqu'un d'autre qui l'a sué." : "T'as mangé plus d'heures que t'en as fait."}` : `${hDur(H.min)} de boulot ce mois-ci, ${hAbout(H.spent)} dépensées. ${hAbout(-over)} encore à toi.`)}</p>${rows.join('')}`;
+}
+const canPlan = () => !!(sample && S.ia && canImg);
+function renderWork() {
+  const v = $('v-boulot'),
+    j = jobsOf()[0];
+  clearInterval(jbTimer);
+  jbTimer = 0;
+  if (!j) return renderJob0(v);
+  const K = jbDays(),
+    L = jbOf(K),
+    was = L.length ? [] : jbOf(K.map(k => ymd(addD(E.pYMD(k), -7)))),
+    a = E.pYMD(K[0]),
+    b = E.pYMD(K[6]);
+  if (jbSel && !shiftBy(jbSel)) jbSel = null;
+  v.innerHTML = `${headB(backB('Fermer'), `<button class="nb box" data-jbjob aria-label="Régler ${esc(j.n)}">${svgI('i-gear', 20)}</button>`)}
+    ${jbTop(j)}
+    <div class="jbw1"><button class="nb" data-jbw="-1" aria-label="Semaine d'avant">${svgI('i-l', 22)}</button><b class="sp">${esc(`${a.getDate()}${a.getMonth() === b.getMonth() ? '' : ' ' + a.toLocaleDateString('fr-FR', { month: 'short' })} – ${b.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`)}</b><b class="num" id="jbT">${esc(jbSum(L))}</b><button class="nb" data-jbw="1" aria-label="Semaine d'après">${svgI('i-r', 22)}</button></div>
+    ${jbGrid(K)}
+    <div id="jbP">${jbPanel()}</div>
+    ${was.length || canPlan() ? `<div class="acts jba">${was.length ? `<button class="cta alt" data-jbcopy>Comme la semaine d'avant</button>` : ''}${canPlan() ? `<button class="cta alt" data-jbphoto ${jbBusy ? 'disabled' : ''}>${jbBusy ? 'Lecture du planning' : 'Photo du planning'}</button><input type="file" id="jbF" accept="image/*" hidden>` : ''}</div>` : ''}
+    ${(x => (x ? `<div class="bh2"><h2>Tes paies</h2></div>${x}` : ''))(payRows())}
+    ${jbHours()}`;
+  shrink(v.querySelector('.jbn'));
+  if (workNow())
+    jbTimer = setInterval(() => {
+      const s = view === 'boulot' && !document.hidden && workNow(),
+        el = $('jbN');
+      if (view !== 'boulot') return jbLeave();
+      if (document.hidden) return;
+      if (!s || !el) return render();
+      const x = earned(s);
+      el.innerHTML = jbLive(x);
+      $('jbL').style.transform = `scaleX(${(x / Math.max(1, shiftCents(s))).toFixed(4)})`;
+    }, 350);
+}
+const jbSum = L =>
+  L.length
+    ? `${hDur(L.reduce((x, s) => x + shiftMin(s), 0))}, ${f0(L.reduce((x, s) => x + shiftCents(s), 0))}`
+    : '';
+// Première fois : le nom et le jour viennent du dernier salaire, il ne manque que le prix de l'heure.
+function renderJob0(v) {
+  const s = regIncomes().find(x => x.cat === 'rev_job'),
+    last = s && BYID.get(s.ids.at(-1));
+  v.innerHTML = `${headB(backB('Fermer'))}<h1 class="bt">Combien tu gagnes de l'heure ?</h1>
+    <div class="jb0"><input id="j0R" class="num" inputmode="decimal" enterkeyhint="done" placeholder="9,40" aria-label="Montant de l'heure en euros" value="${S.taux > 0 && S.taux !== DEF.taux ? esc(eur2(S.taux)) : ''}"><span class="num">€</span></div>
+    <div class="jbk" role="group" aria-label="Net ou brut"><button data-j0n="1" aria-pressed="true">Net</button><button data-j0n="0" aria-pressed="false">Brut</button></div>
+    <label class="f" for="j0N">Où ça</label><input id="j0N" maxlength="40" value="${last ? esc(iname(last)) : ''}" placeholder="Boulangerie">
+    <label class="f" for="j0D">Jour de paie</label><select id="j0D">${[...Array(31)].map((_, i) => `<option ${i + 1 === (s?.dom || 5) ? 'selected' : ''}>${i + 1}</option>`).join('')}</select>
+    <div class="acts"><button class="cta" data-j0ok>Poser mes heures</button></div>`;
+}
+function jobSheet(id) {
+  const j = id && jobsOf().find(x => x.id === id),
+    pc = (k, label) =>
+      `<div><label class="f" for="jo_${k}">${label}</label><input id="jo_${k}" inputmode="numeric" maxlength="3" value="${j?.[k] || ''}" placeholder="0"></div>`;
+  openSheet(
+    `${HEAD(j ? esc(j.n) : 'Autre boulot')}<label class="f" for="joN">Où ça</label><input id="joN" maxlength="40" value="${esc(j?.n || '')}" placeholder="Boulangerie">
+    <div class="two"><div><label class="f" for="joR">Net de l'heure (€)</label><input id="joR" inputmode="decimal" value="${j ? esc(eur2(j.r)) : ''}" placeholder="9,40"></div><div><label class="f" for="joC">Heures comptées jusqu'au</label><select id="joC"><option value="0">fin du mois</option>${[...Array(19)].map((_, i) => `<option value="${i + 10}" ${j?.cut === i + 10 ? 'selected' : ''}>${i + 10}</option>`).join('')}</select></div></div>
+    <div class="two"><div><label class="f" for="joD">Payé le</label><select id="joD">${[...Array(31)].map((_, i) => `<option ${i + 1 === (j?.pd || 5) ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></div><div><label class="f" for="joX">du mois</label><select id="joX"><option value="1" ${!j || j.nx ? 'selected' : ''}>d'après</option><option value="0" ${j && !j.nx ? 'selected' : ''}>même</option></select></div></div>
+    <div class="two thr">${pc('sun', 'Dimanche +%')}${pc('hol', 'Férié +%')}${pc('nt', 'Nuit +%')}</div>
+    ${j ? `<button class="lnk" id="joA">${svgI('i-plus', 18)}Un autre boulot</button>` : ''}
+    <div class="sfoot">${j ? '<button class="dan" id="joDel">Supprimer</button>' : ''}<button class="pri" id="joOk">Enregistrer</button></div>`,
+    j ? j.n : 'Autre boulot',
+  );
+  const n = k => Math.max(0, Math.min(200, Math.round(+$('jo_' + k).value) || 0));
+  $('joOk').onclick = () => {
+    const name = $('joN').value.trim(),
+      r = cents($('joR').value);
+    if (!name || !r || r <= 0) return toast("Nom et prix de l'heure");
+    const o = {
+      n: name,
+      cut: +$('joC').value,
+      pd: +$('joD').value,
+      nx: $('joX').value === '1',
+      sun: n('sun'),
+      hol: n('hol'),
+      nt: n('nt'),
+    };
+    if (j) {
+      if (j.n !== name) delete j.k;
+      Object.assign(j, o);
+      if (r !== j.r) rateSet(j, r, payOf(j, ymOf(0)).from);
+    } else S.jobs = [...jobsOf(), { id: 'j' + Date.now().toString(36), ...o, r }];
+    done();
+  };
+  const done = () => {
+    _ba = null;
+    closeSheet(true);
+    save();
+    render();
+  };
+  if (!j) return;
+  $('joA').onclick = () => jobSheet();
+  $('joDel').onclick = () =>
+    confirmBox(
+      `Supprimer ${esc(j.n)}`,
+      '<p>Ses heures seront effacées.</p>',
+      'Supprimer',
+      () => {
+        S.shifts = shiftsOf().filter(s => jobBy(s.j) !== j);
+        S.jobs = jobsOf().filter(x => x !== j);
+        jbSel = null;
+        done();
+      },
+      true,
+    );
+}
+// La fiche d'une paie : l'attendu face au reçu, en euros et en heures.
+function paySheet(id, ym) {
+  const j = jobsOf().find(x => x.id === id);
+  if (!j) return;
+  const p = payOf(j, ym),
+    g = payGap(p),
+    base = p.L.reduce((x, s) => x + (shiftMin(s) / 60) * (s.r ?? j.r), 0),
+    plus = Math.round(p.v - base),
+    per = p.min ? p.v / (p.min / 60) : j.r,
+    row = (a, b, c = '') =>
+      `<div class="pkr"><span class="sp"><b>${esc(a)}</b></span><b class="num ${c}">${esc(b)}</b></div>`,
+    m = monthN(E.pYMD(ym + '-01'));
+  openSheet(
+    `${HEAD(`Paie ${/^[aeiouyéèê]/i.test(m) ? "d'" : 'de '}${esc(m)}`)}<div class="num shn ${g < 0 ? 'neg' : ''}">${bigN(p.real ? (g ? Math.abs(g) : p.real.amt) : p.v)}</div><p class="mut">${esc(p.real ? (g < 0 ? `qui manquent, soit ${hAbout(-g / per)} de boulot` : g > 0 ? 'de plus que prévu' : `reçus le ${dSay(p.real.d)}${p.part > 7 ? '' : ', le compte est bon'}`) : p.at < mToday() ? `attendus depuis le ${dSay(p.at)}` : `le ${dSay(p.at)}`)}</p>
+    <div class="pk">${row('Heures', hDur(p.min))}${row("Net de l'heure", fm(Math.round(base / (p.min / 60 || 1))))}${plus > 50 ? row('Dimanches, fériés, nuits', '+' + fm(plus)) : ''}${p.part > 7 ? '' : row('Attendu', fm(p.v))}${p.real ? row('Reçu', fm(p.real.amt), 'pos') : ''}</div>
+    ${g ? `<div class="acts"><button class="cta" id="pyM">${g < 0 ? 'Demander pourquoi' : `Mettre l'heure à ${fm(Math.round((j.r * p.real.amt) / p.v))}`}</button>${g < 0 ? `<button class="cta alt" id="pyO">C'est normal</button>` : ''}</div>` : ''}
+    ${p.real ? '<button class="cta alt wide" id="pyT">Voir le virement</button>' : ''}`,
+    `Paie de ${m}`,
+  );
+  // Le vrai prix de l'heure, c'est ce qui est tombé : les prochaines paies partent de là
+  const learn = () => {
+    const f = p.real.amt / p.v,
+      next = Math.round(j.r * f);
+    p.L.forEach(s => (s.r = Math.round((s.r ?? j.r) * f)));
+    rateSet(j, next, p.from);
+    // L'arrondi au centime de l'heure laisse quelques centimes : la paie reçue fait foi
+    _ba = null;
+    closeSheet(true);
+    save();
+    render();
+    toast(`Ton heure vaut ${fm(next)} net`);
+  };
+  if ($('pyM'))
+    $('pyM').onclick = async () => {
+      if (g > 0) return learn();
+      if (
+        !(await sendText(
+          `Bonjour, sur ma paie ${/^[aeiouyéèê]/i.test(m) ? "d'" : 'de '}${m}, je compte ${hDur(p.min)} travaillées, soit environ ${fm(p.v)} net. J'ai reçu ${fm(p.real.amt)}. Est-ce que vous pouvez me dire d'où vient la différence ? Merci !`,
+        ))
+      )
+        return;
+      // Demandé : l'accueil n'insiste plus pour cette paie-là
+      j.ask = ym;
+      save();
+      render();
+    };
+  if ($('pyO')) $('pyO').onclick = learn;
+  if ($('pyT')) $('pyT').onclick = () => detailFrom(p.real.id, () => paySheet(id, ym));
+}
+/** Un texte prêt à envoyer. Sans feuille de partage, il est copié. */
+async function sendText(text) {
+  if (navigator.share)
+    try {
+      await navigator.share({ text });
+      return true;
+    } catch (e) {
+      if (e?.name === 'AbortError') return false;
+    }
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Message copié');
+    return true;
+  } catch (e) {
+    toast('Message impossible à copier');
+    return false;
+  }
+}
+
+// Photo du planning : Claude lit les horaires, l'app montre ce qu'il a compris avant de le poser.
+async function planRead(file, who = S.pren || '') {
+  jbBusy = true;
+  if (view === 'boulot') render();
+  let r = null;
+  try {
+    r = await aiPlan(file, who);
+  } catch (e) {
+    toast('Planning illisible');
+  }
+  jbBusy = false;
+  if (view === 'boulot') render();
+  if (!r) return;
+  const L = (r.creneaux || [])
+    .map(c => {
+      const t = x => +x.slice(0, 2) * 60 + +x.slice(3, 5);
+      if (!/^\d{4}-\d\d-\d\d$/.test(c.date) || !/^\d\d:\d\d$/.test(c.debut + '') || !c.fin)
+        return null;
+      const a = t(c.debut);
+      let b = t(c.fin);
+      if (b <= a) b += 1440;
+      return b - a > 16 * 60 ? null : { d: c.date, a, b, p: Math.min(180, c.pause || 0) };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.d.localeCompare(b.d) || a.a - b.a);
+  if (L.length) return planSheet(L);
+  if (!r.noms?.length) return toast('Aucun horaire trouvé sur la photo');
+  openSheet(
+    `${HEAD('Lequel est à toi ?')}<div class="jbk big">${r.noms.map(n => `<button data-nom="${esc(n)}">${esc(n)}</button>`).join('')}</div>`,
+    'Lequel est à toi ?',
+  );
+  sh.querySelectorAll('[data-nom]').forEach(
+    b =>
+      (b.onclick = () => {
+        S.pren = b.dataset.nom;
+        save();
+        closeSheet(true);
+        planRead(file, S.pren);
+      }),
+  );
+}
+function planSheet(L) {
+  const on = new Set(L.keys());
+  const draw = () => {
+    const P = L.filter((_, i) => on.has(i)),
+      v = P.reduce((x, s) => x + shiftCents(s), 0);
+    $('psOk').disabled = !P.length;
+    $('psOk').textContent = `Poser ${P.length} créneau${P.length > 1 ? 'x' : ''}, ${f0(v)}`;
+  };
+  openSheet(
+    `${HEAD('Ton planning')}${L.map((s, i) => `<label class="lrow"><span class="sp"><b>${esc(cap(dLong(s.d)))}</b><small>${esc(hSpan(s))}${s.p ? `, ${s.p} min de pause` : ''}</small></span><b class="num">${esc(f0(shiftCents(s)))}</b><input type="checkbox" checked data-psi="${i}" aria-label="${esc(dLong(s.d))}"></label>`).join('')}<div class="sfoot"><button class="pri" id="psOk"></button></div>`,
+    'Ton planning',
+  );
+  sh.querySelectorAll('[data-psi]').forEach(
+    c =>
+      (c.onchange = () => {
+        if (c.checked) on.add(+c.dataset.psi);
+        else on.delete(+c.dataset.psi);
+        draw();
+      }),
+  );
+  $('psOk').onclick = () => {
+    const add = shiftAdd(L.filter((_, i) => on.has(i)));
+    closeSheet(true);
+    if (add.length)
+      jbWeek = Math.round(E.dayDiff(add[0].d, ymd(addD(jbMonday(), -jbWeek * 7))) / 7 - 0.49);
+    save();
+    render();
+    buzz([6, 30, 10]);
+    shiftToast(add, L.length - add.length);
+  };
+  draw();
+}
+const shiftToast = (add, skip = 0) =>
+  toast(
+    add.length
+      ? `${add.length} créneau${add.length > 1 ? 'x posés' : ' posé'}, ${f0(add.reduce((x, s) => x + shiftCents(s), 0))}`
+      : skip
+        ? 'Déjà posé'
+        : 'Rien à poser',
+    add.length && {
+      label: 'Annuler',
+      fn: () => {
+        shiftDrop(add.map(s => s.id));
+        save();
+        render();
+      },
+    },
+  );
+
+function jbApply(s, o) {
+  const a = Math.max(0, Math.min(29 * 60 + 30, o.a ?? s.a)),
+    b = Math.max(a + 15, Math.min(1800, o.b ?? s.b));
+  if (a === s.a && b === s.b && (o.d ?? s.d) === s.d) return false;
+  Object.assign(s, { a, b, d: o.d ?? s.d });
+  _ba = null;
+  return true;
+}
+// Glisser le créneau choisi : le milieu le déplace, les poignées changent ses heures.
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pay]');
+  if (b) paySheet(...b.dataset.pay.split('|'));
+});
+$('v-boulot').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.jbs[aria-pressed="true"]'),
+    s = el && shiftBy(el.dataset.jbs);
+  if (!s) return;
+  const h = e.target.closest('[data-jbh]')?.dataset.jbh,
+    g = $('jbG'),
+    lo = +g.dataset.lo,
+    cols = [...g.querySelectorAll('.jbd')],
+    was = { ...s },
+    x0 = e.clientX,
+    y0 = e.clientY,
+    w = cols[0].getBoundingClientRect().width,
+    i0 = cols.findIndex(c => c.dataset.jbd === s.d);
+  let moved = false;
+  el.setPointerCapture?.(e.pointerId);
+  const move = ev => {
+    const dm = Math.round((((ev.clientY - y0) / JBH) * 60) / 15) * 15,
+      di = h ? 0 : Math.round((ev.clientX - x0) / w),
+      i = Math.max(0, Math.min(6, i0 + di)),
+      o = h
+        ? h === 'a'
+          ? { a: Math.min(was.b - 15, was.a + dm) }
+          : { b: was.b + dm }
+        : { a: was.a + dm, b: was.b + dm, d: cols[i].dataset.jbd };
+    if (!h && o.a < 0) Object.assign(o, { a: 0, b: was.b - was.a });
+    if (!jbApply(s, o)) return;
+    moved = true;
+    buzz(3);
+    if (el.parentElement !== cols[i] && !h) cols[i].append(el);
+    el.style.top = ((s.a / 60 - lo) * JBH).toFixed(1) + 'px';
+    el.style.height = (((s.b - s.a) / 60) * JBH).toFixed(1) + 'px';
+    el.querySelector('b').textContent = f0(shiftCents(s));
+    const T = el.querySelectorAll('small');
+    if (T[0]) T[0].textContent = hTo(s.a);
+    if (T[1]) T[1].textContent = hTo(s.b);
+    $('jbT').textContent = jbSum(jbOf(jbDays()));
+    $('jbV').textContent = fm(shiftCents(s));
+    $('jbA').value = hIn(s.a);
+    $('jbZ').value = hIn(s.b);
+  };
+  const end = ev => {
+    el.removeEventListener('pointermove', move);
+    if (ev.type === 'pointercancel' && moved) Object.assign(s, was);
+    if (!moved) return;
+    jbSkip = Date.now();
+    save();
+    render();
+  };
+  el.addEventListener('pointermove', move);
+  el.addEventListener('pointerup', end, { once: true });
+  el.addEventListener('pointercancel', end, { once: true });
+});
+// Le clic qui suit un glissement ne doit rien désélectionner.
+let jbSkip = 0;
+const jbKeep = () => {
+  const y = scrollY;
+  save();
+  render();
+  scrollTo(0, y);
+};
+$('v-boulot').addEventListener('click', e => {
+  if (Date.now() - jbSkip < 350) return;
+  const q = s => e.target.closest(s);
+  let b;
+  if ((b = q('.jbs'))) {
+    jbSel = jbSel === b.dataset.jbs ? null : b.dataset.jbs;
+    buzz(6);
+    jbKeep();
+  } else if ((b = q('.jbd'))) {
+    const g = $('jbG'),
+      m =
+        +g.dataset.lo * 60 +
+        Math.floor((((e.clientY - b.getBoundingClientRect().top) / JBH) * 60) / 30) * 30,
+      last = shiftsOf().at(-1),
+      len = last ? last.b - last.a : 240,
+      next = jbOf([b.dataset.jbd]).find(s => s.a > m),
+      add = shiftAdd([
+        { d: b.dataset.jbd, a: m, b: Math.min(m + len, next?.a ?? 1800), p: last?.p, j: last?.j },
+      ]);
+    if (!add.length) return;
+    jbSel = add[0].id;
+    buzz([6, 30, 10]);
+    jbKeep();
+  } else if ((b = q('[data-jbw]'))) {
+    jbWeek += +b.dataset.jbw;
+    jbSel = null;
+    jbKeep();
+  } else if (q('[data-jbok]')) {
+    jbSel = null;
+    jbKeep();
+  } else if (q('[data-jbx]')) {
+    const s = shiftBy(jbSel);
+    shiftDrop([jbSel]);
+    jbSel = null;
+    jbKeep();
+    toast('Créneau supprimé', {
+      label: 'Annuler',
+      fn: () => {
+        S.shifts = [...shiftsOf(), s];
+        _ba = null;
+        save();
+        render();
+      },
+    });
+  } else if ((b = q('[data-jbp]'))) {
+    const s = shiftBy(jbSel);
+    s.p = Math.min(+b.dataset.jbp, s.b - s.a - 15);
+    _ba = null;
+    jbKeep();
+  } else if ((b = q('[data-jbj]'))) {
+    shiftBy(jbSel).j = b.dataset.jbj;
+    _ba = null;
+    jbKeep();
+  } else if (q('[data-jbcopy]')) {
+    const add = shiftAdd(
+      jbOf(jbDays().map(k => ymd(addD(E.pYMD(k), -7)))).map(s => ({
+        ...s,
+        d: ymd(addD(E.pYMD(s.d), 7)),
+      })),
+    );
+    buzz([6, 30, 10]);
+    jbKeep();
+    shiftToast(add);
+  } else if (q('[data-jbphoto]')) $('jbF').click();
+  else if (q('[data-jbjob]')) jobSheet(jobsOf()[0].id);
+  else if ((b = q('[data-jbm]'))) paySheet(...b.dataset.jbm.split('|'));
+  else if ((b = q('[data-j0n]')))
+    b.parentElement
+      .querySelectorAll('button')
+      .forEach(x => x.setAttribute('aria-pressed', x === b));
+  else if (q('[data-j0ok]')) {
+    const c = cents($('j0R').value),
+      net = $('v-boulot').querySelector('[data-j0n="1"]').getAttribute('aria-pressed') === 'true';
+    if (!c || c <= 0 || c > 100000) return toast("Il manque le prix de l'heure");
+    const r = Math.round(net ? c : c * NETOF);
+    ownStart();
+    S.jobs = [
+      {
+        id: 'j' + Date.now().toString(36),
+        n: $('j0N').value.trim() || 'Boulot',
+        r,
+        pd: +$('j0D').value,
+        nx: +$('j0D').value < 25,
+        cut: 0,
+      },
+    ];
+    S.taux = r;
+    save();
+    render();
+    buzz([6, 30, 10]);
+  }
+});
+$('v-boulot').addEventListener('change', e => {
+  const i = e.target,
+    s = jbSel && shiftBy(jbSel);
+  if (i.id === 'jbF' && i.files[0]) planRead(i.files[0]);
+  else if (s && (i.id === 'jbA' || i.id === 'jbZ') && /^\d\d:\d\d$/.test(i.value)) {
+    const m = +i.value.slice(0, 2) * 60 + +i.value.slice(3);
+    let a = i.id === 'jbA' ? m : s.a,
+      b = i.id === 'jbZ' ? m : s.b % 1440 || 1440;
+    if (b <= a) b += 1440;
+    if (jbApply(s, { a, b })) jbKeep();
+  }
+});
+$('v-boulot').addEventListener('keydown', e => {
+  const s = jbSel && e.target.closest('.jbs[aria-pressed="true"]') && shiftBy(jbSel),
+    dy = { ArrowUp: -15, ArrowDown: 15 }[e.key],
+    dx = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (!s || !(dx || dy)) return;
+  e.preventDefault();
+  const o = dy
+    ? e.shiftKey
+      ? { b: s.b + dy }
+      : s.a + dy < 0
+        ? {}
+        : { a: s.a + dy, b: s.b + dy }
+    : { d: ymd(addD(E.pYMD(s.d), dx)) };
+  if (!jbApply(s, o)) return;
+  jbKeep();
+  $('v-boulot').querySelector('.jbs[aria-pressed="true"]')?.focus({ preventScroll: true });
+});
+
+// Dettes : une barre par personne, à droite ce qu'on te doit, à gauche ce que tu dois.
+const TONS = [
+  ['gentil', 'Gentil'],
+  ['cash', 'Cash'],
+  ['cru', 'Sans pitié'],
+];
+// Entre personnes, les centimes comptent : on ne les arrondit pas, on les tait quand il n'y en a pas.
+const fx = v => fm(v).replace(/,00/, '');
+const bigX = v => (v % 100 ? bigF(v) : bigN(v));
+const dueTon = () => S.dueTon || { soft: 'gentil', non: 'gentil', hard: 'cru' }[VAN()] || 'cash';
+const dueSince = p => {
+  const n = E.dayDiff(
+      mToday(),
+      p.L.reduce((x, y) => (y.d.at < x ? y.d.at : x), mToday()),
+    ),
+    asked = p.L.reduce((x, y) => ((y.d.ask || '') > x ? y.d.ask : x), ''),
+    a = asked && E.dayDiff(mToday(), asked);
+  return [
+    n > 0 ? `depuis ${n} jour${n > 1 ? 's' : ''}` : "aujourd'hui",
+    asked ? (a > 0 ? `relancé il y a ${a} jour${a > 1 ? 's' : ''}` : "relancé aujourd'hui") : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
+};
+function renderDues() {
+  const v = $('v-dettes'),
+    B = dueBook(),
+    inn = B.reduce((x, p) => x + Math.max(0, p.net), 0),
+    out = B.reduce((x, p) => x - Math.min(0, p.net), 0),
+    net = inn - out,
+    hi = Math.max(1, ...B.map(p => p.net)),
+    lo = Math.max(0, ...B.map(p => -p.net)),
+    ax = lo ? Math.max(18, Math.min(82, (100 * lo) / (lo + hi))) : 0,
+    A = dueAsk(),
+    shared = new Set(dusOf().map(d => d.tx)),
+    from = ymd(addD(E.pYMD(mToday()), -14)),
+    L = TX.filter(
+      t =>
+        t.amt <= -500 &&
+        !isTr(t.cat) &&
+        t.d >= from &&
+        !t.demo === !demo &&
+        !shared.has(t.id) &&
+        !['abo', 'logement', 'banque', 'admin', 'sante'].includes(grp(t.cat)),
+    )
+      .sort((a, b) => b.d.localeCompare(a.d))
+      .slice(0, 5),
+    old = dusOf()
+      .filter(d => !dueLeft(d))
+      .slice(-5)
+      .reverse();
+  v.innerHTML = `${headB(backB('Fermer'), `<button class="nb box" data-dun>${svgI('i-plus', 20)}Ajouter</button>`)}
+    ${
+      B.length
+        ? `<p class="cnw">${esc(net < 0 ? 'Tu dois' : 'On te doit')}</p><h1 class="num jbn ${net < 0 ? 'neg' : 'pos'}" style="${bigS([0, 160, 150, 140, 112][fx(Math.abs(net)).replace(/\D/g, '').length] || 104)}">${bigX(Math.abs(net))}</h1>${inn && out ? `<p class="jbs1">${esc(fx(inn))} à recevoir, ${esc(fx(out))} à rendre</p>` : ''}`
+        : `<h1 class="bt">Personne ne te doit rien</h1>${out ? '' : '<p class="jbs1">Et tu ne dois rien à personne.</p>'}`
+    }
+    ${A.map(a => `<div class="duq"><span class="sp"><b>${esc(fms(a.t.amt))}, ${esc(disp(a.t))}</b><small>${esc(a.said ? `${a.p.who} ${a.t.amt > 0 ? 'te doit' : 'attend'} ${fx(Math.abs(a.p.net))}. C'est pour ça ?` : `C'est ${a.p.who} ?`)}</small></span><button data-duy="${esc(a.t.id)}|${esc(a.p.k)}">Oui</button><button data-dux="${esc(a.t.id)}">Non</button></div>`).join('')}
+    <div class="dub" style="--ax:${ax}%">${B.map(p => {
+      const w = p.net > 0 ? ((100 - ax) * p.net) / hi : (ax * -p.net) / Math.max(1, lo);
+      return `<button data-dup="${esc(p.k)}" class="${p.net < 0 ? 'mi' : ''}"><span class="duh"><b>${esc(p.who)}</b><small>${esc(dueSince(p))}</small><b class="num">${esc(fx(Math.abs(p.net)))}</b></span><i style="${p.net < 0 ? `right:${100 - ax}%` : `left:${ax}%`};width:${Math.max(2, w).toFixed(1)}%"></i></button>`;
+    }).join('')}</div>
+    ${L.length ? `<div class="bh2"><h2>Partager une dépense</h2></div>${L.map(t => `<button class="lrow" data-dus="${esc(t.id)}">${catI(t.cat, 22)}<span class="sp"><b>${esc(disp(t))}</b><small>${esc(dNear(t.d))}</small></span><b class="num">${esc(fm(-t.amt))}</b></button>`).join('')}` : ''}
+    ${old.length ? `<div class="bh2"><h2>Réglé</h2></div>${old.map(d => `<button class="lrow" data-duo="${esc(d.id)}"><span class="sp"><b>${esc(d.who)}</b><small>${esc([dueName(d), dNear(d.at)].filter(Boolean).join(', '))}</small></span><b class="num mut">${esc(fm(Math.abs(d.v)))}</b></button>`).join('')}` : ''}`;
+  shrink(v.querySelector('.jbn'));
+}
+const dueDone = () => {
+  _ba = null;
+  save();
+  render();
+  renderDetail?.();
+};
+$('v-dettes').addEventListener('click', e => {
+  const q = s => e.target.closest(s);
+  let b;
+  if (q('[data-dun]')) dueSheet();
+  else if ((b = q('[data-dup]'))) duePal(b.dataset.dup);
+  else if ((b = q('[data-dus]'))) shareSheet(b.dataset.dus);
+  else if ((b = q('[data-duo]'))) dueSheet(b.dataset.duo);
+  else if ((b = q('[data-duy]'))) {
+    const [id, k] = b.dataset.duy.split('|'),
+      p = dueBook().find(x => x.k === k),
+      t = BYID.get(id);
+    if (!p || !t) return render();
+    dueYes(t, p);
+    dueDone();
+    buzz([6, 30, 10]);
+    toast(
+      dueBook().some(x => x.k === k)
+        ? `${fm(Math.abs(t.amt))} notés`
+        : `Comptes faits avec ${p.who}`,
+    );
+  } else if ((b = q('[data-dux]'))) {
+    const t = BYID.get(b.dataset.dux);
+    if (t) t.noDue = true;
+    dueDone();
+  }
+});
+const pals = () => {
+  const n = new Map();
+  dusOf().forEach(d => n.set(whoK(d.who), d.who));
+  return [...n.values()].reverse().slice(0, 8);
+};
+/** Une personne : ce qui reste ouvert, et le message prêt à partir. */
+function duePal(k) {
+  const p = dueBook().find(x => x.k === k);
+  if (!p) return closeSheet();
+  let ton = dueTon();
+  const n = Math.max(0, ...p.L.map(x => x.d.n || 0));
+  openSheet(
+    `${HEAD(esc(p.who))}<div class="num shn ${p.net < 0 ? 'neg' : 'pos'}">${bigF(Math.abs(p.net))}</div><p class="mut">${p.net < 0 ? 'que tu dois' : "qu'on te doit"}</p>
+    ${p.L.map(x => `<button class="lrow" data-duo="${esc(x.d.id)}"><span class="sp"><b>${esc(dueName(x.d) || (x.d.v > 0 ? 'Prêté' : 'Emprunté'))}</b><small>${esc(dNear(x.d.at))}${x.left < Math.abs(x.d.v) ? `, ${esc(fm(Math.abs(x.d.v) - x.left))} déjà rendus` : ''}</small></span><b class="num ${x.d.v < 0 ? 'neg' : ''}">${x.d.v < 0 ? '−' : ''}${esc(fm(x.left))}</b></button>`).join('')}
+    ${p.net > 0 ? `<div class="jbk" role="group" aria-label="Ton du message" style="margin-top:16px">${TONS.map(t => `<button data-dut="${t[0]}" aria-pressed="${t[0] === ton}">${t[1]}</button>`).join('')}</div><textarea id="duM" rows="3" aria-label="Message">${esc(dueText(p, ton, n))}</textarea>` : ''}
+    <div class="sfoot"><button class="soft" id="duR">${p.L.length > 1 ? 'Tout est réglé' : "C'est réglé"}</button>${p.net > 0 ? '<button class="pri" id="duS">Relancer</button>' : ''}</div>`,
+    p.who,
+  );
+  sh.querySelectorAll('[data-duo]').forEach(b => (b.onclick = () => dueSheet(b.dataset.duo)));
+  sh.querySelectorAll('[data-dut]').forEach(
+    b =>
+      (b.onclick = () => {
+        ton = S.dueTon = b.dataset.dut;
+        sh.querySelectorAll('[data-dut]').forEach(x => x.setAttribute('aria-pressed', x === b));
+        $('duM').value = dueText(p, ton, n);
+        save();
+      }),
+  );
+  $('duR').onclick = () => {
+    p.L.forEach(x => (x.d.done = mToday()));
+    closeSheet(true);
+    dueDone();
+    buzz([6, 30, 10]);
+    toast(`Comptes faits avec ${p.who}`, {
+      label: 'Annuler',
+      fn: () => {
+        p.L.forEach(x => delete x.d.done);
+        dueDone();
+      },
+    });
+  };
+  if ($('duS'))
+    $('duS').onclick = async () => {
+      if (!(await sendText($('duM').value))) return;
+      p.L.forEach(x => {
+        x.d.ask = mToday();
+        x.d.n = (x.d.n || 0) + 1;
+      });
+      closeSheet(true);
+      dueDone();
+    };
+}
+/** Une dette, nouvelle ou à corriger. */
+function dueSheet(id, o = {}) {
+  const d = id && dusOf().find(x => x.id === id),
+    x = d || o,
+    t = d && dueTx(d);
+  let me = (x.v || 1) > 0;
+  openSheet(
+    `${HEAD(d ? esc(d.who) : 'Une dette')}<div class="jbk" role="group" aria-label="Sens"><button data-dum="1" aria-pressed="${me}">On me doit</button><button data-dum="0" aria-pressed="${!me}">Je dois</button></div>
+    <label class="f" for="duW">Qui</label><input id="duW" maxlength="30" autocomplete="off" value="${esc(x.who || '')}" placeholder="Lucas, Emma…">
+    ${
+      !d && pals().length
+        ? `<div class="jbk">${pals()
+            .map(n => `<button data-dunm="${esc(n)}">${esc(n)}</button>`)
+            .join('')}</div>`
+        : ''
+    }
+    <div class="two"><div><label class="f" for="duA">Combien (€)</label><input id="duA" inputmode="decimal" value="${x.v ? esc(eur2(Math.abs(x.v))) : ''}" placeholder="12"></div><div><label class="f" for="duY">Pour quoi</label><input id="duY" maxlength="40" value="${esc(x.why || '')}" placeholder="${esc(t ? disp(t) : 'Resto')}"></div></div>
+    ${t ? `<button class="lnk" id="duT">Voir ${esc(disp(t))}, ${esc(fm(-t.amt))}</button>` : ''}
+    <div class="sfoot">${d ? `<button class="dan" id="duDel">Supprimer</button><button class="soft" id="duE">${dueLeft(d) ? 'Réglé' : 'Pas réglé'}</button>` : ''}<button class="pri" id="duOk">Enregistrer</button></div>`,
+    d ? d.who : 'Une dette',
+  );
+  sh.querySelectorAll('[data-dum]').forEach(
+    b =>
+      (b.onclick = () => {
+        me = b.dataset.dum === '1';
+        sh.querySelectorAll('[data-dum]').forEach(y => y.setAttribute('aria-pressed', y === b));
+      }),
+  );
+  sh.querySelectorAll('[data-dunm]').forEach(
+    b => (b.onclick = () => ($('duW').value = b.dataset.dunm)),
+  );
+  $('duOk').onclick = () => {
+    const who = $('duW').value.trim(),
+      a = cents($('duA').value),
+      why = $('duY').value.trim();
+    if (!whoK(who) || !a || a <= 0) return toast('Qui et combien');
+    const v = me ? a : -a;
+    if (d) Object.assign(d, { who: cap(who), v, why });
+    else dueAdd(who, v, why ? { why } : {});
+    dueLink();
+    closeSheet(true);
+    dueDone();
+  };
+  if (!d) return;
+  if ($('duT')) $('duT').onclick = () => detailFrom(t.id, () => dueSheet(id));
+  $('duE').onclick = () => {
+    if (dueLeft(d)) d.done = mToday();
+    else dueReopen(d);
+    closeSheet(true);
+    dueDone();
+  };
+  $('duDel').onclick = () => {
+    S.dus = dusOf().filter(y => y !== d);
+    closeSheet(true);
+    dueDone();
+    toast('Dette supprimée', {
+      label: 'Annuler',
+      fn: () => {
+        S.dus = [...dusOf(), d];
+        dueDone();
+      },
+    });
+  };
+}
+function dueAdd(who, v, o) {
+  if (!o.tx) ownStart();
+  const d = dueNew(who, v, o);
+  S.dus = [...dusOf(), d];
+  return d;
+}
+// Assez foncées pour porter un nom en blanc, dans les deux thèmes.
+const HUES = [
+  '#ab3f08',
+  '#1f62b5',
+  '#0f7a4c',
+  '#7b3fb5',
+  '#b8293a',
+  '#6b5a00',
+  '#0b6e7c',
+  '#8a3f6b',
+  '#4a6156',
+];
+/** Partager une dépense : la barre entière est le montant, chaque part se tire au doigt. */
+function shareSheet(id, add = []) {
+  const t = BYID.get(id);
+  if (!t) return;
+  const tot = -t.amt,
+    was = dusOf().filter(d => d.tx === id && d.v > 0),
+    P = was.map(d => ({ d, who: d.who, v: d.v }));
+  const even = () => {
+    const n = P.length + 1,
+      each = Math.floor(tot / n);
+    P.forEach(p => (p.v = each));
+  };
+  add.forEach(w => P.some(p => whoK(p.who) === whoK(w)) || P.push({ who: w, v: 0 }));
+  if (add.length) even();
+  const mine = () => tot - P.reduce((x, p) => x + p.v, 0);
+  openSheet(
+    `${HEAD(esc(disp(t)))}<div class="num shn">${bigF(tot)}</div><div class="shb" id="shB"></div><div id="shL"></div>
+    <div class="shp"><input id="shW" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="Avec qui ?" aria-label="Avec qui"><button class="soft" id="shA" aria-label="Ajouter">${svgI('i-plus', 20)}</button></div>
+    <div class="jbk" id="shK"></div>
+    <div class="sfoot">${was.length ? '<button class="dan" id="shX">Ne plus partager</button>' : ''}<button class="soft" id="shE">Parts égales</button><button class="pri" id="shOk">Enregistrer</button></div>`,
+    'Partager ' + disp(t),
+  );
+  const step = tot > 6000 ? 100 : 50;
+  // Seules les largeurs et les sommes bougent pendant le glissement : la poignée tenue reste la même
+  const paint = keep => {
+    const B = $('shB'),
+      all = [{ who: 'Toi', v: mine() }, ...P];
+    if (!keep)
+      B.innerHTML = all
+        .map(
+          (p, i) =>
+            `<span style="--k:${HUES[i - 1] || 'var(--ink)'}"><b>${esc(p.who)}</b></span>${i < all.length - 1 ? `<button role="slider" data-shg="${i}" aria-label="Entre ${esc(p.who)} et ${esc(all[i + 1].who)}" aria-valuemin="0" aria-valuemax="${tot / 100}"></button>` : ''}`,
+        )
+        .join('');
+    B.querySelectorAll('span').forEach((s, i) => {
+      s.style.flexGrow = Math.max(0.001, all[i].v / tot);
+      s.classList.toggle('thin', all[i].v / tot < 0.17);
+    });
+    B.querySelectorAll('button').forEach((g, i) => {
+      const x = all.slice(0, i + 1).reduce((y, p) => y + p.v, 0) / 100;
+      g.setAttribute('aria-valuenow', x);
+      g.setAttribute('aria-valuetext', `${all[i].who} ${fm(all[i].v)}`);
+    });
+    if (!keep) {
+      $('shL').innerHTML = all
+        .map(
+          (p, i) =>
+            `<div class="shr"><i style="background:${HUES[i - 1] || 'var(--ink)'}"></i><b class="sp">${esc(p.who)}</b>${i ? `<input inputmode="decimal" data-shv="${i - 1}" aria-label="Part de ${esc(p.who)}, en euros"><button data-shd="${i - 1}" aria-label="Retirer ${esc(p.who)}">${svgI('i-x', 18)}</button>` : '<b class="num" id="shM"></b>'}</div>`,
+        )
+        .join('');
+      const K = pals().filter(n => !P.some(p => whoK(p.who) === whoK(n)));
+      $('shK').innerHTML = K.map(n => `<button data-shn="${esc(n)}">${esc(n)}</button>`).join('');
+      $('shK').hidden = !K.length;
+      $('shE').hidden = !P.length;
+    }
+    $('shM').textContent = fm(mine());
+    $('shL')
+      .querySelectorAll('[data-shv]')
+      .forEach(i => {
+        if (i !== document.activeElement) i.value = eur2(P[+i.dataset.shv].v);
+      });
+  };
+  const put = w => {
+    w = cap(w.trim());
+    if (!whoK(w) || P.length > 8) return;
+    if (!P.some(p => whoK(p.who) === whoK(w))) {
+      P.push({ who: w, v: 0 });
+      even();
+    }
+    $('shW').value = '';
+    paint();
+    buzz(6);
+  };
+  const shift = (i, d) => {
+    // La poignée i sépare la part i (0 = toi) de la suivante
+    const a = i ? P[i - 1].v : mine(),
+      b = P[i].v,
+      m = Math.max(-a, Math.min(b, d));
+    if (!m) return;
+    P[i].v = b - m;
+    if (i) P[i - 1].v = a + m;
+    paint(true);
+  };
+  $('shB').onpointerdown = e => {
+    const g = e.target.closest('[data-shg]');
+    if (!g) return;
+    e.preventDefault();
+    const i = +g.dataset.shg,
+      w = $('shB').getBoundingClientRect().width,
+      x0 = e.clientX,
+      a0 = i ? P[i - 1].v : mine(),
+      sum = a0 + P[i].v;
+    g.setPointerCapture?.(e.pointerId);
+    let last = a0;
+    g.onpointermove = ev => {
+      const raw = a0 + ((ev.clientX - x0) / w) * tot,
+        a = raw <= step / 2 ? 0 : raw >= sum - step / 2 ? sum : Math.round(raw / step) * step;
+      if (a === last) return;
+      shift(i, a - last);
+      last = a;
+      buzz(3);
+    };
+    g.onpointerup = g.onpointercancel = () => (g.onpointermove = null);
+  };
+  $('shB').onkeydown = e => {
+    const g = e.target.closest('[data-shg]'),
+      d = { ArrowLeft: -step, ArrowDown: -step, ArrowRight: step, ArrowUp: step }[e.key];
+    if (!g || !d) return;
+    e.preventDefault();
+    shift(+g.dataset.shg, d);
+  };
+  $('shL').oninput = e => {
+    const i = +e.target.dataset.shv,
+      c = cents(e.target.value);
+    if (c == null || c < 0) return;
+    P[i].v = Math.min(c, tot - P.reduce((x, p, j) => x + (j === i ? 0 : p.v), 0));
+    paint(true);
+  };
+  $('shL').onclick = e => {
+    const b = e.target.closest('[data-shd]');
+    if (!b) return;
+    P.splice(+b.dataset.shd, 1);
+    paint();
+  };
+  $('shK').onclick = e => {
+    const b = e.target.closest('[data-shn]');
+    if (b) put(b.dataset.shn);
+  };
+  $('shA').onclick = () => put($('shW').value);
+  $('shW').onkeydown = e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    put($('shW').value);
+  };
+  $('shE').onclick = () => {
+    even();
+    paint(true);
+  };
+  if ($('shX'))
+    $('shX').onclick = () => {
+      S.dus = dusOf().filter(d => !was.includes(d));
+      closeSheet(true);
+      dueDone();
+    };
+  $('shOk').onclick = () => {
+    if ($('shW').value.trim()) put($('shW').value);
+    const L = P.filter(p => p.v > 0);
+    if (!L.length && !was.length) return toast('Avec qui ?');
+    L.forEach(p => {
+      if (p.d) p.d.v = p.v;
+      else dueAdd(p.who, p.v, { tx: id, at: t.d.slice(0, 10) });
+    });
+    S.dus = dusOf().filter(d => !was.includes(d) || L.some(p => p.d === d));
+    dueLink();
+    closeSheet(true);
+    dueDone();
+    if (L.length) toast(`${fx(mine())} pour toi, ${fx(tot - mine())} à récupérer`);
+  };
+  paint();
+}
+// Classique garde ses feuilles : les mêmes comptes, sans l'écran.
+function owedAll() {
+  if (bill()) {
+    closeSheet(true);
+    return goTo('dettes');
+  }
+  const B = dueBook();
+  openSheet(
+    `${HEAD('Tes comptes')}${B.map(p => `<button class="lrow" data-dup="${esc(p.k)}"><span class="sp"><b>${esc(p.who)}</b><small>${esc(dueSince(p))}</small></span><b class="num ${p.net < 0 ? 'neg' : 'pos'}">${esc(fms(p.net))}</b><svg class="i"><use href="#i-r"/></svg></button>`).join('') || '<p class="mut">Personne ne te doit rien.</p>'}<div class="sfoot"><button class="soft" id="owN">Ajouter</button></div>`,
+    'Tes comptes',
+  );
+  sh.querySelectorAll('[data-dup]').forEach(b => (b.onclick = () => duePal(b.dataset.dup)));
+  $('owN').onclick = () => dueSheet();
+}
 
 // Espèces : portefeuille virtuel
 // retrait au DAB = argent qui passe dans le portefeuille (pas une dépense) ; dépense/entrée en
@@ -42978,7 +45406,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
@@ -43803,6 +46231,94 @@ function wPayday(pays, now) {
     inline: wText(`${o.s.name} ${when.toLowerCase()}`, 13, { secret: true }),
   };
 }
+// Le prochain service. Pendant, le compteur et la barre avancent sans l'app.
+function wWork(now, all, pays) {
+  const on = workNow(now),
+    L = all.filter(s => shiftTime(s, s.a) > now),
+    s = on || L[0];
+  if (!s) return wEmpty('boulot', 'Boulot', 'Pose tes heures');
+  const p = pays.get(jobBy(s.j)),
+    v = f0(shiftCents(s)),
+    n = Math.round((E.pYMD(s.d) - E.pYMD(dkey(new Date(now)))) / DAY),
+    day = n < 1 ? "Aujourd'hui" : n === 1 ? 'Demain' : cap(dNear(s.d)),
+    from = shiftTime(s, s.a),
+    until = shiftTime(s, s.b),
+    clock = size => ({
+      type: 'date',
+      date: from,
+      style: 'timer',
+      size,
+      weight: 'heavy',
+      color: 'white',
+      lines: 1,
+    }),
+    bar = { type: 'live', date: from, until, color: '#ffd479' },
+    face = on
+      ? [
+          wText('Au boulot', 13, { weight: 'semibold', color: W_SOFT }),
+          { type: 'space' },
+          clock(26),
+          wText(`${v} à ${hAt(s.b)}`, 13, { weight: 'semibold', color: 'white', secret: true }),
+          bar,
+        ]
+      : [
+          wText(day, 13, { weight: 'semibold', color: W_SOFT }),
+          { type: 'space' },
+          wText(hAt(s.a), 28, { weight: 'heavy', color: 'white' }),
+          wText(`jusqu'à ${hAt(s.b)}`, 13, { color: W_SOFT }),
+          wText(v, 17, { weight: 'bold', color: '#ffd479', secret: true }),
+        ],
+    line = (a, b) =>
+      w$(
+        'row',
+        {},
+        wText(a, 12, { color: 'white', lines: 1 }),
+        { type: 'space' },
+        wText(b, 12, { weight: 'semibold', color: 'white', secret: true }),
+      ),
+    side = [
+      ...L.filter(x => x !== s)
+        .slice(0, 3)
+        .map(x => line(`${dShort(x.d)}, ${hAt(x.a)}`, f0(shiftCents(x)))),
+      p && line(`Paie du ${dShort(p.at)}`, f0(p.v)),
+    ].filter(Boolean),
+    fill = ['#1f4a5f', '#0d2430'];
+  return {
+    small: wFull(fill, 'boulot', ...face),
+    medium: side.length
+      ? w$(
+          'row',
+          { ...wPad, open: 'boulot', fill, gap: 18 },
+          w$('column', { grow: true, tall: true, gap: 4 }, ...face),
+          w$('column', { grow: true, gap: 8 }, ...side),
+        )
+      : wFull(fill, 'boulot', ...face),
+    rectangular: on
+      ? w$(
+          'column',
+          { open: 'boulot', gap: 3, grow: true },
+          wText('Au boulot', 13, { weight: 'semibold' }),
+          wText(`${v} à ${hAt(s.b)}`, 15, { weight: 'bold', secret: true }),
+          { type: 'live', date: from, until },
+        )
+      : wLock('boulot', day, hSpan(s), v),
+    inline: wText(
+      on ? `Au boulot jusqu'à ${hAt(s.b)}` : `Boulot ${day.toLowerCase()} ${hAt(s.a)}`,
+      13,
+    ),
+  };
+}
+// Une image par changement : chaque minuit, chaque prise de service, chaque fin.
+function wWorkTimes() {
+  const now = Date.now(),
+    end = now + 14 * DAY,
+    T = shiftsOf().flatMap(s => [shiftTime(s, s.a), shiftTime(s, s.b)]),
+    N = [...Array(14)].map((_, i) => addD(E.pYMD(dkey(new Date())), i).getTime());
+  return [N[0], now, ...[...T, ...N.slice(1)].filter(t => t > now && t < end)]
+    .sort((a, b) => a - b)
+    .filter((t, i, L) => t !== L[i - 1])
+    .slice(0, 40);
+}
 function wGoals() {
   const L = (S.goals || []).filter(g => g.t > 0);
   if (!L.length) return wEmpty('budgets', 'Objectifs', 'Ajoute un objectif dans Budgets');
@@ -44109,25 +46625,25 @@ function wSaved(s) {
 function wOwed() {
   const L = owedList().filter(o => !o.done),
     sum = L.reduce((a, o) => a + o.left, 0);
-  if (!L.length) return wEmpty('accueil', 'On te doit', 'Personne ne te doit rien');
+  if (!L.length) return wEmpty('dettes', 'On te doit', 'Personne ne te doit rien');
   const face = [
     wText('On te doit', 13, { weight: 'semibold', color: W_MUTE }),
     wText(f0(sum), 30, { weight: 'heavy', color: W_POS, secret: true }),
     wText([...new Set(L.map(o => o.who))].slice(0, 3).join(', '), 13, { lines: 2, secret: true }),
   ];
   return {
-    small: wCard('accueil', ...face),
+    small: wCard('dettes', ...face),
     medium: w$(
       'row',
-      { ...wPad, open: 'accueil', gap: 16 },
+      { ...wPad, open: 'dettes', gap: 16 },
       w$('column', { gap: 5, width: 108 }, ...face.slice(0, 2)),
       w$(
         'column',
         { gap: 8, grow: true },
-        ...L.slice(0, 3).map(o => wLine(o.who, fm(o.left), dShort(E.effDate(o.t)))),
+        ...L.slice(0, 3).map(o => wLine(o.who, fm(o.left), dShort(o.at))),
       ),
     ),
-    rectangular: wLock('accueil', 'On te doit', f0(sum), L[0].who),
+    rectangular: wLock('dettes', 'On te doit', f0(sum), L[0].who),
   };
 }
 function wQuiz() {
@@ -44208,10 +46724,11 @@ const W_LOCK = {
   epargne: ['banknote', 'budgets'],
   objectifs: ['target', 'budgets'],
   calme: ['flame.fill', 'accueil'],
+  boulot: ['briefcase.fill', 'boulot'],
   trier: ['tray.full.fill', 'trier'],
   carte: ['creditcard.fill', 'accueil'],
   especes: ['banknote', 'act:cash'],
-  du: ['person.2.fill', 'accueil'],
+  du: ['person.2.fill', 'dettes'],
   devine: ['questionmark', 'act:quiz'],
   vanne: ['quote.opening', 'accueil'],
 };
@@ -44250,7 +46767,11 @@ function phoneWidgets() {
       }),
     fresh = wEmpty('act:import', 'Nouveau mois', 'Importe ton relevé'),
     end = s.roll ? [] : [{ at: s.b.getTime(), views: fresh }],
-    joke = wJoke();
+    joke = wJoke(),
+    shifts = shiftsOf()
+      .filter(x => shiftTime(x, x.b) > Date.now())
+      .sort((a, b) => shiftTime(a, a.a) - shiftTime(b, b.a)),
+    paid = new Map(jobsOf().map(j => [j, payNext(j)]));
   wLive = liveOn() && s.dispo > 0;
   return {
     ...(wLive && { counters: { reste: Math.round(s.rav) } }),
@@ -44288,6 +46809,14 @@ function phoneWidgets() {
         id: 'paie',
         name: 'Prochaine paie',
         entries: daily(pays.length ? 31 : 1, now => wPayday(pays, now)),
+      },
+      {
+        id: 'boulot',
+        name: 'Boulot',
+        entries: wWorkTimes().map(at => {
+          const v = wWork(at, shifts, paid);
+          return { at, views: { ...v, large: wTall(v.medium) } };
+        }),
       },
       { id: 'epargne', name: 'Mis de côté', entries: [...once(() => wSaved(s)), ...end] },
       { id: 'objectifs', name: 'Objectifs', entries: once(wGoals) },
@@ -44507,6 +47036,7 @@ async function phoneSend(ask) {
       const items = [
           ...(phoneSet.reminders ? phoneReminders() : []),
           ...(phoneSet.imports ? importReminders() : []),
+          ...(phoneSet.reminders && !demo ? payReminders() : []),
         ].sort((a, b) => a.at - b.at),
         text = JSON.stringify(items);
       if (ask || text !== remindSent) {
@@ -44530,7 +47060,12 @@ function extrasCard() {
       ? row('exW', 'Widgets', 'Leurs montants se lisent sans ton code', phoneSet.widgets)
       : '') +
     (phoneCan('reminders')
-      ? row('exR', 'Rappel des prélèvements', 'La veille à 18 h', phoneSet.reminders) +
+      ? row(
+          'exR',
+          'Prélèvements et paie',
+          'La veille à 18 h, ta paie le matin',
+          phoneSet.reminders,
+        ) +
         row(
           'exI',
           "Rappel d'import",
@@ -45251,11 +47786,31 @@ function loadDemo() {
   reindex();
   demo = true;
   demoS = JSON.stringify(Object.fromEntries(DEMO_OUT.map(k => [k, S[k]])));
+  if (!S.jobs?.length) demoIn(now);
+}
+// Ce qui rentre, dans l'exemple : un job du mercredi et du samedi, deux potes et une dette.
+function demoIn(now) {
+  const L = [],
+    bar = TX.findLast(t => /GAMBRINUS/.test(t.lbl)),
+    keb = TX.findLast(t => /KEBAB/.test(t.lbl));
+  const end = addD(now, 10);
+  for (let d = new Date(now.getFullYear(), now.getMonth() - 2, 1); d < end; d = addD(d, 1)) {
+    const w = d.getDay();
+    if (w === 3) L.push([ymd(d), 1020, 1200, 0]);
+    if (w === 6) L.push([ymd(d), 660, 1110, 30]);
+  }
+  S.jobs = [{ id: 'demoj', n: 'Job étudiant', r: 960, pd: 5, nx: true, cut: 0 }];
+  S.shifts = L.map(([d, a, b, p], i) => ({ id: 'demos' + i, j: 'demoj', d, a, b, p }));
+  S.dus = [
+    bar && { id: 'demod1', who: 'Lucas', v: 900, at: bar.d.slice(0, 10), tx: bar.id },
+    { id: 'demod2', who: 'Inès', v: 1250, at: ymd(addD(now, -19)), why: 'Essence' },
+    keb && { id: 'demod3', who: 'Tom', v: -600, at: keb.d.slice(0, 10), why: 'Kebab' },
+  ].filter(Boolean);
 }
 // L'exemple part avec ce qu'on a essayé sur ses chiffres : ni part, ni défi, ni règle tirés de
 // fausses dépenses. Ce que la personne a écrit d'elle-même (solde, objectif, achat prévu) reste.
 const DEMO_OUT =
-  'bud budLock defis sim subs rules mem memP memN notNight same sameP sameSeen recat trash held quiz revOff'.split(
+  'bud budLock defis sim subs rules mem memP memN notNight same sameP sameSeen recat trash held quiz revOff jobs shifts dus pals'.split(
     ' ',
   );
 let demoS = '{}';
@@ -45267,6 +47822,12 @@ function demoEnd() {
   const o = JSON.parse(demoS);
   DEMO_OUT.forEach(k => (k in o ? (S[k] = o[k]) : delete S[k]));
   _ba = null;
+}
+// Ce que la personne note sur elle, sans relevé encore : l'exemple ne doit pas revenir par-dessus.
+function ownStart() {
+  if (!demo) return;
+  demoEnd();
+  S.wiped = true;
 }
 $('demoClear').onclick = () => {
   demoEnd();
