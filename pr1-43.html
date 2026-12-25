@@ -12511,7 +12511,7 @@ const Engine = (() => {
   const LISTS =
       'rules goals imports held trash accounts manualSubs plans trips ucats ugroups'.split(' '),
     MAPS =
-      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP revOff'.split(
+      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP revOff recat aud'.split(
         ' ',
       );
   const DAYS = ['bd', 'ud', 'pdate', 'vd', 'dOverride', 'legacyDate'];
@@ -16340,7 +16340,18 @@ const fval = id => {
   return e ? e.value.trim() || e.dataset.def || '' : '';
 };
 const eur2 = v => (v / 100).toFixed(2).replace('.', ',');
+// Une feuille ouverte par-dessus une autre y ramène, au même endroit.
+let sheetNext = null;
+function sheetOver(open, again) {
+  const y = sh.scrollTop;
+  open();
+  sheetNext = () => {
+    again();
+    sh.scrollTop = y;
+  };
+}
 function openSheet(html, label = 'Fenêtre') {
+  sheetNext = null;
   clearTimeout(shT);
   ov.classList.remove('out');
   sheetBack = document.activeElement;
@@ -16362,6 +16373,10 @@ function closeSheet(force) {
   if (ov.classList.contains('out')) return;
   if (!force && sheetGuard && !sheetGuard()) return;
   sheetGuard = null;
+  const next = sheetNext;
+  sheetNext = null;
+  // Après le geste en cours, qui enregistre souvent juste après avoir fermé.
+  if (next) setTimeout(() => (ov.hidden || ov.classList.contains('out')) && next());
   if (RM() || ov.hidden) {
     ov.hidden = true;
     sh.innerHTML = '';
@@ -17425,6 +17440,7 @@ function lockSetup(done, again) {
   };
 }
 async function ckLockNow() {
+  hereSave();
   if (saveT) await flushSave();
   for (let i = 0; saving && i < 25; i++) await new Promise(r => setTimeout(r, 120));
   await ckIDB('del');
@@ -17811,7 +17827,7 @@ async function comeBack() {
     if (await pullIfNewer()) {
       if (!editing) {
         render();
-        if (detId) BYID.has(detId) ? renderDetail() : closeDetail(true);
+        if (detId) BYID.has(detId) ? renderDetail() : closeDetail('done');
       }
       await save(true);
       toast('À jour avec ton autre appareil');
@@ -17969,6 +17985,7 @@ function adopt(st) {
     migDirty = true;
   }
   rebuildCats();
+  audLoad();
   // Import interrompu : provenance sans rapport -> on le déclare pour pouvoir l'annuler
   const known = new Set(S.imports.map(m => m.id));
   TX.forEach(t =>
@@ -18192,6 +18209,164 @@ function vaultFailed(e) {
   if (!said) toast('Synchro impossible : ' + why);
 }
 
+// Ce qui survit à un changement d'écran, à la veille et à un redémarrage : la place dans l'app, et
+// les travaux confiés à Claude.
+
+const scrolls = {};
+const hereKey = () => (subView ? view + '/' + subView : view);
+const HERE = 'budget-perso-ecran';
+let hereNext = null;
+// Hors du chiffrement : ni recherche ni montant, qui peuvent citer un commerçant ou une dépense.
+function hereSave() {
+  if (!window.nativeApp || demo || booting || $('lock')) return;
+  const { q, min, max, ...f } = F;
+  try {
+    localStorage.setItem(
+      HERE,
+      JSON.stringify({
+        at: Date.now(),
+        h: hereKey(),
+        y: scrollY,
+        tab: anaTab,
+        off: homeOff,
+        f: q || min || max ? null : f,
+        det: editing ? null : detId,
+      }),
+    );
+  } catch (e) {}
+}
+// Une demi-heure : au-delà, on ouvre l'app pour autre chose.
+function hereLoad() {
+  let o = null;
+  try {
+    o = JSON.parse(localStorage.getItem(HERE));
+    localStorage.removeItem(HERE);
+  } catch (e) {}
+  if (!window.nativeApp || demo || !o || location.hash || !(Date.now() - o.at < 30 * 60e3)) return;
+  const [v, part] = String(o.h).split('/');
+  if (!Object.hasOwn(VIEWS, v) || (part && !setName(part))) return;
+  if (ANA_TABS.some(t => t[0] === o.tab)) anaTab = o.tab;
+  if (Number.isInteger(o.off) && o.off < 0 && o.off > -60) homeOff = o.off;
+  for (const k in o.f || {}) if (Object.hasOwn(F, k) && typeof o.f[k] === 'string') F[k] = o.f[k];
+  scrolls[o.h] = +o.y || 0;
+  hereNext = { h: o.h, det: o.det };
+  location.hash = '#' + o.h;
+}
+function hereShow() {
+  const o = hereNext;
+  hereNext = null;
+  if (!o || hereKey() !== o.h) return;
+  scrollTo(0, scrolls[o.h]);
+  if (typeof o.det === 'string' && ov.hidden) openDetail(o.det);
+}
+document.addEventListener('visibilitychange', () => document.hidden && hereSave());
+
+// Seul un numéro tiré au hasard s'écrit : repris avec le même, le relais rend les réponses déjà
+// payées au lieu de les refaire.
+const JOBK = 'budget-perso-travaux';
+let jobs = {};
+try {
+  jobs = JSON.parse(localStorage.getItem(JOBK)) || {};
+} catch (e) {}
+const jobsKeep = () => {
+  try {
+    localStorage.setItem(JOBK, JSON.stringify(jobs));
+  } catch (e) {}
+};
+function jobStart(k, again, force) {
+  jobs[k] =
+    again && jobs[k]
+      ? { ...jobs[k], n: jobs[k].n + 1 }
+      : {
+          run: Date.now().toString(36) + Math.random().toString(36).slice(2),
+          at: Date.now(),
+          n: 0,
+          force,
+        };
+  jobsKeep();
+  return jobs[k];
+}
+function jobEnd(k) {
+  delete jobs[k];
+  jobsKeep();
+}
+// Un travail encore noté au démarrage a été coupé avec l'app. Deux reprises au plus, une heure au
+// plus : une page qui s'arrête en boucle ne doit pas dépenser.
+function jobsResume() {
+  for (const [k, j] of Object.entries(jobs)) {
+    const t = k.startsWith('r:') && BYID.get(k.slice(2)),
+      ok = j && Date.now() - j.at < 3600e3 && j.n < 2 && sample && S.ia && !demo;
+    if (ok && k === 'tri' && triList().length) aiAll(j.force, true);
+    else if (ok && k === 'aud') audRun(true);
+    else if (ok && t && recatOk(t)) recat(t, true);
+    else jobEnd(k);
+  }
+}
+
+// Les réponses de Claude pas encore lues, gardées avec tes données.
+const RECAT = {
+  busy: new Map(),
+  get(id) {
+    if (this.busy.has(id)) return this.busy.get(id);
+    const r = S.recat?.[id];
+    return r &&
+      typeof r === 'object' &&
+      (!r.cat || CAT[r.cat]) &&
+      Array.isArray(r.alts) &&
+      r.alts.every(c => CAT[c]) &&
+      Array.isArray(r.opts) &&
+      Array.isArray(r.src) &&
+      r.src.every(siteOf)
+      ? r
+      : undefined;
+  },
+  set(id, r) {
+    if (r.busy) return void this.busy.set(id, r);
+    this.busy.delete(id);
+    const L = [
+      ...Object.entries(S.recat || {}).filter(x => x[0] !== id),
+      [id, { ...r, at: Date.now() }],
+    ];
+    S.recat = Object.fromEntries(L.sort((a, b) => a[1].at - b[1].at).slice(-60));
+    save();
+  },
+  delete(id) {
+    this.busy.delete(id);
+    if (!S.recat?.[id]) return;
+    delete S.recat[id];
+    save();
+  },
+  list: () =>
+    [...new Set([...RECAT.busy.keys(), ...Object.keys(S.recat || {}).reverse()])]
+      .map(id => [BYID.get(id), RECAT.get(id)])
+      .filter(([t, r]) => t && r),
+};
+function ansBtn() {
+  const L = demo ? [] : RECAT.list(),
+    n = L.filter(x => !x[1].busy).length;
+  if (!L.length) return '';
+  return `<button class="audb" data-answers><span class="ic s" style="--c:var(--acc)"><svg><use href="#i-spark"/></svg></span><span class="sp"><b>${n ? `${n} réponse${n > 1 ? 's' : ''} de Claude` : 'Claude vérifie…'}</b></span><svg class="i"><use href="#i-r"/></svg></button>`;
+}
+function ansSheet() {
+  openSheet(
+    `${HEAD('Réponses de Claude')}<div class="menu">${
+      RECAT.list()
+        .map(
+          ([t, r]) =>
+            `<button data-ans="${esc(t.id)}">${mono(t, 's')}<span class="sp">${esc(disp(t))}<br><span class="sm mut">${esc(r.busy ? 'Claude vérifie…' : r.cat ? CAT[r.cat].n + (r.unsure ? ' ?' : '') : r.ask || 'Il hésite')}</span></span><span class="tn">${esc(fms(t.amt))}</span></button>`,
+        )
+        .join('') || '<p class="mut">Tout est lu.</p>'
+    }</div>`,
+    'Réponses de Claude',
+  );
+  sh.querySelectorAll('[data-ans]').forEach(
+    b => (b.onclick = () => detailFrom(b.dataset.ans, ansSheet)),
+  );
+}
+document.addEventListener('click', e => {
+  if (e.target.closest?.('[data-answers]')) ansSheet();
+});
+
 const VIEWS = {
   accueil: 'Accueil',
   operations: 'Opérations',
@@ -18217,7 +18392,6 @@ function route() {
   lastSub = subView;
   if (v === 'accueil' && lastView !== 'accueil') {
     dashIn = true;
-    homeOff = 0;
   }
   lastView = v;
   view = v;
@@ -18252,8 +18426,10 @@ function route() {
   requestAnimationFrame(() => dockMove());
   barSend();
   document.body.classList.toggle('on-trier', v === 'trier');
-  $('toast').hidden = true;
-  if (v !== 'accueil' && v !== 'operations') closeDetail(true);
+  // « Annuler » et « Voir » restent valables sur l'écran suivant.
+  if (!$('toast').classList.contains('act')) $('toast').hidden = true;
+  sheetNext = null;
+  if (changed && !(editing && dirty)) closeDetail(true);
   render();
   if (!demo && TX.length && !onbShown && onbMissing().length)
     setTimeout(() => {
@@ -18263,9 +18439,11 @@ function route() {
       }
     }, 700);
 }
+history.scrollRestoration = 'manual';
 addEventListener('hashchange', () => {
+  scrolls[hereKey()] = scrollY;
   route();
-  scrollTo(0, 0);
+  scrollTo(0, scrolls[hereKey()] || 0);
 });
 $('back').onclick = () => (location.hash = subView ? '#reglages' : '#plus');
 function badges() {
@@ -18580,8 +18758,10 @@ function rowHTML(t, lastImp) {
     .join(' · ');
   return `<div class="tx" role="listitem" data-id="${esc(t.id)}" tabindex="0" aria-current="${detId === t.id}"><input type="checkbox" class="ck" ${sel.has(t.id) ? 'checked' : ''} aria-label="Sélectionner ${esc(disp(t))}" tabindex="-1">${mono(t)}<div><div class="s1">${esc(disp(t))}${fresh ? '<span class="ndot" title="Nouvelle"></span>' : ''}</div><div class="s2">${s2}</div></div><div class="a ${t.amt > 0 ? 'p' : ''}"><span class="sr">${t.amt > 0 ? 'Entrée' : 'Sortie'} </span>${esc(fms(t.amt))}${my !== t.amt ? (t.part == null && t.refundedBy?.length ? `<small class="pos">${my === 0 ? 'remboursée' : '+' + esc(fm(refundShare(t))) + ' remboursé'}</small>` : `<small>ma part ${esc(fm(Math.abs(my)))}</small>`) : ''}</div></div>`;
 }
+let listSig = '';
 function renderTx(keep) {
   const box = $('list');
+  let was = 0;
   if (!keep && !RM()) {
     box.classList.remove('lin');
     void box.offsetWidth;
@@ -18596,6 +18776,10 @@ function renderTx(keep) {
     DL.forEach((x, i) => {
       (x._g ? [...x._g.P, ...x._g.R] : [x]).forEach(t => DLpos.set(t.id, i));
     });
+    // Même liste : elle garde sa longueur, donc ta place.
+    const sig = JSON.stringify(F);
+    was = sig === listSig ? shown : 0;
+    listSig = sig;
     shown = 0;
     box.innerHTML = '';
   }
@@ -18656,7 +18840,8 @@ function renderTx(keep) {
     renderBulk();
     return;
   }
-  more();
+  do more();
+  while (shown < Math.min(was, DL.length));
 }
 function more() {
   const box = $('list'),
@@ -19051,6 +19236,7 @@ $('fBtn').onclick = () => {
 function showList(f) {
   Object.assign(F, F0(), f);
   $('q').value = F.q;
+  scrolls.operations = 0;
   if (location.hash !== '#operations') location.hash = '#operations';
   else {
     renderTx();
@@ -19173,7 +19359,7 @@ function renderTriage() {
   });
   const nProp = L.filter(proposed).length;
   v.innerHTML = `<div class="trih"><div class="row"><div class="sp"><div class="big tn">${L.length}</div><div class="mut">opération${L.length > 1 ? 's' : ''} à trier${cards.length < L.length ? `, ${cards.length} commerçant${cards.length > 1 ? 's' : ''}` : ''}</div></div>
-</div>${aiBox(L)}${linkChip()}${audBtn()}</div>
+</div>${aiBox(L)}${linkChip()}${ansBtn()}${audBtn()}</div>
    <div class="tcards ${triBusy ? 'busy' : ''}" id="tcards">${cards
      .slice(0, 60)
      .map(([t, n], i) =>
@@ -19215,7 +19401,7 @@ function triDone(v) {
   };
   const arow = t =>
     `<div class="tdl"><button class="tdm" data-tdfix="${esc(t.id)}" title="Changer la catégorie">${cic(t.cat, 's')}<span class="sp"><b>${esc(disp(t))}</b><small>${esc(CAT[t.cat].n)} · ${esc(dShort(t.d))}</small></span><b class="tn ${t.amt > 0 ? 'pos' : ''}">${esc(fms(t.amt))}</b></button><button class="ib soft tdb" data-tdok="${esc(t.id)}" aria-label="Valider ${esc(CAT[t.cat].n)}" title="Valider"><svg class="i"><use href="#i-check"/></svg></button></div>`;
-  v.innerHTML = `<div class="tdone"><div class="card tdh"><div class="tdtop"><span class="ic l" style="--c:var(--pos)"><svg><use href="#i-check"/></svg></span><div class="sp"><h2>Tout est trié</h2></div></div>${audBtn()}
+  v.innerHTML = `<div class="tdone"><div class="card tdh"><div class="tdtop"><span class="ic l" style="--c:var(--pos)"><svg><use href="#i-check"/></svg></span><div class="sp"><h2>Tout est trié</h2></div></div>${ansBtn()}${audBtn()}
    ${nT ? `<div class="tdst"><div><small>Classées par toi</small><b class="tn">${nU}</b></div><div><small>Classées toutes seules</small><b class="tn">${nA}</b></div><div><small>Dernier import</small><b>${imp ? esc(new Date(imp.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })) : 'Aucun'}</b></div></div>` : ''}
    <div class="tdact"><a class="pri" href="#operations"><svg class="i"><use href="#i-list"/></svg>Voir les opérations</a><button data-act="import"><svg class="i"><use href="#i-up"/></svg>Importer un relevé</button><a class="gh" href="#accueil">Retour à l'accueil</a></div></div>
    ${
@@ -19354,9 +19540,7 @@ $('v-trier').addEventListener('click', e => {
     const t = BYID.get(b.dataset.more);
     catPick(proposed(t), c => applyTri(t, c), { inc: t.amt > 0, title: disp(t) });
   } else if (b.dataset.open) {
-    const id = b.dataset.open;
-    if (view !== 'operations' && view !== 'accueil') location.hash = '#operations';
-    setTimeout(() => openDetail(id), 50);
+    openDetail(b.dataset.open);
   } else if (b.id === 'triAll') {
     const L = triList().filter(proposed);
     const undo = catSnap(L);
@@ -19513,7 +19697,7 @@ async function tripRedo(x) {
     await aiInvestigate(L, { cache: false });
     save();
     render();
-    if (detId) renderDetail();
+    detRefresh();
     const n = L.filter(t => t.ai?.cat && t.ai.conf != null).length;
     toast(
       n ? `${n} proposition${n > 1 ? 's' : ''} de Claude` : 'Rien de sûr trouvé',
@@ -19561,7 +19745,7 @@ function tripSheet(x, o = {}) {
     save();
     closeSheet(true);
     render();
-    if (detId) renderDetail();
+    detRefresh();
   };
   $('tpOk').onclick = () => {
     const p = $('tpP').value.trim().replace(/[<>|]/g, '').slice(0, 60),
@@ -20552,7 +20736,7 @@ async function nameFind(t, b) {
     save();
     renderTx(true);
     TX.forEach(x => x.ai?.name && refreshRow(x));
-    renderDetail();
+    if (detId === t.id) detRefresh();
   } catch (e) {
     toast("Claude n'a pas pu répondre");
     b.disabled = false;
@@ -20562,14 +20746,13 @@ async function nameFind(t, b) {
 // Bouton du détail « Redemander à Claude » : une opération, nouvelle réponse (jamais en
 // cache), recherche internet quand elle est branchée.
 // Le résultat est une proposition : rien ne change sans toi.
-const RECAT = new Map(),
-  hintSan = t =>
-    String(t.hint || '')
-      .replace(/\b[A-Z]{2}\d{2}[A-Z0-9 ]{10,}\b/gi, '[IBAN]')
-      .replace(/\d[\d .-]{6,}\d/g, '#')
-      .replace(/\d{5,}/g, '#')
-      .replace(/[|\n]/g, ' ')
-      .slice(0, 300);
+const hintSan = t =>
+  String(t.hint || '')
+    .replace(/\b[A-Z]{2}\d{2}[A-Z0-9 ]{10,}\b/gi, '[IBAN]')
+    .replace(/\d[\d .-]{6,}\d/g, '#')
+    .replace(/\d{5,}/g, '#')
+    .replace(/[|\n]/g, ' ')
+    .slice(0, 300);
 const recatOk = t =>
   !!sample &&
   S.ia !== false &&
@@ -20588,7 +20771,7 @@ const siteOf = u => {
     return '';
   }
 };
-async function recat(t) {
+async function recat(t, again) {
   if (RECAT.get(t.id)?.busy) return;
   const id = t.id,
     ctl = new AbortController(),
@@ -20598,6 +20781,7 @@ async function recat(t) {
       q: RECAT.get(t.id)?.ask || '',
       step: webOn() ? 'Recherche sur internet' : 'Réflexion',
     };
+  const job = jobStart('r:' + id, again);
   RECAT.set(id, st);
   const paint = () => {
     if (detId === id && !editing) {
@@ -20625,6 +20809,7 @@ async function recat(t) {
       `Libellé bancaire en France : « ${aiLabel(t)} », ${(t.amt / 100).toFixed(2)} €, ${ctxOf(t)}. L'utilisateur te demande de revérifier la catégorie de cette opération. Catégorie actuelle : ${cur}. Ne la garde pas par défaut, ne la change pas pour changer : trouve d'abord ce que c'est, puis choisis la catégorie la plus précise.${hint ? `\nL'UTILISATEUR PRÉCISE : « ${hint} ». C'est lui qui a fait l'achat : tiens-le pour vrai, il passe avant tes suppositions et avant le contexte. Sers-t'en aussi pour tes recherches (lieu, pays, langue, type d'endroit).${st.q ? ` Il répondait à ta question : « ${st.q} ».` : ''}` : ''}\nDécode les abréviations, ignore préfixes de terminal (SUMUP, ZTL, SQ, PAYPAL…), formes juridiques et numéros. ${ctxRules(web)}${web ? '\nPour cette demande, fais au moins une recherche, même si tu crois connaître. Si elle ne donne rien de clair, essaie une autre orthographe ou une autre ville avant de conclure.' : ''}${habitsLine() ? "\nHabitudes de l'utilisateur : " + habitsLine() : ''}\n${KNOWN}\n${mem}\nRéponds UNIQUEMENT en JSON : {"cat": "id, ou a_classer si tu ne sais vraiment pas", "conf": 0 à 1, "alts": ["ids des autres catégories possibles, de la plus à la moins probable, 2 à 4 si conf < 0.75, sinon 0 ou 1"], "what": "ce que c'est, 5 mots max", "why": "raison en 12 mots max, simple", "name": "vrai nom bien écrit, vide si inconnu", "nc": 0 à 1, "city": "ville si connue", "src": ["adresse des pages qui parlent vraiment de ce commerce, 2 max"], "ask": "si conf < 0.75 : LA question courte dont la réponse te ferait trancher (ex. Tu étais où ce soir-là ?), sinon vide", "opts": ["2 à 4 réponses courtes et concrètes à cette question, 4 mots max"], "trip": si l'utilisateur dit qu'il était en voyage et seulement là {"place": "ville ou pays", "country": "pays", "from": "AAAA-MM-JJ ou vide", "to": "AAAA-MM-JJ ou vide"}, sinon null}. N'invente rien.\nMontant négatif = dépense, positif = entrée.\nIds autorisés :\n${catList()}`,
       {
         signal: ctl.signal,
+        run: job.run,
         cache: false,
         ...(web
           ? {
@@ -20722,7 +20907,8 @@ async function recat(t) {
       noweb: !web,
     });
   } catch (e) {
-    RECAT.delete(id);
+    // La réponse d'avant, s'il y en a une, reste lisible.
+    if (RECAT.busy.get(id) === st) RECAT.busy.delete(id);
     if (e?.code !== 'cancelled' && e?.name !== 'AbortError')
       toast(
         e?.code === 'not_granted'
@@ -20732,8 +20918,10 @@ async function recat(t) {
             : "Claude n'a pas pu répondre",
       );
   }
+  if (jobs['r:' + id] === job) jobEnd('r:' + id);
   paint();
-  if (detId !== id && RECAT.has(id)) {
+  if (view === 'trier' && detId !== id) renderTriage();
+  if (detId !== id && RECAT.get(id) && !RECAT.busy.has(id)) {
     const x = BYID.get(id);
     x && toast('Réponse de Claude : ' + disp(x), { label: 'Voir', fn: () => openDetail(id) });
   }
@@ -20896,7 +21084,7 @@ function recatClick(t, b) {
   }
   if (k === 'stop') {
     r?.ctl?.abort();
-    RECAT.delete(t.id);
+    RECAT.busy.delete(t.id);
     recatPaint(t);
     return;
   }
@@ -21150,6 +21338,25 @@ function doubts() {
   return (_dV = out.sort((a, b) => b.v - a.v));
 }
 let AUD = { busy: false, step: '', pct: 0, extra: [], res: {}, ctl: null, done: null };
+// Le contrôle terminé reste lisible après un redémarrage.
+const audKeep = () => {
+  S.aud = { extra: AUD.extra, res: AUD.res, done: AUD.done };
+  save();
+};
+function audLoad() {
+  if (AUD.busy) return;
+  const o = S.aud || {},
+    ok = x => !x || !!CAT[x];
+  AUD.extra = (Array.isArray(o.extra) ? o.extra : []).filter(
+    x => Array.isArray(x?.ids) && x.ids.length && CAT[x.cat] && CAT[x.from],
+  );
+  AUD.res = Object.fromEntries(
+    Object.entries(o.res || {}).filter(
+      ([, r]) => r && ok(r.cat) && (!r.src || (Array.isArray(r.src) && r.src.every(siteOf))),
+    ),
+  );
+  AUD.done = o.done || null;
+}
 const audAll = () => {
   const D = doubts(),
     ids = new Set(D.flatMap(o => o.ids)),
@@ -21173,10 +21380,12 @@ const audWhere = () => {
 };
 // 1. Claude relit la liste compacte commerçant -> catégorie et sort ce qui sonne faux ; 2. les
 // suspects sont vérifiés un par un, avec preuves
-async function audRun() {
+async function audRun(again) {
   if (AUD.busy || !sample || demo) return;
   const ctl = new AbortController(),
-    sig = { signal: ctl.signal };
+    job = jobStart('aud', again),
+    sig = { signal: ctl.signal, run: job.run },
+    old = AUD;
   AUD = {
     ...AUD,
     busy: true,
@@ -21269,6 +21478,7 @@ async function audRun() {
         n++;
       });
     }
+    audKeep();
     const T0 = audAll()
         .filter(o => o.kind !== 'dbl')
         .slice(0, 24),
@@ -21363,12 +21573,15 @@ async function audRun() {
           web: pages.length > 0,
         };
       });
+      audKeep();
     }
     AUD.step = 'Noms à regrouper';
     audWhere();
     await sameScan(true);
     AUD.done = { n: G.length, ok: k, at: Date.now() };
   } catch (e) {
+    if (!AUD.extra.length && !Object.keys(AUD.res).length)
+      AUD = { ...AUD, extra: old.extra, res: old.res, done: old.done };
     if (!(e?.code === 'cancelled' || e?.name === 'AbortError'))
       toast(
         e?.code === 'not_granted'
@@ -21380,6 +21593,8 @@ async function audRun() {
   } finally {
     AUD.busy = false;
     AUD.pct = 0;
+    jobEnd('aud');
+    audKeep();
     audWhere();
     if (view === 'trier' && ov.hidden) renderTriage();
     if (AUD.done && ov.hidden) {
@@ -21452,15 +21667,14 @@ function audClick(e) {
   }
   if (k === 'sopen' || k === 'sno') {
     const p = sameProps().find(x => x.id === b.closest('.aud')?.dataset.id);
-    if (p) k === 'sno' ? sameNo(p) : sameSheet(p.id);
+    if (p) k === 'sno' ? sameNo(p) : sheetOver(() => sameSheet(p.id), audSheet);
     return;
   }
   if (k[0] === 'g') {
     const g = gaps().find(x => x.id === b.closest('.aud')?.dataset.id);
     if (!g) return;
     if (k === 'gopen') {
-      closeSheet(true);
-      openDetail(g.dup);
+      detailFrom(g.dup, audSheet);
     } else if (k === 'gimp') {
       closeSheet(true);
       $('fileIn').click();
@@ -21484,8 +21698,7 @@ function audClick(e) {
   const o = audAll().find(x => x.id === b.closest('.aud')?.dataset.id);
   if (!o) return;
   if (k === 'open') {
-    closeSheet(true);
-    openDetail(o.ids[0]);
+    detailFrom(o.ids[0], audSheet);
   } else if (k === 'fix') audFix(o, b.dataset.c);
   else if (k === 'ok') {
     S.audOk = { ...(S.audOk || {}), [o.id]: Date.now() };
@@ -21501,14 +21714,7 @@ function audClick(e) {
     });
   } else if (k === 'pick') {
     const t = BYID.get(o.ids[0]);
-    catPick(
-      t.cat,
-      c => {
-        audFix(o, c);
-        audSheet();
-      },
-      { inc: false, title: disp(t) },
-    );
+    sheetOver(() => catPick(t.cat, c => audFix(o, c), { inc: false, title: disp(t) }), audSheet);
   }
 }
 function audBtn() {
@@ -21546,20 +21752,24 @@ function aiBox(L) {
     return `<div class="aibox done"><div class="row" style="flex-wrap:nowrap"><span class="aiic"><svg class="i"><use href="#i-check"/></svg></span><div class="sp"><b>Analysé par Claude</b><small>${last ? esc(agoM(last.at)) + ' · ' + last.got + ' proposition' + (last.got > 1 ? 's' : '') : ''}</small></div><button class="ib ghost" id="triRe" aria-label="Relancer l'analyse"><svg class="i"><use href="#i-redo"/></svg></button></div></div>`;
   return '';
 }
-async function aiAll(force) {
+async function aiAll(force, again) {
   const L = triList();
   if (!L.length || triBusy) return;
-  const per = new Map();
+  const job = jobStart('tri', again, force),
+    per = new Map();
   L.forEach(t => {
-    if (!force && t.aiAt) return;
+    if (t.aiAt && !(force && t.aiAt < job.at)) return;
     const k = aiKey(t);
     if (!per.has(k)) per.set(k, t);
   });
   const reps = [...per.values()];
-  if (!reps.length) return;
+  if (!reps.length) {
+    jobEnd('tri');
+    return;
+  }
   triBusy = true;
   triCtl = new AbortController();
-  const sig = { signal: triCtl.signal },
+  const sig = { signal: triCtl.signal, run: job.run },
     n = reps.length;
   let done = 0,
     got = 0;
@@ -21633,10 +21843,17 @@ async function aiAll(force) {
     triPct = 100;
     S.triLast = { at: Date.now(), n, got };
     triBusy = false;
+    jobEnd('tri');
     save();
     renderTriage();
+    if (view !== 'trier')
+      toast(`Claude a fini, ${got} proposition${got > 1 ? 's' : ''}`, {
+        label: 'Voir',
+        fn: () => (location.hash = '#trier'),
+      });
   } catch (e) {
     triBusy = false;
+    jobEnd('tri');
     if (done) S.triLast = { at: Date.now(), n: done, got };
     save();
     renderTriage();
@@ -21830,7 +22047,7 @@ function sameSet(p, keys, n) {
     save();
     _spK = '';
     render();
-    if (detId) renderDetail();
+    detRefresh();
   };
   redraw();
   toast(`Regroupés sous « ${n} »`, {
@@ -21856,7 +22073,7 @@ document.addEventListener('click', e => {
     else delete S.same[k];
     save();
     render();
-    if (detId) renderDetail();
+    detRefresh();
   };
   put(false);
   toast('Séparé', { label: 'Annuler', fn: () => put(true) });
@@ -22214,6 +22431,9 @@ function catPick(cur, cb, opt = {}) {
 }
 
 let detId = null,
+  detBack = null,
+  detSeq = [],
+  detAt = 0,
   editing = false,
   dirty = false;
 function openDetail(id) {
@@ -22222,6 +22442,10 @@ function openDetail(id) {
   if (editing && dirty && id !== detId) {
     askDiscard(() => openDetail(id));
     return;
+  }
+  if (!detId) {
+    detAt = S.updatedAt;
+    detSeq = view === 'trier' ? triList().map(x => x.id) : [];
   }
   editing = false;
   dirty = false;
@@ -22242,13 +22466,35 @@ function openDetail(id) {
   renderDetail();
   $('dClose').focus({ preventScroll: true });
 }
+/** Ouvre une opération depuis une feuille ; la fermer rouvre la feuille, au même endroit. */
+function detailFrom(id, again) {
+  const y = sh.scrollTop;
+  closeSheet(true);
+  openDetail(id);
+  if (detId !== id) return;
+  detBack = () => {
+    again();
+    sh.scrollTop = y;
+  };
+}
+const detRefresh = () => detId && !editing && renderDetail();
+// Dans « À trier », les flèches suivent la liste à trier telle qu'elle était à l'ouverture.
+const detList = () =>
+  view === 'trier'
+    ? detSeq.map(id => BYID.get(id)).filter(Boolean)
+    : view === 'operations' || view === 'accueil'
+      ? FL
+      : [];
+/** `silent` : true quand on change d'écran, 'done' quand l'opération est réglée. */
 function closeDetail(silent) {
   if (!detId) return;
   if (!silent && editing && dirty) {
-    askDiscard(() => closeDetail(true));
+    askDiscard(() => closeDetail('done'));
     return;
   }
-  const id = detId;
+  const id = detId,
+    back = detBack;
+  detBack = null;
   detId = null;
   editing = false;
   dirty = false;
@@ -22261,6 +22507,13 @@ function closeDetail(silent) {
     r.setAttribute('aria-current', 'false');
     if (!silent) r.focus({ preventScroll: true });
   }
+  if (silent === true) return;
+  if (S.updatedAt !== detAt && view !== 'operations') {
+    const y = scrollY;
+    render();
+    scrollTo(0, y);
+  }
+  back?.();
 }
 function askDiscard(fn) {
   confirmBox(
@@ -22276,11 +22529,12 @@ function askDiscard(fn) {
   );
 }
 function step(dir) {
-  const i = FL.findIndex(t => t.id === detId);
-  const n = FL[i + dir];
+  const L = detList(),
+    n = L[L.findIndex(t => t.id === detId) + dir];
   if (!n) return;
   const go = () => {
     openDetail(n.id);
+    if (view !== 'operations') return;
     while ((DLpos.get(n.id) ?? 0) >= shown && shown < DL.length) more();
     const gr = document.querySelector(`#list .tx[data-id="${CSS.escape(n.id)}"]`)?.closest('.txg');
     if (gr && !gr.classList.contains('open')) gToggle(gr.querySelector('.gh'));
@@ -22344,10 +22598,11 @@ function renderDetail() {
     closeDetail(true);
     return;
   }
-  const i = FL.findIndex(x => x.id === t.id);
-  $('dPos').textContent = i >= 0 ? `${i + 1} sur ${FL.length}` : '';
+  const L = detList(),
+    i = L.findIndex(x => x.id === t.id);
+  $('dPos').textContent = i >= 0 ? `${i + 1} sur ${L.length}` : '';
   $('dPrev').disabled = i <= 0;
-  $('dNext').disabled = i < 0 || i >= FL.length - 1;
+  $('dNext').disabled = i < 0 || i >= L.length - 1;
   if (editing) {
     renderEdit(t);
     return;
@@ -22659,10 +22914,10 @@ $('dBody').addEventListener('click', e => {
       'Supprimer',
       () => {
         const id = t.id;
-        closeDetail(true);
+        closeDetail('done');
         animOut(rowsOf([id])).then(() => {
           trashTx([id]);
-          renderTx();
+          view === 'operations' ? renderTx() : render();
         });
       },
       true,
@@ -23720,6 +23975,8 @@ function resolveHeld(i, dec) {
   render();
 }
 
+// Un ticket lu pendant que la feuille était fermée attend la prochaine ouverture.
+let addRead = null;
 function addSheet(o = {}) {
   const recentM = [...new Set(TX.filter(t => t.src !== 'import').map(disp))].slice(0, 20);
   const rc = [...recentCats(), 'courses', 'fastfood', 'resto', 'bar', 'tc', 'divers']
@@ -23759,12 +24016,44 @@ function addSheet(o = {}) {
          `<option value="${e.id}">${esc(disp(e))} · ${esc(fm(-e.amt))} · ${esc(dShort(E.effDate(e)))}</option>`,
      )
      .join('')}</select></div>
-   <p class="sm" id="aErr" style="color:var(--dan)" role="alert"></p><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="aOk">Ajouter</button></div>`,
+   <p class="sm" id="aErr" style="color:var(--dan)" role="alert"></p><div class="sfoot"><button data-close id="aNo">Annuler</button><button class="pri" id="aOk">Ajouter</button></div>`,
     'Ajouter',
   );
   let kind = 'out',
     splits = [],
+    ticket = false,
     pay = o.cash ? 'cash' : 'card';
+  // Fermer la feuille, changer d'écran ou quitter l'app ne vide pas ce qui était tapé.
+  const KEPT = ['nl', 'aA', 'aM', 'aD', 'aC', 'aP', 'aN', 'aR'],
+    form = $('aA'),
+    mine = () => form.isConnected && !ov.hidden && !ov.classList.contains('out'),
+    keep = () => {
+      if (demo || !form.isConnected) return;
+      const v = Object.fromEntries(KEPT.map(k => [k, $(k)?.value || '']));
+      if (v.aD === $('aD').dataset.dflt) v.aD = '';
+      if (v.nl || v.aA || v.aM || v.aP || v.aN) S.draft = { kind, pay, splits, ticket, v };
+      else delete S.draft;
+      clearTimeout(addSheet.t);
+      addSheet.t = setTimeout(save, 1200);
+    },
+    forget = () => {
+      clearTimeout(addSheet.t);
+      if (!S.draft) return;
+      delete S.draft;
+      save();
+    };
+  $('aNo').onclick = forget;
+  sh.querySelectorAll('input,select,textarea').forEach(x => {
+    x.addEventListener('input', keep);
+    x.addEventListener('change', keep);
+  });
+  sh.querySelectorAll('[data-kind],[data-pay],[data-qc]').forEach(x =>
+    x.addEventListener('click', () => setTimeout(keep)),
+  );
+  const splShow = () =>
+    ($('aSpl').innerHTML = splits.length
+      ? `<p class="sm">Ventilation du ticket : ${splits.map(s => esc(CAT[s.c].n) + ' ' + esc(fm(s.v))).join(', ')}</p>`
+      : '');
   sh.querySelectorAll('[data-kind]').forEach(
     b =>
       (b.onclick = () => {
@@ -23818,10 +24107,10 @@ function addSheet(o = {}) {
       splits = o.parts
         .filter(p => p !== top && CAT[p.cat])
         .map(p => ({ c: p.cat, v: Math.round(Math.abs(p.amount) * 100) }));
-      $('aSpl').innerHTML =
-        `<p class="sm">Ventilation du ticket : ${splits.map(s => esc(CAT[s.c].n) + ' ' + esc(fm(s.v))).join(', ')}</p>`;
+      splShow();
       sh.querySelector('details').open = true;
     }
+    keep();
   };
   $('nlGo').onclick = async () => {
     const s = $('nl').value.trim();
@@ -23831,11 +24120,10 @@ function addSheet(o = {}) {
     if (sample && S.ia && (!loc.amount || !loc.cat)) {
       $('nlInfo').textContent = 'Claude complète…';
       try {
-        fill(await aiParse(s));
-        $('nlInfo').textContent = '';
-      } catch (e) {
-        $('nlInfo').textContent = '';
-      }
+        const r = await aiParse(s);
+        if (mine()) fill(r);
+      } catch (e) {}
+      if (mine()) $('nlInfo').textContent = '';
     } else $('nlInfo').textContent = '';
   };
   $('nl').onkeydown = e => {
@@ -23852,11 +24140,18 @@ function addSheet(o = {}) {
       $('nlInfo').textContent =
         "Le ticket peut contenir des infos personnelles : seule l'image est envoyée à Claude. Lecture…";
       try {
-        fill(await aiTicket(f));
-        $('nlInfo').textContent = 'Ticket lu : vérifie le montant et la ventilation.';
+        const r = await aiTicket(f);
+        if (!mine()) {
+          addRead = r;
+          toast('Ticket lu', { label: 'Voir', fn: () => addSheet() });
+          return;
+        }
+        ticket = true;
         kind = 'out';
+        fill(r);
+        $('nlInfo').textContent = 'Ticket lu : vérifie le montant et la ventilation.';
       } catch (err) {
-        $('nlInfo').textContent = 'Ticket illisible, remplis à la main.';
+        if (mine()) $('nlInfo').textContent = 'Ticket illisible, remplis à la main.';
       }
     };
   }
@@ -23881,7 +24176,7 @@ function addSheet(o = {}) {
     }
     const t = {
       id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      src: $('tk')?.files?.length ? 'ticket' : 'manuel',
+      src: ticket || $('tk')?.files?.length ? 'ticket' : 'manuel',
       lbl: m,
       amt,
       ud: dv,
@@ -23909,6 +24204,8 @@ function addSheet(o = {}) {
       t.cat = 'rev_remb';
     } else autoLink();
     S.wiped = false;
+    clearTimeout(addSheet.t);
+    delete S.draft;
     closeSheet(true);
     save();
     renderTx();
@@ -23922,6 +24219,20 @@ function addSheet(o = {}) {
       },
     });
   };
+  const D = S.draft;
+  if (addRead) {
+    ticket = true;
+    fill(addRead);
+    addRead = null;
+  } else if (!demo && D?.v && !o.kind && (!o.cash || D.pay === 'cash')) {
+    sh.querySelector(`[data-kind="${CSS.escape(D.kind)}"]`)?.click();
+    sh.querySelector(`[data-pay="${CSS.escape(D.pay)}"]`)?.click();
+    KEPT.forEach(k => D.v[k] && $(k) && ($(k).value = D.v[k]));
+    ticket = !!D.ticket;
+    splits = (Array.isArray(D.splits) ? D.splits : []).filter(s => CAT[s?.c] && s.v > 0);
+    splShow();
+    dflt(sh);
+  }
 }
 function refundTargets() {
   const lim = ymd(addD(Date.now(), -60));
@@ -24482,10 +24793,7 @@ function linkReview() {
     b =>
       (b.onclick = () => {
         const r = BYID.get(b.dataset.lkp);
-        if (r) {
-          closeSheet(true);
-          linkPicker(r);
-        }
+        if (r) sheetOver(() => linkPicker(r), linkReview);
       }),
   );
   sh.querySelectorAll('[data-lkx]').forEach(
@@ -24558,11 +24866,17 @@ function linkReview() {
     });
   });
   $('lkAI')?.addEventListener('click', async () => {
+    const here = () => !ov.hidden && sh.getAttribute('aria-label') === 'Remboursements';
     linkBusy = true;
     linkReview();
     try {
       const n = await aiLinks();
       if (!n) toast("Claude n'a rien trouvé de sûr");
+      else if (!here())
+        toast(`Claude propose ${n} remboursement${n > 1 ? 's' : ''}`, {
+          label: 'Voir',
+          fn: linkReview,
+        });
       save();
     } catch (e) {
       toast(
@@ -24575,7 +24889,7 @@ function linkReview() {
     } finally {
       linkBusy = false;
       render();
-      if (!ov.hidden) linkReview();
+      if (here()) linkReview();
     }
   });
 }
@@ -24634,6 +24948,7 @@ async function ask(prompt, opts, act, task) {
     if (x.spend) S.aiSpend = x.spend;
     return JSON.parse(x.text);
   }
+  delete o.run;
   if (typeof prompt === 'string') prompt = DATA_ONLY + prompt;
   let r = null;
   try {
@@ -25401,6 +25716,26 @@ let advT = [],
   advFacts = null,
   advBusy = false,
   advRes = null;
+// La conversation reste une semaine : la fermer ne la fait pas recommencer.
+const advKeep = () => {
+  S.adv = { T: advT, F: advFacts, R: advRes, at: Date.now() };
+  save();
+};
+function advOpen() {
+  const o = S.adv;
+  try {
+    if (!advBusy && !demo && Array.isArray(o.T) && o.F && Date.now() - o.at < 7 * DAY) {
+      o.T.forEach(t => t.role === 'assistant' && JSON.parse(t.content));
+      [advT, advFacts, advRes] = [o.T.map(t => ({ ...t })), o.F, o.R?.err ? null : o.R];
+    }
+  } catch (e) {
+    advT = [];
+  }
+  if (!advT.length) return advStart();
+  // Coupée avant la réponse : elle est redemandée.
+  if (!advBusy && advT.at(-1).role === 'user') return advStep();
+  advRender();
+}
 function advStart() {
   const sb = subs().filter(s => !s.stop && s.status !== 'ignoré');
   if (!sb.length) {
@@ -25436,6 +25771,7 @@ function advTask() {
 }
 async function advStep() {
   advBusy = true;
+  advKeep();
   advRender();
   try {
     const r = await ask(advT, { cache: false }, 'conseil', advTask);
@@ -25447,7 +25783,9 @@ async function advStep() {
     };
   }
   advBusy = false;
-  advRender();
+  advKeep();
+  if (!ov.hidden && sh.querySelector('.chat')) advRender();
+  else toast('Claude a répondu sur tes abonnements', { label: 'Voir', fn: advRender });
 }
 function advRender() {
   const turns = advT
@@ -25488,7 +25826,7 @@ function advRender() {
           )}${+r.saving > 0 ? `<div class="aibox done" style="margin-top:6px"><div class="row" style="flex-wrap:nowrap"><span class="aiic"><svg class="i"><use href="#i-check"/></svg></span><div class="sp"><b>−${esc(f0(Math.round(+r.saving * 100)))} par an</b><small>si tu suis le conseil</small></div></div></div>` : ''}`
       : '';
   openSheet(
-    `${HEAD('Tes abonnements')}<div class="chat">${turns}${advBusy ? '<div class="bub typing"><i></i><i></i><i></i></div>' : ''}${r?.err ? `<p class="mut">${esc(r.err)}</p>` : ''}</div>${ch}${vd}`,
+    `${HEAD('Tes abonnements')}<div class="chat">${turns}${advBusy ? '<div class="bub typing"><i></i><i></i><i></i></div>' : ''}${r?.err ? `<p class="mut">${esc(r.err)}</p>` : ''}</div>${ch}${vd}${advBusy ? '' : '<button class="ghost" id="advNew" style="width:100%;margin-top:10px">Recommencer</button>'}`,
     'Conseil',
   );
   const send = x => {
@@ -25496,6 +25834,7 @@ function advRender() {
     advT.push({ role: 'user', content: x });
     advStep();
   };
+  $('advNew')?.addEventListener('click', advStart);
   sh.querySelectorAll('[data-adv]').forEach(b => (b.onclick = () => send(b.dataset.adv)));
   $('advGo')?.addEventListener('click', () => send($('advIn').value.trim()));
   $('advIn')?.addEventListener('keydown', e => {
@@ -28760,9 +29099,7 @@ function owedAll() {
   sh.querySelectorAll('[data-open]').forEach(
     b =>
       (b.onclick = () => {
-        closeSheet(true);
-        if (view !== 'accueil' && view !== 'operations') location.hash = '#operations';
-        setTimeout(() => openDetail(b.dataset.open), 60);
+        detailFrom(b.dataset.open, owedAll);
       }),
   );
 }
@@ -33357,8 +33694,7 @@ function cashSheet() {
       'click',
       e => {
         e.stopPropagation();
-        closeSheet(true);
-        openDetail(b.dataset.id);
+        detailFrom(b.dataset.id, cashSheet);
       },
       true,
     ),
@@ -33798,6 +34134,20 @@ function kpiExplain(k) {
     showList(JSON.parse(e.target.dataset.golist));
   });
 }
+let bilBusy = false,
+  bilErr = false;
+function bilPaint() {
+  const b = $('bilan'),
+    o = S.bilan;
+  if (!b) return;
+  b.disabled = bilBusy;
+  if (bilBusy) b.textContent = 'Claude écrit…';
+  else if (bilErr || o?.t) b.textContent = 'Réécrire';
+  if (bilErr) $('bilanOut').innerHTML = '<p class="mut">Claude n\'a pas pu écrire le bilan.</p>';
+  else if (o?.t)
+    $('bilanOut').innerHTML =
+      `<p class="sm mut">Écrit le ${esc(new Date(o.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }))}</p><p style="white-space:pre-wrap;background:var(--surf2);padding:12px;border-radius:12px">${esc(o.t)}</p><p class="sm ${o.bad ? '' : 'mut'}" style="${o.bad ? 'color:var(--warn)' : ''}">${o.bad ? 'Chiffre absent de tes totaux : ' + esc(o.bad) + ". Fie-toi aux chiffres de l'app." : 'Chaque chiffre a été retrouvé dans tes totaux.'}</p>`;
+}
 async function aiBilan(s) {
   const ns = nights(s.as, s.bs);
   const ag = {
@@ -33829,10 +34179,10 @@ async function aiBilan(s) {
       ? Object.entries(v).map(([n, x]) => `${k} : ${Array.isArray(v) ? '' : n + ' '}${x}`)
       : `${k} : ${v}`,
   );
-  const txt = JSON.stringify(ag),
-    b = $('bilan');
-  b.disabled = true;
-  b.textContent = 'Claude écrit…';
+  const txt = JSON.stringify(ag);
+  bilBusy = true;
+  bilErr = false;
+  bilPaint();
   try {
     const o = { ...aiOpts('bilan'), cache: false };
     const r = await (sample.task
@@ -33845,13 +34195,21 @@ async function aiBilan(s) {
       nums = (t.match(/\d[\d   ]*(,\d+)?/g) || []).map(x => x.replace(/[\s  ]/g, '')),
       flat = txt.replace(/[\s  ]/g, ''),
       bad = nums.filter(n => n.length > 1 && !flat.includes(n));
-    $('bilanOut').innerHTML =
-      `<p style="white-space:pre-wrap;background:var(--surf2);padding:12px;border-radius:12px">${esc(t)}</p><p class="sm ${bad.length ? '' : 'mut'}" style="${bad.length ? 'color:var(--warn)' : ''}">${bad.length ? 'Chiffre absent de tes totaux : ' + esc(bad.join(', ')) + ". Fie-toi aux chiffres de l'app." : 'Chaque chiffre a été retrouvé dans tes totaux.'}</p>`;
+    S.bilan = { at: Date.now(), t, bad: bad.join(', ') };
+    save();
+    if (view !== 'analyse')
+      toast('Ton bilan est écrit', {
+        label: 'Voir',
+        fn: () => {
+          anaTab = 'projection';
+          location.hash = '#analyse';
+        },
+      });
   } catch (e) {
-    $('bilanOut').innerHTML = '<p class="mut">Claude n\'a pas pu écrire le bilan.</p>';
+    bilErr = true;
   } finally {
-    b.disabled = false;
-    b.textContent = 'Réécrire';
+    bilBusy = false;
+    bilPaint();
   }
 }
 
@@ -34173,6 +34531,7 @@ function renderAna() {
       );
     const bb = $('bilan');
     if (bb) bb.onclick = () => aiBilan(stats(0));
+    bilPaint();
   }
   const sl = $('sl'),
     upd = () => {
@@ -34900,8 +35259,7 @@ function budHow(off = 0) {
       else S.budget = null;
       again();
     } else if (b.dataset.hop) {
-      closeSheet(true);
-      openDetail(b.dataset.hop);
+      detailFrom(b.dataset.hop, () => budHow(off));
     } else if (b.dataset.hgo) {
       const s = stats(off);
       closeSheet(true);
@@ -35006,6 +35364,7 @@ const syncDone = () => {
 };
 const restartApp = async () => {
   if (saveT) await flushSave();
+  hereSave();
   nativeApp.restart();
 };
 
@@ -35191,7 +35550,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
@@ -36580,6 +36939,11 @@ function phoneGo(target) {
     toast("Termine d'abord ton import");
     return;
   }
+  if (editing && dirty) {
+    askDiscard(() => phoneGo(target));
+    return;
+  }
+  sheetNext = null;
   if ($('wrap') && !$('wrap').hidden) wrapClose();
   if ($('qz') && !$('qz').hidden) quizClose();
   if ($('msp')) selClose();
@@ -36594,6 +36958,11 @@ function phoneGo(target) {
     b.click();
     b.remove();
   } else if (Object.hasOwn(VIEWS, target)) {
+    if (target === view && target === 'accueil' && homeOff < 0) {
+      homeOff = 0;
+      dashIn = true;
+      render();
+    }
     if (target === view) scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' });
     else location.hash = '#' + target;
   }
@@ -37434,7 +37803,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (k === 'adv') {
-    advStart();
+    advOpen();
     return;
   }
   if (k === 'bal') {
@@ -37810,6 +38179,7 @@ function bootDone() {
     setTimeout(() => b.remove(), 360);
   }
   requestAnimationFrame(() => dockMove(true));
+  hereShow();
 }
 async function boot() {
   try {
@@ -37835,12 +38205,13 @@ async function boot() {
     autoSv = false;
   }
   setSave(demo ? 'demo' : 'ok');
+  hereLoad();
   route();
   render();
   markReady();
   if (!window.claude?.use) bootDone();
   if (window.claude?.use) {
-    claude.use('sample').then(async x => {
+    const asked = claude.use('sample').then(async x => {
       sample = x;
       if (x) {
         try {
@@ -37854,9 +38225,10 @@ async function boot() {
         setTimeout(() => checkModels(false), 4000);
     });
     claude.use('downloads').then(x => (downloads = x));
-    webInit();
+    const web = webInit();
     setTimeout(bootDone, 4500);
-    connectRemote().finally(bootDone);
+    // Après la synchro : un autre appareil a pu finir le même travail.
+    Promise.allSettled([connectRemote().finally(bootDone), asked, web]).then(jobsResume);
   }
   let day0 = dkey(new Date());
   document.addEventListener('visibilitychange', () => {
