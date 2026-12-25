@@ -618,7 +618,10 @@ final class PageTests: XCTestCase {
         try await check("nativeApp.build === '6' && nativeApp.updated")
         try await wait("page retenue") { !page.updates.isUnproven }
 
-        // Une page qui n'affiche rien rend la main toute seule.
+        // Une page qui n'affiche rien rend la main toute seule, même si l'ancienne dit encore
+        // « prête » pendant que la nouvelle se charge.
+        _ = try await js(
+            "setInterval(() => webkit.messageHandlers.app.postMessage({ action: 'ready' }), 1); return 1")
         try online.publish(build: 7, html: "<html><head><title>vide</title></head></html>")
         _ = await page.updates.check(now: true)
         page.loadPage()

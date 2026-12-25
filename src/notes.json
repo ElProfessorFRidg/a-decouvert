@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.21.1",
+    "date": "2026-12-25",
+    "items": ["Une mise à jour ratée rend toujours la main à la page d'avant"]
+  },
+  {
     "version": "0.21.0",
     "date": "2026-12-25",
     "items": [

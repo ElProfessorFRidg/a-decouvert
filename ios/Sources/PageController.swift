@@ -25,6 +25,8 @@ final class PageController: UIViewController {
     /// Numéro du chargement en cours, et s'il a affiché quelque chose.
     private var loads = 0
     private var shown = false
+    /// Entre-temps, l'ancienne page parle encore : elle ne doit pas répondre pour la nouvelle.
+    private var committed = false
     private static let patience = 20
     private var downloads: [ObjectIdentifier: URL] = [:]
     private var backgroundObservation: NSKeyValueObservation?
@@ -77,6 +79,7 @@ final class PageController: UIViewController {
         loaded = false
         needsReload = false
         shown = false
+        committed = false
         loads += 1
         let page = updates.next()
         let scripts = webView.configuration.userContentController
@@ -255,6 +258,10 @@ extension PageController: WKNavigationDelegate, WKUIDelegate {
         decisionHandler(.cancel)
     }
 
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        committed = true
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         loaded = true
         deliver()
@@ -319,11 +326,12 @@ extension PageController: WKScriptMessageHandlerWithReply {
         replyHandler: @escaping (Any?, String?) -> Void
     ) {
         guard let request = message.body as? [String: String] else { return replyHandler(nil, "?") }
+        let load = committed ? loads : 0
         Task { @MainActor in
             switch message.name {
             case "vault": replyHandler(await askVault(request), nil)
             case "claude": replyHandler(await askRelay(request), nil)
-            default: replyHandler(await askApp(request), nil)
+            default: replyHandler(await askApp(request, from: load), nil)
             }
         }
     }
@@ -353,14 +361,14 @@ extension PageController: WKScriptMessageHandlerWithReply {
         return "{}"
     }
 
-    private func askApp(_ request: [String: String]) async -> String {
+    private func askApp(_ request: [String: String], from load: Int) async -> String {
         var error: String?
         switch request["action"] {
         case "restart": loadPage()
-        case "shown": shown = true
-        case "ready":
+        case "shown", "ready":
+            guard load == loads else { break }
             shown = true
-            updates.prove()
+            if request["action"] == "ready" { updates.prove() }
         case "copy": Self.copy(request["text"] ?? "", briefly: request["short"] == "true")
         case "check": error = await updates.check(now: true)
         case "state": break
