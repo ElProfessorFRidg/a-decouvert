@@ -8012,6 +8012,181 @@ div.audh {
   opacity: 0.6;
 }
 
+/* écrans coupés en parties */
+.top #back {
+  align-self: flex-end;
+  margin-inline: -12px -8px;
+}
+@media (min-width: 1024px) {
+  .top #back:not(.deep) {
+    display: none;
+  }
+}
+.setm {
+  display: grid;
+  gap: 14px;
+}
+.card.setg {
+  padding: 4px 16px;
+}
+.setg:empty {
+  display: none;
+}
+.setg a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.setg a:last-child {
+  border-bottom: 0;
+}
+.setg a:active {
+  opacity: 0.6;
+}
+.setg b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.setg small {
+  color: var(--mut);
+  font-size: 14px;
+}
+.setg a > .i {
+  width: 18px;
+  height: 18px;
+  color: var(--mut);
+}
+.setp > .card:first-child,
+[data-pane] > :first-child {
+  margin-top: 0 !important;
+}
+.anat {
+  margin-bottom: 12px;
+}
+.anat button {
+  padding-inline: 2px;
+  font-size: 13.5px;
+}
+.homef,
+.subr {
+  min-width: 0;
+}
+.homef {
+  grid-column: 1/-1;
+}
+.homef > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--surf2);
+  color: var(--acc);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.homef > summary::after {
+  content: "›";
+  transform: rotate(90deg);
+  transition: transform 0.2s;
+}
+.homef[open] > summary::after {
+  transform: rotate(-90deg);
+}
+.homef > summary::-webkit-details-marker,
+.subr > summary::-webkit-details-marker {
+  display: none;
+}
+.homef > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.sub {
+  border-bottom: 1px solid var(--line);
+}
+.sub:last-child {
+  border-bottom: 0;
+}
+.subr > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.subr > summary .sp {
+  min-width: 0;
+}
+.subr > summary .sp b,
+.subr > summary .sp small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.subr > summary small {
+  color: var(--mut);
+  font-size: 12.5px;
+}
+.subr > summary small.up {
+  color: var(--dan);
+  font-weight: 600;
+}
+.subr > summary > .i {
+  width: 18px;
+  height: 18px;
+  color: var(--mut);
+  transform: rotate(90deg);
+  transition: transform 0.2s;
+}
+.subr[open] > summary > .i {
+  transform: rotate(-90deg);
+}
+.subr > .in {
+  padding: 0 0 12px;
+}
+.sub > .ask {
+  display: flex;
+  gap: 8px;
+  padding: 0 0 12px;
+}
+.sub > .ask button {
+  flex: 1;
+}
+/* une seule carte : la dernière ligne reste loin au-dessus de la barre du bas */
+#v-plus .menu {
+  gap: 0;
+  margin-bottom: 12px;
+  padding: 4px 16px;
+  border-radius: 22px;
+  background: var(--surf);
+}
+#v-plus .menu button {
+  min-height: 52px;
+  padding: 6px 0;
+  border-radius: 0;
+  background: none;
+}
+#v-plus .menu > :not(:last-child) {
+  border-bottom: 1px solid var(--line);
+}
+#v-plus .menu .ic {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+
 #qz {
   --k: color-mix(in oklab, var(--c) 58%, #07070c);
   position: fixed;
@@ -10120,7 +10295,7 @@ div.audh {
   <div class="foot"><span class="save" id="save1"><i></i><span>…</span></span></div>
  </nav>
  <div class="main" id="main">
-  <header class="top"><div class="sp"><div class="hello" id="hello"></div><h1 id="title">Accueil</h1></div>
+  <header class="top"><button class="ib ghost" id="back" aria-label="Retour" hidden><svg class="i"><use href="#i-l"/></svg></button><div class="sp"><div class="hello" id="hello"></div><h1 id="title">Accueil</h1></div>
    <button class="ib" data-act="import" aria-label="Importer un relevé" title="Importer un relevé"><svg class="i"><use href="#i-up"/></svg></button>
   </header>
   <div class="banner" id="demoBar" hidden><span class="sp">Exemple, rien n'est enregistré.</span><button class="soft" id="demoClear">Vider</button><button class="pri" data-act="import">Importer</button></div>
@@ -17264,12 +17439,16 @@ const VIEWS = {
 };
 const ALIAS = { transactions: 'accueil', apercu: 'accueil' };
 let view = 'accueil';
-let lastView = null;
+let lastView = null,
+  subView = '',
+  lastSub = '';
 function route() {
-  let v = location.hash.slice(1);
+  let [v, part = ''] = location.hash.slice(1).split('/');
   v = ALIAS[v] || v;
   if (!VIEWS[v]) v = VIEWS[S.start] ? S.start : ALIAS[S.start] || 'accueil';
-  const changed = lastView && lastView !== v;
+  subView = v === 'reglages' && setName(part) ? part : '';
+  const changed = lastView && (lastView !== v || lastSub !== subView);
+  lastSub = subView;
   if (v === 'accueil' && lastView !== 'accueil') {
     dashIn = true;
     homeOff = 0;
@@ -17283,7 +17462,7 @@ function route() {
     el.classList.add('vin');
   }
   Object.keys(VIEWS).forEach(k => ($('v-' + k).hidden = k !== v));
-  $('title').textContent = VIEWS[v];
+  $('title').textContent = setName(subView) || VIEWS[v];
   $('hello').textContent =
     v === 'accueil'
       ? cap(
@@ -17295,6 +17474,8 @@ function route() {
         )
       : '';
   const inPlus = ['abonnements', 'imports', 'reglages', 'budgets', 'trier'].includes(v);
+  $('back').hidden = !inPlus;
+  $('back').classList.toggle('deep', !!subView);
   document.querySelectorAll('.side a,.bnav a').forEach(a => {
     const h = a.getAttribute('href').slice(1);
     a.setAttribute(
@@ -17320,6 +17501,7 @@ addEventListener('hashchange', () => {
   route();
   scrollTo(0, 0);
 });
+$('back').onclick = () => (location.hash = subView ? '#reglages' : '#plus');
 function badges() {
   const n = TX.filter(t => toCheck(t) && !t.userCat).length;
   document.querySelectorAll('[data-badge]').forEach(b => {
@@ -30576,6 +30758,7 @@ function renderDash() {
       'beforeend',
       `<div class="recent"><div class="row" style="flex-wrap:nowrap;margin:18px 4px 8px"><h2 class="sp" style="margin:0">Dernières opérations</h2><a class="soft seeall" href="#operations">Tout voir<svg class="i"><use href="#i-r"/></svg></a></div><div class="list">${L.map(t => rowHTML(t, lastImpId())).join('')}</div></div>`,
     );
+  homeFold(d);
 }
 function dashCards(s) {
   const M = {};
@@ -30600,6 +30783,123 @@ function dashCards(s) {
   if (top.length)
     h += `<div class="card dk wide"><div class="row"><h3 class="sp">Où tu dépenses le plus</h3><span class="sm mut">cette période</span></div><div class="dkl">${top.map(([k, m]) => `<button class="hab" data-merch="${esc(k)}">${icon(m.g, 's')}<span class="sp"><b>${esc(k)}</b><small>${m.n} fois</small></span><b class="tn">${esc(f0(m.v))}</b></button>`).join('')}</div></div>`;
   return h;
+}
+
+// Les écrans longs, coupés en parties. Tout reste dans la page, seulement caché : les réglages se
+// relient par identifiant, et changer de partie ne recalcule rien.
+const SET_PARTS = [
+  [
+    ['argent', 'i-bank', 'Argent', () => (S.budget != null ? f0(S.budget) : f0(stats(0).dispo))],
+    ['comptes', 'i-card', 'Comptes et règles', () => S.accounts.length + S.rules.length || ''],
+    ['categories', 'i-list', 'Catégories', () => ''],
+    ['voyages', 'i-pin', 'Voyages', () => trips().length || ''],
+  ],
+  [
+    [
+      'apparence',
+      'i-eye',
+      'Apparence',
+      () => ({ light: 'Clair', dark: 'Sombre' })[S.theme] || 'Auto',
+    ],
+    ['claude', 'i-spark', 'Claude', () => (S.ia ? 'Activé' : 'Désactivé')],
+    ['commerces', 'i-user', 'Base commune', () => (S.share ? 'Partagée' : 'Désactivée')],
+    ['iphone', 'i-cal', 'Widgets et rappels', () => ''],
+  ],
+  [
+    ['chiffrement', 'i-lock', 'Chiffrement', () => (encOn() ? 'Activé' : 'Désactivé')],
+    [
+      'synchro',
+      'i-repeat',
+      'Synchro',
+      () => (window.nativeVault?.linked ? 'Activée' : 'Désactivée'),
+    ],
+    ['donnees', 'i-down', 'Sauvegarde', () => ''],
+    ['app', 'i-more', "À propos de l'app", () => NOTES[0].version],
+  ],
+];
+const setName = id => SET_PARTS.flat().find(p => p[0] === id)?.[2];
+function setScreen(parts) {
+  const here = parts[subView] ? subView : '';
+  return `<div class="setm" ${here ? 'hidden' : ''}>${SET_PARTS.map(
+    group =>
+      `<div class="card setg">${group
+        .filter(p => parts[p[0]])
+        .map(
+          ([id, ic, name, value]) =>
+            `<a href="#reglages/${id}"><span class="ic s" style="--c:var(--acc)"><svg><use href="#${ic}"/></svg></span><b>${esc(name)}</b><small>${esc(String(value()))}</small><svg class="i"><use href="#i-r"/></svg></a>`,
+        )
+        .join('')}</div>`,
+  ).join('')}</div>${Object.entries(parts)
+    .map(
+      ([id, html]) =>
+        html &&
+        `<section class="setp" data-part="${id}" ${id === here ? '' : 'hidden'}>${html}</section>`,
+    )
+    .join('')}`;
+}
+
+const ANA_TABS = [
+  ['repartition', 'Répartition'],
+  ['comparer', 'Comparer'],
+  ['habitudes', 'Habitudes'],
+  ['projection', 'Projection'],
+];
+let anaTab = 'repartition';
+function anaTabs() {
+  return `<div class="mseg anat" role="radiogroup" aria-label="Partie de l'analyse" style="--n:${ANA_TABS.length};--i:${ANA_TABS.findIndex(t => t[0] === anaTab)}">${ANA_TABS.map(
+    ([id, name]) =>
+      `<button role="radio" data-anat="${id}" aria-checked="${id === anaTab}">${name}</button>`,
+  ).join('')}</div>`;
+}
+const anaPane = (id, html) =>
+  `<section data-pane="${id}" ${id === anaTab ? '' : 'hidden'}>${html}</section>`;
+$('v-analyse').addEventListener('click', e => {
+  const b = e.target.closest('[data-anat]');
+  if (!b) return;
+  anaTab = b.dataset.anat;
+  const v = $('v-analyse'),
+    bar = v.querySelector('.anat');
+  bar.style.setProperty(
+    '--i',
+    ANA_TABS.findIndex(t => t[0] === anaTab),
+  );
+  bar
+    .querySelectorAll('button')
+    .forEach(x => x.setAttribute('aria-checked', x.dataset.anat === anaTab));
+  v.querySelectorAll('[data-pane]').forEach(p => (p.hidden = p.dataset.pane !== anaTab));
+  scrollTo(0, 0);
+});
+
+// Ce qui est déplié le reste quand l'écran se redessine.
+const FOLD_KEY = 'budget-perso-deplie';
+let folds = new Set();
+try {
+  folds = new Set(JSON.parse(localStorage.getItem(FOLD_KEY)) || []);
+} catch (e) {}
+const fold = (id, name, html, cls = 'adv') =>
+  `<details class="${cls}" data-fold="${esc(id)}" ${folds.has(id) ? 'open' : ''}><summary>${name}</summary>${html}</details>`;
+document.addEventListener(
+  'toggle',
+  e => {
+    const id = e.target.dataset?.fold;
+    if (!id || !e.target.isConnected || folds.has(id) === e.target.open) return;
+    e.target.open ? folds.add(id) : folds.delete(id);
+    try {
+      // Les abonnements dépliés portent un nom de commerçant : ils ne s'écrivent pas en clair.
+      localStorage.setItem(FOLD_KEY, JSON.stringify([...folds].filter(x => !x.startsWith('abo:'))));
+    } catch (e) {}
+  },
+  true,
+);
+
+// L'accueil garde ce qui change chaque jour ; le reste se déplie.
+function homeFold(d) {
+  const rest = d.querySelectorAll(
+    ':scope > .minis, :scope > .rmd[data-act="cap"], :scope > .cats, :scope > .dk.wide',
+  );
+  if (!rest.length) return;
+  d.insertAdjacentHTML('beforeend', fold('accueil', 'Plus de détails', '<div></div>', 'homef'));
+  d.lastElementChild.lastElementChild.append(...rest);
 }
 
 // Espèces : portefeuille virtuel
@@ -31329,21 +31629,28 @@ function renderAna() {
   const cmpHTML = `<div class="cmph">${hb ? `<b class="tn ${dT >= 1 ? 'up' : dT <= -1 ? 'dn' : ''}">${esc(sg(dT))}</b><span>${dT >= 1 ? "dépensés en plus qu'avant" : dT <= -1 ? "dépensés en moins qu'avant" : "autant qu'avant"}${B.sp.tot ? ' · ' + (dT > 0 ? '+' : '') + pct(dT, B.sp.tot) + ' %' : ''}</span>` : `<span>Pas encore d'historique pour la période d'avant.</span>`}</div>
    <div class="cmpab" style="--lc:${lc}"><div><i></i><span><b>${esc(R.la)}</b><small>${esc(dShort(R.A[0]))} → ${esc(dShort(toA))} · ${A.days} j${A.cov.partial ? ', historique partiel' : ''}</small></span></div><div><i class="sb"></i><span><b>${esc(R.lb)}</b><small>${esc(dShort(R.B[0]))} → ${esc(dShort(toB))} · ${B.days} j${B.cov.partial ? ', historique ' + (B.cov.days ? 'partiel' : 'absent') : ''}</small></span></div></div>
    ${chart}${upM || dnM || rzH ? `<div class="cmpi">${upM ? ins(upM, 'bad', 'Plus forte hausse') : ''}${dnM ? ins(dnM, 'good', 'Plus forte baisse') : ''}${rzH}</div>` : ''}
-   <div class="cmpk">${kp('Mes dépenses', A.sp.tot, B.sp.tot, false)}${kp('Revenus', A.inc, B.inc, true)}${kp('Net', A.net, B.net, true)}${kp('Moyenne par jour', A.sp.tot / Math.max(1, A.cov.days), hb ? B.sp.tot / B.cov.days : 0, false)}${kp('Dépenses brutes', A.gross, B.gross, false)}${kp('Opérations', A.n, B.n, null, String)}</div>
+   ${fold('chiffres', 'Tous les chiffres', `<div class="cmpk">${kp('Mes dépenses', A.sp.tot, B.sp.tot, false)}${kp('Revenus', A.inc, B.inc, true)}${kp('Net', A.net, B.net, true)}${kp('Moyenne par jour', A.sp.tot / Math.max(1, A.cov.days), hb ? B.sp.tot / B.cov.days : 0, false)}${kp('Dépenses brutes', A.gross, B.gross, false)}${kp('Opérations', A.n, B.n, null, String)}</div>`)}
    ${gs.length ? `<div class="cmps"><h3>Par catégorie</h3></div>${stk(A, 'Maintenant', '')}${hb ? stk(B, 'Avant', 'b') : ''}<div style="margin-top:8px">${gs.map(g => crow(GROUPS[g][0], `data-cmp="g:${g}"`, icon(g, 's'), A.sp.m[g] || 0, B.sp.m[g] || 0, GROUPS[g][1], mxg)).join('')}</div>` : ''}
-   ${ms.length ? `<div class="cmps"><h3>Commerçants</h3></div><div>${ms.map(m => crow(m, `data-merch="${esc(m)}"`, mgf(m) ? icon(mgf(m), 's') : '', A.merch[m] || 0, B.merch[m] || 0, mgf(m) ? GROUPS[mgf(m)][1] : 'var(--acc)', mxm)).join('')}</div>` : ''}`;
-  v.innerHTML = `<button class="wrapb" data-act="wrap"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button><button class="quizb" data-act="quiz"><span class="qi">?</span><span class="sp"><b>Devine tes dépenses</b>${S.quiz?.length ? `<small>dernier score ${S.quiz[S.quiz.length - 1].s} · record ${Math.max(...S.quiz.map(x => x.s))}</small>` : ''}</span><svg class="i"><use href="#i-r"/></svg></button>${habitsCard()}<div class="card" style="margin-top:12px"><div class="row"><h2 class="sp">Comparer</h2><select id="cmpM" style="width:auto">${[
-    ['month', 'Ce mois vs mêmes jours du précédent'],
-    ['lastmonth', "Mois dernier vs celui d'avant"],
-    ['30', '30 jours vs 30 précédents'],
-    ['90', '90 jours vs 90 précédents'],
-    ['365', '12 mois vs 12 précédents'],
-  ]
-    .map(o => `<option value="${o[0]}" ${cmpMode === o[0] ? 'selected' : ''}>${o[1]}</option>`)
-    .join('')}</select></div>
+   ${ms.length ? fold('commercants', 'Commerçants', `<div>${ms.map(m => crow(m, `data-merch="${esc(m)}"`, mgf(m) ? icon(mgf(m), 's') : '', A.merch[m] || 0, B.merch[m] || 0, mgf(m) ? GROUPS[mgf(m)][1] : 'var(--acc)', mxm)).join('')}</div>`) : ''}`;
+  v.innerHTML = `${anaTabs()}${anaPane(
+    'repartition',
+    `<button class="wrapb" data-act="wrap"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button><button class="quizb" data-act="quiz"><span class="qi">?</span><span class="sp"><b>Devine tes dépenses</b>${S.quiz?.length ? `<small>dernier score ${S.quiz[S.quiz.length - 1].s} · record ${Math.max(...S.quiz.map(x => x.s))}</small>` : ''}</span><svg class="i"><use href="#i-r"/></svg></button>`,
+  )}${anaPane(
+    'comparer',
+    `<div class="card"><select id="cmpM" aria-label="Périodes comparées">${[
+      ['month', 'Ce mois vs mêmes jours du précédent'],
+      ['lastmonth', "Mois dernier vs celui d'avant"],
+      ['30', '30 jours vs 30 précédents'],
+      ['90', '90 jours vs 90 précédents'],
+      ['365', '12 mois vs 12 précédents'],
+    ]
+      .map(o => `<option value="${o[0]}" ${cmpMode === o[0] ? 'selected' : ''}>${o[1]}</option>`)
+      .join('')}</select>
    ${cmpHTML}
-   
-   </div>
+   </div>`,
+  )}${anaPane(
+    'habitudes',
+    `${habitsCard()}
    <div class="g2c" style="margin-top:12px"><div class="card"><h3>Alimentation (30 jours${cov30 < 30 ? ', ' + cov30 + " j d'historique" : ''})</h3>
     <div class="kg">${[
       [
@@ -31401,27 +31708,30 @@ function renderAna() {
       )
       .join('')}</div>
     ${ns.length ? `<div class="list ngl" role="list">${(nAll ? ns : ns.slice(0, 6)).map(nightHTML).join('')}</div>${ns.length > 6 && !nAll ? `<button class="ghost ngm" data-nall>Voir les ${ns.length - 6} autres</button>` : ''}` : '<p class="mut">Aucune.</p>'}</div></div>
-   <div class="g2c" style="margin-top:12px"><div class="card" ${demo || TX.some(t => !t.noTime && !t.demo) ? '' : 'hidden'}><h3>Quand tu dépenses (30 jours)</h3><p class="sm mut">${noTime ? `${noTime} sans heure, non comptée${noTime > 1 ? 's' : ''}` : ''}</p>
-    <div class="heat">${'<span></span>' + ['0h', '3h', '6h', '9h', '12h', '15h', '18h', '21h'].map(x => `<span>${x}</span>`).join('') + Hm.map((r, i) => `<span>${['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'][i]}</span>` + r.map(x => `<i title="${esc(fm(x))}" aria-label="${esc(fm(x))}" style="${x ? `background:color-mix(in srgb,var(--acc) ${Math.round(15 + (85 * x) / hm)}%,var(--surf2))` : ''}"></i>`).join('')).join('')}</div></div>
-   <div class="card"><h3>Si tu continues comme ça</h3>${cov90 < 30 ? '<p class="sm mut">Moins de 30 jours d\'historique</p>' : ''}${
-     cov90 >= 30
-       ? `<div class="bars">${Object.entries(a90.m)
-           .sort((a, b) => b[1] - a[1])
-           .map(([g, x], i, arr) =>
-             bar(
-               GROUPS[g][0],
-               x,
-               arr[0][1],
-               GROUPS[g][1],
-               esc(f0((x * 365) / cov90)),
-               S.taux ? Math.round((x * 365) / cov90 / S.taux) + ' h de travail' : '',
-             ),
-           )
-           .join(
-             '',
-           )}</div><p><b>${esc(f0((a90.tot * 365) / cov90))} par an</b>${S.taux ? ` <span class="sm mut">soit ${Math.round((a90.tot * 365) / cov90 / S.taux)} h à ${esc(fm(S.taux))}/h</span>` : ''}</p>`
-       : ''
-   }</div></div>`;
+   <div class="card" style="margin-top:12px" ${demo || TX.some(t => !t.noTime && !t.demo) ? '' : 'hidden'}><h3>Quand tu dépenses (30 jours)</h3><p class="sm mut">${noTime ? `${noTime} sans heure, non comptée${noTime > 1 ? 's' : ''}` : ''}</p>
+    <div class="heat">${'<span></span>' + ['0h', '3h', '6h', '9h', '12h', '15h', '18h', '21h'].map(x => `<span>${x}</span>`).join('') + Hm.map((r, i) => `<span>${['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'][i]}</span>` + r.map(x => `<i title="${esc(fm(x))}" aria-label="${esc(fm(x))}" style="${x ? `background:color-mix(in srgb,var(--acc) ${Math.round(15 + (85 * x) / hm)}%,var(--surf2))` : ''}"></i>`).join('')).join('')}</div></div>`,
+  )}${anaPane(
+    'projection',
+    `<div class="card"><h3>Si tu continues comme ça</h3>${cov90 < 30 ? '<p class="sm mut">Moins de 30 jours d\'historique</p>' : ''}${
+      cov90 >= 30
+        ? `<div class="bars">${Object.entries(a90.m)
+            .sort((a, b) => b[1] - a[1])
+            .map(([g, x], i, arr) =>
+              bar(
+                GROUPS[g][0],
+                x,
+                arr[0][1],
+                GROUPS[g][1],
+                esc(f0((x * 365) / cov90)),
+                S.taux ? Math.round((x * 365) / cov90 / S.taux) + ' h de travail' : '',
+              ),
+            )
+            .join(
+              '',
+            )}</div><p><b>${esc(f0((a90.tot * 365) / cov90))} par an</b>${S.taux ? ` <span class="sm mut">soit ${Math.round((a90.tot * 365) / cov90 / S.taux)} h à ${esc(fm(S.taux))}/h</span>` : ''}</p>`
+        : ''
+    }</div>`,
+  )}`;
   {
     const ent = Object.entries(A.sp.m).sort((x, y) => y[1] - x[1]),
       tot = A.sp.tot || 1;
@@ -31443,7 +31753,7 @@ function renderAna() {
         [x4, y4] = p(RI, a1);
       arcs += `<path d="M${x1} ${y1}A${RO} ${RO} 0 ${L} 1 ${x2} ${y2}L${x3} ${y3}A${RI} ${RI} 0 ${L} 0 ${x4} ${y4}Z" fill="${GROUPS[g][1]}" data-cmp="g:${g}" style="cursor:pointer"><title>${esc(GROUPS[g][0])} ${esc(fm(x))}</title></path>`;
     });
-    v.insertAdjacentHTML(
+    v.querySelector('[data-pane="repartition"]').insertAdjacentHTML(
       'afterbegin',
       `<div class="card" style="margin-bottom:12px"><h2>Où part ton argent</h2><p class="sm mut">${esc(R.la)}</p><div class="donut"><svg viewBox="0 0 150 150" width="150" height="150" role="img" aria-label="Répartition des dépenses">${arcs || `<circle cx="75" cy="75" r="51" fill="none" stroke="var(--surf3)" stroke-width="22"/>`}<text pointer-events="none" x="75" y="72" text-anchor="middle" font-size="17" font-weight="800" fill="var(--ink)">${esc(f0(A.sp.tot))}</text><text pointer-events="none" x="75" y="90" text-anchor="middle" font-size="10.5" fill="var(--mut)">dépensés</text></svg>
      <div class="bars">${
@@ -31464,7 +31774,7 @@ function renderAna() {
      }</div></div></div>`,
     );
     if (sample && S.ia && !demo)
-      v.insertAdjacentHTML(
+      v.querySelector('[data-pane="projection"]').insertAdjacentHTML(
         'beforeend',
         `<div class="card" style="margin-top:12px"><h3>Bilan écrit</h3><button class="soft" id="bilan"><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> Écrire le bilan</button><div id="bilanOut"></div></div>`,
       );
@@ -31571,36 +31881,15 @@ function renderSubs() {
     .filter(s => s.status !== 'ignoré' && !s.stop)
     .flatMap(s => occurrences(s, now, addD(now, 60)).map(d => ({ s, d })))
     .sort((a, b) => a.d - b.d);
-  const card =
-    s => `<div class="ri"><div class="row"><b class="sp">${esc(s.name)}</b><span class="pill ${s.status === 'confirmé' ? 'a' : s.status === 'à confirmer' ? 'w' : ''}">${esc(s.status)}</span></div>
-   <div class="sm mut">${esc(s.freq)} · ${esc(fm(s.amt))} · ${esc(fm(s.mon))}/mois · ${esc(f0(s.yr))}/an · prochain vers le ${esc(dShort(ymd(s.next)))}${s.n ? ` · ${s.n} paiement${s.n > 1 ? 's' : ''}, ${esc(fm(s.cum))} au total` : ''}</div>
+  const card = s => {
+    const line = `<span class="sp"><b>${esc(s.name)}</b><small${s.rise ? ' class="up"' : ''}>${s.rise ? 'Prix en hausse · ' : ''}${esc(s.freq)} · ${esc(dShort(ymd(s.next)))}</small></span><b class="tn">${esc(fm(s.amt))}</b><svg class="i"><use href="#i-r"/></svg>`;
+    const more = `<div class="in"><div class="sm mut">${s.mon === s.amt ? '' : esc(fm(s.mon)) + '/mois · '}${esc(f0(s.yr))}/an${s.n ? ` · ${s.n} paiement${s.n > 1 ? 's' : ''}, ${esc(fm(s.cum))} au total` : ''}</div>
    ${s.change ? `<div class="sm" style="color:var(--${s.rise ? 'dan' : 'pos'})">Nouveau prix depuis le ${esc(dShort(s.change.d))} : ${esc(fm(s.change.from))} → ${esc(fm(s.change.to))}${s.rise ? `, soit +${esc(fm(Math.round(s.rise * s.fac * 12)))} par an` : ''}</div>` : ''}${s.note ? `<div class="sm">${esc(s.note)}</div>` : ''}
-   <div class="row" style="margin-top:6px">${s.status !== 'confirmé' ? `<button data-sst="${esc(s.k)}|confirmé">C'est un abonnement</button><button data-sst="${esc(s.k)}|ignoré">Non</button>` : ''}${s.agg && !S.subs[s.k]?.name && sample && S.ia ? `<button class="soft" data-sguess="${esc(s.k)}"><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> C'est quelle app ?</button>` : ''}<button data-sedit="${esc(s.k)}">${s.agg && !S.subs[s.k]?.name ? 'Nommer' : 'Modifier'}</button>${s.ids.length ? `<button class="ghost" data-sops="${esc(s.k)}">Opérations</button>` : ''}<label class="row sm"><input type="checkbox" data-cut="${esc(s.k)}" ${S.subs[s.k]?.cut ? 'checked' : ''} style="width:18px;min-height:18px"> simuler l'arrêt</label>${s.use != null ? `<span class="sm">${s.use} usage${s.use > 1 ? 's' : ''}/mois · ${s.use ? esc(fm(Math.round(s.mon / s.use))) + ' par usage' : 'pas utilisé'}</span>` : ''}</div></div>`;
+   <div class="row" style="margin-top:6px">${s.agg && !S.subs[s.k]?.name && sample && S.ia ? `<button class="soft" data-sguess="${esc(s.k)}"><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> C'est quelle app ?</button>` : ''}<button data-sedit="${esc(s.k)}">${s.agg && !S.subs[s.k]?.name ? 'Nommer' : 'Modifier'}</button>${s.ids.length ? `<button class="ghost" data-sops="${esc(s.k)}">Opérations</button>` : ''}<label class="row sm"><input type="checkbox" data-cut="${esc(s.k)}" ${S.subs[s.k]?.cut ? 'checked' : ''} style="width:18px;min-height:18px"> simuler l'arrêt</label>${s.use != null ? `<span class="sm">${s.use} usage${s.use > 1 ? 's' : ''}/mois · ${s.use ? esc(fm(Math.round(s.mon / s.use))) + ' par usage' : 'pas utilisé'}</span>` : ''}</div></div>`;
+    return `<div class="sub">${fold('abo:' + s.k, cic(s.cat, 's') + line, more, 'subr')}${s.status !== 'confirmé' ? `<div class="ask"><button data-sst="${esc(s.k)}|confirmé">Confirmer</button><button data-sst="${esc(s.k)}|ignoré">Non</button></div>` : ''}</div>`;
+  };
   const ri = regIncomes();
-  v.innerHTML = `${sample && S.ia && !demo && all.some(x => !x.stop) ? `<button class="aigo" data-act="adv" style="margin:0 0 12px"><svg class="i"><use href="#i-spark"/></svg><span class="sp">Faire le tri avec Claude</span></button>` : ''}${
-    ri.length
-      ? `<div class="card" style="margin-bottom:12px"><div class="row"><h2 class="sp">Revenus réguliers</h2><b class="tn pos">+${esc(fm(ri.reduce((x, s) => x + s.mon, 0)))}/mois</b></div>${ri
-          .map(
-            s =>
-              `<div class="inc"><div class="row" style="flex-wrap:nowrap">${cic(s.cat, 's')}<span class="sp"><b>${esc(s.name)}</b><span class="sm mut" style="display:block">${s.vary ? 'montant et date variables' : esc(s.freq) + (s.vamt ? ' · ' + Math.round(s.lo / 100) + ' à ' + esc(f0(s.hi)) : '') + ' · vers le ' + esc(dShort(ymd(s.next)))}</span></span><b class="tn pos" style="white-space:nowrap">${s.vamt ? '≈ ' : ''}+${esc(fm(s.vary ? s.mon : (s.exp ?? s.amt)))}${s.vary ? '<small class="mut" style="font-weight:500">/mois</small>' : ''}</b><button class="ib ghost" data-iig="${esc(s.k)}" aria-label="Pas régulier" style="width:44px;min-height:44px"><svg class="i" style="width:16px;height:16px"><use href="#i-x"/></svg></button></div>${
-                BYID.get(s.ids[s.ids.length - 1])?.userCat
-                  ? ''
-                  : `<div class="ichips">${[
-                      ['rev_job', 'Salaire'],
-                      ['rev_poche', 'Argent de poche'],
-                      ['rev_aides', 'Aides'],
-                      ['rev_autre', 'Autre'],
-                    ]
-                      .map(
-                        ([c, n]) =>
-                          `<button data-icat="${esc(s.k)}|${c}" aria-pressed="${s.cat === c}">${n}</button>`,
-                      )
-                      .join('')}</div>`
-              }</div>`,
-          )
-          .join('')}</div>`
-      : ''
-  }<div class="kg"><div class="k"><small>Confirmés par mois</small><b>${esc(fm(mon))}</b><small>${conf.length} abonnement${conf.length > 1 ? 's' : ''}</small></div><div class="k"><small>Par an</small><b>${esc(fm(mon * 12))}</b><small>${S.taux ? Math.round((mon * 12) / S.taux) + ' h de travail' : ''}</small></div><div class="k"><small>Part du revenu prévu</small><b>${pct(mon, S.rev)} %</b><small></small></div></div>
+  v.innerHTML = `${sample && S.ia && !demo && all.some(x => !x.stop) ? `<button class="aigo" data-act="adv" style="margin:0 0 12px"><svg class="i"><use href="#i-spark"/></svg><span class="sp">Faire le tri avec Claude</span></button>` : ''}<div class="kg"><div class="k"><small>Confirmés par mois</small><b>${esc(fm(mon))}</b><small>${conf.length} abonnement${conf.length > 1 ? 's' : ''}</small></div><div class="k"><small>Par an</small><b>${esc(fm(mon * 12))}</b><small>${S.taux ? Math.round((mon * 12) / S.taux) + ' h de travail' : ''}</small></div><div class="k"><small>Part du revenu prévu</small><b>${pct(mon, S.rev)} %</b><small></small></div></div>
    <div class="g2c" style="margin-top:12px"><div class="card"><div class="row"><h3 class="sp">Confirmés</h3><button data-sadd>Ajouter</button></div>${conf.map(card).join('') || '<p class="mut">Aucun.</p>'}<h3 style="margin-top:14px">Possibles</h3>${pot.map(card).join('') || '<p class="mut">Rien de détecté.</p>'}${
      stopL.length
        ? `<h3 style="margin-top:14px">Arrêtés</h3><div class="stpl">${stopL
@@ -31614,7 +31903,30 @@ function renderSubs() {
        : ''
    }</div>
    <div class="card">${cut.length ? `<h3>Si tu arrêtes</h3><div class="kg"><div class="k"><small>Par mois</small><b>${esc(fm(cm))}</b></div><div class="k"><small>Par an</small><b>${esc(fm(cm * 12))}</b></div><div class="k"><small>Reste à vivre de cette période</small><b>+${esc(fm(cutRest))}</b><small>échéances restantes évitées</small></div><div class="k"><small>Placé 1 an / 5 ans à ${esc(String(S.livret).replace('.', ','))} %</small><b>${esc(f0(fv(12)))} / ${esc(f0(fv(60)))}</b></div></div>` : ''}
-   <h3 style="margin-top:14px">Échéances à 60 jours</h3>${occ.map(o => `<div class="rl"><span>${esc(dShort(ymd(o.d)))} · ${esc(o.s.name)}</span><b class="tn">${esc(fm(o.s.amt))}</b></div>`).join('') || '<p class="mut">Aucune.</p>'}</div></div>`;
+   ${fold('echeances', 'Échéances à 60 jours', occ.map(o => `<div class="rl"><span>${esc(dShort(ymd(o.d)))} · ${esc(o.s.name)}</span><b class="tn">${esc(fm(o.s.amt))}</b></div>`).join('') || '<p class="mut">Aucune.</p>')}</div></div>${
+     ri.length
+       ? `<div class="card" style="margin-top:12px"><div class="row"><h2 class="sp">Revenus réguliers</h2><b class="tn pos">+${esc(fm(ri.reduce((x, s) => x + s.mon, 0)))}/mois</b></div>${ri
+           .map(
+             s =>
+               `<div class="inc"><div class="row" style="flex-wrap:nowrap">${cic(s.cat, 's')}<span class="sp"><b>${esc(s.name)}</b><span class="sm mut" style="display:block">${s.vary ? 'montant et date variables' : esc(s.freq) + (s.vamt ? ' · ' + Math.round(s.lo / 100) + ' à ' + esc(f0(s.hi)) : '') + ' · vers le ' + esc(dShort(ymd(s.next)))}</span></span><b class="tn pos" style="white-space:nowrap">${s.vamt ? '≈ ' : ''}+${esc(fm(s.vary ? s.mon : (s.exp ?? s.amt)))}${s.vary ? '<small class="mut" style="font-weight:500">/mois</small>' : ''}</b><button class="ib ghost" data-iig="${esc(s.k)}" aria-label="Pas régulier" style="width:44px;min-height:44px"><svg class="i" style="width:16px;height:16px"><use href="#i-x"/></svg></button></div>${
+                 BYID.get(s.ids[s.ids.length - 1])?.userCat
+                   ? ''
+                   : `<div class="ichips">${[
+                       ['rev_job', 'Salaire'],
+                       ['rev_poche', 'Argent de poche'],
+                       ['rev_aides', 'Aides'],
+                       ['rev_autre', 'Autre'],
+                     ]
+                       .map(
+                         ([c, n]) =>
+                           `<button data-icat="${esc(s.k)}|${c}" aria-pressed="${s.cat === c}">${n}</button>`,
+                       )
+                       .join('')}</div>`
+               }</div>`,
+           )
+           .join('')}</div>`
+       : ''
+   }`;
 }
 $('v-abonnements').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -32115,7 +32427,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
@@ -33741,26 +34053,27 @@ $('v-imports').addEventListener('click', e => {
   if (b.dataset.iundo) undoImport(b.dataset.iundo);
 });
 function renderPlus() {
-  $('v-plus').innerHTML =
-    `<button class="quizb" data-act="quiz" style="margin:0 0 12px"><span class="qi">?</span><span class="sp"><b>Devine tes dépenses</b></span><svg class="i"><use href="#i-r"/></svg></button><button class="wrapb" data-act="wrap" style="margin-bottom:12px"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button><button class="recap" data-act="month" style="margin:0 0 12px"><span><small>Ton mois</small><b>${esc(cap(periodName(period(-1))))}</b></span><svg class="i" style="fill:#fff;stroke:none;width:24px;height:24px"><use href="#i-spark"/></svg></button><div class="menu">${[
-      ['#trier', 'i-sort', 'À trier', ''],
-      ['#budgets', 'i-target', 'Budgets et objectifs', "Enveloppes, objectifs d'épargne"],
-      ['#abonnements', 'i-repeat', 'Abonnements', 'Ce que tu paies chaque mois'],
-      ['@cash', 'g-cash', 'Espèces', ''],
-      [
-        '#imports',
-        'i-in',
-        'Imports' + (S.held.length ? ' · ' + S.held.length + ' à vérifier' : ''),
-        'Historique, annulation, doublons possibles',
-      ],
-      ['#reglages', 'i-gear', 'Réglages', 'Revenu, thème, sauvegarde, Claude'],
-    ]
-      .map(x =>
-        x[0][0] === '@'
-          ? `<button data-act="${x[0].slice(1)}" style="width:100%"><span class="ic" style="--c:var(--acc)"><svg><use href="#${x[1]}"/></svg></span><span class="sp"><b>${esc(x[2])}</b>${x[0] === '@cash' && wallet().on ? `<small class="mut">${esc(f0(wallet().bal))}</small>` : ''}</span><svg class="i"><use href="#i-r"/></svg></button>`
-          : `<a href="${x[0]}" class="lk"><button tabindex="-1" style="width:100%"><span class="ic" style="--c:var(--acc)"><svg><use href="#${x[1]}"/></svg></span><span class="sp"><b>${esc(x[2])}</b></span><svg class="i"><use href="#i-r"/></svg></button></a>`,
-      )
-      .join('')}</div>`;
+  $('v-plus').innerHTML = `<div class="menu">${[
+    ['#trier', 'i-sort', 'À trier', ''],
+    ['#budgets', 'i-target', 'Budgets et objectifs', "Enveloppes, objectifs d'épargne"],
+    ['#abonnements', 'i-repeat', 'Abonnements', 'Ce que tu paies chaque mois'],
+    ['@cash', 'g-cash', 'Espèces', ''],
+    [
+      '#imports',
+      'i-in',
+      'Imports' + (S.held.length ? ' · ' + S.held.length + ' à vérifier' : ''),
+      'Historique, annulation, doublons possibles',
+    ],
+    ['#reglages', 'i-gear', 'Réglages', 'Revenu, thème, sauvegarde, Claude'],
+  ]
+    .map(x =>
+      x[0][0] === '@'
+        ? `<button data-act="${x[0].slice(1)}" style="width:100%"><span class="ic" style="--c:var(--acc)"><svg><use href="#${x[1]}"/></svg></span><span class="sp"><b>${esc(x[2])}</b>${x[0] === '@cash' && wallet().on ? `<small class="mut">${esc(f0(wallet().bal))}</small>` : ''}</span><svg class="i"><use href="#i-r"/></svg></button>`
+        : `<a href="${x[0]}" class="lk"><button tabindex="-1" style="width:100%"><span class="ic" style="--c:var(--acc)"><svg><use href="#${x[1]}"/></svg></span><span class="sp"><b>${esc(x[2])}</b></span><svg class="i"><use href="#i-r"/></svg></button></a>`,
+    )
+    .join(
+      '',
+    )}</div><button class="quizb" data-act="quiz" style="margin:0 0 12px"><span class="qi">?</span><span class="sp"><b>Devine tes dépenses</b></span><svg class="i"><use href="#i-r"/></svg></button><button class="wrapb" data-act="wrap" style="margin-bottom:12px"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button><button class="recap" data-act="month" style="margin:0 0 12px"><span><small>Ton mois</small><b>${esc(cap(periodName(period(-1))))}</b></span><svg class="i" style="fill:#fff;stroke:none;width:24px;height:24px"><use href="#i-spark"/></svg></button>`;
 }
 const NUMF = [
   ['rev', 'Revenu prévu par période (€)', 'eur'],
@@ -33789,52 +34102,58 @@ function renderSet() {
         : S[f[0]];
     return `<div><label class="f" for="s-${f[0]}">${f[1]}</label><input id="s-${f[0]}" data-set="${f[0]}" data-t="${f[2]}" inputmode="decimal" value="${esc(x === '' ? '' : f[2] === 'eur' ? String(x / 100).replace('.', ',') : x)}"${f[0] === 'budget' ? ` placeholder="${esc(String(Math.round(stats(0).rev - S.epargne) / 100).replace('.', ','))}"` : ''}${auto ? ` placeholder="${esc(String(ra / 100).replace('.', ','))}"` : ''}></div>`;
   };
-  v.innerHTML = `<div class="g2c"><div class="card"><h2>Apparence</h2><div class="g2"><div><label class="f" for="sPf">Profil</label><select id="sPf" data-set="profile" data-t="txt">${PROFILES.map(o => `<option value="${o[0]}" ${(S.profile || 'lyceen') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div><div><label class="f" for="sTh">Thème</label><select id="sTh" data-set="theme" data-t="txt">${[
-    ['system', 'Auto'],
-    ['light', 'Clair'],
-    ['dark', 'Sombre'],
-  ]
-    .map(o => `<option value="${o[0]}" ${S.theme === o[0] ? 'selected' : ''}>${o[1]}</option>`)
-    .join(
-      '',
-    )}</select></div><div><label class="f" for="sSt">Écran au démarrage</label><select id="sSt" data-set="start" data-t="txt">${['accueil', 'operations', 'trier', 'analyse', 'budgets'].map(k => `<option value="${k}" ${(ALIAS[S.start] || S.start) === k ? 'selected' : ''}>${VIEWS[k]}</option>`).join('')}</select></div><div><label class="f" for="sTo">Ton des textes de Claude</label><select id="sTo" data-set="ton" data-t="txt"><option value="neutre" ${S.ton !== 'cash' ? 'selected' : ''}>Neutre</option><option value="cash" ${S.ton === 'cash' ? 'selected' : ''}>Direct</option></select></div><div><label class="f" for="sVa">Vannes</label><select id="sVa" data-set="vannes" data-t="txt">${[
-    ['trash', 'Trash'],
-    ['soft', 'Gentilles'],
-    ['non', 'Aucune'],
-  ]
-    .map(o => `<option value="${o[0]}" ${VAN() === o[0] ? 'selected' : ''}>${o[1]}</option>`)
-    .join('')}</select></div></div></div>
-   <div class="card"><h2>Argent</h2><div class="g2">${NUMF.slice(0, 4).map(fld).join('')}</div><details class="adv"><summary>Calculs avancés</summary><div class="g2">${NUMF.slice(4).map(fld).join('')}</div></details><button class="soft" id="obRe" style="margin-top:12px">Refaire la configuration</button></div></div>
-   <div class="g2c" style="margin-top:12px"><div class="card"><h2>Comptes</h2>${S.accounts.map(a => `<div class="rl"><input data-acn="${esc(a.id)}" value="${esc(a.name || '')}" aria-label="Nom du compte"><span class="sm mut tn">${esc(a.num ? mask(a.num) : 'saisi')}</span></div>`).join('') || '<p class="mut">Aucun compte.</p>'}
-    <h2 style="margin-top:16px">Règles</h2>${S.rules.map((r, i) => `<div class="rl"><span>« ${esc(r.m)} » ${r.s === '+' ? '(entrées)' : ''} ${r.acct ? '(' + esc(acctName(r.acct)) + ')' : ''} → <b>${esc(CAT[r.c]?.n)}</b> <span class="sm mut">${TX.filter(t => ruleHit(t, r)).length} opérations</span></span><button class="ghost dan" data-rdel="${i}">Supprimer</button></div>`).join('') || '<p class="mut">Aucune règle.</p>'}</div>
-   ${catsCard()}${demo ? '' : tripsCard()}<div class="card secc" style="margin-top:12px"><h2>Chiffrement</h2><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="ic" style="--c:${encOn() ? 'var(--pos)' : 'var(--mut)'}"><svg><use href="#i-lock"/></svg></span><span class="sp"><b>${encOn() ? 'Activé' : 'Désactivé'}</b><small class="mut">${encOn() ? 'AES-256 · ce navigateur et ton compte' : 'Pas synchronisé avec ton compte'}</small></span></div><div class="row" style="margin-top:12px;gap:8px">${encOn() ? '<button id="ckLock">Verrouiller</button><button id="ckChg">Changer le code</button>' : '<button class="pri" id="ckOn">Activer</button>'}</div>${
-     encOn()
-       ? `<div class="rl" style="margin-top:12px"><span>Clé de secours<small class="sm mut" style="display:block">${CMETA.rec ? 'Créée' : 'Aucune : code oublié = données perdues'}</small></span><button class="soft" id="ckRec">${CMETA.rec ? 'Refaire' : 'Créer'}</button></div><div class="rl"><label for="ckAl">Verrouiller après</label><select id="ckAl" style="width:auto">${[
-           [0, 'Jamais'],
-           [1, '1 minute'],
-           [5, '5 minutes'],
-           [15, '15 minutes'],
-           [60, '1 heure'],
-         ]
-           .map(
-             o => `<option value="${o[0]}" ${alMin() === o[0] ? 'selected' : ''}>${o[1]}</option>`,
-           )
-           .join('')}</select></div>`
-       : ''
-   }</div>${syncCard()}${extrasCard()}${appCard()}${
-     dbNs && !window.nativeVault
-       ? `<div class="card" style="margin-top:12px" id="commC"><h2>Base commune</h2><label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><span class="sp">Partager mes commerçants<small class="sm mut" style="display:block">Nom, type de lieu, ville et catégorie, jamais de montant ni de date. Visible par les autres utilisateurs, lié à ton compte.</small></span><span class="sw"><input type="checkbox" id="shareC" ${S.share === true ? 'checked' : ''} aria-label="Partager mes commerçants"><i></i></span></label><p class="sm mut" style="margin:10px 0 0">${commErr && S.share ? '<span style="color:var(--dan)">Partage refusé pour ton compte pour l\'instant</span> · ' : ''}${COMM ? `${COMM.size} commerçant${COMM.size > 1 ? 's' : ''} · ${COMMDOCS.filter(d => d.id !== myUid).length} contributeur${COMMDOCS.filter(d => d.id !== myUid).length > 1 ? 's' : ''}` : 'Chargement…'}</p>${
-           amOwner && COMM && COMM.size
-             ? `<details class="adv"><summary>Modérer</summary><div class="cmod">${commTop()
-                 .map(
-                   x =>
-                     `<div class="rl"><div><b>${esc(x.name || x.k)}</b><small class="sm mut" style="display:block">${x.cat && CAT[x.cat] ? esc(CAT[x.cat].n) + ' · ' : ''}${x.city ? esc(x.city) + ' · ' : ''}${x.n} vote${x.n > 1 ? 's' : ''}</small></div><button class="ghost dan" data-cdel="${esc(x.k)}">Retirer</button></div>`,
-                 )
-                 .join('')}</div></details>`
-             : ''
-         }</div>`
-       : ''
-   }<div class="card" style="margin-top:12px"><h2>Claude</h2><label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><b class="sp">Utiliser Claude</b><span class="sw"><input type="checkbox" id="sIa" ${S.ia ? 'checked' : ''} aria-label="Utiliser Claude"><i></i></span></label><p class="sm mut" style="margin:8px 0 0">Reçoit des libellés masqués (sans IBAN, carte ni nom), leurs montants et dates, tes voyages et ce que tu lui précises. Jamais ton solde ni ton fichier.</p>${window.nativeClaude ? `<button class="soft" style="margin-top:12px" id="ncBtn">${nativeClaude.linked ? 'Changer la connexion' : 'Connecter Claude'}</button>` : ''}
+  const parts = {
+    apparence: `<div class="card"><div class="g2"><div><label class="f" for="sPf">Profil</label><select id="sPf" data-set="profile" data-t="txt">${PROFILES.map(o => `<option value="${o[0]}" ${(S.profile || 'lyceen') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div><div><label class="f" for="sTh">Thème</label><select id="sTh" data-set="theme" data-t="txt">${[
+      ['system', 'Auto'],
+      ['light', 'Clair'],
+      ['dark', 'Sombre'],
+    ]
+      .map(o => `<option value="${o[0]}" ${S.theme === o[0] ? 'selected' : ''}>${o[1]}</option>`)
+      .join(
+        '',
+      )}</select></div><div><label class="f" for="sSt">Écran au démarrage</label><select id="sSt" data-set="start" data-t="txt">${['accueil', 'operations', 'trier', 'analyse', 'budgets'].map(k => `<option value="${k}" ${(ALIAS[S.start] || S.start) === k ? 'selected' : ''}>${VIEWS[k]}</option>`).join('')}</select></div><div><label class="f" for="sTo">Ton des textes de Claude</label><select id="sTo" data-set="ton" data-t="txt"><option value="neutre" ${S.ton !== 'cash' ? 'selected' : ''}>Neutre</option><option value="cash" ${S.ton === 'cash' ? 'selected' : ''}>Direct</option></select></div><div><label class="f" for="sVa">Vannes</label><select id="sVa" data-set="vannes" data-t="txt">${[
+      ['trash', 'Trash'],
+      ['soft', 'Gentilles'],
+      ['non', 'Aucune'],
+    ]
+      .map(o => `<option value="${o[0]}" ${VAN() === o[0] ? 'selected' : ''}>${o[1]}</option>`)
+      .join('')}</select></div></div></div>`,
+    argent: `<div class="card"><div class="g2">${NUMF.slice(0, 4).map(fld).join('')}</div><details class="adv"><summary>Calculs avancés</summary><div class="g2">${NUMF.slice(4).map(fld).join('')}</div></details><button class="soft" id="obRe" style="margin-top:12px">Refaire la configuration</button></div>`,
+    comptes: `<div class="card"><h2>Comptes</h2>${S.accounts.map(a => `<div class="rl"><input data-acn="${esc(a.id)}" value="${esc(a.name || '')}" aria-label="Nom du compte"><span class="sm mut tn">${esc(a.num ? mask(a.num) : 'saisi')}</span></div>`).join('') || '<p class="mut">Aucun compte.</p>'}
+    <h2 style="margin-top:16px">Règles</h2>${S.rules.map((r, i) => `<div class="rl"><span>« ${esc(r.m)} » ${r.s === '+' ? '(entrées)' : ''} ${r.acct ? '(' + esc(acctName(r.acct)) + ')' : ''} → <b>${esc(CAT[r.c]?.n)}</b> <span class="sm mut">${TX.filter(t => ruleHit(t, r)).length} opérations</span></span><button class="ghost dan" data-rdel="${i}">Supprimer</button></div>`).join('') || '<p class="mut">Aucune règle.</p>'}</div>`,
+    categories: catsCard(),
+    voyages: demo ? '' : tripsCard(),
+    chiffrement: `<div class="card secc"><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="ic" style="--c:${encOn() ? 'var(--pos)' : 'var(--mut)'}"><svg><use href="#i-lock"/></svg></span><span class="sp"><b>${encOn() ? 'Activé' : 'Désactivé'}</b><small class="mut">${encOn() ? 'AES-256 · ce navigateur et ton compte' : 'Pas synchronisé avec ton compte'}</small></span></div><div class="row" style="margin-top:12px;gap:8px">${encOn() ? '<button id="ckLock">Verrouiller</button><button id="ckChg">Changer le code</button>' : '<button class="pri" id="ckOn">Activer</button>'}</div>${
+      encOn()
+        ? `<div class="rl" style="margin-top:12px"><span>Clé de secours<small class="sm mut" style="display:block">${CMETA.rec ? 'Créée' : 'Aucune : code oublié = données perdues'}</small></span><button class="soft" id="ckRec">${CMETA.rec ? 'Refaire' : 'Créer'}</button></div><div class="rl"><label for="ckAl">Verrouiller après</label><select id="ckAl" style="width:auto">${[
+            [0, 'Jamais'],
+            [1, '1 minute'],
+            [5, '5 minutes'],
+            [15, '15 minutes'],
+            [60, '1 heure'],
+          ]
+            .map(
+              o => `<option value="${o[0]}" ${alMin() === o[0] ? 'selected' : ''}>${o[1]}</option>`,
+            )
+            .join('')}</select></div>`
+        : ''
+    }</div>`,
+    synchro: syncCard(),
+    iphone: extrasCard(),
+    commerces:
+      dbNs && !window.nativeVault
+        ? `<div class="card" style="margin-top:12px" id="commC"><h2>Base commune</h2><label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><span class="sp">Partager mes commerçants<small class="sm mut" style="display:block">Nom, type de lieu, ville et catégorie, jamais de montant ni de date. Visible par les autres utilisateurs, lié à ton compte.</small></span><span class="sw"><input type="checkbox" id="shareC" ${S.share === true ? 'checked' : ''} aria-label="Partager mes commerçants"><i></i></span></label><p class="sm mut" style="margin:10px 0 0">${commErr && S.share ? '<span style="color:var(--dan)">Partage refusé pour ton compte pour l\'instant</span> · ' : ''}${COMM ? `${COMM.size} commerçant${COMM.size > 1 ? 's' : ''} · ${COMMDOCS.filter(d => d.id !== myUid).length} contributeur${COMMDOCS.filter(d => d.id !== myUid).length > 1 ? 's' : ''}` : 'Chargement…'}</p>${
+            amOwner && COMM && COMM.size
+              ? `<details class="adv"><summary>Modérer</summary><div class="cmod">${commTop()
+                  .map(
+                    x =>
+                      `<div class="rl"><div><b>${esc(x.name || x.k)}</b><small class="sm mut" style="display:block">${x.cat && CAT[x.cat] ? esc(CAT[x.cat].n) + ' · ' : ''}${x.city ? esc(x.city) + ' · ' : ''}${x.n} vote${x.n > 1 ? 's' : ''}</small></div><button class="ghost dan" data-cdel="${esc(x.k)}">Retirer</button></div>`,
+                  )
+                  .join('')}</div></details>`
+              : ''
+          }</div>`
+        : '',
+    claude: `<div class="card"><label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><b class="sp">Utiliser Claude</b><span class="sw"><input type="checkbox" id="sIa" ${S.ia ? 'checked' : ''} aria-label="Utiliser Claude"><i></i></span></label><p class="sm mut" style="margin:8px 0 0">Reçoit des libellés masqués (sans IBAN, carte ni nom), leurs montants et dates, tes voyages et ce que tu lui précises. Jamais ton solde ni ton fichier.</p>${window.nativeClaude ? `<button class="soft" style="margin-top:12px" id="ncBtn">${nativeClaude.linked ? 'Changer la connexion' : 'Connecter Claude'}</button>` : ''}
    ${
      S.ia
        ? `<label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><span class="sp">Noms des commerçants automatiques</span><span class="sw"><input type="checkbox" id="autoNm" ${S.autoNames !== false ? 'checked' : ''} aria-label="Noms des commerçants automatiques"><i></i></span></label>${webState !== 'off' ? `<label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><span class="sp">Recherche internet<small class="sm mut" style="display:block">${webState === 'ready' ? (window.nativeClaude ? 'Google, Bing et DuckDuckGo' : 'Parallel Search') : webState === 'reauth' ? 'Parallel Search à reconnecter' : 'Parallel Search non connecté'}</small></span><span class="sw"><input type="checkbox" id="webNm" ${S.web !== false && webState === 'ready' ? 'checked' : ''} ${webState === 'ready' ? '' : 'disabled'} aria-label="Recherche internet"><i></i></span></label>` : ''}<details class="adv"><summary>Modèles</summary><div class="g2" style="margin-top:10px">${AIACT.map(a => `<div><label class="f" for="aim-${a[0]}">${a[1]}</label>${modelSelect(a[0])}</div>`).join('')}</div>
@@ -33845,8 +34164,8 @@ function renderSet() {
        : ''
    }</details>`
        : ''
-   }
-    <h2 style="margin-top:16px">Sauvegarde</h2>
+   }</div>`,
+    donnees: `<div class="card"><h2>Sauvegarde</h2>
     <div class="bkg"><button data-act="backup">Sauvegarde complète (JSON)</button><button id="rsBtn">Restaurer…</button><input type="file" id="rsF" accept=".json,application/json" hidden><button id="csvAll">Exporter en CSV</button></div>
     <h2 style="margin-top:16px">Corbeille (${S.trash.length})</h2>${
       S.trash
@@ -33857,13 +34176,15 @@ function renderSet() {
         )
         .join('') || '<p class="mut">Vide.</p>'
     }${S.trash.length > 8 ? `<button class="ghost" id="restAll">Tout restaurer (${S.trash.length})</button>` : ''}
-    <h2 style="margin-top:16px">Diagnostic</h2><button id="diag">Lancer les tests du moteur</button><div id="diagOut"></div>
-    <h2 style="margin-top:16px;color:var(--dan)">Effacer</h2><button class="dan" id="wipe">Tout effacer…</button><details class="adv lgl"><summary>Confidentialité et mentions légales</summary><div class="sm">
+    <h2 style="margin-top:16px;color:var(--dan)">Effacer</h2><button class="dan" id="wipe">Tout effacer…</button></div>`,
+    app: `${appCard()}<div class="card" style="margin-top:12px"><h2>Diagnostic</h2><button id="diag">Lancer les tests du moteur</button><div id="diagOut"></div><details class="adv lgl"><summary>Confidentialité et mentions légales</summary><div class="sm">
 <p>Tes opérations restent dans ce navigateur. Avec un code de chiffrement, une copie chiffrée (AES-256) va sur ton compte : sans ton code, personne ne peut la lire, ni le serveur ni l'auteur de l'app.</p>
 <p>Claude, si tu l'actives : libellés masqués, montants, dates, voyages et ce que tu lui précises, pour proposer un nom et une catégorie.</p>
 <p>Base commune, si tu l'actives : nom, type de lieu, ville et catégorie de tes commerçants, liés à ton compte. La désactiver retire ta contribution.</p>
 <p>Cette app n'ajoute ni publicité ni mesure d'audience. « Tout effacer » supprime tout ce qu'elle garde ici et sur ton compte.</p>
-<p><b>Éditeur</b> : particulier, publication non professionnelle ; son identité est connue de l'hébergeur.<br><b>Hébergeur</b> : Anthropic, PBC (claude.ai), 548 Market Street, PMB 90375, San Francisco, CA 94104, États-Unis.</p></div></details></div></div>`;
+<p><b>Éditeur</b> : particulier, publication non professionnelle ; son identité est connue de l'hébergeur.<br><b>Hébergeur</b> : Anthropic, PBC (claude.ai), 548 Market Street, PMB 90375, San Francisco, CA 94104, États-Unis.</p></div></details></div>`,
+  };
+  v.innerHTML = setScreen(parts);
   v.querySelectorAll('[data-set]').forEach(
     i =>
       (i.onchange = () => {
