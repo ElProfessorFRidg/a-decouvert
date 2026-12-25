@@ -15445,6 +15445,8 @@ ov.addEventListener('mousedown', e => {
       } catch (_) {}
     }
     sh.style.transform = `translateY(${g.dy}px)`;
+    if (g.dy > 120 && !g.far) buzz(6);
+    g.far = g.dy > 120;
     ov.style.background = `rgba(3,6,14,${(0.5 * Math.max(0, 1 - g.dy / 500)).toFixed(3)})`;
   });
   const end = e => {
@@ -15954,7 +15956,7 @@ function codePad0(host, o, prev) {
           return;
         }
         val += d;
-        navigator.vibrate?.(6);
+        buzz(6);
         paint(true);
         if (o.len && val.length === o.len) setTimeout(submit, 150);
       };
@@ -16006,7 +16008,7 @@ function codePad0(host, o, prev) {
           void dots.offsetWidth;
           dots.classList.add('err');
           rattle();
-          navigator.vibrate?.([30, 40, 30]);
+          buzz([30, 40, 30]);
           if (keep) return;
           val = '';
           go.disabled = true;
@@ -20696,6 +20698,9 @@ $('v-trier').addEventListener('pointermove', e => {
   sw.c.style.transform = `translateX(${dx}px) rotate(${dx / 60}deg)`;
   sw.c.classList.toggle('go-ok', dx > 90 && !!(t && proposed(t)));
   sw.c.classList.toggle('go-pick', dx < -90);
+  const far = Math.abs(dx) > 90;
+  if (far && !sw.far) buzz(6);
+  sw.far = far;
 });
 const swEnd = () => {
   if (!sw) return;
@@ -20709,7 +20714,7 @@ const swEnd = () => {
   if (dx > 90 && t && proposed(t)) {
     c.style.transform = 'translateX(120%)';
     c.style.opacity = '0';
-    navigator.vibrate?.(8);
+    buzz(8);
     applyTri(t, proposed(t), true);
   } else {
     c.style.transform = '';
@@ -20745,6 +20750,8 @@ $('det').addEventListener('pointermove', e => {
     } catch (_) {}
     $('det').style.transition = 'none';
     $('det').style.transform = `translateY(${dd.dy}px)`;
+    if (dd.dy > 110 && !dd.far) buzz(6);
+    dd.far = dd.dy > 110;
   }
 });
 const ddEnd = () => {
@@ -20783,7 +20790,7 @@ $('list').addEventListener('pointerdown', e => {
       $('txsec').classList.add('sel');
       const ck = r.querySelector('.ck');
       if (ck) ck.checked = true;
-      navigator.vibrate?.(12);
+      buzz(12);
       renderBulk();
     }, 450),
   };
@@ -21723,9 +21730,46 @@ addEventListener('keydown', e => {
 
 let IMP = null,
   committing = false;
+// Les banques n'enregistrent les paiements que les jours ouvrés : ceux du dernier jour ouvré et du
+// repos qui suit arrivent un jour ouvré plus tard. `ready` : le jour où tout devrait y être.
+function bankClosed(d) {
+  if (d.getDay() % 6 === 0) return true;
+  const y = d.getFullYear();
+  if (
+    ['1-1', '5-1', '5-8', '7-14', '8-15', '11-1', '11-11', '12-25'].includes(
+      `${d.getMonth() + 1}-${d.getDate()}`,
+    )
+  )
+    return true;
+  const a = y % 19,
+    c = Math.floor(y / 100),
+    h = (c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 19 * a + 15) % 30,
+    i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - a) / 11)),
+    j = (y + Math.floor(y / 4) + i + 2 - c + Math.floor(c / 4)) % 7,
+    easter = new Date(y, 2, 28 + i - j);
+  return [1, 39, 50].some(n => dkey(addD(easter, n)) === dkey(d));
+}
+function bankLate(now = new Date()) {
+  const today = E.pYMD(dkey(now)),
+    to = bankClosed(today) ? today : addD(today, -1);
+  if (!bankClosed(to)) return null;
+  let from = to,
+    ready = to;
+  while (bankClosed(from)) from = addD(from, -1);
+  for (let open = 0; open < 2;) if (!bankClosed((ready = addD(ready, 1)))) open++;
+  return { from, to, ready };
+}
+const dayName = d => d.toLocaleDateString('fr-FR', { weekday: 'long' });
+function lateText({ from, to, ready }) {
+  const n = Math.round((to - from) / DAY) + 1,
+    L = [...Array(n)].map((_, i) => dayName(addD(from, i)));
+  return `Les opérations de ${n > 3 ? `${L[0]} à ${L[n - 1]}` : `${L.slice(0, -1).join(', ')} et ${L[n - 1]}`} peuvent manquer : la banque ne les enregistre que les jours ouvrés. Réimporte à partir de ${dayName(ready)}, rien ne sera en double.`;
+}
+
 function startImport() {
+  const late = bankLate();
   openSheet(
-    `${HEAD('Importer des relevés')}<div class="drop" id="drop"><p style="margin:0 0 6px"><b>Dépose tes fichiers ici</b></p><button class="pri" id="pick">Choisir des fichiers</button></div>`,
+    `${HEAD('Importer des relevés')}<div class="drop" id="drop"><p style="margin:0 0 6px"><b>Dépose tes fichiers ici</b></p><button class="pri" id="pick">Choisir des fichiers</button></div>${late ? `<p class="sm mut" style="margin:12px 0 0">${esc(lateText(late))}</p>` : ''}`,
     'Importer',
   );
   $('pick').onclick = () => $('fileIn').click();
@@ -22227,9 +22271,11 @@ async function doCommit() {
     closeSheet(true);
     IMP = null;
     showReport(r.record, true);
+    buzz([12, 40, 18]);
     render();
   } catch (e) {
     console.error(e);
+    buzz([30, 40, 30]);
     toast("Import interrompu, rien n'a été modifié : " + e.message);
   } finally {
     committing = false;
@@ -22237,7 +22283,14 @@ async function doCommit() {
 }
 function showReport(rec, fresh) {
   const c = rec.counts || {},
-    nChk = TX.filter(t => t.createdBy === rec.id && toCheck(t)).length;
+    nChk = TX.filter(t => t.createdBy === rec.id && toCheck(t)).length,
+    end = (rec.files || [])
+      .map(f => f.to || '')
+      .sort()
+      .pop(),
+    lag = fresh && bankLate(),
+    // Un vieux relevé n'a rien à attendre du week-end
+    late = lag && end >= dkey(addD(lag.from, -5)) ? lag : null;
   openSheet(
     `${HEAD(fresh ? 'Import terminé' : "Rapport d'import")}<p>${esc(new Date(rec.at).toLocaleString('fr-FR'))} · ${esc((rec.files || []).map(f => f.name).join(', '))}</p>
    <div class="kg">${[
@@ -22260,13 +22313,25 @@ function showReport(rec, fresh) {
        : ''
    }
    <p class="sm">${rec.saved === false ? '<b style="color:var(--dan)">Enregistrement non confirmé : garde la page ouverte et réessaie depuis la barre d\'erreur.</b>' : rec.status === 'annulé' ? 'Import annulé.' : 'Enregistré.'}</p>
+   ${late ? `<p class="sm mut">${esc(lateText(late))}</p>${phoneCan('reminders') && !phoneSet.imports ? `<button class="soft" data-rep="rem">Me le rappeler ${dayName(late.ready)}</button>` : ''}` : ''}
    <div class="row" style="margin-top:12px">${rec.status !== 'annulé' ? `<button class="pri" data-rep="see">Voir les nouvelles (${c.added || 0})</button>${nChk ? `<button data-rep="chk">Catégories à vérifier (${nChk})</button>` : ''}${c.held ? `<button data-rep="held">Revoir les ${c.held} en attente</button>` : ''}<button class="dan" data-rep="undo">Annuler cet import</button>` : ''}</div>`,
     'Rapport',
   );
   sh.querySelectorAll('[data-rep]').forEach(
     b =>
-      (b.onclick = () => {
+      (b.onclick = async () => {
         const a = b.dataset.rep;
+        if (a === 'rem') {
+          b.disabled = true;
+          if (await phoneSwitch('imports', true)) {
+            b.remove();
+            toast(`Rappel ${dayName(late.ready)} à 18 h`);
+          } else {
+            b.disabled = false;
+            toast(NO_REMIND);
+          }
+          return;
+        }
         closeSheet(true);
         if (a === 'see') showList({ imp: rec.id, status: 'new' });
         if (a === 'chk') showList({ imp: rec.id, status: 'check' });
@@ -23550,7 +23615,10 @@ function capGraph(box, c) {
     tip = box.querySelector('.cpt'),
     L = m.querySelector('line'),
     C = m.querySelector('circle');
+  let at = P;
   const set = (i, on) => {
+    if (on && i !== at) buzz(3);
+    at = i;
     const X = x(i);
     L.setAttribute('x1', X);
     L.setAttribute('x2', X);
@@ -28850,7 +28918,7 @@ function quizRuler(q) {
     typed = null;
     st.val = T[i];
     show(T[i]);
-    navigator.vibrate?.(4);
+    buzz(4);
   };
   R.onpointerdown = () => I.blur();
   I.onfocus = () => {
@@ -28955,7 +29023,7 @@ function quizAnswer(a) {
   st.done = { a, p };
   st.R.push({ q, a, p });
   quizLearn(q, p, a);
-  navigator.vibrate?.(p >= 80 ? [12, 40, 18] : 14);
+  buzz(p >= 80 ? [12, 40, 18] : 14);
   const good = q.k === 'est' || q.k === 'order' ? p >= 55 : p === 100,
     bars = q.proof?.length
       ? `<ul class="qp">${q.proof.map(([n, v]) => `<li><span>${esc(n)}</span><b class="tn">${esc(f0(v))}</b><i style="--w:${pct(v, q.proof[0][1])}%"></i></li>`).join('')}</ul>`
@@ -29052,7 +29120,7 @@ function quizClick(e) {
     }
     const k = st.sel.indexOf(i);
     k >= 0 ? st.sel.splice(k, 1) : st.sel.push(i);
-    navigator.vibrate?.(8);
+    buzz(8);
     [...$('qz').querySelectorAll('.qo')].forEach((x, j) => {
       const n = st.sel.indexOf(j);
       x.classList.toggle('on', n >= 0);
@@ -29263,6 +29331,7 @@ function homeGo(d, x0 = 0) {
     el.style.transform = '';
     return;
   }
+  buzz(6);
   const swap = () => {
     homeOff += d;
     heroCounted = true;
@@ -29659,6 +29728,46 @@ function heroCount() {
 // sur l'écran (pas à chaque enregistrement)
 
 const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Sur iPhone : sous 10 ms une touche légère, sous 20 une moyenne, au-delà une forte
+function buzz(pattern) {
+  if (!phoneSet.still) navigator.vibrate?.(pattern);
+}
+document.addEventListener(
+  'click',
+  e => {
+    if (!e.isTrusted || e.target.closest('#lock')) return;
+    const b = e.target.closest(
+      'button.pri,button.dan,[role=radio],[role=tab],[role=option],.chips button,.mseg button,summary',
+    );
+    if (b && !b.disabled) buzz(b.matches('.pri,.dan') ? 8 : 4);
+  },
+  true,
+);
+document.addEventListener(
+  'change',
+  e => e.isTrusted && e.target.matches('input[type=checkbox]') && buzz(6),
+  true,
+);
+// Dessiné par-dessus la page, un effet ne la suit pas : il part dès que son bouton n'est plus là
+// (autre écran, feuille ouverte ou fermée, défilement)
+function pinned(el, b, from) {
+  const label = b.textContent,
+    SAME = 'button,a,.tx,[role=button],label';
+  const look = () => {
+    if (!el.isConnected) return;
+    const x = from.left + from.width / 2,
+      y = from.top + from.height / 2,
+      at = document.elementFromPoint(x, y)?.closest(SAME),
+      // Un écran redessiné remplace le bouton par son jumeau
+      now = at && (b.contains(at) || at.contains(b) ? b : at.textContent === label ? at : null),
+      r = now?.getBoundingClientRect(),
+      here =
+        r && Math.abs(r.left + r.width / 2 - x) < 12 && Math.abs(r.top + r.height / 2 - y) < 12;
+    if (here) requestAnimationFrame(look);
+    else el.remove();
+  };
+  requestAnimationFrame(look);
+}
 // Vague au point touché (dessinée par-dessus, sans toucher au bouton) + icône qui s'anime
 // selon son sens
 document.addEventListener(
@@ -29714,6 +29823,7 @@ document.addEventListener(
       p.style.cssText = `width:${d}px;height:${d}px;left:${x0 - r.left - d / 2}px;top:${y0 - r.top - d / 2}px`;
       w.appendChild(p);
       document.body.appendChild(w);
+      pinned(w, b, r);
       const kill = () => {
         w.classList.add('end');
         setTimeout(() => w.remove(), 420);
@@ -30044,6 +30154,7 @@ function okFlash(b) {
   p.style.left = Math.max(8, Math.min(innerWidth - pw - 8, br.left + br.width / 2 - pw / 2)) + 'px';
   p.style.top = Math.max(8, br.top - p.offsetHeight - 8) + 'px';
   requestAnimationFrame(() => p.classList.add('in'));
+  pinned(p, b, br);
   b._ok = setTimeout(() => {
     b.classList.remove('okf');
     b.classList.add('okb');
@@ -30068,6 +30179,10 @@ document.addEventListener(
       j = JEL.get(r) || { v: +r.value, t: now, s: sprg(0, 'pop') },
       span = (+r.max || 100) - (+r.min || 0) || 1;
     const vel = ((+r.value - j.v) / span / Math.max(8, now - j.t)) * 1000;
+    if (!r.closest('#qz') && +r.value !== j.v && now - (j.bz || 0) > 50) {
+      j.bz = now;
+      buzz(3);
+    }
     j.v = +r.value;
     j.t = now;
     JEL.set(r, j);
@@ -30100,7 +30215,7 @@ function holdBtn(b, ms, done) {
     if (p >= 1) {
       ok = true;
       b.classList.add('hdone');
-      navigator.vibrate?.(18);
+      buzz(18);
       stop(true);
       done();
       return;
@@ -30685,6 +30800,8 @@ function drawDaily(s) {
         bars = box.querySelectorAll('.b');
       bars.forEach(r => r.classList.remove('on'));
       const i = e ? Math.floor((e.clientX - box.getBoundingClientRect().left - Lp) / bw) : -1;
+      if (e && i !== box._at && e.pointerType !== 'mouse') buzz(3);
+      box._at = i;
       if (!e || i < 0 || i >= days) {
         box.classList.remove('hov');
         if (tip) tip.hidden = true;
@@ -31841,7 +31958,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
@@ -31994,6 +32111,15 @@ function barSend(badge) {
 
 // Un widget, un rappel ou un raccourci touché, et les onglets.
 function phoneGo(target) {
+  // Une fiche ou un jeu resté ouvert cacherait l'écran demandé ; un import à valider, lui, attend
+  if (IMP || committing) {
+    toast("Termine d'abord ton import");
+    return;
+  }
+  if ($('wrap') && !$('wrap').hidden) wrapClose();
+  if ($('qz') && !$('qz').hidden) quizClose();
+  if ($('msp')) selClose();
+  if (!ov.hidden) closeSheet(true);
   if (target.startsWith('act:')) {
     const k = target.slice(4);
     if (!PHONE_ACTS.includes(k)) return;
@@ -32226,6 +32352,34 @@ function phoneReminders() {
     .filter(r => r.at > Date.now());
 }
 
+// Un jour où la banque est à jour, à 18 h : juste après un week-end si le dernier import en manquait
+// la fin, puis chaque semaine tant que rien n'est importé.
+function importReminders() {
+  const last = demo ? null : S.imports.filter(m => m.status !== 'annulé').slice(-1)[0];
+  if (!last) return [];
+  const day = E.pYMD(dkey(new Date(last.at))),
+    late = bankLate(day),
+    first = late ? late.ready : addD(day, 7);
+  return [...Array(6)]
+    .map((_, i) => {
+      let d = addD(first, i * 7);
+      while (bankLate(d)) d = addD(d, 1);
+      const days = Math.round((d - day) / DAY);
+      d.setHours(18, 0, 0, 0);
+      return {
+        id: 'import-' + dkey(d),
+        title: 'Importe ton relevé',
+        text:
+          late && !i
+            ? 'Les opérations qui manquaient devraient être arrivées'
+            : `Le dernier a ${days} jours`,
+        at: d.getTime(),
+        open: 'act:import',
+      };
+    })
+    .filter(r => r.at > Date.now());
+}
+
 let phoneT = null,
   widgetsSent = '',
   remindSent = '';
@@ -32250,12 +32404,15 @@ async function phoneSend(ask) {
       }
     }
     if (phoneCan('reminders')) {
-      const items = phoneSet.reminders ? phoneReminders() : [],
+      const items = [
+          ...(phoneSet.reminders ? phoneReminders() : []),
+          ...(phoneSet.imports ? importReminders() : []),
+        ].sort((a, b) => a.at - b.at),
         text = JSON.stringify(items);
       if (ask || text !== remindSent) {
         const { allowed } = await nativeApp.tell('reminders', { ask: !!ask, items });
         remindSent = text;
-        if (phoneSet.reminders && !allowed) ok = false;
+        if ((phoneSet.reminders || phoneSet.imports) && !allowed) ok = false;
       }
     }
   } catch (e) {
@@ -32273,25 +32430,43 @@ function extrasCard() {
       ? row('exW', 'Widgets', 'Leurs montants se lisent sans ton code', phoneSet.widgets)
       : '') +
     (phoneCan('reminders')
-      ? row('exR', 'Rappel des prélèvements', 'La veille à 18 h', phoneSet.reminders)
-      : '');
+      ? row('exR', 'Rappel des prélèvements', 'La veille à 18 h', phoneSet.reminders) +
+        row(
+          'exI',
+          "Rappel d'import",
+          'Chaque semaine, quand la banque est à jour',
+          phoneSet.imports,
+        )
+      : '') +
+    (window.nativeApp ? row('exV', 'Vibrations', 'Au toucher', !phoneSet.still) : '');
   return rows && `<div class="card" style="margin-top:12px" id="extC"><h2>iPhone</h2>${rows}</div>`;
+}
+const NO_REMIND = "Autorise les notifications dans les réglages de l'iPhone";
+const phoneKeep = () => localStorage.setItem(PHONE_KEY, JSON.stringify(phoneSet));
+/** Faux, et réglage inchangé, si iOS refuse. */
+async function phoneSwitch(key, want) {
+  phoneSet[key] = want;
+  const ok = (await phoneSend(key !== 'widgets' && want)) || !want;
+  if (!ok) phoneSet[key] = false;
+  phoneKeep();
+  return ok;
 }
 function extrasWire() {
   const on = (id, key, refused) =>
     $(id)?.addEventListener('change', async e => {
-      const box = e.currentTarget,
-        want = box.checked;
-      phoneSet[key] = want;
-      if (!(await phoneSend(key === 'reminders' && want)) && want) {
-        phoneSet[key] = false;
-        box.checked = false;
-        toast(refused);
-      }
-      localStorage.setItem(PHONE_KEY, JSON.stringify(phoneSet));
+      const box = e.currentTarget;
+      if (await phoneSwitch(key, box.checked)) return;
+      box.checked = false;
+      toast(refused);
     });
   on('exW', 'widgets', 'Ton certificat ne permet pas les widgets');
-  on('exR', 'reminders', "Autorise les notifications dans les réglages de l'iPhone");
+  on('exR', 'reminders', NO_REMIND);
+  on('exI', 'imports', NO_REMIND);
+  $('exV')?.addEventListener('change', e => {
+    phoneSet.still = !e.currentTarget.checked;
+    phoneKeep();
+    buzz(14);
+  });
 }
 
 function nativeStart() {
@@ -32299,7 +32474,9 @@ function nativeStart() {
   window.nativeOpen = phoneGo;
   window.nativeTap = id => {
     const b = BAR.find(x => x.id === id);
-    if (b) phoneGo(b.act ? 'act:' + b.act : b.go);
+    if (!b) return;
+    buzz(b.act ? 8 : 4);
+    phoneGo(b.act ? 'act:' + b.act : b.go);
   };
   if (phoneCan('bar')) {
     document.documentElement.classList.add('nbar');
