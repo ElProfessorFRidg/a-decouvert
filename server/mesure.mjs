@@ -50,20 +50,24 @@ const categories = Object.entries(FAMILIES).flatMap(([key, line]) => {
     return { id, nom, famille };
   });
 });
-// Libellé, montant, familles justes.
+// Libellé, montant, familles justes. Aucun ne doit figurer en exemple dans les consignes.
 const CASES = [
-  ['PHIE DU CTR LILLE', -12.4, 'sante'],
-  ['LOVEDI LILLE', -14.2, 'bouffe'],
-  ['EQU DE LA DEULE', -45, 'sport loisirs'],
-  ['SUMUP *BOUL ST MICHEL', -3.4, 'bouffe'],
-  ['ATAC ROMA', -1.5, 'transport'],
-  ['AUTOROUT COFIROUTE PARIS', -22.1, 'transport'],
-  ['svm stade velodrome marseille (nom donné par la banque : s v m)', -35, 'loisirs sport soiree'],
-  ['NAYAX SELECTA', -1.8, 'bouffe'],
+  ['EFFIA STATIONNEMENT 59', -6.4, 'transport'],
+  ['ILEVIA LILLE', -1.8, 'transport'],
+  ['CSF FRANCE 0421', -23.7, 'bouffe'],
+  ['KINEPOLIS LOMME', -11.5, 'loisirs soiree'],
+  ['DOTT FRANCE', -3.1, 'transport'],
+  ['BIOGROUP HDF', -18.2, 'sante'],
+  ['SC YOGURT FACTORY', -5.9, 'bouffe'],
+  ['ESCOTA MANDELIEU', -4.2, 'transport'],
+  ['SAS BF FITNESS BASICFIT', -22.99, 'sport abo'],
+  ['MC ARTHUR GLEN RBX', -59, 'shopping'],
+  ['AREAS A1 ASSEVILLERS', -9.8, 'bouffe transport'],
+  ['SNCB BRUXELLES', -9.4, 'transport'],
+  ['TRUFFAUT VDA', -24, 'maison divers'],
   ['PAYPAL *STEAM GAMES', -19.99, 'abo loisirs shopping'],
-  ['BRAS LE FLORE LILLE', -27, 'bouffe soiree'],
-  ['ZTL*LETINCELLE LILLE', -8, 'bouffe soiree'],
   ['CB VINTED VILNIUS', -11, 'shopping'],
+  ['OPTIC 2000 VDA', -45, 'sante'],
 ];
 const data = {
   operations: CASES.map(([libelle, montant]) => ({
