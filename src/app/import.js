@@ -469,6 +469,11 @@ function keepBal(F) {
       (!S.bal || b.at >= S.bal.at)
     )
       S.bal = { ...b, src: 'import' };
+    else if (b && b.at && b.acct && b.acct !== S.bal?.acct && b.acct !== main) {
+      const a = S.accounts.find(x => x.id === b.acct);
+      if (a && (!a.bal || b.at > a.bal.at || (b.at === a.bal.at && a.bal.src !== 'toi')))
+        a.bal = { amt: b.amt, at: b.at, src: 'import' };
+    }
     S.daybal = E.mergeDayBal(S.daybal, E.dayBal(f)).days;
   });
 }

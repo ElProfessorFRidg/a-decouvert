@@ -210,3 +210,12 @@
 .fbar i.on {
   background: var(--acc);
 }
+
+.tred {
+  padding: 0;
+  background: none;
+  text-align: left;
+}
+.acr {
+  min-height: 52px;
+}

@@ -1884,6 +1884,14 @@ const Engine = (() => {
       );
     const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi,
       day = x => /^\d{4}-\d\d-\d\d$/.test(x);
+    const cents = x => Number.isSafeInteger(x) && Math.abs(x) < 1e12;
+    S.accounts?.forEach(a => {
+      if (a.bal && !(plainObj(a.bal) && cents(a.bal.amt) && day(a.bal.at))) delete a.bal;
+    });
+    if (S.manualSubs)
+      S.manualSubs = S.manualSubs.filter(
+        m => typeof m.id === 'string' && cents(m.amt) && day(m.next),
+      );
     if (S.fois)
       S.fois = S.fois.filter(
         p =>

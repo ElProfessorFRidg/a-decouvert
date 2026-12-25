@@ -48,7 +48,7 @@ with sync_playwright() as p:
 
     ev("() => { location.hash = '#plus'; }")
     g.wait_for_timeout(250)
-    ok('Plus garde sa liste', ev("() => document.querySelectorAll('#v-plus .menu > *').length") == 6)
+    ok('Plus garde sa liste, avec Comptes', ev("() => document.querySelectorAll('#v-plus .menu > *').length") == 7 and 'Comptes' in g.inner_text('#v-plus .menu'))
     ok('cinq outils sans Claude', ev("() => [...document.querySelectorAll('.clt a')].map(a => a.hash).join()") == '#jepeux,#calendrier,#dettes,#boulot,#sortie', ev("() => [...document.querySelectorAll('.clt a')].map(a => a.hash).join()"))
 
     tool('jepeux')

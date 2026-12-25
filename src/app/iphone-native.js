@@ -127,6 +127,19 @@ function phoneGo(target) {
 function phoneReminders() {
   if (demo) return [];
   const today = E.pYMD(dkey(new Date()));
+  const trials = subs()
+    .filter(s => s.trial)
+    .map(s => {
+      const at = addD(s.next, -2);
+      at.setHours(18, 0, 0, 0);
+      return {
+        id: `essai-${s.name}-${ymd(s.next)}`,
+        title: `Ton essai ${s.name} se termine`,
+        text: `${fm(s.amt)} partiront le ${dShort(ymd(s.next))} si tu ne résilies pas`,
+        at: at.getTime(),
+        open: 'abonnements',
+      };
+    });
   return stats(0)
     .sb.concat(foisRuns())
     .flatMap(s => occurrences(s, today, addD(today, 45)).map(d => ({ s, d })))
@@ -141,6 +154,7 @@ function phoneReminders() {
         open: 'abonnements',
       };
     })
+    .concat(trials)
     .filter(r => r.at > Date.now());
 }
 

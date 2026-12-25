@@ -1,7 +1,16 @@
+// Tant que l'essai court, rien n'est payé : à part, avec de quoi dire que c'est résilié.
+const trialRow = s =>
+  `<div class="foisr"><span class="ic s" style="--c:var(--warn)"><svg><use href="#i-cal"/></svg></span><button class="tred sp" data-sedit="${esc(s.k)}"><b>${esc(s.name)}</b><small>${esc(fm(s.amt))} le ${esc(dShort(ymd(s.next)))}</small></button><button data-tstop="${esc(s.k)}">Résilié</button></div>`;
+// À résilier dans les trois jours, sinon ça part.
+const trialSoon = () =>
+  subs()
+    .filter(s => s.trial && E.dayDiff(ymd(s.next), mToday()) <= 3)
+    .sort((a, b) => a.next - b.next)[0];
 function renderSubs() {
   const v = $('v-abonnements'),
     all = subs(),
-    conf = all.filter(s => s.status === 'confirmé'),
+    conf = all.filter(s => s.status === 'confirmé' && !s.trial),
+    trials = all.filter(s => s.trial).sort((a, b) => a.next - b.next),
     pot = all.filter(s => s.status !== 'confirmé' && !s.stop),
     stopL = all.filter(s => s.stop),
     mon = conf.reduce((a, x) => a + x.mon, 0),
@@ -28,7 +37,7 @@ function renderSubs() {
   };
   const ri = regIncomes();
   v.innerHTML = `${sample && S.ia && !demo && all.some(x => !x.stop) ? `<button class="aigo" data-act="adv" style="margin:0 0 12px"><svg class="i"><use href="#i-spark"/></svg><span class="sp">Faire le tri avec Claude</span></button>` : ''}<div class="kg"><div class="k"><small>Confirmés par mois</small><b>${esc(fm(mon))}</b><small>${conf.length} abonnement${conf.length > 1 ? 's' : ''}</small></div><div class="k"><small>Par an</small><b>${esc(fm(mon * 12))}</b><small>${S.taux ? Math.round((mon * 12) / S.taux) + ' h de travail' : ''}</small></div><div class="k"><small>Part du revenu prévu</small><b>${pct(mon, S.rev)} %</b><small></small></div></div>
-   <div class="g2c" style="margin-top:12px"><div class="card"><div class="row"><h3 class="sp">Confirmés</h3><button data-sadd>Ajouter</button></div>${conf.map(card).join('') || '<p class="mut">Aucun.</p>'}<h3 style="margin-top:14px">Possibles</h3>${pot.map(card).join('') || '<p class="mut">Rien de détecté.</p>'}${
+   <div class="g2c" style="margin-top:12px"><div class="card">${trials.length ? `<h3>Essais gratuits</h3>${trials.map(trialRow).join('')}` : ''}<div class="row"${trials.length ? ' style="margin-top:16px"' : ''}><h3 class="sp">Confirmés</h3><button data-sadd>Ajouter</button></div>${conf.map(card).join('') || '<p class="mut">Aucun.</p>'}<h3 style="margin-top:14px">Possibles</h3>${pot.map(card).join('') || '<p class="mut">Rien de détecté.</p>'}${
      stopL.length
        ? `<h3 style="margin-top:14px">Arrêtés</h3><div class="stpl">${stopL
            .map(s => {
@@ -70,6 +79,22 @@ $('v-abonnements').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if ('fois' in b.dataset) return foisSheet(b.dataset.fois);
+  if (b.dataset.tstop) {
+    const was = S.manualSubs,
+      m = was.find(x => 'm:' + x.id === b.dataset.tstop);
+    S.manualSubs = was.filter(x => x !== m);
+    save();
+    renderSubs();
+    toast(`${m.name} résilié`, {
+      label: 'Annuler',
+      fn: () => {
+        S.manualSubs = S.manualSubs.concat(m);
+        save();
+        render();
+      },
+    });
+    return;
+  }
   if (b.dataset.icat) {
     const [k, c] = b.dataset.icat.split('|');
     setIncomeCat(k, c);
@@ -146,7 +171,7 @@ $('v-abonnements').addEventListener('click', e => {
     const o = s ? S.subs[s.k] || {} : {};
     openSheet(
       `${HEAD(s ? "Modifier l'abonnement" : 'Ajouter un abonnement')}<div class="g2"><div><label class="f" for="sN">Nom</label><input id="sN" value="${esc(s?.name || '')}"></div><div><label class="f" for="sA">Prix (€)</label><input id="sA" inputmode="decimal" value="${s ? esc((s.amt / 100).toFixed(2).replace('.', ',')) : ''}"></div>
-     <div><label class="f" for="sF">Fréquence</label><select id="sF">${FREQ.map(f => `<option ${(s ? s.freq : 'mensuel') === f[2] ? 'selected' : ''}>${f[2]}</option>`).join('')}</select></div><div><label class="f" for="sD">Prochaine échéance</label>${(() => {
+     ${!s || s.manual ? `<label class="row" style="grid-column:1/-1;flex-wrap:nowrap;align-items:center;cursor:pointer;min-height:44px"><span class="sp">Essai gratuit</span><span class="sw"><input type="checkbox" id="sT" ${s?.trial ? 'checked' : ''} aria-label="Essai gratuit"><i></i></span></label>` : ''}<div><label class="f" for="sF">Fréquence</label><select id="sF">${FREQ.map(f => `<option ${(s ? s.freq : 'mensuel') === f[2] ? 'selected' : ''}>${f[2]}</option>`).join('')}</select></div><div><label class="f" for="sD">${s?.trial ? 'Premier paiement' : 'Prochaine échéance'}</label>${(() => {
        const nx = s
          ? ymd(s.next)
          : ymd(
@@ -162,6 +187,11 @@ $('v-abonnements').addEventListener('click', e => {
      <div class="sfoot">${s?.manual ? '<button class="dan" id="sDel">Supprimer</button>' : ''}<button class="pri" id="sOk">Enregistrer</button></div>`,
       'Abonnement',
     );
+    if ($('sT'))
+      $('sT').onchange = e =>
+        (sh.querySelector('label[for=sD]').textContent = e.target.checked
+          ? 'Premier paiement'
+          : 'Prochaine échéance');
     if ($('sDel'))
       $('sDel').onclick = () => {
         S.manualSubs = (S.manualSubs || []).filter(m => 'm:' + m.id !== s.k);
@@ -183,6 +213,7 @@ $('v-abonnements').addEventListener('click', e => {
         next: $('sD').value || undefined,
         use: u === '' ? undefined : Math.max(0, parseInt(u) || 0),
         note: $('sNo').value.trim() || undefined,
+        ...($('sT') ? { trial: $('sT').checked || undefined } : {}),
       };
       if (!s) {
         if (!upd.name || !upd.next) {

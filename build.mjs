@@ -70,6 +70,7 @@ const scripts = [
   'classic',
   'cash',
   'analysis',
+  'accounts',
   'instalments',
   'subscriptions',
   'budgets',

@@ -262,6 +262,14 @@ function dueText(p, ton, n = 0) {
 }
 /** Ce qui mérite d'être dit dès l'accueil : une paie courte, en retard, ou un virement à confirmer. */
 function inNews() {
+  const tr = trialSoon();
+  if (tr)
+    return {
+      a: 'data-goto="abonnements"',
+      icon: svgI('i-cal', 20),
+      text: `Essai ${tr.name} : fin ${dNear(ymd(tr.next))}`,
+      v: m0(tr.amt),
+    };
   for (const j of jobsOf())
     for (const n of [0, -1, -2]) {
       const p = payOf(j, ymOf(n)),

@@ -246,6 +246,7 @@ function subFind() {
       note: m.note || '',
       use: m.use,
       ids: [],
+      trial: !!m.trial && m.next >= dkey(new Date()),
     });
   });
   return out.sort((a, b) => b.mon - a.mon);

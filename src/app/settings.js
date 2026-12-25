@@ -51,7 +51,13 @@ function renderPlus() {
     ['#trier', 'i-sort', 'À trier', ''],
     ['#budgets', 'i-target', 'Budgets et objectifs', "Enveloppes, objectifs d'épargne"],
     ['#abonnements', 'i-repeat', 'Abonnements', 'Ce que tu paies chaque mois'],
-    ['@cash', 'g-cash', 'Espèces', ''],
+    [
+      '@accts',
+      'i-bank',
+      'Comptes',
+      acctsAll().some(a => a.v != null) && f0(acctsTotal(acctsAll())),
+    ],
+    ['@cash', 'g-cash', 'Espèces', wallet().on && f0(wallet().bal)],
     [
       '#imports',
       'i-in',
@@ -62,7 +68,7 @@ function renderPlus() {
   ]
     .map(x =>
       x[0][0] === '@'
-        ? `<button data-act="${x[0].slice(1)}" style="width:100%"><span class="ic" style="--c:var(--acc)"><svg><use href="#${x[1]}"/></svg></span><span class="sp"><b>${esc(x[2])}</b>${x[0] === '@cash' && wallet().on ? `<small class="mut">${esc(f0(wallet().bal))}</small>` : ''}</span><svg class="i"><use href="#i-r"/></svg></button>`
+        ? `<button data-act="${x[0].slice(1)}" style="width:100%"><span class="ic" style="--c:var(--acc)"><svg><use href="#${x[1]}"/></svg></span><span class="sp"><b>${esc(x[2])}</b>${x[3] ? `<small class="mut">${esc(x[3])}</small>` : ''}</span><svg class="i"><use href="#i-r"/></svg></button>`
         : `<a href="${x[0]}" class="lk"><button tabindex="-1" style="width:100%"><span class="ic" style="--c:var(--acc)"><svg><use href="#${x[1]}"/></svg></span><span class="sp"><b>${esc(x[2])}</b></span><svg class="i"><use href="#i-r"/></svg></button></a>`,
     )
     .join(

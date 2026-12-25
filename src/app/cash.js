@@ -256,6 +256,7 @@ function renderDash0() {
            return `<button class="balc" data-act="bal"><span class="ic" style="--c:var(--acc)"><svg><use href="#i-bank"/></svg></span><span class="sp"><small>Solde estimé</small><b class="tn">${n ? esc(fm(n.v)) : 'Ajouter mon solde'}</b></span>${n && pj != null ? `<span class="r"><small>${s.roll ? 'avec prévus' : 'fin de période'}</small><b class="tn ${pj < 0 ? 'neg' : ''}">≈ ${esc(f0(pj))}</b></span>` : ''}</button>`;
          })()
    }
+   ${trialSoon() && !past ? `<button class="cta wide" data-goto="abonnements">${icon('abo')}<span class="sp"><b>Essai ${esc(trialSoon().name)} : ${esc(fm(trialSoon().amt))} le ${esc(dNear(ymd(trialSoon().next)))}</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
    ${nChk && !past ? `<button class="cta wide" data-goto="trier">${icon('a_classer')}<span class="sp"><b>${nChk} opération${nChk > 1 ? 's' : ''} à trier</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
    ${S.held.length && !past ? `<button class="cta wide" data-goto="imports">${icon('transferts')}<span class="sp"><b>${S.held.length} ligne${S.held.length > 1 ? 's' : ''} d'import à vérifier</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
    <div class="card chartc wide"><div class="row"><h3 class="sp">Dépenses par jour</h3></div><div class="fig" id="daily"></div></div>
