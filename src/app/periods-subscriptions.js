@@ -93,7 +93,7 @@ function dataEnd() {
 }
 const lapsed = (nx, step, hz) =>
   !!hz && ymd(addD(nx, Math.max(10, Math.round((step || 30) * 0.5)))) < hz;
-const mbase = t => (t.amt > 0 ? '+' : '-') + kcore(ctext(t));
+const mbase = t => (t.amt > 0 ? '+' : '-') + kcore(clean(sameName(t)) || ctext(t));
 const NOSUB = ['bouffe', 'soiree', 'transport', 'shopping', 'loisirs', 'a_classer'];
 function subs() {
   const by = {},

@@ -32,6 +32,7 @@ const AIACT = [
   ['cat', 'Classer les opérations', 'quick'],
   ['conseil', 'Conseils (achats, abonnements)', 'default'],
   ['enquete', 'Noms bizarres (2e passe)', 'complex'],
+  ['groupe', 'Regrouper les noms', 'default'],
   ['link', 'Associer les remboursements', 'default'],
   ['saisie', 'Saisie en phrase', 'quick'],
   ['ticket', 'Lire un ticket', 'default'],

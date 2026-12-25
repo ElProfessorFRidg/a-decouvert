@@ -20,6 +20,7 @@ const scripts = [
   'shared-merchants',
   'web-search',
   'checks',
+  'same-merchant',
   'gestures',
   'category-picker',
   'details',

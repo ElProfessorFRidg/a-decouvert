@@ -192,7 +192,7 @@ function renderDetail() {
    <div class="qcs" id="qc">${quick.map(q => `<button data-c="${q}">${cic(q, 's')}${esc(CAT[q].n)}</button>`).join('')}</div><div id="ruleBox"></div>${refSection(t)}
    ${t.part != null || t.splits?.length ? `<div class="dsec"><h3>Montants</h3>${kv([['Montant de la banque', fms(t.amt)], t.part != null ? ['Ma part', fm(t.part)] : null, ['Pour moi', fm(Math.abs(my))], ...(t.splits || []).map(s => ['Dont ' + (CAT[s.c]?.n || ''), fm(s.v)])])}</div>` : ''}
    <div class="dsec"><h3>Note</h3><textarea id="dNote" placeholder="Ajouter une note (avec qui, pourquoi…)">${esc(t.note || '')}</textarea><div class="sm mut" id="noteState" aria-live="polite" style="margin:4px 4px 0"></div></div>
-   <div class="dsec"><h3>Chez ${esc(disp(t))}</h3>${kv([['Opérations', String(merch.length)], ['Total', fms(mt)], merch.length > 1 ? ['En moyenne', fm(Math.abs(Math.round(mt / merch.length)))] : null, ['Dernière', lastM ? dFull(lastM.slice(0, 10)) : '']])}<button class="ghost" data-hist style="margin-top:4px">Voir tout l'historique</button></div>
+   <div class="dsec"><h3>Chez ${esc(disp(t))}</h3>${kv([['Opérations', String(merch.length)], ['Total', fms(mt)], merch.length > 1 ? ['En moyenne', fm(Math.abs(Math.round(mt / merch.length)))] : null, ['Dernière', lastM ? dFull(lastM.slice(0, 10)) : ''], sameName(t) ? ['Regroupe', sameOthers(t).join(', ')] : null])}${sameName(t) ? `<button class="ghost" data-unsame style="margin-top:4px">Séparer « ${esc(dispOwn(t))} »</button>` : ''}<button class="ghost" data-hist style="margin-top:4px">Voir tout l'historique</button></div>
    <details class="more"><summary><span class="sp">Infos de la banque et dates</span><svg class="i"><use href="#i-down"/></svg></summary><div>${kv(
      [
        ["Date d'achat", dFull(E.effDate(t)) + ' (' + pdateTxt + ')'],
@@ -753,6 +753,7 @@ function saveEdit(t) {
       if (!t.mer) t.merNo = 1;
       delete t.mer;
     }
+    if (S.same) delete S.same[sameKey(t)];
     nmReset();
   }
   const od = $('eD').dataset.orig || '';

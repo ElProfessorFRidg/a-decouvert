@@ -287,7 +287,7 @@ function nameTodo() {
 }
 function queueNames() {
   clearTimeout(nmT);
-  nmT = setTimeout(autoNames, 2500);
+  nmT = setTimeout(() => autoNames().then(() => sameScan()), 2500);
 }
 async function autoNames() {
   if (nmBusy) return;

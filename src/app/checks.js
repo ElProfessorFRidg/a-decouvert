@@ -361,6 +361,9 @@ async function audRun() {
         };
       });
     }
+    AUD.step = 'Noms à regrouper';
+    audWhere();
+    await sameScan(true);
     AUD.done = { n: G.length, ok: k, at: Date.now() };
   } catch (e) {
     if (!(e?.code === 'cancelled' || e?.name === 'AbortError'))
@@ -377,7 +380,7 @@ async function audRun() {
     audWhere();
     if (view === 'trier' && ov.hidden) renderTriage();
     if (AUD.done && ov.hidden) {
-      const n = audAll().length;
+      const n = audAll().length + sameProps().length;
       toast(
         n ? `${n} chose${n > 1 ? 's' : ''} à vérifier` : "Rien d'anormal trouvé",
         n ? { label: 'Voir', fn: audSheet } : undefined,
@@ -396,7 +399,7 @@ function audDraw() {
   const L = audAll(),
     can = sample && S.ia !== false && !demo;
   b.innerHTML = `${AUD.busy ? `<div class="aibox busy" style="margin-top:0" aria-live="polite"><div class="row" style="flex-wrap:nowrap"><span class="aiic spin"><svg class="i"><use href="#i-spark"/></svg></span><div class="sp" style="min-width:0"><b>Claude contrôle…</b><small class="ell">${esc(AUD.step)}</small></div><button class="ghost" data-au="stop">Stop</button></div><div class="prog sh"><i style="width:${AUD.pct}%"></i></div></div>` : can ? `<button class="aigo" data-au="go" style="margin-top:0"><svg class="i"><use href="#i-spark"/></svg><span class="sp">${AUD.done ? 'Recontrôler avec Claude' : 'Tout contrôler avec Claude'}</span></button>${AUD.done ? `<p class="sm mut">${AUD.done.n} commerçants relus${AUD.done.ok ? `, ${AUD.done.ok} doute${AUD.done.ok > 1 ? 's' : ''} levé${AUD.done.ok > 1 ? 's' : ''}` : ''}.</p>` : ''}` : ''}
-   ${gaps().slice(0, 12).map(gapHTML).join('')}${
+   ${gaps().slice(0, 12).map(gapHTML).join('')}${sameProps().map(sameHTML).join('')}${
      L.length
        ? L.slice(0, 40)
            .map(o => {
@@ -408,7 +411,7 @@ function audDraw() {
            })
            .join('') +
          (L.length > 40 ? `<p class="sm mut">Encore ${L.length - 40} après celles-ci.</p>` : '')
-       : AUD.busy || gaps().length
+       : AUD.busy || gaps().length || sameProps().length
          ? ''
          : `<p class="mut" style="text-align:center;margin:22px 0">Rien d'anormal.</p>`
    }`;
@@ -442,6 +445,11 @@ function audClick(e) {
   }
   if (k === 'stop') {
     AUD.ctl?.abort();
+    return;
+  }
+  if (k === 'sopen' || k === 'sno') {
+    const p = sameProps().find(x => x.id === b.closest('.aud')?.dataset.id);
+    if (p) k === 'sno' ? sameNo(p) : sameSheet(p.id);
     return;
   }
   if (k[0] === 'g') {
@@ -502,7 +510,7 @@ function audClick(e) {
 }
 function audBtn() {
   if (demo || !TX.length) return '';
-  const n = audAll().length + gaps().length;
+  const n = audAll().length + gaps().length + sameProps().length;
   return `<button class="audb" id="audGo"><span class="ic s" style="--c:${n ? 'var(--warn)' : 'var(--pos)'}"><svg><use href="#i-search"/></svg></span><span class="sp"><b>${AUD.busy ? 'Claude contrôle…' : n ? `${n} chose${n > 1 ? 's' : ''} à vérifier` : 'Contrôler mes opérations'}</b></span><svg class="i"><use href="#i-r"/></svg></button>`;
 }
 document.addEventListener('click', e => {

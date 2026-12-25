@@ -33,12 +33,13 @@ let FL = [],
   sel = new Set(),
   hayCache = new Map();
 const hay = t => {
-  const k = t.cat + '|' + merName(t) + '|' + (t.note || '');
+  const k = t.cat + '|' + sameName(t) + merName(t) + '|' + (t.note || '');
   let h = hayCache.get(t.id);
   if (h && h.k === k) return h.v;
   const v = E.normSearch(
     [
       disp(t),
+      dispOwn(t),
       t.lbl,
       t.sug,
       CAT[t.cat].n,

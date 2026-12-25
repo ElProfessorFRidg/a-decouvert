@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.16.0",
+    "date": "2026-12-25",
+    "items": [
+      "Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper",
+      "Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération"
+    ]
+  },
+  {
     "version": "0.15.2",
     "date": "2026-12-25",
     "items": ["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]

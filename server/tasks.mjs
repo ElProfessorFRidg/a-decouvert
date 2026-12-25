@@ -100,6 +100,35 @@ export const TASKS = {
     output: answers({ i: line('operations'), ...named }, 40),
   },
 
+  regrouper: {
+    input: object({
+      commerces: list(
+        object({
+          nom: text(60),
+          libelle: label,
+          nombre: number(0, 1e5),
+          categorie: text(60),
+        }),
+        300,
+      ),
+    }),
+    rules: () =>
+      `Relevés bancaires d'un jeune en France, une ligne par nom. Trouve les lignes de commerces qui désignent le MÊME commerçant sous des noms différents.
+Oui : une entreprise et le service pour lequel on la paie (Anthropic et Claude.ai, OpenAI et ChatGPT), une raison sociale et son enseigne, une abréviation (AMZN et Amazon), un ancien et un nouveau nom.
+Non : deux services différents d'un même groupe (Uber et Uber Eats, Amazon et Prime Video, Apple Store et iCloud), deux commerces du même genre, deux noms qui se ressemblent seulement. Dans le doute, ne groupe pas.
+Un objet par groupe. l : numéros dans commerces, en partant de 0, au moins 2, chacun dans un seul groupe. nom : celui à garder, le plus connu du public. why : raison en 8 mots max. conf : de 0 à 1. Liste vide s'il n'y en a pas.`,
+    output: answers(
+      {
+        l: list(line('commerces'), 8, { loose: true }),
+        nom: text(60),
+        why: text(100),
+        conf: share,
+      },
+      40,
+    ),
+    finish: ({ items }) => items.filter(o => o.l.length > 1),
+  },
+
   decoder: {
     keep: ['categories'],
     search: 8,

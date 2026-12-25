@@ -139,6 +139,9 @@ const memName = t => {
     return M.size ? M.get(nkey(t)) || '' : '';
   },
   merName = t => t.mer || memName(t);
+// Noms que tu as regroupés : la clé vient du libellé, jamais du nom affiché
+const sameKey = t => (t.amt > 0 ? '+' : '-') + wholeName(clean(sugOk(t.sug) || t.lbl || '')),
+  sameName = t => (S.same && !interOf(t)?.blind && S.same[sameKey(t)]?.n) || '';
 // Intermédiaires de paiement : le libellé dit par où l'argent passe, pas à qui il va
 const INTER = [
     [/hello ?asso|yapla|assoconnect|\bpayasso\b/, 'asso', 'paiement à une association'],
@@ -222,8 +225,7 @@ const kcore = c => {
       ? w[0]
       : w.slice(0, 2).join(' ');
 };
-const mkey = t =>
-  (t.amt > 0 ? '+' : '-') + kcore(ctext(t)) + (isAgg(t) ? '#' + Math.abs(t.amt) : '');
+const mkey = t => mbase(t) + (isAgg(t) ? '#' + Math.abs(t.amt) : '');
 // Le nom entier, sans la ville ni le numéro de magasin. Le premier mot (mkey) sert à regrouper, il ne
 // suffit pas pour classer : « Grand Frais » et « Grand Hôtel » n'ont rien à voir.
 const _wk = new Map();
@@ -612,7 +614,8 @@ const stripCity = (n, t) => {
   return o.length >= 2 && o.length < n.length ? n.slice(0, o.length).trim() : n;
 };
 // Nom affiché : le tien > celui trouvé par Claude (sûr) > libellé nettoyé, sans la ville
-const disp = t =>
+const disp = t => sameName(t) || dispOwn(t);
+const dispOwn = t =>
   merName(t) ||
   (t.ai?.name && (t.ai.nc ?? 1) >= 0.7 ? t.ai.name : '') ||
   commName(t) ||
