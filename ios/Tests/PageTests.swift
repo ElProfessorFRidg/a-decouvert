@@ -21,7 +21,7 @@ final class PageTests: XCTestCase {
 
     private func js(_ code: String) async throws -> Any? {
         // Une page remplacée pendant l'appel peut ne jamais répondre.
-        let web = page.webView
+        let web = page.webView!
         return try await withCheckedThrowingContinuation { (done: CheckedContinuation<Any?, Error>) in
             var waiting = true
             func finish(_ result: Result<Any?, Error>) {
