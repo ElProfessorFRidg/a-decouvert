@@ -18,11 +18,11 @@ open('.tmp/tva.html', 'w').write(
     .read()
     .replace(
         'selWatch();\nboot();',
-        "selWatch();window.__T={HARD_ANY,HARD_FEST,HARD_QUIZ,festOf,jokesFest,jokesAny,JOKES_FEST,TX:()=>TX,S:()=>S,VAN,vanHome,vanFacts,vanQuiz,vanEnd,vanAdd,vanCheck,vanData,vanBias,quizOpen,quizAnswer,quizStep,qz:()=>QZ,render,save,E,f0,stats,disp,quizDraw,setQ:q=>{QZ.q=q}};boot();",
+        "selWatch();window.__T={vanLife,lifeText,lifePool,lifeFacts,lifeAsk,lifeRev,HARD_ANY,HARD_FEST,HARD_QUIZ,festOf,jokesFest,jokesAny,JOKES_FEST,TX:()=>TX,S:()=>S,VAN,vanHome,vanFacts,vanQuiz,vanEnd,vanAdd,vanCheck,vanData,vanBias,quizOpen,quizAnswer,quizStep,qz:()=>QZ,render,save,E,f0,stats,disp,quizDraw,setQ:q=>{QZ.q=q}};boot();",
         1,
     )
 )
-MOCK = r"""window.__P=[];window.__R=()=>({bilan:"Tu crois tout savoir et ta carte rigole.",accueil:["Ton frigo a demandé une médiation.","Tu dépenses 999 euros en frites.","Ta carte dort mal à cause de toi.","court","Le barman a mis ta photo au mur."]});window.__F=false;const sample=async(p,o)=>{const r=await sample.json(p,o);return{text:JSON.stringify(r)}};sample.json=async(p,o)=>{if(!/vannes d'une app/.test(p))return[];__P.push(p);await new Promise(r=>setTimeout(r,250));if(__F)throw Object.assign(new Error('x'),{code:'rate_limited'});return __R()};window.claude={use:async n=>{if(n==='sample')return sample;return null}};"""
+MOCK = r"""window.__P=[];window.__R=()=>({bilan:"Tu crois tout savoir et ta carte rigole.",accueil:["Ton frigo a demandé une médiation.","Tu dépenses 999 euros en frites.","Ta carte dort mal à cause de toi.","court","Le barman a mis ta photo au mur."]});window.__F=false;const sample=async(p,o)=>{const r=await sample.json(p,o);return{text:JSON.stringify(r)}};sample.json=async(p,o)=>{if(/phrases d'accueil/.test(p)){(window.__H=window.__H||[]).push(p);return{phrases:["T'as le salaire d'un stagiaire, tu vis comme un rappeur en procès.",'[GRAS] te connaît mieux que ta propre cuisine.','[MAMAN] a honte de toi, franchement.','Tu as claqué 98765 euros en frites cette nuit.']}}if(!/vannes d'une app/.test(p))return[];__P.push(p);await new Promise(r=>setTimeout(r,250));if(__F)throw Object.assign(new Error('x'),{code:'rate_limited'});return __R()};window.claude={use:async n=>{if(n==='sample')return sample;return null}};"""
 with sync_playwright() as p:
     b = getattr(p, ENG).launch()
 
@@ -105,6 +105,19 @@ with sync_playwright() as p:
         r[0] and not r[1] and not r[2] and '—' not in r[3] and r[3],
         r,
     )
+
+    # phrases du haut sur la vraie vie
+    pg.wait_for_function('!!(window.__H||[]).length')
+    pg.wait_for_timeout(300)
+    r = pg.evaluate(
+        """async()=>{const T=__T,D=__H[0],F=T.vanLife(),noms=[...new Set(T.TX().map(t=>T.disp(t)))].filter(n=>n.length>3),f=JSON.stringify(F.facts).toLowerCase(),n0=__H.length;await T.lifeAsk();await T.lifeAsk();
+      return{faits:F.facts,fuite:noms.filter(n=>f.includes(n.toLowerCase())),rev:F.rev&&f.includes(String(Math.round(F.rev/100))),noms:F.names,L:T.S().vIP.L.map(x=>x.t),n:[n0,__H.length],loc:T.lifeFacts().map(x=>x[1])}}"""
+    )
+    print('\n'.join('     · ' + x for x in r['faits'] + r['L'] + r['loc']))
+    ok('vraie vie : faits sans commerçant, ni revenu exact', len(r['faits']) >= 5 and not r['fuite'] and not r['rev'], r)
+    ok('vraie vie : nom remis ici, repère ou chiffre inventé jeté', len(r['L']) == 2 and r['noms']['GRAS'] in ' '.join(r['L']) and '[' not in ''.join(r['L']), r)
+    ok('vraie vie : une seule demande par jour', r['n'] == [1, 1], r['n'])
+    ok('vraie vie : phrases locales propres', not [x for x in r['loc'] if len(x) > 130 or re.search('undefined|NaN|—', x)], r['loc'])
 
     def partie(pg):
         pg.evaluate("__T.quizOpen()")

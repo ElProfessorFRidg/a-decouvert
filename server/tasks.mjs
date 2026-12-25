@@ -351,6 +351,23 @@ Exemples du ton : « Tu pensais 50 €, c'est 23. T'es moins fêtard que tu le r
     output: object({ bilan: text(160), accueil: list(text(160), 5, { loose: true }) }),
   },
 
+  accueil: {
+    input: object({
+      ton: oneOf(() => Object.keys(TON_VANNES)),
+      faits: list(text(120), 20),
+      deja: list(text(160), 20),
+    }),
+    rules: (web, { ton }) =>
+      `Écris 12 phrases d'accueil pour le propriétaire d'une app de budget, un jeune en France qui a demandé à se faire démonter sur sa façon de dépenser. Ton : ${TON_VANNES[ton]}. Tutoiement, français parlé, comme un texto.
+faits : sa vraie vie sur 30 jours. Croise-les entre eux : ce qu'il gagne contre comment il vit, ce qu'il mange contre ce qu'il boit, ses nuits, ses week-ends, sa paie qui file. Chaque phrase part d'un fait précis et finit sur une chute qui pique.
+Varie les formes : 3 ou 4 sur le modèle « T'as le salaire d'un X, tu vis comme un Y », avec un X qui colle à ce qu'il gagne et un Y ridicule et précis ; les autres en portrait, en fausse citation, en constat sec, en comparaison humiliante. Jamais deux fois la même image. Rien qui ressemble à deja.
+120 caractères max. Aucun chiffre qui ne soit pas dans faits, et 4 phrases sur 12 au plus en citent un. [BAR] et [GRAS] sont des noms que l'app remplit : garde-les tels quels, et seulement s'ils sont dans faits. N'invente ni lieu, ni événement, ni objet acheté.
+Moque-toi de ses choix, de son train de vie et de sa mauvaise foi, jamais de son physique, sa santé, sa famille, ses origines, sa religion ou sa sexualité. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de conseil, pas de morale.
+Exemples du niveau attendu, à ne pas reprendre : « T'as le salaire d'un stagiaire, tu vis comme un rappeur en procès. » « Ton frigo a deux sauces et un citron. Ton livreur, lui, a une maison. » « La moitié de ta paie en trois jours. Même un braquage dure plus longtemps. »`,
+    review: `Relis tes 12 phrases comme un humoriste qui jette les trois quarts de ses vannes. Pour chacune : on comprend en une lecture ? ça se dit à voix haute ? la chute surprend et fait mal ? elle parle de lui, pas de n'importe qui ? Réécris celles qui sont molles, vagues, bancales, répétées ou proches des exemples. Vérifie les chiffres, [BAR], [GRAS] et la longueur. Rends les 12, sous la même forme.`,
+    output: object({ phrases: list(text(160), 12, { loose: true }) }),
+  },
+
   devine: {
     input: object({
       ton: oneOf(() => Object.keys(TON_VANNES)),
@@ -428,7 +445,7 @@ const wrap = data =>
 
 const TON_VANNES = {
   cru: 'pote qui le démonte sans aucune pitié, humour noir et sale, gros mots bienvenus (putain, merde, abruti, bordel), toujours pour rire',
-  trash: 'pote qui le clashe sec, second degré, un peu trash, sans pitié',
+  trash: 'pote qui le clashe fort et méchamment, second degré, trash, sans insulte directe',
   gentil: 'pote qui taquine gentiment',
 };
 

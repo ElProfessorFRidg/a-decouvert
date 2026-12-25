@@ -301,8 +301,11 @@ function vanHome() {
   // Un jour de fête, la plupart des phrases sont pour elle
   const H = jokesFest(),
     X = VAN() === 'hard' ? [...hardFacts(F), ...hardAny()] : [];
+  // Celles que Claude a écrites sur ta vie passent d'abord, tant qu'il en reste de nouvelles
+  const P = lifePool().filter(x => !(S.vq || []).includes(x[0]));
+  if (P.length && Math.random() < 0.65) return lifeTake(P);
   if (H.length && !X.length && Math.random() < 0.6) return vanPick(H);
-  return vanPick([...L, ...jokesAny(), ...H, ...X]);
+  return vanPick([...L, ...jokesAny(), ...H, ...X, ...lifeFacts()]);
 }
 let _van = '',
   _vanAt = 0,
@@ -322,6 +325,7 @@ function vanBar(d) {
     `<button class="vanne" aria-label="${esc(_van)} Une autre">${esc(_van)}</button>`,
   );
   festDay();
+  setTimeout(() => lifeAsk().catch(() => {}), 2500);
   d.querySelector('.vanne').onclick = e => {
     const b = e.currentTarget;
     _van = jokeTap() || vanHome() || _van;
@@ -531,7 +535,7 @@ function vanCheck(t, D) {
 }
 const VAN_TON = {
   cru: 'pote qui le démonte sans aucune pitié, humour noir et sale, gros mots bienvenus (putain, merde, abruti, bordel), toujours pour rire',
-  trash: 'pote qui le clashe sec, second degré, un peu trash, sans pitié',
+  trash: 'pote qui le clashe fort et méchamment, second degré, trash, sans insulte directe',
   gentil: 'pote qui taquine gentiment',
 };
 async function vanClaude(st, sc) {

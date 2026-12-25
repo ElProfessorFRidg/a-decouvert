@@ -420,3 +420,15 @@ test('devine : Claude relit son texte, et une relecture ratée garde le brouillo
     'brouillon',
   );
 });
+
+test('accueil : des faits en mots, ton fermé, phrases relues', async t => {
+  const { ask, sent } = await start(t, [{ phrases: ['Molle.'] }, { phrases: ['Qui pique.'] }]);
+  const data = { ton: 'cru', faits: ['Il gagne un mi-temps'], deja: [] };
+  const r = await ask({ task: 'accueil', modelTier: 'quick', data });
+  assert.deepEqual(r.value, { phrases: ['Qui pique.'] });
+  assert.equal(sent.length, 2);
+  assert.equal(
+    (await ask({ task: 'accueil', modelTier: 'quick', data: { ...data, ton: 'libre' } })).status,
+    400,
+  );
+});
