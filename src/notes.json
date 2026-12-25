@@ -1,10 +1,19 @@
 [
   {
-    "version": "0.19.1",
+    "version": "0.20.0",
     "date": "2026-12-25",
     "items": [
-      "Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"
+      "Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements",
+      "Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un",
+      "Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe",
+      "Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois",
+      "Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"
     ]
+  },
+  {
+    "version": "0.19.1",
+    "date": "2026-12-25",
+    "items": ["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]
   },
   {
     "version": "0.19.0",
@@ -53,9 +62,7 @@
   {
     "version": "0.15.2",
     "date": "2026-12-25",
-    "items": [
-      "VoiceOver lit maintenant les montants de la grande carte de l'accueil"
-    ]
+    "items": ["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]
   },
   {
     "version": "0.15.1",
@@ -100,9 +107,7 @@
   {
     "version": "0.12.1",
     "date": "2026-12-25",
-    "items": [
-      "Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"
-    ]
+    "items": ["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]
   },
   {
     "version": "0.12.0",
@@ -165,29 +170,21 @@
   {
     "version": "0.5.0",
     "date": "2026-12-24",
-    "items": [
-      "Copie chiffrée de tes données sur ton serveur"
-    ]
+    "items": ["Copie chiffrée de tes données sur ton serveur"]
   },
   {
     "version": "0.4.0",
     "date": "2026-12-24",
-    "items": [
-      "Claude cherche sur internet les commerçants qu'il ne reconnaît pas"
-    ]
+    "items": ["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]
   },
   {
     "version": "0.3.0",
     "date": "2026-12-24",
-    "items": [
-      "Claude dans l'app iPhone, avec un code et un plafond par mois"
-    ]
+    "items": ["Claude dans l'app iPhone, avec un code et un plafond par mois"]
   },
   {
     "version": "0.2.0",
     "date": "2026-12-24",
-    "items": [
-      "Première version iPhone : import de fichiers, Face ID, mode hors ligne"
-    ]
+    "items": ["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]
   }
 ]

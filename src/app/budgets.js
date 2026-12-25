@@ -3,10 +3,8 @@ function renderBud() {
   const v = $('v-budgets'),
     s = stats(),
     done = s.elapsed / Math.round((s.b - s.a) / DAY);
-  const hist = [-1, -2, -3].map(o => {
-    const p = period(o);
-    return spendBy(inR(p.as, p.bs)).m;
-  });
+  const ma = monthlyAvg(),
+    saved = saveAmt(s.rev);
   const need = S.goals.map(g => {
       const d = E.pYMD(g.d),
         n = new Date(),
@@ -20,19 +18,19 @@ function renderBud() {
   const AB = !!S.autoBud?.on;
   v.innerHTML = `${autoCard()}<div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Enveloppes</h2><button class="soft" id="bProp" ${AB ? 'hidden' : ''}><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> Proposer</button></div><p class="sm mut">Du ${esc(dShort(s.as))} au ${esc(dShort(dkey(addD(s.b, -1))))}, ${Math.round(done * 100)} % écoulé.</p>
    <div class="bars">${expG()
-     .filter(g => envOf(g) || s.sp.m[g] || hist.some(h => h[g]) || showAllBud)
+     .filter(g => envOf(g) || s.sp.m[g] || ma.m[g] || showAllBud)
      .map(g => {
        const b = envOf(g),
          lk = AB && S.budLock?.[g] != null,
          x = s.sp.m[g] || 0,
-         avg = Math.round(hist.reduce((a, h) => a + (h[g] || 0), 0) / 3),
+         avg = ma.m[g],
          risk = b && done > 0 && x / done > b * 1.05;
-       return `<div class="br bud"><span class="bl"><span class="dot" style="background:${GROUPS[g][1]}"></span>${esc(GROUPS[g][0])}</span><span><span class="tr"><i style="width:${b ? Math.min(100, pct(x, b)) : 0}%;background:${b && x > b ? 'var(--dan)' : GROUPS[g][1]}"></i></span><span class="sm mut">${b ? `${esc(fm(x))} / ${esc(fm(b))} · ${b - x >= 0 ? 'reste ' + esc(fm(b - x)) : 'dépassé de ' + esc(fm(x - b))}${risk ? ' · <b style="color:var(--warn)">dépassement probable</b>' : ''}` : esc(fm(x)) + ' dépensés'}${avg ? ' · moyenne 3 périodes ' + esc(f0(avg)) : ''}</span></span><label class="bin ${AB && !lk ? 'au' : ''}">${AB ? (lk ? `<button class="bmk" data-bul="${g}" aria-label="Montant fixé, revenir en auto"><svg class="i"><use href="#i-lock"/></svg></button>` : '<span class="bmk" aria-label="Auto"><svg class="i"><use href="#i-spark"/></svg></span>') : ''}<input inputmode="decimal" data-bud="${g}" value="${b ? (b / 100).toString().replace('.', ',') : ''}" placeholder="Aucun" aria-label="Budget ${esc(GROUPS[g][0])}"><i>€</i></label></div>`;
+       return `<div class="br bud"><button class="bl why" data-why="${g}"><span class="dot" style="background:${GROUPS[g][1]}"></span>${esc(GROUPS[g][0])}<svg class="i"><use href="#i-r"/></svg></button><span><span class="tr"><i style="width:${b ? Math.min(100, pct(x, b)) : 0}%;background:${b && x > b ? 'var(--dan)' : GROUPS[g][1]}"></i></span><span class="sm mut">${b ? `${esc(fm(x))} / ${esc(fm(b))} · ${b - x >= 0 ? 'reste ' + esc(fm(b - x)) : 'dépassé de ' + esc(fm(x - b))}${risk ? ' · <b style="color:var(--warn)">dépassement probable</b>' : ''}` : esc(fm(x)) + ' dépensés'}${avg ? ' · en moyenne ' + esc(f0(avg)) : ''}</span></span><label class="bin ${AB && !lk ? 'au' : ''}">${AB ? (lk ? `<button class="bmk" data-bul="${g}" aria-label="Montant fixé, revenir en auto"><svg class="i"><use href="#i-lock"/></svg></button>` : '<span class="bmk" aria-label="Auto"><svg class="i"><use href="#i-spark"/></svg></span>') : ''}<input inputmode="decimal" data-bud="${g}" value="${b ? (b / 100).toString().replace('.', ',') : ''}" placeholder="Aucun" aria-label="Budget ${esc(GROUPS[g][0])}"><i>€</i></label></div>`;
      })
      .join(
        '',
      )}</div>${showAllBud ? '' : `<button class="ghost" id="bAll" style="margin-top:6px">Toutes les catégories</button>`}</div>
-   <div class="card" style="margin-top:12px"><h2>Objectifs</h2><p class="sm mut" ${S.goals.length ? '' : 'hidden'}>Épargne prévue : ${esc(fm(S.epargne))} par période. Objectifs : ${esc(fm(needT))} nécessaires par mois au total.${needT > S.epargne ? ` <b style="color:var(--warn)">Dépasse ton épargne prévue</b>` : ''}</p>
+   <div class="card" style="margin-top:12px"><h2>Objectifs</h2><p class="sm mut" ${S.goals.length ? '' : 'hidden'}>Épargne prévue : ${esc(fm(saved))} par période. Objectifs : ${esc(fm(needT))} nécessaires par mois au total.${needT > saved ? ` <b style="color:var(--warn)">Dépasse ton épargne prévue</b>` : ''}</p>
    ${
      need
        .map(
@@ -53,6 +51,7 @@ function renderBud() {
    <div class="card" style="margin-top:12px"><div class="row"><h3 class="sp" style="margin:0">En arrondissant chaque dépense à l'euro</h3><b class="tn">${esc(fm(rd))} de côté</b></div></div>`;
   plansBind(v);
   autoBind(v);
+  v.querySelectorAll('[data-why]').forEach(b => (b.onclick = () => envHow(b.dataset.why)));
   v.querySelectorAll('[data-bud]').forEach(
     i =>
       (i.onchange = () => {
@@ -86,8 +85,7 @@ function renderBud() {
   $('bProp').onclick = () => {
     const prop = {};
     expG().forEach(g => {
-      const a = hist.map(h => h[g] || 0).filter(x => x > 0);
-      if (a.length) prop[g] = Math.ceil(a.reduce((x, y) => x + y, 0) / a.length / 500) * 500;
+      if (ma.m[g]) prop[g] = r5(ma.m[g]);
     });
     openSheet(
       `${HEAD('Budgets proposés')}<table class="stbl"><tr><th></th><th>Catégorie</th><th class="n">Actuel</th><th class="n">Proposé</th></tr>${

@@ -89,6 +89,7 @@ function badges() {
   barSend(n);
 }
 function render() {
+  _ba = null;
   phoneData();
   $('demoBar').hidden = !demo;
   themeSet(S.theme);

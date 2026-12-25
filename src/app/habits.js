@@ -1,15 +1,44 @@
+// Moyenne des trois périodes d'avant. Une période que les relevés ne couvrent pas en entier ferait
+// baisser la moyenne : elle ne compte que s'il n'y a rien de mieux, ramenée à sa durée. Une grosse
+// dépense qui sort de l'ordinaire est laissée de côté, sauf les charges (loyer, abonnements).
 function monthlyAvg() {
-  const P = [-1, -2, -3].map(o => period(o)),
-    L = P.map(p => spendBy(inR(p.as, p.bs)));
-  const n = L.filter(x => x.tot > 0).length || 1,
+  const f = firstDate().slice(0, 10),
+    hz = dataEnd(),
+    ex = excSet(),
+    out = [];
+  const P = [-1, -2, -3].map(o => {
+    const p = period(o),
+      l = inR(p.as, p.bs),
+      all = spendBy(l).tot,
+      days = Math.round((p.b - p.a) / DAY),
+      from = p.as < f ? f : p.as,
+      end = hz ? ymd(addD(E.pYMD(hz), 1)) : p.bs,
+      to = end < p.bs ? end : p.bs,
+      cov = from < to ? E.dayDiff(to, from) / days : 0,
+      big = l.filter(
+        t =>
+          t.amt < 0 &&
+          (t.exc === true ||
+            (ex.has(t.id) &&
+              !FIXEDG.includes(grp(t.cat)) &&
+              spendBy([t]).tot > Math.max(5000, all * 0.2))),
+      ),
+      sp = spendBy(l.filter(t => !big.includes(t)));
+    return { p, all, big, cov, sp, use: 0 };
+  });
+  const full = P.filter(x => x.all > 0 && x.cov >= 0.9),
+    use = full.length ? full : P.filter(x => x.all > 0 && x.cov >= 0.3),
     m = {};
   let tot = 0;
-  L.forEach(x => {
-    tot += x.tot;
-    for (const g in x.m) m[g] = (m[g] || 0) + x.m[g];
+  use.forEach(x => {
+    x.use = full.length ? 1 : 1 / Math.min(1, x.cov);
+    out.push(...x.big);
+    tot += x.sp.tot * x.use;
+    for (const g in x.sp.m) m[g] = (m[g] || 0) + x.sp.m[g] * x.use;
   });
+  const n = use.length || 1;
   for (const g in m) m[g] = Math.round(m[g] / n);
-  return { tot: Math.round(tot / n), m };
+  return { tot: Math.round(tot / n), m, P, n: use.length, big: out };
 }
 function moneyCtx() {
   const s = stats(0),
@@ -27,7 +56,7 @@ function moneyCtx() {
         .slice(0, 6)
         .map(([g, v]) => GROUPS[g][0] + ' ' + fm(v))
         .join(', ')})`,
-      `épargne prévue par mois : ${fm(S.epargne)}`,
+      `épargne prévue par mois : ${fm(saveAmt(s.rev))}`,
       `budget dépenses : ${fm(s.dispo)} · dépensé cette période : ${fm(s.sp.tot)} · reste : ${fm(s.rav)}`,
       n
         ? `solde estimé du compte : ${fm(n.v)}${balProj(s) != null ? ' · fin de période estimée : ' + fm(balProj(s)) : ''}`
@@ -45,7 +74,7 @@ function moneyCtx() {
 
 function planFit(p, ctx) {
   const s = ctx.s,
-    margin = s.revPlan - ctx.ma.tot - S.epargne,
+    margin = s.revPlan - ctx.ma.tot - saveAmt(s.rev),
     pj = ctx.n ? balProj(s) : s.rav;
   const free = pj == null ? 0 : pj + (p.when && p.when < s.bs ? p.amt : 0);
   if (free >= p.amt) return { k: 'ok', t: 'Possible maintenant' };

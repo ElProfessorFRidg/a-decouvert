@@ -388,78 +388,86 @@ function budTotal(rev) {
   return S.budget != null ? S.budget : rev - S.epargne;
 }
 const epEff = () => (S.autoBud?.on ? saveAmt(stats(0).rev) : S.epargne);
-let _ba = null,
-  _baK = '';
+let _ba = null;
+// Gardé le temps d'un affichage : une opération corrigée doit se voir au suivant
 function budAuto() {
-  const s = stats(0),
-    key =
-      s.as +
-      '|' +
-      JSON.stringify(S.autoBud) +
-      '|' +
-      JSON.stringify(S.budLock || {}) +
-      '|' +
-      TX.length +
-      '|' +
-      s.rev;
-  if (_ba && _baK === key) return _ba;
+  if (_ba) return _ba;
   const A = S.autoBud || {},
+    s = stats(0),
     rev = s.rev,
     save = saveAmt(rev),
     total = Math.max(0, rev - save),
-    avg = monthlyAvg().m,
-    G = expG(),
+    ma = monthlyAvg(),
+    avg = { ...ma.m },
     L = S.budLock || {},
-    env = {};
-  let lockSum = 0;
+    env = {},
+    why = {},
+    G = expG(),
+    free = G.filter(g => L[g] == null),
+    lock = f => G.reduce((x, g) => x + (L[g] != null && f(g) ? L[g] : 0), 0);
   G.forEach(g => {
-    if (L[g] != null) {
-      env[g] = L[g];
-      lockSum += L[g];
-    }
+    if (L[g] == null) return;
+    env[g] = L[g];
+    why[g] = { how: 'lock' };
   });
-  const free = G.filter(g => L[g] == null);
+  // À l'aise : la moyenne arrondie aux 5 € du dessus. Trop juste : réduit pareil partout, à l'euro
+  // du dessous, pour que la somme ne dépasse jamais le montant à partager.
+  const share = (list, amt, how, fill) => {
+    const w = list.reduce((x, g) => x + (avg[g] || 0), 0);
+    if (!w) return;
+    const soft = !fill && list.reduce((x, g) => x + r5(avg[g] || 0), 0) <= amt,
+      k = fill ? amt / w : Math.min(1, amt / w);
+    list.forEach(g => {
+      if (!avg[g]) return;
+      env[g] = soft ? r5(avg[g]) : Math.floor((avg[g] * k) / 100) * 100;
+      why[g] = { how, avg: avg[g], k: soft ? 1 : k, pot: amt };
+    });
+  };
   if (A.style === '503020') {
-    const share = (list, amt) => {
-      const w = list.map(g => avg[g] || 0),
-        sw = w.reduce((a, b) => a + b, 0);
-      list.forEach((g, i) => (env[g] = r5(sw ? (amt * w[i]) / sw : amt / list.length)));
-    };
-    const nd = free.filter(g => NEEDS.includes(g)),
-      wt = free.filter(g => !NEEDS.includes(g));
+    const need = g => NEEDS.includes(g);
+    share(free.filter(need), Math.max(0, rev * 0.5 - lock(need)), 'need', true);
     share(
-      nd.filter(g => avg[g] || !wt.length),
-      Math.max(0, rev * 0.5 - lockSum / 2),
-    );
-    share(
-      wt.filter(g => avg[g]),
-      Math.max(0, rev * 0.3 - lockSum / 2),
+      free.filter(g => !need(g)),
+      Math.max(0, rev * 0.3 - lock(g => !need(g))),
+      'want',
+      true,
     );
   } else {
     if (free.includes('abo')) {
       const sm = subs()
         .filter(x => !x.stop && x.status !== 'ignoré' && x.status !== 'potentiel')
-        .reduce((a, x) => a + x.mon, 0);
+        .reduce((a, x) => a + (grp(x.cat) === 'abo' ? x.mon : 0), 0);
       if (sm > (avg.abo || 0)) avg.abo = sm;
     }
-    const fx = free.filter(g => FIXEDG.includes(g) && avg[g]),
-      vr = free.filter(g => !FIXEDG.includes(g) && avg[g]);
-    fx.forEach(g => (env[g] = r5(avg[g])));
-    const fixSum = fx.reduce((a, g) => a + env[g], 0),
-      varSum = vr.reduce((a, g) => a + avg[g], 0),
-      k = varSum ? Math.min(1, Math.max(0, (total - fixSum - lockSum) / varSum)) : 0;
-    vr.forEach(g => (env[g] = r5(avg[g] * k)));
+    const fx = free.filter(g => FIXEDG.includes(g) && avg[g]);
+    fx.forEach(g => {
+      env[g] = r5(avg[g]);
+      why[g] = { how: 'fix', avg: avg[g], subs: avg[g] !== ma.m[g], k: 1 };
+    });
+    const left = total - lock(() => true) - fx.reduce((a, g) => a + env[g], 0);
+    share(
+      free.filter(g => !FIXEDG.includes(g)),
+      Math.max(0, left),
+      'var',
+    );
   }
   for (const g in env) if (!env[g] && L[g] == null) delete env[g];
-  _baK = key;
-  return (_ba = {
+  _ba = {
+    s,
     rev,
     save,
     total,
     env,
+    why,
+    ma,
     sum: Object.values(env).reduce((a, b) => a + b, 0),
-    hist: Object.keys(avg).length > 0,
+    hist: ma.n > 0,
+  };
+  const r = _ba;
+  Promise.resolve().then(() => {
+    if (_ba === r) _ba = null;
   });
+  return r;
 }
 const envOf = g => (S.autoBud?.on ? budAuto().env[g] || 0 : S.bud[g] || 0);
 function autoCard() {
@@ -489,11 +497,12 @@ function autoCard() {
    }</div>
    ${sv === 'eur' && st !== '503020' ? `<div class="row" style="flex-wrap:nowrap;margin-top:8px"><input id="abV" inputmode="decimal" value="${esc(String((+A.v || 0) / 100).replace('.', ','))}" aria-label="Montant à mettre de côté (€)"><span class="mut">€ / mois</span></div>` : ''}
    <div class="pg">Répartir</div><div class="chs2">${chip('s', 'habits', 'Selon mes habitudes', st === 'habits')}${chip('s', '503020', '50 / 30 / 20', st === '503020')}</div>
-   ${b.sum > b.total + 100 ? `<p class="sm" style="color:var(--warn);margin:10px 0 0">Enveloppes ${esc(f0(b.sum))} pour ${esc(f0(b.total))}</p>` : ''}`
+   ${b.sum > b.total ? `<p class="sm" style="color:var(--warn);margin:10px 0 0">Enveloppes ${esc(f0(b.sum))} pour ${esc(f0(b.total))}</p>` : ''}`
        : ''
-   }</div>`;
+   }<button class="howb" id="abHow">Comment c'est calculé<svg class="i"><use href="#i-r"/></svg></button></div>`;
 }
 function autoBind(v) {
+  $('abHow').onclick = () => budHow(0);
   const re = () => {
     _ba = null;
     save();

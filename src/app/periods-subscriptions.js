@@ -293,6 +293,67 @@ function occurrences(s, from, to) {
   }
   return r;
 }
+// Revenu d'une période, source par source. Un versement déjà reçu remplace sa prévision ; un salaire
+// tombé deux fois (le 1er puis le 31) ne compte qu'une fois, le mois d'après en serait privé ; ce qui
+// arrive tous les deux mois ou plus est étalé ; un cadeau ou une prime s'ajoute au reste.
+function incPlan(p, cur, ri, inL, live) {
+  const got = cur.filter(t => t.amt > 0 && !isTr(t.cat) && !isRefIn(t)),
+    sum = l => l.reduce((x, t) => x + t.amt, 0),
+    all = sum(got),
+    off = S.revOff || {};
+  if (S.revSet)
+    return { kind: 'set', rev: Math.max(S.rev, all), plan: S.rev, all, rows: [], more: [] };
+  if (!ri.length) {
+    const L = [-1, -2, -3]
+        .map(o => period(p.off + o))
+        .filter(x => x.as >= firstDate().slice(0, 10))
+        .map(x => income(inR(x.as, x.bs)))
+        .filter(Boolean),
+      avg = L.length ? Math.round(L.reduce((x, y) => x + y, 0) / L.length) : 0,
+      plan = avg || (all && S.rev === DEF.rev ? all : S.rev);
+    return {
+      kind: avg ? 'avg' : plan === all ? 'got' : 'def',
+      rev: Math.max(plan, all),
+      plan,
+      all,
+      n: L.length,
+      rows: [],
+      more: [],
+    };
+  }
+  const seen = new Set();
+  const rows = ri.map(s => {
+    const ids = new Set(s.ids),
+      l = got.filter(t => ids.has(t.id)).sort((a, b) => a.d.localeCompare(b.d)),
+      fut = inL.filter(o => o.s === s);
+    l.forEach(t => seen.add(t.id));
+    const x = { s, l, got: sum(l), wait: 0, dup: 0, slow: s.step >= 60, late: false };
+    if (x.slow) x.v = s.mon;
+    else if (s.vary) x.v = live ? Math.max(s.mon, x.got) : x.got;
+    else {
+      if (s.step === 0 && l.length > 1) x.dup = sum(l.filter(t => E.dayDiff(t.d, l[0].d) >= 25));
+      if (!(s.step === 0 && l.length)) x.wait = fut.length * (s.exp ?? s.amt);
+      x.v = x.got - x.dup + x.wait;
+      if (!x.v) {
+        x.v = s.mon;
+        x.late = true;
+      }
+    }
+    if (s.ids.every(id => (BYID.get(id)?.d || '') >= p.bs)) x.v = 0;
+    x.off = !!off[s.k];
+    if (x.off) x.v = 0;
+    return x;
+  });
+  const more = got.filter(t => !seen.has(t.id));
+  return {
+    kind: 'auto',
+    rev: rows.reduce((x, r) => x + r.v, 0) + sum(more),
+    plan: rows.reduce((x, r) => x + (r.off ? 0 : r.s.mon), 0),
+    all,
+    rows,
+    more,
+  };
+}
 function stats(off = 0) {
   const { a, b, as, bs } = period(off),
     now = new Date(),
@@ -319,8 +380,7 @@ function stats(off = 0) {
     upL = live ? sb.flatMap(s => occurrences(s, due, b).map(d => ({ s, d }))) : [];
   const up = upL.reduce((x, o) => x + o.s.amt, 0);
   const ri = regIncomes(),
-    revAuto = ri.reduce((x, s) => x + s.mon, 0),
-    revPlan = S.revSet || !revAuto ? S.rev : revAuto;
+    revAuto = ri.reduce((x, s) => x + s.mon, 0);
   const inL = live
       ? ri.filter(s => s.next).flatMap(s => occurrences(s, due, b).map(d => ({ s, d })))
       : [],
@@ -333,7 +393,9 @@ function stats(off = 0) {
       rb += refundShare(t);
     }
   });
-  const rev = Math.max(revPlan, inc),
+  const plan = incPlan({ off, as, bs }, cur, ri, inL, live),
+    rev = plan.rev,
+    revPlan = plan.plan,
     dispo = budTotal(rev),
     rav = dispo - sp.tot - up;
   const ex = excSet(),
@@ -375,6 +437,7 @@ function stats(off = 0) {
     avg,
     cov,
     rev,
+    plan,
     sb,
     pvSame: same,
   };

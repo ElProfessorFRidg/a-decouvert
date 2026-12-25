@@ -1320,3 +1320,124 @@ details.addf[open] > summary {
     padding-inline: 0;
   }
 }
+.hero .hl svg {
+  width: 14px;
+  height: 14px;
+  margin-left: 4px;
+  vertical-align: -2px;
+}
+.howb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 12px;
+  padding: 4px 0;
+  background: none;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--acc);
+}
+.bl.why {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0;
+  background: none;
+  text-align: left;
+  font-weight: 600;
+}
+.bl.why svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.5;
+}
+.how {
+  border-bottom: 1px solid var(--line);
+}
+.how > summary,
+.howt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  font-weight: 600;
+}
+.how > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.how > summary::-webkit-details-marker {
+  display: none;
+}
+.how > summary svg {
+  width: 16px;
+  height: 16px;
+  opacity: 0.5;
+  transition: transform 0.2s;
+}
+.how[open] > summary svg {
+  transform: rotate(90deg);
+}
+.how > div {
+  padding: 0 0 12px 22px;
+}
+.how > div > .soft {
+  margin-top: 10px;
+}
+.howt {
+  padding-right: 24px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 800;
+}
+.howt.big {
+  border: 0;
+  font-size: 20px;
+}
+#how .op {
+  width: 14px;
+  flex: none;
+  color: var(--mut);
+}
+#how .op:empty {
+  display: none;
+}
+.howd {
+  margin: 0;
+  padding: 0 24px 6px 0;
+  text-align: right;
+  color: var(--mut);
+}
+.hw {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 0;
+  background: none;
+  border-radius: 0;
+  text-align: left;
+  font-weight: 400;
+  font-size: 15px;
+}
+.hw .sp {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hw small {
+  display: block;
+  color: var(--mut);
+  font-size: 13px;
+}
+.hw b {
+  white-space: nowrap;
+}
+.hw.no > :not(label) {
+  opacity: 0.5;
+}
+#how > .hw + .howt {
+  padding-right: 0;
+  border: 0;
+}

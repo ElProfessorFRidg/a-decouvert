@@ -198,7 +198,7 @@ function renderDash0() {
               ? "comme la période d'avant"
               : `comme en ${pm}`
             : `${pp > 0 ? '+' : ''}${pp} % vs ${s.roll || s.a.getDate() !== 1 ? 'avant' : pm}`;
-  d.innerHTML = `<div class="mnav${s.roll ? ' solo' : ''}">${s.roll ? '' : `<button class="ib" data-mo="-1" aria-label="Mois précédent" ${homeCan(-1) ? '' : 'disabled'}><svg class="i"><use href="#i-l"/></svg></button>`}<button class="pchip" data-act="period"><svg class="i"><use href="#i-cal"/></svg><b>${esc(s.roll || s.a.getDate() === 1 ? periodName(s) : dShort(s.as) + ' → ' + dShort(dkey(addD(s.b, -1))))}</b>${s.roll ? `<span>${esc(dShort(s.as))} → ${esc(dShort(dkey(addD(s.b, -1))))}</span>` : ''}<svg class="i" style="width:14px;height:14px;opacity:.6"><use href="#i-down"/></svg></button>${s.roll ? '' : `<button class="ib" data-mo="1" aria-label="Mois suivant" ${past ? '' : 'disabled'}><svg class="i"><use href="#i-r"/></svg></button>`}</div><button class="hero${past ? ' past' : ''}" data-kpi="rav"><span class="orb"></span><div class="hl">${over ? 'Dépassement' : past ? "Il t'est resté" : 'Il te reste'}</div>
+  d.innerHTML = `<div class="mnav${s.roll ? ' solo' : ''}">${s.roll ? '' : `<button class="ib" data-mo="-1" aria-label="Mois précédent" ${homeCan(-1) ? '' : 'disabled'}><svg class="i"><use href="#i-l"/></svg></button>`}<button class="pchip" data-act="period"><svg class="i"><use href="#i-cal"/></svg><b>${esc(s.roll || s.a.getDate() === 1 ? periodName(s) : dShort(s.as) + ' → ' + dShort(dkey(addD(s.b, -1))))}</b>${s.roll ? `<span>${esc(dShort(s.as))} → ${esc(dShort(dkey(addD(s.b, -1))))}</span>` : ''}<svg class="i" style="width:14px;height:14px;opacity:.6"><use href="#i-down"/></svg></button>${s.roll ? '' : `<button class="ib" data-mo="1" aria-label="Mois suivant" ${past ? '' : 'disabled'}><svg class="i"><use href="#i-r"/></svg></button>`}</div><button class="hero${past ? ' past' : ''}" data-kpi="rav"><span class="orb"></span><div class="hl">${over ? 'Dépassement' : past ? "Il t'est resté" : 'Il te reste'}<svg class="i"><use href="#i-r"/></svg></div>
      <div class="hv">${esc(f0(Math.abs(s.rav)))}</div><div class="hs">${over ? 'au-dessus de ton budget' : past ? 'sur ton budget du mois' : s.roll ? 'sur ton dernier mois' : `soit <b>${esc(f0(s.perDay))} par jour</b> · ${s.dl} jour${s.dl > 1 ? 's' : ''} restant${s.dl > 1 ? 's' : ''}`}</div>
      <div class="hbar"><i class="${s.sp.tot > (lim * dayPct) / 100 ? 'over' : ''}" style="width:${spentPct}%"></i><b style="left:calc(${dayPct}% - 1px)"></b></div>
      <div class="hrow"><span>${esc(fm(s.sp.tot))} dépensés sur ${esc(f0(lim))}</span><span>${s.roll ? days + ' jours' : 'jour ' + s.elapsed + ' sur ' + days}</span></div></button>
@@ -451,21 +451,12 @@ $('opsTop').addEventListener('click', e => {
 });
 
 function kpiExplain(k) {
+  if (k === 'rav') return budHow(homeOff);
   const s = stats(homeOff);
   const go = f =>
     `<button class="pri" data-golist='${esc(JSON.stringify(f))}'>Voir les opérations</button>`;
   const per = { period: homeOff === 0 ? 'month' : 'custom', from: s.as, to: dkey(addD(s.b, -1)) };
   const X = {
-    rav: [
-      'Reste à vivre',
-      `<p>${S.autoBud?.on ? `budget auto ${fm(s.dispo)} (revenu ${fm(s.rev)} − ${fm(saveAmt(s.rev))} de côté)` : S.budget != null ? 'budget ' + fm(S.budget) : `(revenu ${fm(s.rev)} − épargne prévue ${fm(S.epargne)})`} − dépensé ${fm(s.sp.tot)} − prélèvements à venir ${fm(s.up)} = <b>${fm(s.rav)}</b></p>${s.perDay != null ? `<p>÷ ${s.dl} jour${s.dl > 1 ? 's' : ''} restant${s.dl > 1 ? 's' : ''} = <b>${f0(s.perDay)} par jour</b></p>` : ''}<p class="sm mut">Revenu = le plus grand entre ton revenu prévu (${fm(s.revPlan)}${S.revSet || !s.revAuto ? '' : ', calculé avec tes revenus réguliers'}) et ce que tu as vraiment reçu (${fm(s.inc)}). Remboursements (${fm(s.refd)}) et transferts entre tes comptes ne comptent pas. Ce n'est pas le solde de ton compte.</p>`,
-      { ...per, type: 'out' },
-    ],
-    dispo: [
-      'Disponible du budget',
-      `<p>${fm(s.rev)} − ${fm(S.epargne)} = <b>${fm(s.dispo)}</b></p>`,
-      null,
-    ],
     spent: [
       'Dépensé',
       `<p>Somme de tes dépenses du ${dShort(s.as)} ${s.live ? "à aujourd'hui" : 'au ' + dShort(dkey(addD(s.b, -1)))}, ventilations et « ma part » appliquées, transferts et retraits exclus : <b>${fm(s.sp.tot)}</b>.</p>${s.rb ? `<p>Payé ${fm(s.gross)} − remboursé ${fm(s.rb)}${s.gross - s.rb !== s.sp.tot ? ' − parts des autres ' + fm(s.gross - s.rb - s.sp.tot) : ''} = <b>${fm(s.sp.tot)}</b></p>` : ''}`,
@@ -479,11 +470,6 @@ function kpiExplain(k) {
     up: [
       'Prélèvements à venir',
       `<p>${s.upL.map(o => `${dShort(ymd(o.d))} · ${esc(o.s.name)} : ${fm(o.s.amt)}${o.s.status !== 'confirmé' ? ' (estimé)' : ''}${ymd(o.d) < dkey(new Date()) ? ' · pas encore dans tes relevés' : ''}`).join('<br>') || 'Aucun'}</p><p class="sm mut">Les abonnements déjà payés ce mois sont dans « Dépensé », pas ici.</p>`,
-      null,
-    ],
-    ep: [
-      'Épargne prévue',
-      `<p>${fm(S.epargne)}, réglable dans Réglages. C'est un montant mis de côté dans le calcul, pas un virement.</p>`,
       null,
     ],
     proj: [
