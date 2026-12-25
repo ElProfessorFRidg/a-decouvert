@@ -139,20 +139,23 @@ final class JourneyTests: XCTestCase {
         files.activate()
         let file = fileCell(name, in: files)
         let share = any(files.buttons, ["Partager", "Share", "Partager…", "Share…"])
-        // Sur un simulateur lent, l'appui long passe parfois pour un appui simple, qui ouvre le fichier.
+        let target = files.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'Budget perso'")).firstMatch
+        // Sur un simulateur lent, l'appui long passe parfois pour un appui simple, qui ouvre le fichier,
+        // et la feuille de partage d'Apple peut ne jamais s'ouvrir : on reprend alors tout le geste.
         for _ in 0..<3 {
             browseLocalFiles(in: files)
             XCTAssert(file.waitForExistence(timeout: 15), files.debugDescription)
             file.press(forDuration: 2)
-            if share.waitForExistence(timeout: 10) { break }
+            if share.waitForExistence(timeout: 10) {
+                share.tap()
+                if target.waitForExistence(timeout: 40) { break }
+                print("FEUILLE DE PARTAGE ABSENTE")
+            }
             files.terminate()
             files.activate()
         }
-        XCTAssert(share.waitForExistence(timeout: 10), files.debugDescription)
-        share.tap()
-        let target = files.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS 'Budget perso'")).firstMatch
-        XCTAssert(target.waitForExistence(timeout: 20), files.debugDescription)
+        XCTAssert(target.waitForExistence(timeout: 10), files.debugDescription)
         capture("partager")
         target.tap()
         XCTAssert(app.wait(for: .runningForeground, timeout: 20))
