@@ -241,19 +241,27 @@ final class PageTests: XCTestCase {
         page.loadPage()
         try await usable()
         try await wait("livre envoyé") { Live.answer("note") == "C'est noté." }
-        for _ in 0..<2 {
-            let on = await Live.pay(amount: "12,50 €", merchant: "Le Comptoir", card: "Carte")
-            XCTAssertTrue(on)
-        }
+        // Ensemble, comme quand Raccourcis lance deux fois la même automatisation : l'un après
+        // l'autre sur un simulateur lent, ce seraient deux vrais paiements.
+        let start = Date()
+        async let first = Live.pay(amount: "12,50 €", merchant: "Le Comptoir", card: "Carte")
+        async let second = Live.pay(amount: "12,50 €", merchant: "Le Comptoir", card: "Carte")
+        let both = await [first, second]
+        XCTAssertEqual(both, [true, true])
+        let spent = Int(Date().timeIntervalSince(start))
         await Live.note("+850|Kebab du coin|fastfood", cents: 850)
         try await wait("rangés par la page") { Live.waiting.isEmpty }
         page.open("operations")
+        let list = "document.getElementById('v-operations').textContent"
         try await wait("dans le relevé") {
-            try await js(
-                "const t = document.getElementById('v-operations').textContent;"
-                    + "return t.split('Le Comptoir').length === 2 && t.includes('Kebab du coin')")
-                as? Bool == true
+            try await js("return \(list).includes('Kebab du coin')") as? Bool == true
         }
+        let seen = try await js(
+            "return [location.hash, document.hidden, \(list).replace(/\\s+/g, ' ')].join(' | ')")
+            as? String ?? "rien"
+        XCTAssertEqual(
+            seen.components(separatedBy: "Le Comptoir").count, 2,
+            "paiements en \(spent) s, écran : \(seen.prefix(600))")
         try await check(
             """
             typeof (await nativeApp.tell('night', { id: 'n1', until: Date.now() + 36e5,
