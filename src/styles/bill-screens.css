@@ -1044,3 +1044,135 @@
   grid-column: 1/3;
   background: #2f5bff;
 }
+
+/* Question à Claude : le chiffre d'abord, la preuve juste dessous */
+.bill .akq {
+  margin: 10px 0 14px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.bill .akt {
+  margin: 0 0 14px;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+.bill .aka {
+  margin: 0 0 18px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.bill .akw {
+  margin: 0 0 18px;
+}
+.bill .aks1 {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.bill .aks1 > svg {
+  flex: none;
+  color: var(--pos);
+}
+.bill .aks1 b {
+  display: block;
+  font-weight: 700;
+}
+.bill .aks1 small {
+  color: var(--mut);
+  font-size: 15px;
+}
+.bill .aks1.on i {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--line);
+  border-top-color: var(--hi, var(--acc));
+  border-radius: 50%;
+  animation: akspin 0.9s linear infinite;
+}
+@keyframes akspin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bill .aks1.on i {
+    animation: none;
+  }
+}
+.bill .akc.many {
+  gap: 4px;
+}
+.bill .akc.many small {
+  font-size: 11px;
+}
+.bill .akr div {
+  cursor: default;
+}
+.bill .akr i.ko {
+  background: var(--dan);
+}
+.bill .akd {
+  margin: 14px 0 0;
+  border-top: 1px solid var(--line);
+}
+.bill .akd > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.bill .akd > summary::-webkit-details-marker {
+  display: none;
+}
+.bill .akd > summary > svg {
+  transition: transform 0.2s;
+}
+.bill .akd[open] > summary > svg {
+  transform: rotate(90deg);
+}
+.bill .akd > div {
+  margin: 0 0 14px;
+}
+.bill .akd ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--mut);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.bill .akd p {
+  margin: 0 0 14px;
+}
+.bill .akp > summary b {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bill .aksu {
+  margin-top: 18px;
+}
+.bill .aki {
+  margin-top: 14px;
+}
+.bill .wrk {
+  margin-top: 6px;
+}
+.bill .wri input.long,
+.bill .aki input {
+  font-size: 18px;
+}

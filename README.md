@@ -56,7 +56,7 @@ L'app est faite pour tourner comme artefact sur claude.ai. En dehors, la synchro
 
 ## Claude sur iPhone
 
-Facultatif. Sans relais, l'app iPhone n'envoie rien. Avec, elle envoie à Claude ce qu'annonce la carte « Claude » des réglages (libellés masqués, montants, dates) et les photos de ticket à lire, en passant par un petit serveur à toi, qui garde la clé API et n'enregistre que la dépense du mois, le nombre de demandes du jour et la clé publique de tes iPhone. Une réponse reste une heure dans sa mémoire vive, jamais sur le disque : l'iPhone la reprend si la veille ou un redémarrage a coupé la connexion.
+Facultatif. Sans relais, l'app iPhone n'envoie rien. Avec, elle envoie à Claude ce qu'annonce la carte « Claude » des réglages (libellés masqués, montants, dates) et les photos de ticket à lire. Une question posée à Claude envoie la question, le résultat des calculs faits par l'app et le nom des commerçants, jamais le nom d'une personne. Tout passe par un petit serveur à toi, qui garde la clé API et n'enregistre que la dépense du mois, le nombre de demandes du jour et la clé publique de tes iPhone. Une réponse reste une heure dans sa mémoire vive, jamais sur le disque : l'iPhone la reprend si la veille ou un redémarrage a coupé la connexion.
 
 Le serveur est dans `server/` (Dockerfile, port 3000, volume sur `/data`, HTTPS obligatoire). Variables :
 

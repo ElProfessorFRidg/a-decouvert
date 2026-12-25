@@ -468,3 +468,66 @@ test('une réponse gardée expire, un échec n’est pas gardé', async t => {
   await ask({ ...essai, job });
   assert.equal(sent.length, 3);
 });
+
+const vide = { titre: '', texte: '', dessin: -1, suites: [], calculs: [] };
+const rien = { quoi: 'aucun', nom: '', famille: '', montant: 0, date: '' };
+const question = {
+  question: 'combien en resto ?',
+  ton: 'cash',
+  aujourdhui: '2026-12-25',
+  jour: 'vendredi',
+  situation: ['budget : 600 €'],
+  categories: CATS,
+  commerces: ['KFC'],
+  echanges: [],
+  calculs: [],
+  dernier_tour: false,
+  chiffre_faux: '',
+};
+const demander = (data = {}) => ({
+  task: 'repondre',
+  modelTier: 'default',
+  data: { ...question, ...data },
+});
+
+test('question : des calculs dans une liste fermée, le reste est jeté', async t => {
+  const calcul = { quoi: 'compter', du: '2026-12-01', au: '2026-12-25' };
+  const { ask, sent } = await start(t, [
+    {
+      ...vide,
+      geste: rien,
+      calculs: [
+        { ...calcul, familles: ['Sorties', 'Inventée'], sql: 'drop' },
+        { ...calcul, quoi: 'effacer' },
+        { ...calcul, du: 'hier', par: 'mois' },
+      ],
+    },
+  ]);
+  const { calculs } = (await ask(demander())).value;
+  assert.equal(calculs.length, 2);
+  assert.deepEqual(calculs[0].familles, ['Sorties']);
+  assert.equal(calculs[0].sql, undefined);
+  assert.deepEqual([calculs[1].du, calculs[1].par, calculs[1].sens], ['', 'mois', 'depenses']);
+  const [{ system, messages }] = sent;
+  assert.match(messages[0].content[0].text, /KFC/);
+  assert.ok(messages[0].content[0].cache_control);
+  assert.doesNotMatch(system, /combien en resto/);
+});
+
+test('question : au dernier tour, une réponse et rien d’autre', async t => {
+  const calcul = { quoi: 'budget', du: '', au: '' };
+  const fin = { ...vide, geste: rien, titre: '142 €', texte: 'Surtout KFC.', calculs: [calcul] };
+  const un = await start(t, [fin]);
+  const r = await un.ask(demander({ dernier_tour: true }));
+  assert.deepEqual([r.value.calculs, r.value.titre], [[], '142 €']);
+  const muet = await start(t, [{ ...vide, geste: rien, calculs: [calcul] }]);
+  assert.equal((await muet.ask(demander({ dernier_tour: true }))).status, 502);
+  assert.equal(muet.sent.length, 2);
+});
+
+test('question : ni autre usage, ni date libre, ni trop long', async t => {
+  const { ask, sent } = await start(t);
+  for (const data of [{ aujourdhui: 'demain' }, { ton: 'poète' }, { echanges: Array(5).fill({}) }])
+    assert.equal((await ask(demander(data))).status, 400);
+  assert.equal(sent.length, 0);
+});

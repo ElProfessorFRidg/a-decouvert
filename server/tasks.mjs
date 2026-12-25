@@ -72,6 +72,61 @@ const named = {
 const sorted = { ...named, cat: catId, conf: share, why: words(120), q: words(80) };
 const sources = max => list(text(300, { url: true }), max, { loose: true });
 
+const CALCULS = {
+  compter: `total, nombre, moyenne et rythme des opérations choisies par familles, categories, commerces, mot, sens, min, max, jours. par = les détailler (par commerce, par mois, par heure…).`,
+  comparer: `la même sélection entre du/au et du2/au2 : écart en euros et en %, et ce qui a le plus changé. Seul moyen d'avoir un écart.`,
+  lister: `les opérations elles-mêmes, les plus grosses d'abord.`,
+  budget: `ce qui reste ce mois-ci, par jour et par part.`,
+  solde: `le solde aujourd'hui, à la date au, et au plus bas d'ici là.`,
+  simuler: `le futur jusqu'à au si on change quelque chose : baisses (part d'une famille, pct de 1 à 100), arrets (noms de commerces ou d'abonnements), achat (montant en euros) le le, gain (euros en plus par mois). Donne ce que ça rapporte, le solde avec et sans, la date des objectifs.`,
+  abonnements: `la liste, les prix et le total.`,
+  revenus: `les rentrées régulières et ce qui est arrivé entre du et au.`,
+  objectifs: `objectifs, achats prévus et défis en cours.`,
+};
+const PAR = [
+  'rien',
+  'commerce',
+  'famille',
+  'categorie',
+  'jour',
+  'semaine',
+  'mois',
+  'jour_semaine',
+  'heure',
+];
+const names = max => spare(list(text(60), max, { loose: true }), []);
+const family = oneOf(({ data }) => [...new Set(data.categories.map(c => c.famille))]);
+const calcul = object({
+  quoi: oneOf(() => Object.keys(CALCULS)),
+  du: pattern(DATE),
+  au: pattern(DATE),
+  du2: spare(pattern(DATE), ''),
+  au2: spare(pattern(DATE), ''),
+  familles: spare(list(family, 10, { loose: true }), []),
+  categories: names(20),
+  commerces: names(10),
+  mot: words(40),
+  sens: spare(
+    oneOf(() => ['depenses', 'entrees']),
+    'depenses',
+  ),
+  par: spare(
+    oneOf(() => PAR),
+    'rien',
+  ),
+  min: spare(number(0, 1e7), 0),
+  max: spare(number(0, 1e7), 0),
+  jours: spare(
+    oneOf(() => ['tous', 'semaine', 'weekend']),
+    'tous',
+  ),
+  baisses: spare(list(object({ famille: family, pct: number(1, 100) }), 8, { loose: true }), []),
+  arrets: names(8),
+  achat: spare(number(0, 1e7), 0),
+  le: spare(pattern(DATE), ''),
+  gain: spare(number(0, 1e6), 0),
+});
+
 /**
  * `search` : nombre de recherches permises, 0 sans internet. `keep` : les données qui reviennent
  * à l'identique d'une demande à l'autre, envoyées en premier pour que Claude les garde en cache ;
@@ -396,6 +451,60 @@ theme Shopping, question « Quelle part de tes dépenses en octobre ? » -> q «
       `Écris un bilan de la période en 4 phrases courtes : ce qui a coûté le plus, une habitude où il peut gratter, et si ses achats prévus passent, en français, ton ${ton === 'cash' ? 'direct comme un pote, sans morale' : 'neutre'}. Pas de tiret cadratin. Utilise UNIQUEMENT les chiffres donnés, recopiés tels quels, n'en calcule aucun. Rien de culpabilisant.`,
     output: object({ texte: text(900) }),
     finish: ({ texte }) => texte,
+  },
+
+  repondre: {
+    keep: ['categories', 'commerces'],
+    input: object({
+      question: text(300),
+      ton: oneOf(() => ['cash', 'neutre']),
+      aujourdhui: pattern(DATE, { strict: true }),
+      jour: text(12),
+      situation: list(text(200), 20),
+      categories,
+      commerces: list(text(60), 200),
+      echanges: list(object({ question: text(300), reponse: text(700) }), 4),
+      calculs: list(object({ demande: text(200), lignes: list(text(200), 40) }), 12),
+      dernier_tour: bool,
+      chiffre_faux: text(40),
+    }),
+    rules: (web, { ton }) =>
+      `Un jeune en France pose une question sur son argent. Tu ne calcules jamais toi-même : l'app fait les calculs que tu demandes, puis te redonne la main avec les résultats dans calculs, numérotés à partir de 0.
+D'abord, si calculs ne suffit pas : remplis calculs avec 1 à 5 demandes utiles en une seule fois, titre et texte vides. Demande tout ce qu'il te faut d'un coup. Ne redemande pas un calcul déjà fait. Avec dernier_tour, réponds avec ce que tu as.
+Ensuite : calculs vide, titre et texte remplis.
+Les calculs :
+${Object.entries(CALCULS)
+  .map(([k, v]) => `${k} : ${v}`)
+  .join('\n')}
+du et au : AAAA-MM-JJ, tous deux compris ; vides = tout l'historique. familles : leur nom tel qu'écrit dans categories. categories : des id. commerces : recopiés de la liste commerces. N'écris que les champs utiles.
+aujourdhui et jour : la date du jour. situation : ce qu'on sait de son budget. echanges : les questions d'avant, pour comprendre « et en octobre ? ».
+titre : la réponse en 1 à 3 mots ou un montant (« 142 € », « Oui », « Le vendredi », « En mars »), 16 caractères max.
+texte : 1 à 4 phrases courtes qui répondent vraiment : le chiffre, ce qui l'explique, et quoi faire si la question le demande. Ton ${ton === 'cash' ? 'direct comme un pote, sans morale' : 'neutre et simple'}, tutoiement, pas de tiret cadratin, pas d'emoji.
+Chaque chiffre de titre et texte est recopié de calculs, situation ou question, jamais calculé, additionné ni arrondi autrement. chiffre_faux : un chiffre de ta réponse d'avant qui n'existait nulle part ; réponds sans lui. Si les calculs ne permettent pas de savoir, dis-le.
+dessin : numéro du calcul qui montre le mieux la réponse, -1 si aucun.
+suites : 2 ou 3 questions courtes qu'il aurait envie de poser ensuite, 45 caractères max chacune.
+geste : une seule action utile que l'app peut proposer, sinon quoi = aucun. budget = plafond d'une famille par mois ; objectif = somme à mettre de côté pour nom avant date ; achat = achat prévu à une date ; defi = nombre de jours (dans montant) sans une famille ; essai = garder la dernière simulation. montant en euros.
+Ne conseille ni placement, ni crédit, ni produit financier. Si la question ne parle pas de son argent, calculs vide, titre « Hors sujet », texte : une phrase qui dit que tu ne parles que de ses dépenses.`,
+    output: object({
+      calculs: list(calcul, 5, { loose: true }),
+      titre: text(24),
+      texte: text(700),
+      dessin: number(-1, 11),
+      suites: list(text(80), 3, { loose: true }),
+      geste: object({
+        quoi: oneOf(() => ['aucun', 'budget', 'objectif', 'achat', 'defi', 'essai']),
+        nom: text(40),
+        famille: listed(({ data }) => data.categories.map(c => c.famille), ''),
+        montant: number(0, 1e7),
+        date: pattern(DATE),
+      }),
+    }),
+    finish(value, data) {
+      // Un tour sans calcul ni réponse ne mène nulle part : Claude recommence.
+      if (data.dernier_tour) value.calculs = [];
+      if (!value.calculs.length && !value.texte) throw new Invalid('réponse vide');
+      return value;
+    },
   },
 
   saisie: {

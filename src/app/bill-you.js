@@ -135,6 +135,7 @@ function renderYou() {
   ${TX.length ? weekHTML() : ''}
   ${hab.length ? `<div class="bh2"><h2>Tes manies</h2><button class="nb" data-hall>Tout${svgI('i-r', 18)}</button></div>${hab.map(h => `<button class="man" data-page="${pageOf('fiche', h.name)}"><b>${esc(h.name)}</b><span>${h.n} fois en trois mois${h.day ? `, surtout le ${h.day}` : ''}${h.min !== h.max ? `, de ${esc(f0(h.min))} à ${esc(f0(h.max))}` : ''}</span></button>`).join('')}` : ''}
   ${recM || recY ? `<div class="reca">${recM ? `<button class="rc1 rose" data-act="month"><small>Ton mois</small><b>${esc(cap(periodName(pm)))}</b></button>` : ''}${recY ? `<button class="rc2 rose" data-act="wrapy" data-y="${y}"><small>Ton année</small><b class="num">${y}</b></button>` : ''}</div>` : ''}
+  ${canQ() || S.asks?.length ? `<div class="bh2"><h2>Tes questions</h2>${canQ() ? `<button class="nb" data-act="write">Demander${svgI('i-r', 18)}</button>` : ''}</div>${askRows(3)}` : ''}
   <div class="bh2"><h2>Le reste</h2></div>
   ${row('data-act="quiz"', 'i-eye', 'Devine tes dépenses')}
   ${row('href="#analyse"', 'i-chart', 'Analyse')}

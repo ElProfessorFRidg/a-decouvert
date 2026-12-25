@@ -1453,7 +1453,7 @@ const Engine = (() => {
     ),
   );
   const LISTS =
-      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz'.split(
+      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz asks'.split(
         ' ',
       ),
     MAPS =
@@ -1491,6 +1491,21 @@ const Engine = (() => {
           ? plainObj(x)
           : !(k in def) || k === 'coutMaison' || (typeof x === typeof def[k] && x !== null);
     for (const k in S) if (!right(S[k], k)) delete S[k];
+    if (S.asks)
+      S.asks = S.asks.filter(
+        x =>
+          typeof x.id === 'string' &&
+          Array.isArray(x.L) &&
+          x.L.length &&
+          x.L.every(
+            o =>
+              plainObj(o) &&
+              typeof o.q === 'string' &&
+              Array.isArray(o.C) &&
+              o.C.every(c => plainObj(c) && Array.isArray(c.l)) &&
+              (!o.r || (plainObj(o.r) && typeof o.r.titre === 'string')),
+          ),
+      );
     if (S.defis)
       S.defis = S.defis.filter(
         d => Number.isInteger(d.n) && d.n > 0 && d.n < 400 && /^\d{4}-\d\d-\d\d$/.test(d.a),

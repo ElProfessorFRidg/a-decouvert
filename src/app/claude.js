@@ -40,6 +40,7 @@ const AIACT = [
   ['bilan', 'Bilan du mois', 'quick'],
   ['vanne', 'Vannes et Devine', 'quick'],
   ['accueil', 'Phrases du haut', 'default'],
+  ['demande', 'Répondre à tes questions', 'default'],
 ];
 // Ce que le relais a compté ce mois-ci, au dernier appel
 const AITASK = {
@@ -54,6 +55,7 @@ const AITASK = {
   vannes: 'Vannes',
   devine: 'Devine',
   accueil: "Phrases de l'accueil",
+  repondre: 'Tes questions',
 };
 function aiSpendHTML() {
   const s = S.aiSpend,

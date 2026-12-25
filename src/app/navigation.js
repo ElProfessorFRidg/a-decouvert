@@ -15,6 +15,7 @@ const VIEWS = {
   part: 'Dépenses',
   fiche: 'Commerçant',
   jepeux: 'Je peux ?',
+  demande: 'Question',
 };
 const ALIAS = { transactions: 'accueil', apercu: 'accueil' };
 let view = 'accueil';
@@ -148,6 +149,7 @@ function render() {
       part: renderPart,
       fiche: renderFiche,
       jepeux: renderCan,
+      demande: renderAsk,
     })[view]();
   } catch (e) {
     console.error(e);

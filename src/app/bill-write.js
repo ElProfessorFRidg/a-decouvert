@@ -77,6 +77,9 @@ function writeSheet(q = '') {
         ? `budget ${grpN(g).toLowerCase()} ${Math.max(20, Math.ceil((s.sp.m[g] / 100) * 0.12) * 10)}`
         : '',
       'où part mon argent',
+      ...(canQ()
+        ? ['pourquoi je dépense plus ce mois-ci ?', 'où je peux gratter 50 € par mois ?']
+        : []),
     ].filter(Boolean);
   openSheet(
     `<div class="wrt"><div class="wri"><input id="wrQ" type="text" enterkeyhint="go" autocomplete="off" autocapitalize="off" placeholder="kebab 8,50" aria-label="Écris une dépense, un prix ou une question"><button class="wrx" data-close aria-label="Fermer">${svgI('i-x', 20)}</button></div><div id="wrA" aria-live="polite"></div><div class="wrg" id="wrS">${ideas.map(x => `<button data-wq="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="acts"><button class="cta alt" data-act="import">${svgI('i-up', 20)}Importer</button><button class="cta alt" data-act="add">${svgI('i-plus', 20)}En détail</button></div></div>`,
@@ -104,9 +107,17 @@ function writeSheet(q = '') {
 const goBtn = (label, a = '') => `<button class="cta" data-wgo ${a}>${esc(label)}</button>`;
 function wrDraw(q) {
   const c = (wrC = readBar(q, { names: wrNames })),
+    fit = qFit(q, c),
     box = $('wrA');
+  $('wrQ').classList.toggle('long', q.length > 16);
   $('wrS').hidden = !!c;
   if (!c) return (box.innerHTML = '');
+  // Une vraie question que l'app ne sait pas lire seule va droit à Claude
+  if (fit === 'claude') {
+    wrC = { k: 'claude' };
+    const n = c.k === 'search' ? TX.filter(t => E.searchFn(c.q)(t, hay(t))).length : 0;
+    return (box.innerHTML = `<div class="acts">${goBtn('Demander à Claude')}${n ? `<button class="cta alt" data-wsearch>Chercher, ${n} opération${n > 1 ? 's' : ''}</button>` : ''}</div>`);
+  }
   box.innerHTML = {
     can: () => {
       const r = canBuy(c.v, c.name),
@@ -138,6 +149,11 @@ function wrDraw(q) {
       return `<div class="wrl">${svgI('i-search', 26)}<span class="sp"><b>${n} opération${n > 1 ? 's' : ''}</b><small>avec « ${esc(c.q)} »</small></span></div><div class="acts">${goBtn('Chercher')}</div>`;
     },
   }[c.k]();
+  if (fit)
+    box.insertAdjacentHTML(
+      'beforeend',
+      `<button class="lnk wrk" data-wask>${svgI('i-spark', 18)}Demander plutôt à Claude</button>`,
+    );
 }
 function askHTML(c) {
   const r = askRun(c),
@@ -172,6 +188,14 @@ function wrTap(e) {
   if (m) {
     closeSheet(true);
     goTo(pageOf('fiche', m.dataset.wm));
+  } else if (e.target.closest('[data-wask]')) {
+    const q = $('wrQ').value;
+    closeSheet(true);
+    askGo(q);
+  } else if (e.target.closest('[data-wsearch]')) {
+    const q = $('wrQ').value.trim();
+    closeSheet(true);
+    showList({ q, period: 'all' });
   } else if (e.target.closest('[data-wgo]')) wrRun($('wrQ').value);
 }
 function wrRun(q) {
@@ -181,6 +205,10 @@ function wrRun(q) {
     closeSheet(true);
     if (h) goTo(h);
   };
+  if (c.k === 'claude') {
+    out();
+    return askGo(q);
+  }
   if (c.k === 'can') return out(pageOf('jepeux', c.v + (c.name ? '|' + c.name : '')));
   if (c.k === 'merchant') return out(pageOf('fiche', c.name));
   if (c.k === 'open') {
@@ -213,32 +241,8 @@ function wrRun(q) {
     return;
   }
   if (c.k === 'budget') {
-    const snap = JSON.stringify([S.bud, S.budLock, S.budget, S.autoBud]);
-    if (c.g) (S.autoBud?.on ? S.budLock || (S.budLock = {}) : S.bud)[c.g] = c.v;
-    else {
-      // Le budget auto calcule son propre total : un montant fixé le remplace, avec les mêmes parts
-      if (S.autoBud?.on) {
-        S.bud = { ...budAuto().env };
-        S.autoBud = { ...S.autoBud, on: false };
-      }
-      S.budget = c.v;
-    }
-    _ba = null;
-    save();
     out();
-    render();
-    return toast(`${c.g ? grpN(c.g) : 'Budget du mois'} : ${f0(c.v)}`, {
-      label: 'Annuler',
-      fn: () => {
-        const o = JSON.parse(snap);
-        ['bud', 'budLock', 'budget', 'autoBud'].forEach((k, i) =>
-          o[i] == null ? delete S[k] : (S[k] = o[i]),
-        );
-        _ba = null;
-        save();
-        render();
-      },
-    });
+    return budSet(c.g, c.v);
   }
   if (c.k === 'goal') {
     out();
@@ -259,5 +263,33 @@ function wrRun(q) {
     type: 'out',
     ...(c.cats ? { cat: c.cats.join(',') } : {}),
     q: c.mer || c.word || '',
+  });
+}
+// Un budget réglé d'une phrase, d'un curseur ou sur le conseil de Claude, toujours annulable.
+function budSet(g, v) {
+  const snap = JSON.stringify([S.bud, S.budLock, S.budget, S.autoBud]);
+  if (g) (S.autoBud?.on ? S.budLock || (S.budLock = {}) : S.bud)[g] = v;
+  else {
+    // Le budget auto calcule son propre total : un montant fixé le remplace, avec les mêmes parts
+    if (S.autoBud?.on) {
+      S.bud = { ...budAuto().env };
+      S.autoBud = { ...S.autoBud, on: false };
+    }
+    S.budget = v;
+  }
+  _ba = null;
+  save();
+  render();
+  toast(`${g ? grpN(g) : 'Budget du mois'} : ${f0(v)}`, {
+    label: 'Annuler',
+    fn: () => {
+      const o = JSON.parse(snap);
+      ['bud', 'budLock', 'budget', 'autoBud'].forEach((k, i) =>
+        o[i] == null ? delete S[k] : (S[k] = o[i]),
+      );
+      _ba = null;
+      save();
+      render();
+    },
   });
 }

@@ -1,5 +1,18 @@
 [
   {
+    "version": "3.0.0",
+    "date": "2026-12-25",
+    "items": [
+      "Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres",
+      "« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »",
+      "Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché",
+      "Touche « D'où viennent ces chiffres » pour voir chaque calcul",
+      "Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat",
+      "Enchaîne avec « Et en octobre ? », tes questions restent dans Toi",
+      "Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne"
+    ]
+  },
+  {
     "version": "2.0.0",
     "date": "2026-12-25",
     "items": [

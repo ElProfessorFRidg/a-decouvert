@@ -11,11 +11,12 @@ const TO_BILL = { accueil: 'mois', plus: 'toi' },
     part: 'analyse',
     fiche: 'operations',
     jepeux: 'accueil',
+    demande: 'analyse',
   };
 const ROOTS = ['mois', 'operations', 'plan', 'toi'];
 // Écrans qui dessinent eux-mêmes leur en-tête, et ceux qui parlent d'une chose précise.
-const OWN = ['mois', 'plan', 'toi', 'part', 'fiche', 'jepeux'],
-  ABOUT = ['part', 'fiche', 'jepeux'];
+const OWN = ['mois', 'plan', 'toi', 'part', 'fiche', 'jepeux', 'demande'],
+  ABOUT = ['part', 'fiche', 'jepeux', 'demande'];
 const UPOF = {
   trier: 'mois',
   part: 'mois',
@@ -27,6 +28,7 @@ const UPOF = {
   imports: 'toi',
   reglages: 'toi',
   fiche: 'toi',
+  demande: 'toi',
 };
 // Chemin parcouru depuis un onglet : « retour » ramène d'où l'on vient, pas à un menu.
 let trail = [];
@@ -184,6 +186,7 @@ const BACKN = {
   toi: 'Toi',
   part: 'Retour',
   fiche: 'Retour',
+  demande: 'Question',
   calendrier: 'Calendrier',
   analyse: 'Analyse',
 };
