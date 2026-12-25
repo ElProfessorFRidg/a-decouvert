@@ -12,6 +12,7 @@ const scripts = [
   'encryption',
   'lock-screen',
   'sync',
+  'resume',
   'navigation',
   'transactions',
   'to-sort',

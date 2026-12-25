@@ -152,7 +152,7 @@ async function comeBack() {
     if (await pullIfNewer()) {
       if (!editing) {
         render();
-        if (detId) BYID.has(detId) ? renderDetail() : closeDetail(true);
+        if (detId) BYID.has(detId) ? renderDetail() : closeDetail('done');
       }
       await save(true);
       toast('À jour avec ton autre appareil');
@@ -310,6 +310,7 @@ function adopt(st) {
     migDirty = true;
   }
   rebuildCats();
+  audLoad();
   // Import interrompu : provenance sans rapport -> on le déclare pour pouvoir l'annuler
   const known = new Set(S.imports.map(m => m.id));
   TX.forEach(t =>

@@ -124,7 +124,7 @@ async function tripRedo(x) {
     await aiInvestigate(L, { cache: false });
     save();
     render();
-    if (detId) renderDetail();
+    detRefresh();
     const n = L.filter(t => t.ai?.cat && t.ai.conf != null).length;
     toast(
       n ? `${n} proposition${n > 1 ? 's' : ''} de Claude` : 'Rien de sûr trouvé',
@@ -172,7 +172,7 @@ function tripSheet(x, o = {}) {
     save();
     closeSheet(true);
     render();
-    if (detId) renderDetail();
+    detRefresh();
   };
   $('tpOk').onclick = () => {
     const p = $('tpP').value.trim().replace(/[<>|]/g, '').slice(0, 60),

@@ -240,7 +240,18 @@ const fval = id => {
   return e ? e.value.trim() || e.dataset.def || '' : '';
 };
 const eur2 = v => (v / 100).toFixed(2).replace('.', ',');
+// Une feuille ouverte par-dessus une autre y ramène, au même endroit.
+let sheetNext = null;
+function sheetOver(open, again) {
+  const y = sh.scrollTop;
+  open();
+  sheetNext = () => {
+    again();
+    sh.scrollTop = y;
+  };
+}
 function openSheet(html, label = 'Fenêtre') {
+  sheetNext = null;
   clearTimeout(shT);
   ov.classList.remove('out');
   sheetBack = document.activeElement;
@@ -262,6 +273,10 @@ function closeSheet(force) {
   if (ov.classList.contains('out')) return;
   if (!force && sheetGuard && !sheetGuard()) return;
   sheetGuard = null;
+  const next = sheetNext;
+  sheetNext = null;
+  // Après le geste en cours, qui enregistre souvent juste après avoir fermé.
+  if (next) setTimeout(() => (ov.hidden || ov.classList.contains('out')) && next());
   if (RM() || ov.hidden) {
     ov.hidden = true;
     sh.innerHTML = '';

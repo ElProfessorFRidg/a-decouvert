@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.22.0",
+    "date": "2026-12-25",
+    "items": [
+      "À trier : fermer une opération te laisse dans ta liste, au même endroit",
+      "Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes",
+      "Une opération ouverte depuis une fenêtre y revient quand tu la fermes",
+      "Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre",
+      "Ses réponses sont gardées et se retrouvent dans « À trier »",
+      "Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard",
+      "Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"
+    ]
+  },
+  {
     "version": "0.21.1",
     "date": "2026-12-25",
     "items": ["Une mise à jour ratée rend toujours la main à la page d'avant"]

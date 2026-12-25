@@ -453,10 +453,7 @@ function linkReview() {
     b =>
       (b.onclick = () => {
         const r = BYID.get(b.dataset.lkp);
-        if (r) {
-          closeSheet(true);
-          linkPicker(r);
-        }
+        if (r) sheetOver(() => linkPicker(r), linkReview);
       }),
   );
   sh.querySelectorAll('[data-lkx]').forEach(
@@ -529,11 +526,17 @@ function linkReview() {
     });
   });
   $('lkAI')?.addEventListener('click', async () => {
+    const here = () => !ov.hidden && sh.getAttribute('aria-label') === 'Remboursements';
     linkBusy = true;
     linkReview();
     try {
       const n = await aiLinks();
       if (!n) toast("Claude n'a rien trouvé de sûr");
+      else if (!here())
+        toast(`Claude propose ${n} remboursement${n > 1 ? 's' : ''}`, {
+          label: 'Voir',
+          fn: linkReview,
+        });
       save();
     } catch (e) {
       toast(
@@ -546,7 +549,7 @@ function linkReview() {
     } finally {
       linkBusy = false;
       render();
-      if (!ov.hidden) linkReview();
+      if (here()) linkReview();
     }
   });
 }
@@ -605,6 +608,7 @@ async function ask(prompt, opts, act, task) {
     if (x.spend) S.aiSpend = x.spend;
     return JSON.parse(x.text);
   }
+  delete o.run;
   if (typeof prompt === 'string') prompt = DATA_ONLY + prompt;
   let r = null;
   try {

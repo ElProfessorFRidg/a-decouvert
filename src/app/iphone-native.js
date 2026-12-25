@@ -67,6 +67,11 @@ function phoneGo(target) {
     toast("Termine d'abord ton import");
     return;
   }
+  if (editing && dirty) {
+    askDiscard(() => phoneGo(target));
+    return;
+  }
+  sheetNext = null;
   if ($('wrap') && !$('wrap').hidden) wrapClose();
   if ($('qz') && !$('qz').hidden) quizClose();
   if ($('msp')) selClose();
@@ -81,6 +86,11 @@ function phoneGo(target) {
     b.click();
     b.remove();
   } else if (Object.hasOwn(VIEWS, target)) {
+    if (target === view && target === 'accueil' && homeOff < 0) {
+      homeOff = 0;
+      dashIn = true;
+      render();
+    }
     if (target === view) scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' });
     else location.hash = '#' + target;
   }

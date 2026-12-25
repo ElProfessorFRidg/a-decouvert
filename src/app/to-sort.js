@@ -113,7 +113,7 @@ function renderTriage() {
   });
   const nProp = L.filter(proposed).length;
   v.innerHTML = `<div class="trih"><div class="row"><div class="sp"><div class="big tn">${L.length}</div><div class="mut">opération${L.length > 1 ? 's' : ''} à trier${cards.length < L.length ? `, ${cards.length} commerçant${cards.length > 1 ? 's' : ''}` : ''}</div></div>
-</div>${aiBox(L)}${linkChip()}${audBtn()}</div>
+</div>${aiBox(L)}${linkChip()}${ansBtn()}${audBtn()}</div>
    <div class="tcards ${triBusy ? 'busy' : ''}" id="tcards">${cards
      .slice(0, 60)
      .map(([t, n], i) =>
@@ -155,7 +155,7 @@ function triDone(v) {
   };
   const arow = t =>
     `<div class="tdl"><button class="tdm" data-tdfix="${esc(t.id)}" title="Changer la catégorie">${cic(t.cat, 's')}<span class="sp"><b>${esc(disp(t))}</b><small>${esc(CAT[t.cat].n)} · ${esc(dShort(t.d))}</small></span><b class="tn ${t.amt > 0 ? 'pos' : ''}">${esc(fms(t.amt))}</b></button><button class="ib soft tdb" data-tdok="${esc(t.id)}" aria-label="Valider ${esc(CAT[t.cat].n)}" title="Valider"><svg class="i"><use href="#i-check"/></svg></button></div>`;
-  v.innerHTML = `<div class="tdone"><div class="card tdh"><div class="tdtop"><span class="ic l" style="--c:var(--pos)"><svg><use href="#i-check"/></svg></span><div class="sp"><h2>Tout est trié</h2></div></div>${audBtn()}
+  v.innerHTML = `<div class="tdone"><div class="card tdh"><div class="tdtop"><span class="ic l" style="--c:var(--pos)"><svg><use href="#i-check"/></svg></span><div class="sp"><h2>Tout est trié</h2></div></div>${ansBtn()}${audBtn()}
    ${nT ? `<div class="tdst"><div><small>Classées par toi</small><b class="tn">${nU}</b></div><div><small>Classées toutes seules</small><b class="tn">${nA}</b></div><div><small>Dernier import</small><b>${imp ? esc(new Date(imp.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })) : 'Aucun'}</b></div></div>` : ''}
    <div class="tdact"><a class="pri" href="#operations"><svg class="i"><use href="#i-list"/></svg>Voir les opérations</a><button data-act="import"><svg class="i"><use href="#i-up"/></svg>Importer un relevé</button><a class="gh" href="#accueil">Retour à l'accueil</a></div></div>
    ${
@@ -294,9 +294,7 @@ $('v-trier').addEventListener('click', e => {
     const t = BYID.get(b.dataset.more);
     catPick(proposed(t), c => applyTri(t, c), { inc: t.amt > 0, title: disp(t) });
   } else if (b.dataset.open) {
-    const id = b.dataset.open;
-    if (view !== 'operations' && view !== 'accueil') location.hash = '#operations';
-    setTimeout(() => openDetail(id), 50);
+    openDetail(b.dataset.open);
   } else if (b.id === 'triAll') {
     const L = triList().filter(proposed);
     const undo = catSnap(L);

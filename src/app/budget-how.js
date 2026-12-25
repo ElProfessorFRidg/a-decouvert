@@ -230,8 +230,7 @@ function budHow(off = 0) {
       else S.budget = null;
       again();
     } else if (b.dataset.hop) {
-      closeSheet(true);
-      openDetail(b.dataset.hop);
+      detailFrom(b.dataset.hop, () => budHow(off));
     } else if (b.dataset.hgo) {
       const s = stats(off);
       closeSheet(true);

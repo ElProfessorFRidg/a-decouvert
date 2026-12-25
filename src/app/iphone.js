@@ -13,6 +13,7 @@ const syncDone = () => {
 };
 const restartApp = async () => {
   if (saveT) await flushSave();
+  hereSave();
   nativeApp.restart();
 };
 

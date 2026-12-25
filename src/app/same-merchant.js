@@ -174,7 +174,7 @@ function sameSet(p, keys, n) {
     save();
     _spK = '';
     render();
-    if (detId) renderDetail();
+    detRefresh();
   };
   redraw();
   toast(`Regroupés sous « ${n} »`, {
@@ -200,7 +200,7 @@ document.addEventListener('click', e => {
     else delete S.same[k];
     save();
     render();
-    if (detId) renderDetail();
+    detRefresh();
   };
   put(false);
   toast('Séparé', { label: 'Annuler', fn: () => put(true) });

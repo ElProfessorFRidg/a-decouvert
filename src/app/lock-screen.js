@@ -646,6 +646,7 @@ function lockSetup(done, again) {
   };
 }
 async function ckLockNow() {
+  hereSave();
   if (saveT) await flushSave();
   for (let i = 0; saving && i < 25; i++) await new Promise(r => setTimeout(r, 120));
   await ckIDB('del');

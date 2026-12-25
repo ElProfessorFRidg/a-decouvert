@@ -280,9 +280,7 @@ function owedAll() {
   sh.querySelectorAll('[data-open]').forEach(
     b =>
       (b.onclick = () => {
-        closeSheet(true);
-        if (view !== 'accueil' && view !== 'operations') location.hash = '#operations';
-        setTimeout(() => openDetail(b.dataset.open), 60);
+        detailFrom(b.dataset.open, owedAll);
       }),
   );
 }

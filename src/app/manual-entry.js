@@ -1,3 +1,5 @@
+// Un ticket lu pendant que la feuille était fermée attend la prochaine ouverture.
+let addRead = null;
 function addSheet(o = {}) {
   const recentM = [...new Set(TX.filter(t => t.src !== 'import').map(disp))].slice(0, 20);
   const rc = [...recentCats(), 'courses', 'fastfood', 'resto', 'bar', 'tc', 'divers']
@@ -37,12 +39,44 @@ function addSheet(o = {}) {
          `<option value="${e.id}">${esc(disp(e))} · ${esc(fm(-e.amt))} · ${esc(dShort(E.effDate(e)))}</option>`,
      )
      .join('')}</select></div>
-   <p class="sm" id="aErr" style="color:var(--dan)" role="alert"></p><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="aOk">Ajouter</button></div>`,
+   <p class="sm" id="aErr" style="color:var(--dan)" role="alert"></p><div class="sfoot"><button data-close id="aNo">Annuler</button><button class="pri" id="aOk">Ajouter</button></div>`,
     'Ajouter',
   );
   let kind = 'out',
     splits = [],
+    ticket = false,
     pay = o.cash ? 'cash' : 'card';
+  // Fermer la feuille, changer d'écran ou quitter l'app ne vide pas ce qui était tapé.
+  const KEPT = ['nl', 'aA', 'aM', 'aD', 'aC', 'aP', 'aN', 'aR'],
+    form = $('aA'),
+    mine = () => form.isConnected && !ov.hidden && !ov.classList.contains('out'),
+    keep = () => {
+      if (demo || !form.isConnected) return;
+      const v = Object.fromEntries(KEPT.map(k => [k, $(k)?.value || '']));
+      if (v.aD === $('aD').dataset.dflt) v.aD = '';
+      if (v.nl || v.aA || v.aM || v.aP || v.aN) S.draft = { kind, pay, splits, ticket, v };
+      else delete S.draft;
+      clearTimeout(addSheet.t);
+      addSheet.t = setTimeout(save, 1200);
+    },
+    forget = () => {
+      clearTimeout(addSheet.t);
+      if (!S.draft) return;
+      delete S.draft;
+      save();
+    };
+  $('aNo').onclick = forget;
+  sh.querySelectorAll('input,select,textarea').forEach(x => {
+    x.addEventListener('input', keep);
+    x.addEventListener('change', keep);
+  });
+  sh.querySelectorAll('[data-kind],[data-pay],[data-qc]').forEach(x =>
+    x.addEventListener('click', () => setTimeout(keep)),
+  );
+  const splShow = () =>
+    ($('aSpl').innerHTML = splits.length
+      ? `<p class="sm">Ventilation du ticket : ${splits.map(s => esc(CAT[s.c].n) + ' ' + esc(fm(s.v))).join(', ')}</p>`
+      : '');
   sh.querySelectorAll('[data-kind]').forEach(
     b =>
       (b.onclick = () => {
@@ -96,10 +130,10 @@ function addSheet(o = {}) {
       splits = o.parts
         .filter(p => p !== top && CAT[p.cat])
         .map(p => ({ c: p.cat, v: Math.round(Math.abs(p.amount) * 100) }));
-      $('aSpl').innerHTML =
-        `<p class="sm">Ventilation du ticket : ${splits.map(s => esc(CAT[s.c].n) + ' ' + esc(fm(s.v))).join(', ')}</p>`;
+      splShow();
       sh.querySelector('details').open = true;
     }
+    keep();
   };
   $('nlGo').onclick = async () => {
     const s = $('nl').value.trim();
@@ -109,11 +143,10 @@ function addSheet(o = {}) {
     if (sample && S.ia && (!loc.amount || !loc.cat)) {
       $('nlInfo').textContent = 'Claude complète…';
       try {
-        fill(await aiParse(s));
-        $('nlInfo').textContent = '';
-      } catch (e) {
-        $('nlInfo').textContent = '';
-      }
+        const r = await aiParse(s);
+        if (mine()) fill(r);
+      } catch (e) {}
+      if (mine()) $('nlInfo').textContent = '';
     } else $('nlInfo').textContent = '';
   };
   $('nl').onkeydown = e => {
@@ -130,11 +163,18 @@ function addSheet(o = {}) {
       $('nlInfo').textContent =
         "Le ticket peut contenir des infos personnelles : seule l'image est envoyée à Claude. Lecture…";
       try {
-        fill(await aiTicket(f));
-        $('nlInfo').textContent = 'Ticket lu : vérifie le montant et la ventilation.';
+        const r = await aiTicket(f);
+        if (!mine()) {
+          addRead = r;
+          toast('Ticket lu', { label: 'Voir', fn: () => addSheet() });
+          return;
+        }
+        ticket = true;
         kind = 'out';
+        fill(r);
+        $('nlInfo').textContent = 'Ticket lu : vérifie le montant et la ventilation.';
       } catch (err) {
-        $('nlInfo').textContent = 'Ticket illisible, remplis à la main.';
+        if (mine()) $('nlInfo').textContent = 'Ticket illisible, remplis à la main.';
       }
     };
   }
@@ -159,7 +199,7 @@ function addSheet(o = {}) {
     }
     const t = {
       id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      src: $('tk')?.files?.length ? 'ticket' : 'manuel',
+      src: ticket || $('tk')?.files?.length ? 'ticket' : 'manuel',
       lbl: m,
       amt,
       ud: dv,
@@ -187,6 +227,8 @@ function addSheet(o = {}) {
       t.cat = 'rev_remb';
     } else autoLink();
     S.wiped = false;
+    clearTimeout(addSheet.t);
+    delete S.draft;
     closeSheet(true);
     save();
     renderTx();
@@ -200,6 +242,20 @@ function addSheet(o = {}) {
       },
     });
   };
+  const D = S.draft;
+  if (addRead) {
+    ticket = true;
+    fill(addRead);
+    addRead = null;
+  } else if (!demo && D?.v && !o.kind && (!o.cash || D.pay === 'cash')) {
+    sh.querySelector(`[data-kind="${CSS.escape(D.kind)}"]`)?.click();
+    sh.querySelector(`[data-pay="${CSS.escape(D.pay)}"]`)?.click();
+    KEPT.forEach(k => D.v[k] && $(k) && ($(k).value = D.v[k]));
+    ticket = !!D.ticket;
+    splits = (Array.isArray(D.splits) ? D.splits : []).filter(s => CAT[s?.c] && s.v > 0);
+    splShow();
+    dflt(sh);
+  }
 }
 function refundTargets() {
   const lim = ymd(addD(Date.now(), -60));

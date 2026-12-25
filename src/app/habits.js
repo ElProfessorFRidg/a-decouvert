@@ -322,6 +322,26 @@ let advT = [],
   advFacts = null,
   advBusy = false,
   advRes = null;
+// La conversation reste une semaine : la fermer ne la fait pas recommencer.
+const advKeep = () => {
+  S.adv = { T: advT, F: advFacts, R: advRes, at: Date.now() };
+  save();
+};
+function advOpen() {
+  const o = S.adv;
+  try {
+    if (!advBusy && !demo && Array.isArray(o.T) && o.F && Date.now() - o.at < 7 * DAY) {
+      o.T.forEach(t => t.role === 'assistant' && JSON.parse(t.content));
+      [advT, advFacts, advRes] = [o.T.map(t => ({ ...t })), o.F, o.R?.err ? null : o.R];
+    }
+  } catch (e) {
+    advT = [];
+  }
+  if (!advT.length) return advStart();
+  // Coupée avant la réponse : elle est redemandée.
+  if (!advBusy && advT.at(-1).role === 'user') return advStep();
+  advRender();
+}
 function advStart() {
   const sb = subs().filter(s => !s.stop && s.status !== 'ignoré');
   if (!sb.length) {
@@ -357,6 +377,7 @@ function advTask() {
 }
 async function advStep() {
   advBusy = true;
+  advKeep();
   advRender();
   try {
     const r = await ask(advT, { cache: false }, 'conseil', advTask);
@@ -368,7 +389,9 @@ async function advStep() {
     };
   }
   advBusy = false;
-  advRender();
+  advKeep();
+  if (!ov.hidden && sh.querySelector('.chat')) advRender();
+  else toast('Claude a répondu sur tes abonnements', { label: 'Voir', fn: advRender });
 }
 function advRender() {
   const turns = advT
@@ -409,7 +432,7 @@ function advRender() {
           )}${+r.saving > 0 ? `<div class="aibox done" style="margin-top:6px"><div class="row" style="flex-wrap:nowrap"><span class="aiic"><svg class="i"><use href="#i-check"/></svg></span><div class="sp"><b>−${esc(f0(Math.round(+r.saving * 100)))} par an</b><small>si tu suis le conseil</small></div></div></div>` : ''}`
       : '';
   openSheet(
-    `${HEAD('Tes abonnements')}<div class="chat">${turns}${advBusy ? '<div class="bub typing"><i></i><i></i><i></i></div>' : ''}${r?.err ? `<p class="mut">${esc(r.err)}</p>` : ''}</div>${ch}${vd}`,
+    `${HEAD('Tes abonnements')}<div class="chat">${turns}${advBusy ? '<div class="bub typing"><i></i><i></i><i></i></div>' : ''}${r?.err ? `<p class="mut">${esc(r.err)}</p>` : ''}</div>${ch}${vd}${advBusy ? '' : '<button class="ghost" id="advNew" style="width:100%;margin-top:10px">Recommencer</button>'}`,
     'Conseil',
   );
   const send = x => {
@@ -417,6 +440,7 @@ function advRender() {
     advT.push({ role: 'user', content: x });
     advStep();
   };
+  $('advNew')?.addEventListener('click', advStart);
   sh.querySelectorAll('[data-adv]').forEach(b => (b.onclick = () => send(b.dataset.adv)));
   $('advGo')?.addEventListener('click', () => send($('advIn').value.trim()));
   $('advIn')?.addEventListener('keydown', e => {

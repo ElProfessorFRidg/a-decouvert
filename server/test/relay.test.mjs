@@ -432,3 +432,39 @@ test('accueil : des faits en mots, ton fermé, phrases relues', async t => {
     400,
   );
 });
+
+test('une connexion coupée ne perd pas la réponse, et ne la paie pas deux fois', async t => {
+  const { ask, sent } = await start(t);
+  const job = 'a'.repeat(64);
+  const [a, b] = await Promise.all([ask({ ...essai, job }), ask({ ...essai, job })]);
+  assert.deepEqual(a, b);
+  await ask({ ...essai, job });
+  assert.equal(sent.length, 1);
+  await ask({ ...essai, job: 'b'.repeat(64) });
+  await ask(essai);
+  await ask(essai);
+  assert.equal(sent.length, 4);
+});
+
+test('un numéro de demande ne donne que sa propre réponse', async t => {
+  const { ask, base, sent } = await start(t);
+  const job = 'c'.repeat(64);
+  await ask({ ...essai, job });
+  await ask({ ...essai, job, modelTier: 'complex' });
+  const other = createDevice('relais', base);
+  await other.pair(CODE);
+  await other.post('/task', { ...essai, job });
+  assert.equal(sent.length, 3);
+});
+
+test('une réponse gardée expire, un échec n’est pas gardé', async t => {
+  let time = Date.now();
+  const down = new Anthropic.APIError(500, {}, '', new Headers());
+  const { ask, sent } = await start(t, [down, ok], { now: () => time });
+  const job = 'd'.repeat(64);
+  assert.equal((await ask({ ...essai, job })).status, 502);
+  assert.equal((await ask({ ...essai, job })).status, 200);
+  time += 3601_000;
+  await ask({ ...essai, job });
+  assert.equal(sent.length, 3);
+});

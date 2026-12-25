@@ -96,10 +96,34 @@
     return canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
   };
 
-  const ask = async (name, data, { model, modelTier, images = [], tools = [] }) => {
+  const digest = async text => {
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
+  };
+  const awake = async () => {
+    while (document.hidden) await new Promise(r => setTimeout(r, 500));
+    // Le réseau revient un peu après l'écran.
+    await new Promise(r => setTimeout(r, 800));
+  };
+  // La veille coupe la connexion, pas le relais : au réveil, la même demande reprend sa réponse.
+  const insist = async (body, signal) => {
+    for (let left = 5; ; left--) {
+      let slept = document.hidden;
+      const nap = () => (slept = true);
+      document.addEventListener('visibilitychange', nap);
+      const answer = JSON.parse(await relay({ action: 'task', body }));
+      document.removeEventListener('visibilitychange', nap);
+      if (answer.code !== 'upstream' || !slept || !left || signal?.aborted) return answer;
+      await awake();
+    }
+  };
+
+  const ask = async (name, data, { model, modelTier, images = [], tools = [], signal, run }) => {
     const [image] = await Promise.all(images.slice(0, 1).map(jpeg));
-    const body = JSON.stringify({ task: name, data, image, model, modelTier });
-    const answer = JSON.parse(await relay({ action: 'task', body }));
+    const wish = { task: name, data, image, model, modelTier };
+    // `run` : un travail repris après un redémarrage retrouve les réponses déjà reçues.
+    const job = await digest((run || crypto.randomUUID()) + JSON.stringify(wish));
+    const answer = await insist(JSON.stringify({ ...wish, job }), signal);
     if (answer.code) throw fail(answer.code);
     tools[0]?.found(answer.queries, answer.pages);
     return answer;

@@ -23,7 +23,6 @@ function route() {
   lastSub = subView;
   if (v === 'accueil' && lastView !== 'accueil') {
     dashIn = true;
-    homeOff = 0;
   }
   lastView = v;
   view = v;
@@ -58,8 +57,10 @@ function route() {
   requestAnimationFrame(() => dockMove());
   barSend();
   document.body.classList.toggle('on-trier', v === 'trier');
-  $('toast').hidden = true;
-  if (v !== 'accueil' && v !== 'operations') closeDetail(true);
+  // « Annuler » et « Voir » restent valables sur l'écran suivant.
+  if (!$('toast').classList.contains('act')) $('toast').hidden = true;
+  sheetNext = null;
+  if (changed && !(editing && dirty)) closeDetail(true);
   render();
   if (!demo && TX.length && !onbShown && onbMissing().length)
     setTimeout(() => {
@@ -69,9 +70,11 @@ function route() {
       }
     }, 700);
 }
+history.scrollRestoration = 'manual';
 addEventListener('hashchange', () => {
+  scrolls[hereKey()] = scrollY;
   route();
-  scrollTo(0, 0);
+  scrollTo(0, scrolls[hereKey()] || 0);
 });
 $('back').onclick = () => (location.hash = subView ? '#reglages' : '#plus');
 function badges() {

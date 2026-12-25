@@ -1,4 +1,7 @@
 let detId = null,
+  detBack = null,
+  detSeq = [],
+  detAt = 0,
   editing = false,
   dirty = false;
 function openDetail(id) {
@@ -7,6 +10,10 @@ function openDetail(id) {
   if (editing && dirty && id !== detId) {
     askDiscard(() => openDetail(id));
     return;
+  }
+  if (!detId) {
+    detAt = S.updatedAt;
+    detSeq = view === 'trier' ? triList().map(x => x.id) : [];
   }
   editing = false;
   dirty = false;
@@ -27,13 +34,35 @@ function openDetail(id) {
   renderDetail();
   $('dClose').focus({ preventScroll: true });
 }
+/** Ouvre une opération depuis une feuille ; la fermer rouvre la feuille, au même endroit. */
+function detailFrom(id, again) {
+  const y = sh.scrollTop;
+  closeSheet(true);
+  openDetail(id);
+  if (detId !== id) return;
+  detBack = () => {
+    again();
+    sh.scrollTop = y;
+  };
+}
+const detRefresh = () => detId && !editing && renderDetail();
+// Dans « À trier », les flèches suivent la liste à trier telle qu'elle était à l'ouverture.
+const detList = () =>
+  view === 'trier'
+    ? detSeq.map(id => BYID.get(id)).filter(Boolean)
+    : view === 'operations' || view === 'accueil'
+      ? FL
+      : [];
+/** `silent` : true quand on change d'écran, 'done' quand l'opération est réglée. */
 function closeDetail(silent) {
   if (!detId) return;
   if (!silent && editing && dirty) {
-    askDiscard(() => closeDetail(true));
+    askDiscard(() => closeDetail('done'));
     return;
   }
-  const id = detId;
+  const id = detId,
+    back = detBack;
+  detBack = null;
   detId = null;
   editing = false;
   dirty = false;
@@ -46,6 +75,13 @@ function closeDetail(silent) {
     r.setAttribute('aria-current', 'false');
     if (!silent) r.focus({ preventScroll: true });
   }
+  if (silent === true) return;
+  if (S.updatedAt !== detAt && view !== 'operations') {
+    const y = scrollY;
+    render();
+    scrollTo(0, y);
+  }
+  back?.();
 }
 function askDiscard(fn) {
   confirmBox(
@@ -61,11 +97,12 @@ function askDiscard(fn) {
   );
 }
 function step(dir) {
-  const i = FL.findIndex(t => t.id === detId);
-  const n = FL[i + dir];
+  const L = detList(),
+    n = L[L.findIndex(t => t.id === detId) + dir];
   if (!n) return;
   const go = () => {
     openDetail(n.id);
+    if (view !== 'operations') return;
     while ((DLpos.get(n.id) ?? 0) >= shown && shown < DL.length) more();
     const gr = document.querySelector(`#list .tx[data-id="${CSS.escape(n.id)}"]`)?.closest('.txg');
     if (gr && !gr.classList.contains('open')) gToggle(gr.querySelector('.gh'));
@@ -129,10 +166,11 @@ function renderDetail() {
     closeDetail(true);
     return;
   }
-  const i = FL.findIndex(x => x.id === t.id);
-  $('dPos').textContent = i >= 0 ? `${i + 1} sur ${FL.length}` : '';
+  const L = detList(),
+    i = L.findIndex(x => x.id === t.id);
+  $('dPos').textContent = i >= 0 ? `${i + 1} sur ${L.length}` : '';
   $('dPrev').disabled = i <= 0;
-  $('dNext').disabled = i < 0 || i >= FL.length - 1;
+  $('dNext').disabled = i < 0 || i >= L.length - 1;
   if (editing) {
     renderEdit(t);
     return;
@@ -444,10 +482,10 @@ $('dBody').addEventListener('click', e => {
       'Supprimer',
       () => {
         const id = t.id;
-        closeDetail(true);
+        closeDetail('done');
         animOut(rowsOf([id])).then(() => {
           trashTx([id]);
-          renderTx();
+          view === 'operations' ? renderTx() : render();
         });
       },
       true,

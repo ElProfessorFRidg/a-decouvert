@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import Anthropic from '@anthropic-ai/sdk';
 import { Refused, toJSON } from './auth.mjs';
@@ -15,6 +16,9 @@ const TIERS = {
 const MODEL = /^claude-(haiku|sonnet|opus)-[\d-]{1,20}$/;
 const MAX_DATA = 300_000;
 const MAX_IMAGE = 4 * 1024 * 1024;
+const JOB = /^[0-9a-f]{64}$/;
+const KEEP = 3600_000;
+const MAX_KEPT = 60;
 const JPEG = /^\/9j\/[A-Za-z0-9+/]+={0,2}$/;
 
 const tierOf = name => TIERS[Object.hasOwn(TIERS, name) ? name : 'quick'];
@@ -36,6 +40,7 @@ export function createRelay({
   now = Date.now,
 }) {
   const recent = [];
+  const jobs = new Map();
   let running = 0;
 
   function spendable() {
@@ -198,6 +203,25 @@ export function createRelay({
     }
   }
 
+  /**
+   * L'iPhone en veille coupe la connexion, pas la tâche. La même demande du même appareil reprend
+   * la réponse déjà payée. En mémoire seulement, une heure : rien ne s'écrit sur le disque.
+   */
+  function once(input, device) {
+    if (typeof input?.job !== 'string' || !JOB.test(input.job)) return perform(input);
+    // Tout ce qui est envoyé compte : un même numéro ne rend jamais la réponse d'une autre demande.
+    const key = createHash('sha256')
+      .update(JSON.stringify([device, input]))
+      .digest('hex');
+    for (const [k, job] of jobs) if (now() - job.at > KEEP) jobs.delete(k);
+    if (jobs.has(key)) return jobs.get(key).answer;
+    const answer = perform(input);
+    jobs.set(key, { at: now(), answer });
+    if (jobs.size > MAX_KEPT) jobs.delete(jobs.keys().next().value);
+    answer.catch(() => jobs.delete(key));
+    return answer;
+  }
+
   function toError(error) {
     if (error instanceof Refused) return error;
     if (error instanceof Invalid) return new Refused(400, 'bad_request');
@@ -213,7 +237,7 @@ export function createRelay({
 
   const routes = {
     '/check': () => ({ ok: true, ready: !!client }),
-    '/task': body => perform(toJSON(body)),
+    '/task': (body, device) => once(toJSON(body), device),
     '/unpair'(body, device) {
       gate.unpair(device);
       return { ok: true };

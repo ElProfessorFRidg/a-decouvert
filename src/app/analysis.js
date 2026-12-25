@@ -316,6 +316,7 @@ function renderAna() {
       );
     const bb = $('bilan');
     if (bb) bb.onclick = () => aiBilan(stats(0));
+    bilPaint();
   }
   const sl = $('sl'),
     upd = () => {

@@ -147,6 +147,25 @@ function doubts() {
   return (_dV = out.sort((a, b) => b.v - a.v));
 }
 let AUD = { busy: false, step: '', pct: 0, extra: [], res: {}, ctl: null, done: null };
+// Le contrôle terminé reste lisible après un redémarrage.
+const audKeep = () => {
+  S.aud = { extra: AUD.extra, res: AUD.res, done: AUD.done };
+  save();
+};
+function audLoad() {
+  if (AUD.busy) return;
+  const o = S.aud || {},
+    ok = x => !x || !!CAT[x];
+  AUD.extra = (Array.isArray(o.extra) ? o.extra : []).filter(
+    x => Array.isArray(x?.ids) && x.ids.length && CAT[x.cat] && CAT[x.from],
+  );
+  AUD.res = Object.fromEntries(
+    Object.entries(o.res || {}).filter(
+      ([, r]) => r && ok(r.cat) && (!r.src || (Array.isArray(r.src) && r.src.every(siteOf))),
+    ),
+  );
+  AUD.done = o.done || null;
+}
 const audAll = () => {
   const D = doubts(),
     ids = new Set(D.flatMap(o => o.ids)),
@@ -170,10 +189,12 @@ const audWhere = () => {
 };
 // 1. Claude relit la liste compacte commerçant -> catégorie et sort ce qui sonne faux ; 2. les
 // suspects sont vérifiés un par un, avec preuves
-async function audRun() {
+async function audRun(again) {
   if (AUD.busy || !sample || demo) return;
   const ctl = new AbortController(),
-    sig = { signal: ctl.signal };
+    job = jobStart('aud', again),
+    sig = { signal: ctl.signal, run: job.run },
+    old = AUD;
   AUD = {
     ...AUD,
     busy: true,
@@ -266,6 +287,7 @@ async function audRun() {
         n++;
       });
     }
+    audKeep();
     const T0 = audAll()
         .filter(o => o.kind !== 'dbl')
         .slice(0, 24),
@@ -360,12 +382,15 @@ async function audRun() {
           web: pages.length > 0,
         };
       });
+      audKeep();
     }
     AUD.step = 'Noms à regrouper';
     audWhere();
     await sameScan(true);
     AUD.done = { n: G.length, ok: k, at: Date.now() };
   } catch (e) {
+    if (!AUD.extra.length && !Object.keys(AUD.res).length)
+      AUD = { ...AUD, extra: old.extra, res: old.res, done: old.done };
     if (!(e?.code === 'cancelled' || e?.name === 'AbortError'))
       toast(
         e?.code === 'not_granted'
@@ -377,6 +402,8 @@ async function audRun() {
   } finally {
     AUD.busy = false;
     AUD.pct = 0;
+    jobEnd('aud');
+    audKeep();
     audWhere();
     if (view === 'trier' && ov.hidden) renderTriage();
     if (AUD.done && ov.hidden) {
@@ -449,15 +476,14 @@ function audClick(e) {
   }
   if (k === 'sopen' || k === 'sno') {
     const p = sameProps().find(x => x.id === b.closest('.aud')?.dataset.id);
-    if (p) k === 'sno' ? sameNo(p) : sameSheet(p.id);
+    if (p) k === 'sno' ? sameNo(p) : sheetOver(() => sameSheet(p.id), audSheet);
     return;
   }
   if (k[0] === 'g') {
     const g = gaps().find(x => x.id === b.closest('.aud')?.dataset.id);
     if (!g) return;
     if (k === 'gopen') {
-      closeSheet(true);
-      openDetail(g.dup);
+      detailFrom(g.dup, audSheet);
     } else if (k === 'gimp') {
       closeSheet(true);
       $('fileIn').click();
@@ -481,8 +507,7 @@ function audClick(e) {
   const o = audAll().find(x => x.id === b.closest('.aud')?.dataset.id);
   if (!o) return;
   if (k === 'open') {
-    closeSheet(true);
-    openDetail(o.ids[0]);
+    detailFrom(o.ids[0], audSheet);
   } else if (k === 'fix') audFix(o, b.dataset.c);
   else if (k === 'ok') {
     S.audOk = { ...(S.audOk || {}), [o.id]: Date.now() };
@@ -498,14 +523,7 @@ function audClick(e) {
     });
   } else if (k === 'pick') {
     const t = BYID.get(o.ids[0]);
-    catPick(
-      t.cat,
-      c => {
-        audFix(o, c);
-        audSheet();
-      },
-      { inc: false, title: disp(t) },
-    );
+    sheetOver(() => catPick(t.cat, c => audFix(o, c), { inc: false, title: disp(t) }), audSheet);
   }
 }
 function audBtn() {
@@ -543,20 +561,24 @@ function aiBox(L) {
     return `<div class="aibox done"><div class="row" style="flex-wrap:nowrap"><span class="aiic"><svg class="i"><use href="#i-check"/></svg></span><div class="sp"><b>Analysé par Claude</b><small>${last ? esc(agoM(last.at)) + ' · ' + last.got + ' proposition' + (last.got > 1 ? 's' : '') : ''}</small></div><button class="ib ghost" id="triRe" aria-label="Relancer l'analyse"><svg class="i"><use href="#i-redo"/></svg></button></div></div>`;
   return '';
 }
-async function aiAll(force) {
+async function aiAll(force, again) {
   const L = triList();
   if (!L.length || triBusy) return;
-  const per = new Map();
+  const job = jobStart('tri', again, force),
+    per = new Map();
   L.forEach(t => {
-    if (!force && t.aiAt) return;
+    if (t.aiAt && !(force && t.aiAt < job.at)) return;
     const k = aiKey(t);
     if (!per.has(k)) per.set(k, t);
   });
   const reps = [...per.values()];
-  if (!reps.length) return;
+  if (!reps.length) {
+    jobEnd('tri');
+    return;
+  }
   triBusy = true;
   triCtl = new AbortController();
-  const sig = { signal: triCtl.signal },
+  const sig = { signal: triCtl.signal, run: job.run },
     n = reps.length;
   let done = 0,
     got = 0;
@@ -630,10 +652,17 @@ async function aiAll(force) {
     triPct = 100;
     S.triLast = { at: Date.now(), n, got };
     triBusy = false;
+    jobEnd('tri');
     save();
     renderTriage();
+    if (view !== 'trier')
+      toast(`Claude a fini, ${got} proposition${got > 1 ? 's' : ''}`, {
+        label: 'Voir',
+        fn: () => (location.hash = '#trier'),
+      });
   } catch (e) {
     triBusy = false;
+    jobEnd('tri');
     if (done) S.triLast = { at: Date.now(), n: done, got };
     save();
     renderTriage();

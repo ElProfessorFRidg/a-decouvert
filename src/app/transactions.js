@@ -258,8 +258,10 @@ function rowHTML(t, lastImp) {
     .join(' · ');
   return `<div class="tx" role="listitem" data-id="${esc(t.id)}" tabindex="0" aria-current="${detId === t.id}"><input type="checkbox" class="ck" ${sel.has(t.id) ? 'checked' : ''} aria-label="Sélectionner ${esc(disp(t))}" tabindex="-1">${mono(t)}<div><div class="s1">${esc(disp(t))}${fresh ? '<span class="ndot" title="Nouvelle"></span>' : ''}</div><div class="s2">${s2}</div></div><div class="a ${t.amt > 0 ? 'p' : ''}"><span class="sr">${t.amt > 0 ? 'Entrée' : 'Sortie'} </span>${esc(fms(t.amt))}${my !== t.amt ? (t.part == null && t.refundedBy?.length ? `<small class="pos">${my === 0 ? 'remboursée' : '+' + esc(fm(refundShare(t))) + ' remboursé'}</small>` : `<small>ma part ${esc(fm(Math.abs(my)))}</small>`) : ''}</div></div>`;
 }
+let listSig = '';
 function renderTx(keep) {
   const box = $('list');
+  let was = 0;
   if (!keep && !RM()) {
     box.classList.remove('lin');
     void box.offsetWidth;
@@ -274,6 +276,10 @@ function renderTx(keep) {
     DL.forEach((x, i) => {
       (x._g ? [...x._g.P, ...x._g.R] : [x]).forEach(t => DLpos.set(t.id, i));
     });
+    // Même liste : elle garde sa longueur, donc ta place.
+    const sig = JSON.stringify(F);
+    was = sig === listSig ? shown : 0;
+    listSig = sig;
     shown = 0;
     box.innerHTML = '';
   }
@@ -334,7 +340,8 @@ function renderTx(keep) {
     renderBulk();
     return;
   }
-  more();
+  do more();
+  while (shown < Math.min(was, DL.length));
 }
 function more() {
   const box = $('list'),
@@ -729,6 +736,7 @@ $('fBtn').onclick = () => {
 function showList(f) {
   Object.assign(F, F0(), f);
   $('q').value = F.q;
+  scrolls.operations = 0;
   if (location.hash !== '#operations') location.hash = '#operations';
   else {
     renderTx();

@@ -203,7 +203,7 @@ async function nameFind(t, b) {
     save();
     renderTx(true);
     TX.forEach(x => x.ai?.name && refreshRow(x));
-    renderDetail();
+    if (detId === t.id) detRefresh();
   } catch (e) {
     toast("Claude n'a pas pu répondre");
     b.disabled = false;
@@ -213,14 +213,13 @@ async function nameFind(t, b) {
 // Bouton du détail « Redemander à Claude » : une opération, nouvelle réponse (jamais en
 // cache), recherche internet quand elle est branchée.
 // Le résultat est une proposition : rien ne change sans toi.
-const RECAT = new Map(),
-  hintSan = t =>
-    String(t.hint || '')
-      .replace(/\b[A-Z]{2}\d{2}[A-Z0-9 ]{10,}\b/gi, '[IBAN]')
-      .replace(/\d[\d .-]{6,}\d/g, '#')
-      .replace(/\d{5,}/g, '#')
-      .replace(/[|\n]/g, ' ')
-      .slice(0, 300);
+const hintSan = t =>
+  String(t.hint || '')
+    .replace(/\b[A-Z]{2}\d{2}[A-Z0-9 ]{10,}\b/gi, '[IBAN]')
+    .replace(/\d[\d .-]{6,}\d/g, '#')
+    .replace(/\d{5,}/g, '#')
+    .replace(/[|\n]/g, ' ')
+    .slice(0, 300);
 const recatOk = t =>
   !!sample &&
   S.ia !== false &&
@@ -239,7 +238,7 @@ const siteOf = u => {
     return '';
   }
 };
-async function recat(t) {
+async function recat(t, again) {
   if (RECAT.get(t.id)?.busy) return;
   const id = t.id,
     ctl = new AbortController(),
@@ -249,6 +248,7 @@ async function recat(t) {
       q: RECAT.get(t.id)?.ask || '',
       step: webOn() ? 'Recherche sur internet' : 'Réflexion',
     };
+  const job = jobStart('r:' + id, again);
   RECAT.set(id, st);
   const paint = () => {
     if (detId === id && !editing) {
@@ -276,6 +276,7 @@ async function recat(t) {
       `Libellé bancaire en France : « ${aiLabel(t)} », ${(t.amt / 100).toFixed(2)} €, ${ctxOf(t)}. L'utilisateur te demande de revérifier la catégorie de cette opération. Catégorie actuelle : ${cur}. Ne la garde pas par défaut, ne la change pas pour changer : trouve d'abord ce que c'est, puis choisis la catégorie la plus précise.${hint ? `\nL'UTILISATEUR PRÉCISE : « ${hint} ». C'est lui qui a fait l'achat : tiens-le pour vrai, il passe avant tes suppositions et avant le contexte. Sers-t'en aussi pour tes recherches (lieu, pays, langue, type d'endroit).${st.q ? ` Il répondait à ta question : « ${st.q} ».` : ''}` : ''}\nDécode les abréviations, ignore préfixes de terminal (SUMUP, ZTL, SQ, PAYPAL…), formes juridiques et numéros. ${ctxRules(web)}${web ? '\nPour cette demande, fais au moins une recherche, même si tu crois connaître. Si elle ne donne rien de clair, essaie une autre orthographe ou une autre ville avant de conclure.' : ''}${habitsLine() ? "\nHabitudes de l'utilisateur : " + habitsLine() : ''}\n${KNOWN}\n${mem}\nRéponds UNIQUEMENT en JSON : {"cat": "id, ou a_classer si tu ne sais vraiment pas", "conf": 0 à 1, "alts": ["ids des autres catégories possibles, de la plus à la moins probable, 2 à 4 si conf < 0.75, sinon 0 ou 1"], "what": "ce que c'est, 5 mots max", "why": "raison en 12 mots max, simple", "name": "vrai nom bien écrit, vide si inconnu", "nc": 0 à 1, "city": "ville si connue", "src": ["adresse des pages qui parlent vraiment de ce commerce, 2 max"], "ask": "si conf < 0.75 : LA question courte dont la réponse te ferait trancher (ex. Tu étais où ce soir-là ?), sinon vide", "opts": ["2 à 4 réponses courtes et concrètes à cette question, 4 mots max"], "trip": si l'utilisateur dit qu'il était en voyage et seulement là {"place": "ville ou pays", "country": "pays", "from": "AAAA-MM-JJ ou vide", "to": "AAAA-MM-JJ ou vide"}, sinon null}. N'invente rien.\nMontant négatif = dépense, positif = entrée.\nIds autorisés :\n${catList()}`,
       {
         signal: ctl.signal,
+        run: job.run,
         cache: false,
         ...(web
           ? {
@@ -373,7 +374,8 @@ async function recat(t) {
       noweb: !web,
     });
   } catch (e) {
-    RECAT.delete(id);
+    // La réponse d'avant, s'il y en a une, reste lisible.
+    if (RECAT.busy.get(id) === st) RECAT.busy.delete(id);
     if (e?.code !== 'cancelled' && e?.name !== 'AbortError')
       toast(
         e?.code === 'not_granted'
@@ -383,8 +385,10 @@ async function recat(t) {
             : "Claude n'a pas pu répondre",
       );
   }
+  if (jobs['r:' + id] === job) jobEnd('r:' + id);
   paint();
-  if (detId !== id && RECAT.has(id)) {
+  if (view === 'trier' && detId !== id) renderTriage();
+  if (detId !== id && RECAT.get(id) && !RECAT.busy.has(id)) {
     const x = BYID.get(id);
     x && toast('Réponse de Claude : ' + disp(x), { label: 'Voir', fn: () => openDetail(id) });
   }
@@ -547,7 +551,7 @@ function recatClick(t, b) {
   }
   if (k === 'stop') {
     r?.ctl?.abort();
-    RECAT.delete(t.id);
+    RECAT.busy.delete(t.id);
     recatPaint(t);
     return;
   }

@@ -46,8 +46,7 @@ function cashSheet() {
       'click',
       e => {
         e.stopPropagation();
-        closeSheet(true);
-        openDetail(b.dataset.id);
+        detailFrom(b.dataset.id, cashSheet);
       },
       true,
     ),
@@ -487,6 +486,20 @@ function kpiExplain(k) {
     showList(JSON.parse(e.target.dataset.golist));
   });
 }
+let bilBusy = false,
+  bilErr = false;
+function bilPaint() {
+  const b = $('bilan'),
+    o = S.bilan;
+  if (!b) return;
+  b.disabled = bilBusy;
+  if (bilBusy) b.textContent = 'Claude écrit…';
+  else if (bilErr || o?.t) b.textContent = 'Réécrire';
+  if (bilErr) $('bilanOut').innerHTML = '<p class="mut">Claude n\'a pas pu écrire le bilan.</p>';
+  else if (o?.t)
+    $('bilanOut').innerHTML =
+      `<p class="sm mut">Écrit le ${esc(new Date(o.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }))}</p><p style="white-space:pre-wrap;background:var(--surf2);padding:12px;border-radius:12px">${esc(o.t)}</p><p class="sm ${o.bad ? '' : 'mut'}" style="${o.bad ? 'color:var(--warn)' : ''}">${o.bad ? 'Chiffre absent de tes totaux : ' + esc(o.bad) + ". Fie-toi aux chiffres de l'app." : 'Chaque chiffre a été retrouvé dans tes totaux.'}</p>`;
+}
 async function aiBilan(s) {
   const ns = nights(s.as, s.bs);
   const ag = {
@@ -518,10 +531,10 @@ async function aiBilan(s) {
       ? Object.entries(v).map(([n, x]) => `${k} : ${Array.isArray(v) ? '' : n + ' '}${x}`)
       : `${k} : ${v}`,
   );
-  const txt = JSON.stringify(ag),
-    b = $('bilan');
-  b.disabled = true;
-  b.textContent = 'Claude écrit…';
+  const txt = JSON.stringify(ag);
+  bilBusy = true;
+  bilErr = false;
+  bilPaint();
   try {
     const o = { ...aiOpts('bilan'), cache: false };
     const r = await (sample.task
@@ -534,12 +547,20 @@ async function aiBilan(s) {
       nums = (t.match(/\d[\d   ]*(,\d+)?/g) || []).map(x => x.replace(/[\s  ]/g, '')),
       flat = txt.replace(/[\s  ]/g, ''),
       bad = nums.filter(n => n.length > 1 && !flat.includes(n));
-    $('bilanOut').innerHTML =
-      `<p style="white-space:pre-wrap;background:var(--surf2);padding:12px;border-radius:12px">${esc(t)}</p><p class="sm ${bad.length ? '' : 'mut'}" style="${bad.length ? 'color:var(--warn)' : ''}">${bad.length ? 'Chiffre absent de tes totaux : ' + esc(bad.join(', ')) + ". Fie-toi aux chiffres de l'app." : 'Chaque chiffre a été retrouvé dans tes totaux.'}</p>`;
+    S.bilan = { at: Date.now(), t, bad: bad.join(', ') };
+    save();
+    if (view !== 'analyse')
+      toast('Ton bilan est écrit', {
+        label: 'Voir',
+        fn: () => {
+          anaTab = 'projection';
+          location.hash = '#analyse';
+        },
+      });
   } catch (e) {
-    $('bilanOut').innerHTML = '<p class="mut">Claude n\'a pas pu écrire le bilan.</p>';
+    bilErr = true;
   } finally {
-    b.disabled = false;
-    b.textContent = 'Réécrire';
+    bilBusy = false;
+    bilPaint();
   }
 }

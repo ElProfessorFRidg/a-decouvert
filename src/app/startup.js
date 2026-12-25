@@ -31,7 +31,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (k === 'adv') {
-    advStart();
+    advOpen();
     return;
   }
   if (k === 'bal') {
@@ -407,6 +407,7 @@ function bootDone() {
     setTimeout(() => b.remove(), 360);
   }
   requestAnimationFrame(() => dockMove(true));
+  hereShow();
 }
 async function boot() {
   try {
@@ -432,12 +433,13 @@ async function boot() {
     autoSv = false;
   }
   setSave(demo ? 'demo' : 'ok');
+  hereLoad();
   route();
   render();
   markReady();
   if (!window.claude?.use) bootDone();
   if (window.claude?.use) {
-    claude.use('sample').then(async x => {
+    const asked = claude.use('sample').then(async x => {
       sample = x;
       if (x) {
         try {
@@ -451,9 +453,10 @@ async function boot() {
         setTimeout(() => checkModels(false), 4000);
     });
     claude.use('downloads').then(x => (downloads = x));
-    webInit();
+    const web = webInit();
     setTimeout(bootDone, 4500);
-    connectRemote().finally(bootDone);
+    // Après la synchro : un autre appareil a pu finir le même travail.
+    Promise.allSettled([connectRemote().finally(bootDone), asked, web]).then(jobsResume);
   }
   let day0 = dkey(new Date());
   document.addEventListener('visibilitychange', () => {
