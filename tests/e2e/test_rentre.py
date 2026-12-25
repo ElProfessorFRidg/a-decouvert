@@ -37,8 +37,9 @@ START = """(L, s) => {
 }"""
 
 with sync_playwright() as p:
-    c = getattr(p, ENG).launch().new_context(viewport={'width': 390, 'height': 844}, locale='fr-FR', reduced_motion='reduce')
-    g = c.new_page()
+    browser = getattr(p, ENG).launch()
+    phone = lambda: browser.new_context(viewport={'width': 390, 'height': 844}, locale='fr-FR', reduced_motion='reduce').new_page()
+    g = phone()
     g.add_init_script(FAKE)
     errs = []
     g.on('pageerror', lambda e: errs.append(str(e)))
@@ -341,8 +342,8 @@ with sync_playwright() as p:
         go(v)
         ok(f'320 px : {v} tient', g.evaluate('() => document.documentElement.scrollWidth') <= 320)
 
-    # Classique : mêmes comptes, ses feuilles
-    h = c.new_page()
+    # Classique : mêmes comptes, ses feuilles. Un autre téléphone : le premier a gardé Billet
+    h = phone()
     h.add_init_script(FAKE)
     h.on('pageerror', lambda e: errs.append(str(e)))
     h.goto(TMP_URL + '/rentre_classique.html')

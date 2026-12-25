@@ -53,7 +53,8 @@ with sync_playwright() as p:
             if not T('!!qBusy'):
                 break
         g.wait_for_timeout(100)
-        return g.evaluate('() => __calls')
+        # La phrase perso de l'accueil part toute seule après 2,5 s : ce n'est pas un tour
+        return [c for c in g.evaluate('() => __calls') if c[0] == 'repondre']
 
     page = lambda: g.inner_text('#v-demande')
 
