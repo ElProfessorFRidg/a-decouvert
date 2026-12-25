@@ -63,7 +63,9 @@ final class PageTests: XCTestCase {
 
     private func usable() async throws {
         try await wait("page prête") {
-            try await js("await nativeUsable(); return true") as? Bool == true
+            // Pendant un rechargement, l'ancienne page répond encore.
+            guard !page.webView.isLoading else { return false }
+            return try await js("await nativeUsable(); return true") as? Bool == true
         }
     }
 

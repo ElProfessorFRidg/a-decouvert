@@ -101,9 +101,17 @@ if [ -n "${CI:-}" ]; then
 block drop all' | sudo pfctl -q -f - 2>/dev/null
   sudo pfctl -q -e || true
   (sleep 240; sudo pfctl -q -d) >/dev/null 2>&1 &
-  if curl -sm 5 https://github.com >/dev/null; then echo 'réseau encore là' && exit 1; fi
+  offline() { if curl -sm 5 https://github.com >/dev/null; then echo 'réseau encore là' && exit 1; fi; }
+  offline
   status=0
-  journey test3CodeStillOpensTheData || status=$?
+  journey test3CodeStillOpensTheData | tee "$out/avion.log" || status=$?
+  # iOS refuse parfois de lancer le programme de test : un second essai, seulement si aucun test n'a démarré.
+  if [ $status != 0 ] && ! grep -q '^Test Case' "$out/avion.log"; then
+    echo 'LANCEMENT REFUSÉ, second essai'
+    offline
+    status=0
+    journey test3CodeStillOpensTheData || status=$?
+  fi
   sudo pfctl -q -d || true
   [ $status = 0 ] || failed=1
 fi
