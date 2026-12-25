@@ -1,5 +1,12 @@
 [
   {
+    "version": "5.4.1",
+    "date": "2026-12-26",
+    "items": [
+      "Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"
+    ]
+  },
+  {
     "version": "5.4.0",
     "date": "2026-12-26",
     "items": [

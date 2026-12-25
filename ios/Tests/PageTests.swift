@@ -1,5 +1,6 @@
 import CryptoKit
 import SwiftUI
+import UniformTypeIdentifiers
 import UserNotifications
 import WebKit
 import XCTest
@@ -342,6 +343,16 @@ final class PageTests: XCTestCase {
         try await wait("nouvelle page") { try await js("return !window.before") as? Bool == true }
         try await usable()
         try await check("document.getElementById('dash').textContent.length > 50")
+    }
+
+    func testEveryBankFormatCanBeSharedToTheApp() throws {
+        let documents = Bundle.main.object(forInfoDictionaryKey: "CFBundleDocumentTypes")
+            as? [[String: Any]]
+        let accepted = try XCTUnwrap(documents?.first?["LSItemContentTypes"] as? [String])
+        for name in ["csv", "tsv", "zip", "ofx", "qfx", "qif", "xlsx", "xls"] {
+            let type = try XCTUnwrap(UTType(filenameExtension: name))
+            XCTAssertTrue(accepted.contains(type.identifier), "\(name) : \(type.identifier)")
+        }
     }
 
     func testSharedFileWaitsForUnlockThenIsDeleted() async throws {
