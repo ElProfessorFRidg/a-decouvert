@@ -6,8 +6,12 @@
   margin: 0 -8px;
   gap: 2px;
 }
+/* Sous l'heure : le bandeau de l'exemple passe avant l'écran, la marge est donc au-dessus des deux */
+.bill .own .main {
+  padding-top: env(safe-area-inset-top, 0);
+}
 .bill .own .view {
-  padding-top: calc(4px + env(safe-area-inset-top, 0));
+  padding-top: 4px;
 }
 .bill .bh .mn {
   padding: 0 2px;

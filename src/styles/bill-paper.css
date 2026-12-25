@@ -82,8 +82,7 @@
 .bill .top .hello:empty {
   display: none;
 }
-.bill .own .top,
-.bill .own .top + .banner:not([hidden]) ~ .x {
+.bill .own .top {
   display: none;
 }
 .bill .card,
