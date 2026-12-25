@@ -17,7 +17,7 @@ open('.tmp/tva.html', 'w').write(
     classique()
     .replace(
         'selWatch();\nboot();',
-        "selWatch();window.__T={vanPool,vanHab,vanFits,HAB_TALK,HAB_LINES,habLines,vanLife,lifeText,lifePool,lifeFacts,lifeAsk,lifeRev,HARD_ANY,HARD_FEST,HARD_QUIZ,festOf,jokesFest,jokesAny,JOKES_FEST,TX:()=>TX,S:()=>S,VAN,vanHome,vanFacts,vanQuiz,vanEnd,vanAdd,vanCheck,vanData,vanBias,quizOpen,quizAnswer,quizStep,qz:()=>QZ,render,save,E,f0,stats,disp,quizDraw,setQ:q=>{QZ.q=q}};boot();",
+        "selWatch();window.__T={vanPool,vanHab,vanFits,HAB_TALK,HAB_LINES,habLines,vanLife,lifeText,lifePool,lifeFacts,lifeAsk,lifeRev,HARD_ANY,HARD_FEST,HARD_QUIZ,festOf,jokesFest,jokesAny,JOKES_FEST,TX:()=>TX,S:()=>S,VAN,vanHome,vanFacts,tuFacts,tuForAI,mixLines,mixAny,TU,vanQuiz,vanEnd,vanAdd,vanCheck,vanData,vanBias,quizOpen,quizAnswer,quizStep,qz:()=>QZ,render,save,E,f0,stats,disp,quizDraw,setQ:q=>{QZ.q=q}};boot();",
         1,
     )
 )
@@ -64,7 +64,7 @@ with sync_playwright() as p:
     print('   ', r['n'], 'phrases de fête et de tous les jours')
     h = pg.evaluate("""()=>{const T=__T,O=T.S().vannes,pick=(l,n)=>{T.S().vannes=l;T.S().vq=[];return Array.from({length:n},()=>T.vanHome())},
       own=[T.HARD_ANY,...Object.values(T.HARD_FEST),...Object.values(T.HARD_QUIZ)].flatMap(x=>x.split('\\n')),S=new Set(own),
-      hard=pick('hard',200),leak=[...pick('trash',200),...pick('soft',200)].filter(x=>S.has(x)||/putain|merde|bordel|niqu/i.test(x));T.S().vannes=O;
+      hard=pick('hard',200),leak=[...pick('trash',200),...pick('soft',200)].filter(x=>S.has(x)||/putain|merde|bordel|\bniqu/i.test(x));T.S().vannes=O;
       return{leak,n:hard.filter(x=>S.has(x)||/putain|merde|bordel|abruti|con\\b/i.test(x)).length,long:[...own,...hard].filter(x=>x.length>130||/—|undefined|NaN/.test(x)),dup:own.length-S.size}}""")
     ok('sans pitié : seulement si choisi', not h['leak'], h['leak'])
     ok('sans pitié : ça se voit, phrases propres dans la forme', h['n'] > 50 and not h['long'] and h['dup'] == 0, h)
@@ -79,7 +79,7 @@ with sync_playwright() as p:
     ok('assez de variété', len(r['L']) >= 12 and len(r['G']) >= 6, r)
     ok('totaux justes', r['F'] == r['V'], [r['F'], r['V']])
     ok('jamais deux fois la même d\'affilée', r['rep'] == 0)
-    bad = [x for x in r['L'] if re.search(r'undefined|NaN|null|—|\b0 €|foiss', x) or len(x) > 130]
+    bad = [x for x in r['L'] if re.search(r'undefined|NaN|\bnull\b|—|\b0 €|foiss', x) or len(x) > 130]
     ok('phrases propres', not bad, bad)
     r = pg.evaluate(
         "()=>{const T=__T,L=new Set(),K=T.TX().filter(t=>/KFC|MCDO|MC DO/i.test(t.lbl)),old=K.map(t=>t.cat);K.forEach(t=>t.cat='bar');T.S().vq=[];for(let i=0;i<300;i++)L.add(T.vanHome());K.forEach((t,i)=>t.cat=old[i]);return[...L].filter(x=>/alcool|bar |fois|patron/.test(x))}"
@@ -110,13 +110,29 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300)
     r = pg.evaluate(
         """async()=>{const T=__T,D=__H[0],F=T.vanLife(),noms=[...new Set(T.TX().map(t=>T.disp(t)))].filter(n=>n.length>3),f=JSON.stringify(F.facts).toLowerCase(),n0=__H.length;await T.lifeAsk();await T.lifeAsk();
-      return{faits:F.facts,fuite:noms.filter(n=>f.includes(n.toLowerCase())),rev:F.rev&&f.includes(String(Math.round(F.rev/100))),noms:F.names,L:T.S().vIP.L.map(x=>x.t),n:[n0,__H.length],loc:T.lifeFacts().map(x=>x[1])}}"""
+      return{faits:F.facts,fuite:noms.filter(n=>f.includes(n.toLowerCase())||D.toLowerCase().includes(n.toLowerCase())),rev:F.rev&&f.includes(String(Math.round(F.rev/100))),noms:F.names,L:T.S().vIP.L.map(x=>x.t),n:[n0,__H.length],loc:T.lifeFacts().map(x=>x[1])}}"""
     )
     print('\n'.join('     · ' + x for x in r['faits'] + r['L'] + r['loc']))
     ok('vraie vie : faits sans commerçant, ni revenu exact', len(r['faits']) >= 5 and not r['fuite'] and not r['rev'], r)
     ok('vraie vie : nom remis ici, repère ou chiffre inventé jeté', len(r['L']) == 2 and r['noms']['GRAS'] in ' '.join(r['L']) and '[' not in ''.join(r['L']), r)
-    ok('vraie vie : une seule demande par jour', r['n'] == [1, 1], r['n'])
+    ok('vraie vie : pas deux demandes à la suite', r['n'] == [1, 1], r['n'])
     ok('vraie vie : phrases locales propres', not [x for x in r['loc'] if len(x) > 130 or re.search('undefined|NaN|—', x)], r['loc'])
+    n = pg.evaluate(
+        "async()=>{const T=__T,D=Date.now,o=[];let k=0;Date.now=()=>D()+k*11*6e4;for(k=1;k<8;k++){await T.lifeAsk();o.push(__H.length)}k=0;Date.now=D;return o}"
+    )
+    ok('Claude recharge quand il ne reste presque rien, quatre fois par jour au plus', n[0] == 2 and n[-1] == 4, n)
+    # Toucher longtemps : la phrase doit continuer à parler de cette personne, et de rien de faux
+    r = pg.evaluate(
+        r"""()=>{const T=__T,S=T.S(),O=S.vannes,out={};S.vIP=null;S.vIA=null;for(const lv of['trash','hard','soft']){S.vannes=lv;S.vq=[];S.vqc=[];const seq=[],own=new Set(T.vanPool().you.concat(T.vanPool().mine).map(x=>x[0].replace(/(\.\d+|\d+)$/,'')));let perso=0;for(let i=0;i<80;i++){seq.push(T.vanHome());if(own.has(S.vq.at(-1).replace(/(\.\d+|\d+)$/,'')))perso++}out[lv]={perso,dup:80-new Set(seq).size,bad:seq.filter(x=>x.length>130||/undefined|NaN|\{|—|\.\.(?!\.)/.test(x)),fin:seq.slice(-8)}}S.vannes=O;S.vq=[];S.vqc=[];
+      const F=T.tuFacts(T.vanFacts(),T.vanHab()),TX=T.TX(),faux=[];for(const[k,id,o]of F)if(['der','tard','gros','mini','apres'].includes(k)){const t=TX.find(t=>t.id===id);if(!t||T.E.fmt&&0||!o.v.replace(/[^\d,]/g,'').startsWith(String(Math.floor(-t.amt/100))))faux.push([k,o,t&&t.amt])}else if(k==='fid'){const d=new Date();d.setDate(d.getDate()-29);const from=T.E.ymd(d),n=TX.filter(t=>t.amt<0&&T.disp(t)===o.m&&T.E.effDate(t)>=from).length;if(n!==o.n)faux.push([k,o,n])}
+      const vides=[];for(const k in T.TU){const[a,b]=T.TU[k].split('\n=\n');if(!b||b.split('\n').some(x=>x.length>110)||a.split('\n').some(x=>x.length>90))vides.push(k)}
+      return{...out,n:F.length,faux,vides}}"""
+    )
+    print('   ', r['n'], 'faits,', {k: r[k]['perso'] for k in ('trash', 'hard', 'soft')}, 'sur 80')
+    print('\n'.join('     · ' + x for x in r['trash']['fin']))
+    ok('80 touches : ça parle encore de la personne', all(r[k]['perso'] >= 60 for k in ('trash', 'hard')) and r['soft']['perso'] >= 50, r)
+    ok('80 touches : jamais deux fois la même, rien de cassé', all(r[k]['dup'] <= 2 and not r[k]['bad'] for k in ('trash', 'hard', 'soft')), r)
+    ok('faits précis : vrais montants, vrai nombre de fois', r['n'] >= 5 and not r['faux'] and not r['vides'], [r['n'], r['faux'], r['vides']])
 
     # Claude n'écrit le bilan que si la partie a eu une estimation en euros : on rejoue sinon
     def partie(pg):

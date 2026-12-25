@@ -1,6 +1,6 @@
 // Phrases du haut sur ta vraie vie : ton niveau de revenu face à ton train de vie.
-// Claude reçoit des faits en mots et des totaux par thème : ni revenu exact, ni solde, ni
-// commerçant. Il écrit [BAR] ou [GRAS], et l'app met le vrai nom ici.
+// Claude reçoit des faits en mots, des totaux par thème et quelques achats : ni revenu exact, ni
+// solde, ni commerçant. Il écrit [BAR] ou [L1], et l'app met le vrai nom ici.
 const LIFE_REV = [
   [15000, "presque rien, de l'argent de poche"],
   [50000, 'quelques heures de baby-sitting'],
@@ -33,9 +33,27 @@ function lifeRev() {
   const auto = regIncomes().reduce((a, s) => a + s.mon, 0);
   return auto || (S.revSet ? S.rev : 0) || 0;
 }
+const lastPay = rev =>
+  TX.filter(
+    t =>
+      t.amt >= Math.max(20000, rev * 0.4) &&
+      !isTr(t.cat) &&
+      t.cat !== 'rev_remb' &&
+      E.effDate(t) >= dkey(addD(new Date(), -60)),
+  ).sort((a, b) => E.effDate(b).localeCompare(E.effDate(a)))[0];
+/** Nombre de jours avant que la moitié d'une paie soit partie, ou 0. */
+function halfOf(pay) {
+  const d0 = E.effDate(pay);
+  let s = 0;
+  const half = inR(d0, dkey(new Date()) + 'T99')
+    .filter(t => t.amt < 0 && !isTr(t.cat))
+    .sort((a, b) => E.effDate(a).localeCompare(E.effDate(b)))
+    .find(t => (s -= t.amt) >= pay.amt / 2);
+  return half ? E.dayDiff(E.effDate(half), d0) + 1 : 0;
+}
 function vanLife(H = vanHab()) {
   const td = dkey(new Date()),
-    from = dkey(addD(new Date(), -30)),
+    from = dkey(addD(new Date(), -29)),
     L = inR(from, td + 'T99').filter(t => t.amt < 0 && !isTr(t.cat)),
     rev = lifeRev(),
     F = { rev, tot: 0, facts: [], names: {} },
@@ -95,21 +113,9 @@ function vanLife(H = vanHab()) {
   if (H.on.nuit && night >= 2) A(`${times(night, 'paiements')} entre minuit et 5 h`);
   if (we > F.tot * 0.45) A('Presque la moitié de son argent part le week-end');
   if (H.ab >= 3) A(`${H.ab} abonnements en même temps`);
-  const pay = TX.filter(
-    t =>
-      t.amt >= Math.max(20000, rev * 0.4) &&
-      !isTr(t.cat) &&
-      t.cat !== 'rev_remb' &&
-      E.effDate(t) >= dkey(addD(new Date(), -60)),
-  ).sort((a, b) => E.effDate(b).localeCompare(E.effDate(a)))[0];
+  const pay = lastPay(rev);
   if (rev && pay) {
-    const d0 = E.effDate(pay);
-    let s = 0;
-    const half = inR(d0, td + 'T99')
-      .filter(t => t.amt < 0 && !isTr(t.cat))
-      .sort((a, b) => E.effDate(a).localeCompare(E.effDate(b)))
-      .find(t => (s -= t.amt) >= pay.amt / 2);
-    const j = half ? E.dayDiff(E.effDate(half), d0) + 1 : 0;
+    const j = halfOf(pay);
     if (j && j <= 10) A(`La moitié de sa dernière paie est partie en ${j} jour${j > 1 ? 's' : ''}`);
   }
   const b = top(B),
@@ -133,22 +139,34 @@ function lifeText(t, F) {
   t = vanCheck(t, F.facts);
   const tags = t.match(/\[[^\]]*\]/g) || [];
   if (!t || tags.some(x => !F.names[x.slice(1, -1)])) return '';
-  return t.replace(/\[(BAR|GRAS)\]/g, (x, k) => F.names[k]);
+  // Elle peut ressortir dans deux jours
+  if (/\b(hier|aujourd.hui|demain|ce soir|ce matin|cette nuit)\b/i.test(t)) return '';
+  t = t.replace(/\[([^\]]*)\]/g, (x, k) => F.names[k]);
+  return t.length <= 140 ? t : '';
 }
-const LIFE_DAY = 20 * 3600e3;
+const LIFE_LOW = 8,
+  LIFE_GAP = 10 * 60e3,
+  LIFE_MAX = 4;
 let lifeTry = 0;
-/** Une fournée par jour au plus, seulement quand l'accueil est regardé. */
+/** Une fournée quand il ne reste presque plus de phrases pas encore vues, quatre par jour au plus. */
 async function lifeAsk() {
   const now = Date.now(),
-    P = S.vIP;
-  if (!vanAI() || document.hidden || now - lifeTry < 3600e3) return;
-  if (P && P.lv === VAN() && now - P.at < LIFE_DAY) return;
-  const F = vanLife();
+    lv = VAN(),
+    td = dkey(new Date());
+  if (!vanAI() || document.hidden || now - lifeTry < LIFE_GAP) return;
+  const seen = new Set(S.vq || []),
+    used = S.vIPn?.d === td ? S.vIPn.n : 0;
+  if (used >= LIFE_MAX || lifePool().filter(x => !seen.has(x[0])).length >= LIFE_LOW) return;
+  const H = vanHab(),
+    F = vanLife(H);
   if (F.facts.length < 5) return;
   lifeTry = now;
-  const lv = VAN(),
-    ton = { hard: 'cru', trash: 'trash' }[lv] || 'gentil',
-    old = P?.lv === lv ? P.L : [];
+  // Un tirage différent à chaque fournée : les mêmes faits redonneraient les mêmes vannes
+  const own = tuForAI(vanFacts(), H, F.names);
+  while (own.length && F.facts.length < 36)
+    F.facts.push(own.splice(Math.floor(Math.random() * own.length), 1)[0]);
+  const ton = { hard: 'cru', trash: 'trash' }[lv] || 'gentil',
+    old = S.vIP?.lv === lv ? S.vIP.L : [];
   const r = await ask(
     `${LIFE_ASK}
 Ton : ${VAN_TON[ton]}.
@@ -158,29 +176,24 @@ Relis-toi avant de répondre et réécris ce qui est plat. Réponds UNIQUEMENT e
     'accueil',
     () => ['accueil', { ton, faits: F.facts, deja: old.slice(-20).map(x => x.k) }],
   );
+  S.vIPn = { d: td, n: used + 1 };
   if (VAN() !== lv) return;
   const L = (Array.isArray(r?.phrases) ? r.phrases : [])
     .map(k => ({ k: String(k), t: lifeText(k, F), at: now }))
     .filter(x => x.t);
   if (!L.length) return;
-  S.vIP = { at: now, lv, L: [...old, ...L].slice(-40) };
+  S.vIP = { lv, L: [...old, ...L].slice(-80) };
   save();
 }
-const LIFE_ASK = `Écris 12 phrases d'accueil pour le propriétaire d'une app de budget, un jeune en France qui a demandé à se faire démonter sur sa façon de dépenser. Tutoiement, français parlé.
-Ne parle que de ce qui est dans les faits : pas de livreur, de fast-food, de bar ou de VTC s'ils n'y sont pas. Croise les faits entre eux : ce qu'il gagne contre comment il vit, ce qu'il mange contre ce qu'il boit, ses nuits, ses week-ends. Varie : au moins 3 sur le modèle « T'as le salaire d'un X, tu vis comme un Y ».
-120 caractères max. Aucun chiffre qui ne soit pas dans les faits. Garde [BAR] et [GRAS] tels quels. Moque-toi de ses choix et de son train de vie, jamais de son physique, sa santé, sa famille, ses origines ou sa sexualité. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de conseil.`;
-function lifeTake(P) {
-  const x = rnd(P);
-  S.vq = [...(S.vq || []), x[0]].slice(-150);
-  return x[1];
-}
-/** Les chiffres vieillissent vite : une phrase qui en cite ne sert que trois jours. */
+const LIFE_ASK = `Écris 20 phrases d'accueil pour le propriétaire d'une app de budget, un jeune en France qui a demandé à se faire démonter sur sa façon de dépenser. Il touche la phrase pour voir la suivante et envoie les meilleures à ses potes. Tutoiement, français parlé.
+Chaque phrase part d'un fait précis : un endroit, une heure, une date, un écart. Une phrase qu'on pourrait dire à n'importe qui est ratée. Un thème absent des faits ne le concerne pas. Mélange les registres : 10 vannes, 5 constats sérieux et courts qui tapent juste sans blaguer, 5 clashs.
+120 caractères max. Aucun chiffre qui ne soit pas dans les faits. Les repères entre crochets ([L1], [BAR]…) sont des noms propres : garde-les tels quels, sans article ni « au » devant. Jamais « hier », « aujourd'hui » ou « ce soir ». Moque-toi de ses choix et de son train de vie, jamais de son physique, sa santé, sa famille, ses origines ou sa sexualité. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de conseil.`;
+/** Une phrase qui cite un chiffre ou un jour vieillit vite : elle ne sert que trois jours. */
 const lifePool = () =>
   S.vIP?.lv === VAN()
-    ? S.vIP.L.filter(x => Date.now() - x.at < (/\d/.test(x.k) ? 3 : 14) * DAY).map(x => [
-        'ip' + x.t.slice(0, 40),
-        x.t,
-      ])
+    ? S.vIP.L.filter(
+        x => Date.now() - x.at < (/\d|\b\w+di\b|dimanche/i.test(x.t) ? 3 : 14) * DAY,
+      ).map(x => ['ip' + x.t.slice(0, 40), x.t])
     : [];
 // Sans Claude : le même genre de phrases, choisies par l'app
 function lifeFacts(H = vanHab()) {

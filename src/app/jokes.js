@@ -29,7 +29,7 @@ function vanPick(L) {
       break;
     }
   }
-  S.vq = [...seen.filter(k => k !== c[0]), c[0]].slice(-150);
+  S.vq = [...seen.filter(k => k !== c[0]), c[0]].slice(-400);
   return c[1];
 }
 const fcap = v => f0(v),
@@ -143,9 +143,8 @@ const VANG = new Set(['bouffe', 'soiree', 'transport', 'abo', 'shopping', 'loisi
 const fois = x =>
   x >= 9.5 ? Math.round(x) + ' fois' : (Math.round(x * 2) / 2).toLocaleString('fr-FR') + ' fois';
 /** Toutes les phrases possibles là, tout de suite : sur toi, de fête, de tous les jours, de Claude. */
-function vanPool() {
-  const F = vanFacts(),
-    H = vanHab(F),
+function vanPool(F = vanFacts()) {
+  const H = vanHab(F),
     on = H.on,
     e = fcap,
     p = F.per,
@@ -314,28 +313,79 @@ function vanPool() {
   const ok = x => vanFits(x[1], H),
     hard = VAN() === 'hard';
   return {
-    mine: [...L, ...habLines(F, H), ...lifeFacts(H), ...(hard ? hardFacts(F, H) : [])],
+    mine: [
+      ...L,
+      ...habLines(F, H),
+      ...mixLines(F, H),
+      ...lifeFacts(H),
+      ...(hard ? hardFacts(F, H) : []),
+    ],
+    you: tuLines(F, H),
     fete: jokesFest().filter(ok),
-    any: [...jokesAny(), ...(hard ? hardAny() : [])].filter(ok),
+    any: [...jokesAny(), ...(hard ? hardAny() : []), ...mixAny(H)].filter(ok),
     life: lifePool().filter(ok),
   };
 }
-function vanHome() {
+// Une phrase et ses variantes parlent du même fait
+const vanTh = k => k.replace(/(\.\d+|\d+)$/, '');
+// Les derniers genres montrés : deux calculs d'heures de boulot à la suite, et on voit la recette
+let vanLast = [];
+/** Une phrase d'un sujet dont on n'a pas parlé depuis longtemps, avec une chute pas encore servie. */
+function vanTurn(L) {
+  const lv = { hard: 2, trash: 1 }[VAN()] || 0,
+    seen = S.vq || [],
+    old = new Set(seen),
+    used = new Set(S.vqc || []),
+    at = new Map(seen.map((k, i) => [vanTh(k), i])),
+    ok = L.filter(x => x[1] && (x[2] || 0) <= lv && !old.has(x[0]));
+  for (const keep of [
+    x => !(x[4] && vanLast.includes(x[4])) && !used.has(x[5]),
+    x => !used.has(x[5]),
+    () => true,
+  ]) {
+    const by = new Map();
+    for (const x of ok.filter(keep)) {
+      const k = vanTh(x[0]);
+      if (!by.has(k)) by.set(k, []);
+      by.get(k).push(x);
+    }
+    if (!by.size) continue;
+    const K = [...by.keys()].sort((a, b) => (at.get(a) ?? -1) - (at.get(b) ?? -1)),
+      never = K.filter(k => !at.has(k)),
+      t = vanPick(by.get(rnd(never.length ? never : K.slice(0, Math.ceil(K.length / 3))))),
+      x = ok.find(x => x[0] === S.vq.at(-1));
+    if (x?.[4]) vanLast = [...vanLast, x[4]].slice(-5);
+    if (x?.[5]) S.vqc = [...used, x[5]].slice(-90);
+    return t;
+  }
+  return '';
+}
+function vanHome(F) {
   if (!vanOn() || demo || TX.length < 15) return '';
-  const { mine, fete, any, life } = vanPool(),
-    neuf = x => !(S.vq || []).includes(x[0]);
-  // Celles que Claude a écrites sur ta vie passent d'abord, tant qu'il en reste de nouvelles
-  const P = life.filter(neuf);
-  if (P.length && Math.random() < 0.65) return lifeTake(P);
-  // Un jour de fête, la plupart des phrases sont pour elle
-  if (fete.length && VAN() !== 'hard' && Math.random() < 0.6) return vanPick(fete);
-  // Tes habitudes avant les phrases passe-partout
-  const M = mine.filter(neuf);
-  if (M.length > 2 && Math.random() < 0.6) {
-    const t = vanPick(M);
+  const { mine, you, fete, any, life } = vanPool(F),
+    td = dkey(new Date());
+  // La fête a la première phrase du jour ; ensuite, on revient à toi
+  if (fete.length && S.vFt !== td) {
+    S.vFt = td;
+    const t = vanTurn(fete);
     if (t) return t;
   }
-  return vanPick([...mine, ...fete, ...any]);
+  // Ce qui parle vraiment de la personne d'abord. Une phrase qui irait à n'importe qui lasse vite.
+  const P = [
+    [6, life],
+    [6, you],
+    [3, mine],
+    [0.5, fete],
+    [0.5, any],
+  ];
+  while (P.length) {
+    let r = Math.random() * P.reduce((a, x) => a + x[0], 0);
+    const i = P.findIndex(x => (r -= x[0]) <= 0),
+      t = vanTurn(P[i < 0 ? 0 : i][1]);
+    if (t) return t;
+    P.splice(i < 0 ? 0 : i, 1);
+  }
+  return vanPick([...you, ...mine]) || vanPick([...fete, ...any]);
 }
 let _van = '',
   _vanAt = 0,
@@ -356,11 +406,14 @@ function vanBar(d) {
   );
   festDay();
   setTimeout(() => lifeAsk().catch(() => {}), 2500);
+  // Les chiffres ne changent pas entre deux touches : les recompter à chaque fois se sentirait
+  let F;
   d.querySelector('.vanne').onclick = e => {
     const b = e.currentTarget;
-    _van = jokeTap() || vanHome() || _van;
+    _van = jokeTap() || vanHome((F ||= vanFacts())) || _van;
     _vanAt = Date.now();
     save();
+    lifeAsk().catch(() => {});
     b.setAttribute('aria-label', _van + ' Une autre');
     const f = () => {
       b.textContent = _van;

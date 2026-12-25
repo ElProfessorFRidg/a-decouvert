@@ -1825,7 +1825,7 @@ const Engine = (() => {
         ' ',
       ),
     MAPS =
-      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP revOff recat aud sim pals'.split(
+      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP vIPn revOff recat aud sim pals'.split(
         ' ',
       );
   const DAYS = ['bd', 'ud', 'pdate', 'vd', 'dOverride', 'legacyDate'];
@@ -1874,8 +1874,12 @@ const Engine = (() => {
               (!o.r || (plainObj(o.r) && typeof o.r.titre === 'string')),
           ),
       );
-    if (S.liveSeen && !(Array.isArray(S.liveSeen) && S.liveSeen.every(x => typeof x === 'string')))
-      delete S.liveSeen;
+    for (const k of ['liveSeen', 'vq', 'vqc'])
+      if (S[k] && !(Array.isArray(S[k]) && S[k].every(x => typeof x === 'string'))) delete S[k];
+    if (S.vIP) {
+      const L = Array.isArray(S.vIP.L) ? S.vIP.L : [];
+      S.vIP.L = L.filter(x => plainObj(x) && ['k', 't'].every(c => typeof x[c] === 'string'));
+    }
     if (S.nights)
       S.nights = S.nights.filter(
         n =>
