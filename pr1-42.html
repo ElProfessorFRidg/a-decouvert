@@ -4553,7 +4553,7 @@ details.addf[open] > summary {
   opacity: 0.5;
   transition: transform 0.2s;
 }
-.how[open] > summary svg {
+.how[open] > summary svg.i {
   transform: rotate(90deg);
 }
 .how > div {
@@ -4616,6 +4616,101 @@ details.addf[open] > summary {
 #how > .hw + .howt {
   padding-right: 0;
   border: 0;
+}
+/* Le contenu défile sous l'heure de l'iPhone : un fond la garde lisible */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 4;
+}
+.rsv {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.rsn {
+  margin: 4px 0 14px;
+}
+.tr.rs {
+  position: relative;
+  display: block;
+  overflow: visible;
+}
+.tr.rs > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.tr.rs > b {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.rsm {
+  margin: 8px 0 4px;
+  font-weight: 700;
+}
+.rsm.ok {
+  color: var(--pos);
+}
+.rsm.warn,
+.rst .warn {
+  color: var(--warn);
+}
+.rsm.bad,
+.rsv.bad,
+.rst .bad {
+  color: var(--dan);
+}
+.rsp,
+.rsd > summary {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 0;
+  background: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+}
+.rsd > summary {
+  border-bottom: 0;
+}
+.how.rsd:last-child {
+  border-bottom: 0;
+}
+.rst {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.rst svg {
+  width: 16px;
+  height: 16px;
+  opacity: 0.5;
+  transition: transform 0.2s;
+}
+.how.rsd > div {
+  padding-left: 0;
+}
+.rsp small,
+.rsd summary small {
+  color: var(--mut);
+  font-size: 13.5px;
 }
 
 /* tri */
@@ -28717,16 +28812,17 @@ function noSpend() {
   return { streak, best, month, end };
 }
 
-// Alertes d'enveloppes : 80 % atteint, ou en avance sur le rythme
+// Enveloppes dépassées ou qui filent plus vite que le mois ; les charges tombent d'un coup, elles
+// n'alertent pas
 function budAlerts(s) {
-  const out = [];
+  const out = [],
+    done = s.live && !s.roll ? s.elapsed / Math.max(1, Math.round((s.b - s.a) / DAY)) : 1;
   for (const g of expG()) {
     const b = envOf(g);
-    if (!b) continue;
+    if (!b || isFixed(g)) continue;
     const v = s.sp.m[g] || 0,
-      r = v / b,
-      pace = s.live && !s.roll ? s.elapsed / Math.max(1, Math.round((s.b - s.a) / DAY)) : 1;
-    if (r >= 0.8 || (s.live && r > pace + 0.25 && r >= 0.4)) out.push({ g, v, b, r });
+      r = v / b;
+    if (r > 1 || (r > done + 0.15 && r >= 0.4)) out.push({ g, v, b, r });
   }
   return out.sort((a, b) => b.r - a.r);
 }
@@ -28773,6 +28869,25 @@ function budTotal(rev) {
   return S.budget != null ? S.budget : rev - S.epargne;
 }
 const epEff = () => (S.autoBud?.on ? saveAmt(stats(0).rev) : S.epargne);
+// Charges : catégories où l'essentiel de l'argent part dans des paiements qui reviennent (loyer,
+// abonnements, mais aussi pass de transport ou salle de sport selon la personne)
+function fixedOf(s, ma) {
+  const sb = subs().filter(x => !x.stop && x.status !== 'ignoré' && x.status !== 'potentiel'),
+    ids = new Set(sb.flatMap(x => x.ids || [])),
+    ops = s.cur.concat(ma.P.filter(x => x.use).flatMap(x => inR(x.p.as, x.p.bs))),
+    tot = spendBy(ops).m,
+    rec = spendBy(ops.filter(t => ids.has(t.id))).m,
+    out = {};
+  expG().forEach(g => {
+    const mon = sb.reduce((x, y) => x + (grp(y.cat) === g ? y.mon : 0), 0);
+    if (!(FIXEDG.includes(g) || (tot[g] && (rec[g] || 0) >= tot[g] * 0.6))) return;
+    const up = s.upL.reduce((x, o) => x + (grp(o.s.cat) === g ? o.s.amt : 0), 0),
+      x = { avg: ma.m[g] || 0, subs: mon, now: (s.sp.m[g] || 0) + up, up };
+    if (x.avg || x.subs || x.now) out[g] = x;
+  });
+  return out;
+}
+const isFixed = g => (S.autoBud?.on ? budAuto().why[g]?.how === 'fix' : FIXEDG.includes(g));
 let _ba = null;
 // Gardé le temps d'un affichage : une opération corrigée doit se voir au suivant
 function budAuto() {
@@ -28808,6 +28923,7 @@ function budAuto() {
       why[g] = { how, avg: avg[g], k: soft ? 1 : k, pot: amt };
     });
   };
+  const fixed = fixedOf(s, ma);
   if (A.style === '503020') {
     const need = g => NEEDS.includes(g);
     share(free.filter(need), Math.max(0, rev * 0.5 - lock(need)), 'need', true);
@@ -28818,23 +28934,25 @@ function budAuto() {
       true,
     );
   } else {
-    if (free.includes('abo')) {
-      const sm = subs()
-        .filter(x => !x.stop && x.status !== 'ignoré' && x.status !== 'potentiel')
-        .reduce((a, x) => a + (grp(x.cat) === 'abo' ? x.mon : 0), 0);
-      if (sm > (avg.abo || 0)) avg.abo = sm;
-    }
-    const fx = free.filter(g => FIXEDG.includes(g) && avg[g]);
+    const fx = free.filter(g => fixed[g]);
     fx.forEach(g => {
-      env[g] = r5(avg[g]);
-      why[g] = { how: 'fix', avg: avg[g], subs: avg[g] !== ma.m[g], k: 1 };
+      const x = fixed[g];
+      env[g] = Math.ceil(Math.max(x.avg, x.subs, x.now) / 100) * 100;
+      why[g] = { how: 'fix', ...x, k: 1 };
     });
-    const left = total - lock(() => true) - fx.reduce((a, g) => a + env[g], 0);
-    share(
-      free.filter(g => !FIXEDG.includes(g)),
-      Math.max(0, left),
-      'var',
-    );
+    // Seules les catégories qui pèsent chez cette personne ont une enveloppe : les plus grosses,
+    // jusqu'à couvrir 85 % de ses dépenses courantes. Le reste est libre.
+    const vr = free.filter(g => !fixed[g] && avg[g]).sort((a, b) => avg[b] - avg[a]),
+      all = vr.reduce((x, g) => x + avg[g], 0),
+      left = Math.max(0, total - lock(() => true) - fx.reduce((x, g) => x + env[g], 0));
+    let cum = 0;
+    const own = vr.filter(g => {
+      const keep = cum < all * 0.85 && avg[g] >= all * 0.08;
+      cum += avg[g];
+      return keep;
+    });
+    const sum = own.reduce((x, g) => x + avg[g], 0);
+    share(own, all ? Math.floor((left * sum) / all) : 0, 'var');
   }
   for (const g in env) if (!env[g] && L[g] == null) delete env[g];
   _ba = {
@@ -28845,6 +28963,7 @@ function budAuto() {
     env,
     why,
     ma,
+    fixed,
     sum: Object.values(env).reduce((a, b) => a + b, 0),
     hist: ma.n > 0,
   };
@@ -28855,39 +28974,58 @@ function budAuto() {
   return r;
 }
 const envOf = g => (S.autoBud?.on ? budAuto().env[g] || 0 : S.bud[g] || 0);
+// Tout le budget réparti : charges, enveloppes, et le reste « libre » où tombent les petites
+// catégories et les dépassements. La somme des restes vaut toujours « Il te reste ».
+function budPlan() {
+  const s = stats(0),
+    upOf = g => s.upL.reduce((x, o) => x + (grp(o.s.cat) === g ? o.s.amt : 0), 0),
+    row = g => {
+      const b = envOf(g),
+        x = s.sp.m[g] || 0,
+        up = upOf(g);
+      return { g, b, x, up, left: Math.max(0, b - x - up), over: Math.max(0, x + up - b) };
+    },
+    rows = expG().filter(envOf).map(row),
+    fix = rows.filter(r => isFixed(r.g)).sort((a, b) => b.b - a.b),
+    env = rows.filter(r => !isFixed(r.g)).sort((a, b) => b.b - a.b),
+    small = [...expG(), 'a_classer']
+      .filter(g => !envOf(g) && (s.sp.m[g] || upOf(g)))
+      .map(row)
+      .sort((a, b) => b.over - a.over),
+    sum = l => l.reduce((x, r) => x + r.b, 0),
+    free = s.dispo - sum(rows),
+    left = s.rav - rows.reduce((x, r) => x + r.left, 0);
+  return { s, fix, env, small, over: rows.filter(r => r.over), free, left, sum: sum(rows) };
+}
 function autoCard() {
   const A = S.autoBud || {},
     on = !!A.on,
-    b = on ? budAuto() : null,
     sv = A.t || 'pct',
     st = A.style || 'habits';
   const chip = (k, v, lab, cur) =>
     `<button data-ab="${k}|${v}" aria-pressed="${cur}">${lab}</button>`;
-  return `<div class="card abox"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Budget auto</h2><label class="sw"><input type="checkbox" id="abOn" ${on ? 'checked' : ''}><i></i><span class="sr">Budget auto</span></label></div>
+  return `<div class="card abox" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Budget auto</h2><label class="sw"><input type="checkbox" id="abOn" ${on ? 'checked' : ''}><i></i><span class="sr">Budget auto</span></label></div>
    ${
      on
-       ? `<div class="abf"><div class="abt"><small>Revenu</small><b class="tn">${esc(f0(b.rev))}</b></div><span class="abo">−</span><div class="abt"><small>De côté</small><b class="tn pos">${esc(f0(b.save))}</b></div><span class="abo">=</span><div class="abt"><small>Budget</small><b class="tn">${esc(f0(b.total))}</b></div></div>
-   <div class="pg">Mettre de côté</div><div class="chs2">${
-     st === '503020'
-       ? chip('t', 'pct', '20 %', true)
-       : [
-           [10, '10 %'],
-           [20, '20 %'],
-           [30, '30 %'],
-         ]
-           .map(([x, l]) => chip('p', x, l, sv === 'pct' && +A.v === x))
-           .join('') +
-         chip('t', 'eur', 'Montant', sv === 'eur') +
-         (S.goals.length ? chip('t', 'goals', 'Mes objectifs', sv === 'goals') : '')
-   }</div>
+       ? `<div class="pg">Mettre de côté</div><div class="chs2">${
+           st === '503020'
+             ? chip('t', 'pct', '20 %', true)
+             : [
+                 [10, '10 %'],
+                 [20, '20 %'],
+                 [30, '30 %'],
+               ]
+                 .map(([x, l]) => chip('p', x, l, sv === 'pct' && +A.v === x))
+                 .join('') +
+               chip('t', 'eur', 'Montant', sv === 'eur') +
+               (S.goals.length ? chip('t', 'goals', 'Mes objectifs', sv === 'goals') : '')
+         }</div>
    ${sv === 'eur' && st !== '503020' ? `<div class="row" style="flex-wrap:nowrap;margin-top:8px"><input id="abV" inputmode="decimal" value="${esc(String((+A.v || 0) / 100).replace('.', ','))}" aria-label="Montant à mettre de côté (€)"><span class="mut">€ / mois</span></div>` : ''}
-   <div class="pg">Répartir</div><div class="chs2">${chip('s', 'habits', 'Selon mes habitudes', st === 'habits')}${chip('s', '503020', '50 / 30 / 20', st === '503020')}</div>
-   ${b.sum > b.total ? `<p class="sm" style="color:var(--warn);margin:10px 0 0">Enveloppes ${esc(f0(b.sum))} pour ${esc(f0(b.total))}</p>` : ''}`
+   <div class="pg">Répartir</div><div class="chs2">${chip('s', 'habits', 'Selon mes habitudes', st === 'habits')}${chip('s', '503020', '50 / 30 / 20', st === '503020')}</div>`
        : ''
-   }<button class="howb" id="abHow">Comment c'est calculé<svg class="i"><use href="#i-r"/></svg></button></div>`;
+   }</div>`;
 }
 function autoBind(v) {
-  $('abHow').onclick = () => budHow(0);
   const re = () => {
     _ba = null;
     save();
@@ -34325,10 +34463,91 @@ $('v-abonnements').addEventListener('change', e => {
 });
 
 let showAllBud = false;
+const budOpen = new Set();
+// Ce qu'il reste, le rythme à tenir, puis chaque part du budget
+function respectCard() {
+  const P = budPlan(),
+    s = P.s,
+    days = Math.max(1, Math.round((s.b - s.a) / DAY)),
+    done = s.roll ? 1 : s.elapsed / days,
+    over = s.rav < 0,
+    gap = s.proj != null ? s.proj - s.dispo : null,
+    end = dShort(dkey(addD(s.b, -1))),
+    bar = (x, b, color, mark = true) =>
+      `<span class="tr rs"><i style="width:${b > 0 ? Math.min(100, Math.max(0, pct(x, b))) : x > 0 ? 100 : 0}%;background:${color}"></i>${mark && !s.roll ? `<b style="left:${Math.min(100, done * 100)}%"></b>` : ''}</span>`;
+  // Ce qui sort le plus de ses habitudes, à dire seulement quand le mois se tend
+  const ma = monthlyAvg(),
+    odd = P.env
+      .concat(P.small)
+      .map(r => ({ g: r.g, d: r.x - (ma.m[r.g] || 0) * done }))
+      .sort((a, b) => b.d - a.d)[0],
+    tight = over || (gap != null && gap > 0),
+    state = over
+      ? ['bad', `Budget dépassé de ${f0(-s.rav)}`]
+      : gap == null
+        ? null
+        : gap > 0
+          ? ['warn', `À ce rythme, tu dépasses de ${f0(gap)}`]
+          : ['ok', `À ce rythme, tu tiens ton budget`];
+  const line = r => {
+    const late = !r.over && r.b && r.x / r.b > done + 0.15 && r.x / r.b >= 0.4;
+    return `<button class="rsp" data-why="${r.g}"><span class="rst"><span class="dot" style="background:${GROUPS[r.g][1]}"></span><b class="sp">${esc(GROUPS[r.g][0])}</b><b class="tn${r.over ? (P.left < 0 ? ' bad' : ' warn') : ''}">${r.over ? `${esc(f0(r.over))} de trop` : `reste ${esc(f0(r.left))}`}</b></span>${bar(r.x + r.up, r.b, r.over ? (P.left < 0 ? 'var(--dan)' : 'var(--warn)') : GROUPS[r.g][1])}<small>${esc(f0(r.x))} sur ${esc(f0(r.b))}${late ? ' · ça part vite' : ''}</small></button>`;
+  };
+  const eaten = P.over
+      .filter(r => r.over)
+      .map(r =>
+        howRow(
+          esc(GROUPS[r.g][0]),
+          esc(fm(r.over)),
+          'En trop sur son enveloppe',
+          `data-why="${r.g}"`,
+        ),
+      )
+      .join(''),
+    small = P.small
+      .map(r =>
+        howRow(
+          esc(GROUPS[r.g][0]),
+          esc(fm(r.x + r.up)),
+          ma.m[r.g] >= 100 ? `D'habitude ${esc(f0(ma.m[r.g]))} par mois` : '',
+          `data-why="${r.g}"`,
+        ),
+      )
+      .join(''),
+    rest = expG().filter(g => !envOf(g) && !P.small.some(r => r.g === g)),
+    fixB = P.fix.reduce((x, r) => x + r.b, 0),
+    fixX = P.fix.reduce((x, r) => x + r.x, 0),
+    fixU = P.fix.reduce((x, r) => x + r.up, 0);
+  const det = (id, head, body) =>
+    `<details class="how rsd" data-h="${id}"${budOpen.has(id) ? ' open' : ''}><summary>${head}</summary><div>${body}</div></details>`;
+  return `<div class="card"><h2>${over ? 'Dépassement' : 'Encore à dépenser'}</h2><div class="rsv tn${over ? ' bad' : ''}">${esc(f0(Math.abs(s.rav)))}</div>${s.perDay > 0 ? `<p class="rsn">soit <b>${esc(f0(s.perDay))} par jour</b> jusqu'au ${esc(end)}</p>` : ''}${bar(s.sp.tot, s.dispo, over ? 'var(--dan)' : 'var(--acc)')}<p class="sm mut">${esc(f0(s.sp.tot))} dépensés sur ${esc(f0(s.dispo))}${s.up ? ` · ${esc(f0(s.up))} à venir` : ''}</p>${state ? `<p class="rsm ${state[0]}">${esc(state[1])}</p>` : ''}${tight && odd && odd.d > s.dispo * 0.05 ? `<p class="sm mut">Ce qui change le plus : ${esc(GROUPS[odd.g][0])}, ${esc(f0(odd.d))} de plus que d'habitude</p>` : ''}<button class="howb" id="abHow">Comment c'est calculé<svg class="i"><use href="#i-r"/></svg></button></div>
+  <div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Tes ${esc(f0(s.dispo))}</h2><button class="soft" id="bProp" ${S.autoBud?.on ? 'hidden' : ''}><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> Proposer</button></div>
+  ${
+    P.fix.length
+      ? det(
+          'fix',
+          `<span class="rst"><b class="sp">Charges</b><b class="tn">${esc(f0(fixB))}</b><svg class="i"><use href="#i-r"/></svg></span><small>${esc(f0(fixX))} payés${fixU ? ` · ${esc(f0(fixU))} à venir` : ''}</small>`,
+          P.fix
+            .map(r =>
+              howRow(
+                esc(GROUPS[r.g][0]),
+                esc(fm(r.b)),
+                `${esc(fm(r.x))} payés${r.up ? ` · ${esc(fm(r.up))} à venir` : ''}`,
+                `data-why="${r.g}"`,
+              ),
+            )
+            .join(''),
+        )
+      : ''
+  }${P.env.map(line).join('')}${det(
+    'free',
+    `<span class="rst"><b class="sp">${P.fix.length || P.env.length ? 'Tout le reste' : 'Toutes tes dépenses'}</b><b class="tn${P.left < 0 ? ' bad' : ''}">${P.left < 0 ? `${esc(f0(-P.left))} de trop` : `reste ${esc(f0(P.left))}`}</b><svg class="i"><use href="#i-r"/></svg></span>${bar(P.free - P.left, P.free, P.left < 0 ? 'var(--dan)' : 'var(--acc)')}<small>${esc(f0(P.free - P.left))} sur ${esc(f0(Math.max(0, P.free)))}</small>`,
+    `${small}${eaten}${showAllBud ? rest.map(g => howRow(esc(GROUPS[g][0]), '—', '', `data-why="${g}"`)).join('') : ''}<button class="ghost" id="bAll">${showAllBud ? 'Moins de catégories' : 'Toutes les catégories'}</button>`,
+  )}${P.free < 0 ? `<p class="rsm bad">Tes enveloppes font ${esc(f0(P.sum))}, plus que ton budget</p>` : ''}</div>`;
+}
 function renderBud() {
   const v = $('v-budgets'),
-    s = stats(),
-    done = s.elapsed / Math.round((s.b - s.a) / DAY);
+    s = stats();
   const ma = monthlyAvg(),
     saved = saveAmt(s.rev);
   const need = S.goals.map(g => {
@@ -34342,20 +34561,7 @@ function renderBud() {
     .filter(t => t.amt < 0 && !isTr(t.cat))
     .reduce((a, t) => a + ((100 - (-t.amt % 100)) % 100), 0);
   const AB = !!S.autoBud?.on;
-  v.innerHTML = `${autoCard()}<div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Enveloppes</h2><button class="soft" id="bProp" ${AB ? 'hidden' : ''}><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> Proposer</button></div><p class="sm mut">Du ${esc(dShort(s.as))} au ${esc(dShort(dkey(addD(s.b, -1))))}, ${Math.round(done * 100)} % écoulé.</p>
-   <div class="bars">${expG()
-     .filter(g => envOf(g) || s.sp.m[g] || ma.m[g] || showAllBud)
-     .map(g => {
-       const b = envOf(g),
-         lk = AB && S.budLock?.[g] != null,
-         x = s.sp.m[g] || 0,
-         avg = ma.m[g],
-         risk = b && done > 0 && x / done > b * 1.05;
-       return `<div class="br bud"><button class="bl why" data-why="${g}"><span class="dot" style="background:${GROUPS[g][1]}"></span>${esc(GROUPS[g][0])}<svg class="i"><use href="#i-r"/></svg></button><span><span class="tr"><i style="width:${b ? Math.min(100, pct(x, b)) : 0}%;background:${b && x > b ? 'var(--dan)' : GROUPS[g][1]}"></i></span><span class="sm mut">${b ? `${esc(fm(x))} / ${esc(fm(b))} · ${b - x >= 0 ? 'reste ' + esc(fm(b - x)) : 'dépassé de ' + esc(fm(x - b))}${risk ? ' · <b style="color:var(--warn)">dépassement probable</b>' : ''}` : esc(fm(x)) + ' dépensés'}${avg ? ' · en moyenne ' + esc(f0(avg)) : ''}</span></span><label class="bin ${AB && !lk ? 'au' : ''}">${AB ? (lk ? `<button class="bmk" data-bul="${g}" aria-label="Montant fixé, revenir en auto"><svg class="i"><use href="#i-lock"/></svg></button>` : '<span class="bmk" aria-label="Auto"><svg class="i"><use href="#i-spark"/></svg></span>') : ''}<input inputmode="decimal" data-bud="${g}" value="${b ? (b / 100).toString().replace('.', ',') : ''}" placeholder="Aucun" aria-label="Budget ${esc(GROUPS[g][0])}"><i>€</i></label></div>`;
-     })
-     .join(
-       '',
-     )}</div>${showAllBud ? '' : `<button class="ghost" id="bAll" style="margin-top:6px">Toutes les catégories</button>`}</div>
+  v.innerHTML = `${respectCard()}${autoCard()}
    <div class="card" style="margin-top:12px"><h2>Objectifs</h2><p class="sm mut" ${S.goals.length ? '' : 'hidden'}>Épargne prévue : ${esc(fm(saved))} par période. Objectifs : ${esc(fm(needT))} nécessaires par mois au total.${needT > saved ? ` <b style="color:var(--warn)">Dépasse ton épargne prévue</b>` : ''}</p>
    ${
      need
@@ -34377,37 +34583,19 @@ function renderBud() {
    <div class="card" style="margin-top:12px"><div class="row"><h3 class="sp" style="margin:0">En arrondissant chaque dépense à l'euro</h3><b class="tn">${esc(fm(rd))} de côté</b></div></div>`;
   plansBind(v);
   autoBind(v);
-  v.querySelectorAll('[data-why]').forEach(b => (b.onclick = () => envHow(b.dataset.why)));
-  v.querySelectorAll('[data-bud]').forEach(
-    i =>
-      (i.onchange = () => {
-        const c = i.value.trim() ? cents(i.value) : 0;
-        if (c == null) {
-          toast('Montant invalide');
-          return;
-        }
-        if (AB) {
-          (S.budLock || (S.budLock = {}))[i.dataset.bud] = Math.abs(c);
-          _ba = null;
-        } else S.bud[i.dataset.bud] = Math.abs(c);
-        save();
-        renderBud();
-      }),
-  );
-  v.querySelectorAll('[data-bul]').forEach(
+  v.querySelectorAll('[data-why]').forEach(
     b =>
-      (b.onclick = () => {
-        delete S.budLock[b.dataset.bul];
-        _ba = null;
-        save();
-        renderBud();
-      }),
+      (b.onclick = () =>
+        b.dataset.why === 'a_classer' ? (location.hash = '#trier') : envHow(b.dataset.why)),
   );
-  if ($('bAll'))
-    $('bAll').onclick = () => {
-      showAllBud = true;
-      renderBud();
-    };
+  $('abHow').onclick = () => budHow(0);
+  $('bAll').onclick = () => {
+    showAllBud = !showAllBud;
+    renderBud();
+  };
+  v.querySelectorAll('.how').forEach(
+    d => (d.ontoggle = () => (d.open ? budOpen.add(d.dataset.h) : budOpen.delete(d.dataset.h))),
+  );
   $('bProp').onclick = () => {
     const prop = {};
     expG().forEach(g => {
@@ -34753,14 +34941,7 @@ function envHow(g) {
       rows.push(howRow(esc(disp(t)), esc(fm(spendBy([t]).tot)), 'Hors du commun, pas compté')),
     );
   if (rows.length) rows.push(howRow('<b>Moyenne</b>', esc(fm(ma.m[g] || 0))));
-  if (w?.subs)
-    rows.push(
-      howRow(
-        'Tes abonnements par mois',
-        esc(fm(w.avg)),
-        'Plus que la moyenne, c’est ce montant qui compte',
-      ),
-    );
+  if (w?.subs) rows.push(howRow('Paiements qui reviennent', esc(fm(w.subs)), 'Par mois'));
   const pc = w?.k ? Math.round(w.k * 100) : 0,
     how =
       !auto || w?.how === 'lock'
@@ -34768,16 +34949,46 @@ function envHow(g) {
           ? 'Montant que tu as fixé'
           : ''
         : !w
-          ? 'Pas assez de dépenses pour en prévoir une'
-          : w.how === 'need' || w.how === 'want'
-            ? `Sa part des ${w.how === 'need' ? '50 % de besoins' : "30 % d'envies"} : ${pc} % de ta moyenne`
-            : pc < 100
-              ? `${pc} % de ta moyenne, pour tenir dans ton budget`
-              : 'Ta moyenne, arrondie au-dessus';
+          ? 'Pas d’enveloppe : petite part de tes dépenses, comptée dans « Tout le reste »'
+          : w.how === 'fix'
+            ? w.now >= Math.max(w.avg, w.subs)
+              ? 'Déjà payé et à venir ce mois'
+              : w.subs > w.avg
+                ? 'Tes paiements qui reviennent'
+                : 'Ta moyenne'
+            : w.how === 'need' || w.how === 'want'
+              ? `Sa part des ${w.how === 'need' ? '50 % de besoins' : "30 % d'envies"} : ${pc} % de ta moyenne`
+              : pc < 100
+                ? `${pc} % de ta moyenne, pour tenir dans ton budget`
+                : 'Ta moyenne, arrondie au-dessus';
+  const mine = auto ? S.budLock?.[g] != null : !!S.bud[g];
   openSheet(
-    `${HEAD(esc(GROUPS[g][0]))}<div id="how">${rows.length ? `<div class="pg">Tes mois d'avant</div>${rows.join('')}` : ''}<div class="pg">Ce mois</div>${env || auto ? howRow('Enveloppe', env ? esc(fm(env)) : '—', esc(how)) : ''}${howRow('Dépensé', esc(fm(x)))}${env ? howSum(x > env ? 'Dépassement' : 'Reste', esc(fm(Math.abs(env - x))), x > env ? 'neg' : '') : ''}</div>`,
+    `${HEAD(esc(GROUPS[g][0]))}<div id="how">${rows.length ? `<div class="pg">Tes mois d'avant</div>${rows.join('')}` : ''}<div class="pg">Ce mois</div>${env || auto ? howRow('Enveloppe', env ? esc(fm(env)) : '—', esc(how)) : ''}${howRow('Dépensé', esc(fm(x)))}${env ? howSum(x > env ? 'Dépassement' : 'Reste', esc(fm(Math.abs(env - x))), x > env ? 'neg' : '') : ''}<label class="f" for="envV">Fixer moi-même (€)</label><div class="row" style="flex-wrap:nowrap"><input id="envV" inputmode="decimal" value="${mine ? esc(String(env / 100).replace('.', ',')) : ''}" placeholder="${env ? esc(String(env / 100).replace('.', ',')) : ''}">${mine ? `<button id="envX">${auto ? 'Remettre en auto' : 'Enlever'}</button>` : ''}</div><button class="soft" id="envL" style="margin-top:12px">Voir les opérations</button></div>`,
     GROUPS[g][0],
   );
+  const put = c => {
+    const at = auto ? S.budLock || (S.budLock = {}) : S.bud;
+    if (c == null) delete at[g];
+    else at[g] = c;
+    _ba = null;
+    save();
+    render();
+    envHow(g);
+  };
+  $('envV').onchange = e => {
+    const t = e.target.value.trim(),
+      c = t ? cents(t) : null;
+    if (t && c == null) {
+      toast('Montant invalide');
+      return;
+    }
+    put(c == null ? null : Math.abs(c));
+  };
+  if ($('envX')) $('envX').onclick = () => put(null);
+  $('envL').onclick = () => {
+    closeSheet(true);
+    showList({ cat: 'g:' + g, period: 'month', type: 'out' });
+  };
 }
 
 // Ce que l'app iPhone ajoute : connexion à ses serveurs, synchro, mises à jour. Tout est ici et pas
@@ -34980,7 +35191,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
