@@ -75,6 +75,8 @@ with sync_playwright() as p:
     ok('aucun nom de commerçant écrit en clair', 'abo:' not in str(g.evaluate("localStorage.getItem('budget-perso-deplie')")))
 
     go('accueil')
+    card = g.evaluate("(b => b.getAttribute('aria-label') || b.textContent)(document.querySelector('.hbar').closest('button'))")
+    ok('montants lus par VoiceOver', 'dépensés sur' in card, card)
     ok("accueil replié", g.evaluate(SEEN, '.homef .cats') == 0 and g.evaluate(SEEN, '.recent') == 1)
     g.evaluate("document.querySelector('.homef > summary').click()")
     g.wait_for_timeout(100)

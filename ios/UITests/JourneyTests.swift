@@ -35,11 +35,11 @@ final class JourneyTests: XCTestCase {
         capture("relance")
         closeSheets()
         capture("accueil")
-        XCTAssert(text("dépensés").waitForExistence(timeout: 20), "les données ont disparu")
-        let place = text("dépensés").frame
+        XCTAssert(spent.waitForExistence(timeout: 20), "les données ont disparu")
+        let place = spent.frame
         web.pinch(withScale: 3, velocity: 2)
         sleep(1)
-        XCTAssertEqual(text("dépensés").frame, place, "la page a zoomé")
+        XCTAssertEqual(spent.frame, place, "la page a zoomé")
         openOperations()
         capture("operations")
         tap(tab("Plus"))
@@ -74,7 +74,7 @@ final class JourneyTests: XCTestCase {
     func test3CodeStillOpensTheData() {
         app.launch()
         XCTAssert(text("Entre ton code").waitForExistence(timeout: 20))
-        XCTAssertFalse(text("dépensés").exists, "des montants se lisent sans le code")
+        XCTAssertFalse(spent.exists, "des montants se lisent sans le code")
         doNotRemember()
         capture("verrou")
         type("111111")
@@ -189,6 +189,11 @@ final class JourneyTests: XCTestCase {
 
     private func starting(_ query: XCUIElementQuery, _ label: String) -> XCUIElement {
         query.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+    }
+
+    /// La grande carte de l'accueil est un bouton : ses montants sont dans son nom.
+    private var spent: XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'dépensés sur'")).firstMatch
     }
 
     private func text(_ part: String) -> XCUIElement {

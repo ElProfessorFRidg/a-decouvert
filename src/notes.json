@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.15.2",
+    "date": "2026-12-25",
+    "items": ["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]
+  },
+  {
     "version": "0.15.1",
     "date": "2026-12-25",
     "items": [
