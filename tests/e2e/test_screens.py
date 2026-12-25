@@ -52,6 +52,8 @@ with sync_playwright() as p:
     g.evaluate("document.getElementById('back').click()")
     g.wait_for_timeout(350)
     ok('puis à Plus', g.evaluate(TITLE) == 'Plus' and g.evaluate(SEEN, '#back') == 0)
+    low = g.evaluate("Math.max(...[...document.querySelectorAll('#v-plus .menu button')].map(b => b.getBoundingClientRect().bottom))")
+    ok('Plus tient au-dessus de la barre', low < g.evaluate("document.querySelector('.bnav').getBoundingClientRect().top"), low)
     go('reglages/inconnu')
     ok('partie inconnue : la liste', g.evaluate(SEEN, '.setm') == 1)
 

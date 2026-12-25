@@ -150,3 +150,25 @@
 .sub > .ask button {
   flex: 1;
 }
+/* une seule carte : la dernière ligne reste loin au-dessus de la barre du bas */
+#v-plus .menu {
+  gap: 0;
+  margin-bottom: 12px;
+  padding: 4px 16px;
+  border-radius: 22px;
+  background: var(--surf);
+}
+#v-plus .menu button {
+  min-height: 52px;
+  padding: 6px 0;
+  border-radius: 0;
+  background: none;
+}
+#v-plus .menu > :not(:last-child) {
+  border-bottom: 1px solid var(--line);
+}
+#v-plus .menu .ic {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}

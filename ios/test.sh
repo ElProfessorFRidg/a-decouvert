@@ -75,10 +75,19 @@ xcrun simctl launch "$sim" com.apple.DocumentsApp >/dev/null || true
 
 installed() { plutil -extract CFBundleVersion raw "$(xcrun simctl get_app_container "$sim" $app)/Info.plist"; }
 
-xcrun simctl uninstall "$sim" $app
-xcrun simctl install "$sim" "$old"
-test "$(installed)" = 1
-journey test1ImportFromFilesSurvivesRelaunch || failed=1
+first() {
+  xcrun simctl uninstall "$sim" $app
+  xcrun simctl install "$sim" "$old"
+  test "$(installed)" = 1
+  journey test1ImportFromFilesSurvivesRelaunch
+}
+# Le sélecteur de fichiers d'Apple peut rester figé : seul un redémarrage de l'iPhone le débloque.
+if ! first; then
+  xcrun simctl shutdown "$sim"
+  xcrun simctl boot "$sim"
+  xcrun simctl bootstatus "$sim" -b >/dev/null
+  first || failed=1
+fi
 journey test2CreateCode || failed=1
 
 xcrun simctl install "$sim" "$new"

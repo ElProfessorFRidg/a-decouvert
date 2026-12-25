@@ -146,7 +146,7 @@ final class PageTests: XCTestCase {
     }
 
     func testAnyWidgetComesFromThePage() async throws {
-        defer { _ = WidgetStore.write(nil) }
+        addTeardownBlock { _ = WidgetStore.write(nil) }
         // Le jeu d'essai s'écrit dans la page : ses variables ne se touchent pas du dehors.
         let fill = """
 
@@ -168,6 +168,7 @@ final class PageTests: XCTestCase {
             $0.replacingOccurrences(of: "\nphoneStart();\n", with: fill)
         }
         page.loadPage()
+        try await wait("jeu d'essai") { try await js("return !!window.essai") as? Bool == true }
         try await usable()
         let made = try await js("return await essai()") as? String
         page.updates = real

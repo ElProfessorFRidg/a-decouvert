@@ -35,6 +35,7 @@ final class JourneyTests: XCTestCase {
         capture("relance")
         closeSheets()
         capture("accueil")
+        XCTAssert(text("dépensés").waitForExistence(timeout: 20), "les données ont disparu")
         let place = text("dépensés").frame
         web.pinch(withScale: 3, velocity: 2)
         sleep(1)
@@ -87,11 +88,17 @@ final class JourneyTests: XCTestCase {
     func test4ShareFromFiles() {
         let files = XCUIApplication(bundleIdentifier: "com.apple.DocumentsApp")
         files.activate()
-        browseLocalFiles(in: files)
         let file = fileCell("mini", in: files)
-        XCTAssert(file.waitForExistence(timeout: 15), files.debugDescription)
-        file.press(forDuration: 1.5)
         let share = any(files.buttons, ["Partager", "Share", "Partager…", "Share…"])
+        // Sur un simulateur lent, l'appui long passe parfois pour un appui simple, qui ouvre le fichier.
+        for _ in 0..<3 {
+            browseLocalFiles(in: files)
+            XCTAssert(file.waitForExistence(timeout: 15), files.debugDescription)
+            file.press(forDuration: 2)
+            if share.waitForExistence(timeout: 10) { break }
+            files.terminate()
+            files.activate()
+        }
         XCTAssert(share.waitForExistence(timeout: 10), files.debugDescription)
         share.tap()
         let target = files.descendants(matching: .any)

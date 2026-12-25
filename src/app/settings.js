@@ -47,26 +47,27 @@ $('v-imports').addEventListener('click', e => {
   if (b.dataset.iundo) undoImport(b.dataset.iundo);
 });
 function renderPlus() {
-  $('v-plus').innerHTML =
-    `<button class="quizb" data-act="quiz" style="margin:0 0 12px"><span class="qi">?</span><span class="sp"><b>Devine tes dépenses</b></span><svg class="i"><use href="#i-r"/></svg></button><button class="wrapb" data-act="wrap" style="margin-bottom:12px"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button><button class="recap" data-act="month" style="margin:0 0 12px"><span><small>Ton mois</small><b>${esc(cap(periodName(period(-1))))}</b></span><svg class="i" style="fill:#fff;stroke:none;width:24px;height:24px"><use href="#i-spark"/></svg></button><div class="menu">${[
-      ['#trier', 'i-sort', 'À trier', ''],
-      ['#budgets', 'i-target', 'Budgets et objectifs', "Enveloppes, objectifs d'épargne"],
-      ['#abonnements', 'i-repeat', 'Abonnements', 'Ce que tu paies chaque mois'],
-      ['@cash', 'g-cash', 'Espèces', ''],
-      [
-        '#imports',
-        'i-in',
-        'Imports' + (S.held.length ? ' · ' + S.held.length + ' à vérifier' : ''),
-        'Historique, annulation, doublons possibles',
-      ],
-      ['#reglages', 'i-gear', 'Réglages', 'Revenu, thème, sauvegarde, Claude'],
-    ]
-      .map(x =>
-        x[0][0] === '@'
-          ? `<button data-act="${x[0].slice(1)}" style="width:100%"><span class="ic" style="--c:var(--acc)"><svg><use href="#${x[1]}"/></svg></span><span class="sp"><b>${esc(x[2])}</b>${x[0] === '@cash' && wallet().on ? `<small class="mut">${esc(f0(wallet().bal))}</small>` : ''}</span><svg class="i"><use href="#i-r"/></svg></button>`
-          : `<a href="${x[0]}" class="lk"><button tabindex="-1" style="width:100%"><span class="ic" style="--c:var(--acc)"><svg><use href="#${x[1]}"/></svg></span><span class="sp"><b>${esc(x[2])}</b></span><svg class="i"><use href="#i-r"/></svg></button></a>`,
-      )
-      .join('')}</div>`;
+  $('v-plus').innerHTML = `<div class="menu">${[
+    ['#trier', 'i-sort', 'À trier', ''],
+    ['#budgets', 'i-target', 'Budgets et objectifs', "Enveloppes, objectifs d'épargne"],
+    ['#abonnements', 'i-repeat', 'Abonnements', 'Ce que tu paies chaque mois'],
+    ['@cash', 'g-cash', 'Espèces', ''],
+    [
+      '#imports',
+      'i-in',
+      'Imports' + (S.held.length ? ' · ' + S.held.length + ' à vérifier' : ''),
+      'Historique, annulation, doublons possibles',
+    ],
+    ['#reglages', 'i-gear', 'Réglages', 'Revenu, thème, sauvegarde, Claude'],
+  ]
+    .map(x =>
+      x[0][0] === '@'
+        ? `<button data-act="${x[0].slice(1)}" style="width:100%"><span class="ic" style="--c:var(--acc)"><svg><use href="#${x[1]}"/></svg></span><span class="sp"><b>${esc(x[2])}</b>${x[0] === '@cash' && wallet().on ? `<small class="mut">${esc(f0(wallet().bal))}</small>` : ''}</span><svg class="i"><use href="#i-r"/></svg></button>`
+        : `<a href="${x[0]}" class="lk"><button tabindex="-1" style="width:100%"><span class="ic" style="--c:var(--acc)"><svg><use href="#${x[1]}"/></svg></span><span class="sp"><b>${esc(x[2])}</b></span><svg class="i"><use href="#i-r"/></svg></button></a>`,
+    )
+    .join(
+      '',
+    )}</div><button class="quizb" data-act="quiz" style="margin:0 0 12px"><span class="qi">?</span><span class="sp"><b>Devine tes dépenses</b></span><svg class="i"><use href="#i-r"/></svg></button><button class="wrapb" data-act="wrap" style="margin-bottom:12px"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button><button class="recap" data-act="month" style="margin:0 0 12px"><span><small>Ton mois</small><b>${esc(cap(periodName(period(-1))))}</b></span><svg class="i" style="fill:#fff;stroke:none;width:24px;height:24px"><use href="#i-spark"/></svg></button>`;
 }
 const NUMF = [
   ['rev', 'Revenu prévu par période (€)', 'eur'],
