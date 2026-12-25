@@ -479,7 +479,16 @@ function restoreFile(f) {
     const ids = new Set(TX.map(t => t.id)),
       nNew = m.TX.filter(t => !ids.has(t.id)).length;
     openSheet(
-      `${HEAD('Restaurer une sauvegarde')}<p>${m.TX.length} opérations, ${(m.S.imports || []).length} imports, ${(m.S.rules || []).length} règles${o.exportedAt ? ', du ' + esc(new Date(o.exportedAt).toLocaleString('fr-FR')) : ''}.</p><button id="rsM" style="width:100%;min-height:50px;margin-top:8px">Ajouter les ${nNew} absente${nNew > 1 ? 's' : ''}</button>${TX.filter(t => !t.demo).length ? `<p class="sm mut" style="margin:10px 0 0">Tout remplacer efface les ${TX.filter(t => !t.demo).length} opérations d'ici.</p>` : ''}<div class="sfoot"><button data-close>Annuler</button><button class="pri dan" id="rsR">Tout remplacer</button></div>`,
+      `${HEAD('Restaurer une sauvegarde')}<p>${[
+        [m.TX.length, 'opération'],
+        [(m.S.imports || []).length, 'import'],
+        [(m.S.rules || []).length, 'règle'],
+      ]
+        .filter((x, i) => !i || x[0])
+        .map(([n, w]) => `${n} ${w}${n > 1 ? 's' : ''}`)
+        .join(
+          ', ',
+        )}${o.exportedAt ? ', du ' + esc(new Date(o.exportedAt).toLocaleString('fr-FR')) : ''}.</p><button id="rsM" style="width:100%;min-height:50px;margin-top:8px">Ajouter les ${nNew} absente${nNew > 1 ? 's' : ''}</button>${TX.filter(t => !t.demo).length ? `<p class="sm mut" style="margin:10px 0 0">Tout remplacer efface les ${TX.filter(t => !t.demo).length} opérations d'ici.</p>` : ''}<div class="sfoot"><button data-close>Annuler</button><button class="pri dan" id="rsR">Tout remplacer</button></div>`,
       'Restaurer',
     );
     $('rsM').onclick = () => {
@@ -493,7 +502,7 @@ function restoreFile(f) {
       closeSheet(true);
       save(true);
       render();
-      toast(nNew + ' opérations ajoutées');
+      toast(`${nNew} opération${nNew > 1 ? 's' : ''} ajoutée${nNew > 1 ? 's' : ''}`);
     };
     $('rsR').onclick = () => {
       adopt({ S: m.S, TX: m.TX });

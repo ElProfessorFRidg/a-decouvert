@@ -1281,6 +1281,33 @@ details.addf[open] > summary {
 .tx .s2 .nimp {
   font-weight: 600;
 }
+.txsec.none .txhead,
+.txsec.none #tot {
+  display: none;
+}
+.start h2 {
+  margin: 4px 2px 14px;
+  font-size: 22px;
+}
+.start .menu button {
+  width: 100%;
+  min-height: 64px;
+}
+.start .menu small {
+  display: block;
+  margin-top: 1px;
+}
+.start .menu .on {
+  background: var(--pri-bg);
+  color: var(--acc-ink);
+}
+.start .menu .on small {
+  color: inherit;
+}
+.start .menu .on .ic {
+  background: rgb(255 255 255 / 0.18);
+  color: inherit;
+}
 .empty {
   padding: 44px 16px;
   text-align: center;

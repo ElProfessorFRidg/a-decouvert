@@ -6,7 +6,7 @@ Une app de budget pour téléphone. Tu importes ton relevé bancaire, elle trie 
 
 ## Ce qu'elle fait
 
-- Import CSV ou ZIP, sans doublon même si les périodes se chevauchent
+- Import CSV, Excel, OFX, QIF ou ZIP, sans doublon même si les périodes se chevauchent ou si le même mois arrive dans deux formats
 - Contrôle au centime avec le solde de chaque jour quand la banque le donne
 - Remboursements liés aux achats, abonnements détectés, budgets, espèces, voyages
 - « Devine tes dépenses », un jeu sur tes propres chiffres
@@ -109,7 +109,7 @@ Le coffre garde les quatorze derniers jours d'écriture dans `/data/copies`, chi
 
 ## Fichiers piégés
 
-Un relevé est lu dans le téléphone, et refusé avec un message s'il n'est pas ce qu'il prétend : ZIP dont le contenu dépasse la taille annoncée, fichiers superposés, somme de contrôle fausse, programme ou image renommé en `.csv`, CSV démesuré. Une sauvegarde JSON est contrôlée champ par champ avant d'entrer. Dans l'app iPhone, la page n'a pas accès au réseau et n'exécute que les scripts présents à la compilation. Les essais sont dans `tests/hostile.test.js`.
+Un relevé est lu dans le téléphone, et refusé avec un message s'il n'est pas ce qu'il prétend : ZIP dont le contenu dépasse la taille annoncée, fichiers superposés, somme de contrôle fausse, programme ou image renommé en `.csv`, CSV démesuré. Une sauvegarde JSON est contrôlée champ par champ avant d'entrer. Dans l'app iPhone, la page n'a pas accès au réseau et n'exécute que les scripts présents à la compilation. Les essais sont dans `tests/hostile.test.js` et `tests/formats.test.js`, tous sur des relevés inventés.
 
 ## Le code
 

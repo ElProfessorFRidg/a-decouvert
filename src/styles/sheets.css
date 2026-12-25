@@ -157,6 +157,13 @@ body.on-trier .toast {
   padding: 12px 14px;
   margin: 8px 0;
 }
+.iml small {
+  display: block;
+  margin-top: 2px;
+}
+.iml .tn {
+  flex: none;
+}
 .stbl {
   width: 100%;
   border-collapse: collapse;
@@ -2491,6 +2498,9 @@ a.soft {
 }
 .tabs button .tc {
   display: block;
+  padding: 0;
+  background: none;
+  box-shadow: none;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   color: inherit;

@@ -87,25 +87,9 @@ async function readFiles(list) {
         errs.push(`${f.name} : trop gros`);
         continue;
       }
-      if (/\.zip$/i.test(f.name) || /zip/.test(f.type)) {
-        for (const z of await E.unzip(await f.arrayBuffer())) {
-          if (z.skip) {
-            errs.push(`${f.name} › ${z.name} : ${z.skip}`);
-            continue;
-          }
-          try {
-            const d = E.readText(z.buf);
-            files.push(E.parseText(z.name, d.text, d.enc, { profiles: S.profiles }));
-          } catch (e) {
-            errs.push(`${f.name} › ${z.name} : ${e.message}`);
-          }
-        }
-      } else if (/\.(xlsx?|pdf|ods|ofx|qif)$/i.test(f.name))
-        errs.push(`${f.name} : format non pris en charge, exporte en CSV`);
-      else {
-        const d = E.readText(await f.arrayBuffer());
-        files.push(E.parseText(f.name, d.text, d.enc, { profiles: S.profiles }));
-      }
+      const r = await E.readFile(f.name, await f.arrayBuffer(), { profiles: S.profiles });
+      files.push(...r.files);
+      errs.push(...r.errs);
     } catch (e) {
       errs.push(`${f.name} : ${e.message}`);
     }
@@ -181,7 +165,7 @@ function renderImport() {
         E.dayDiff(f.from, ex[ex.length - 1]) > 7
       )
         gap = `Trou possible du ${dShort(ex[ex.length - 1])} au ${dShort(f.from)} (aucun relevé importé entre les deux).`;
-      return `<div class="ri"><div class="row"><b class="sp">${esc(f.name)}</b><span class="pill">${esc(f.profile)}</span><span class="pill">${esc(f.enc)}</span></div><div class="sm mut">${f.rows} ligne${f.rows > 1 ? 's' : ''} · ${f.from ? esc(dShort(f.from)) + ' → ' + esc(dShort(f.to)) : 'aucune date'} · ${esc(accs)}${ex.length ? ` · ton historique de ce compte : ${esc(dShort(ex[0]))} → ${esc(dShort(ex[ex.length - 1]))}` : ''}</div>${gap ? `<div class="sm" style="color:var(--warn)">${esc(gap)}</div>` : ''}${F2[i].map.warn?.length ? `<div class="sm" style="color:var(--warn)">${esc(F2[i].map.warn.join(' '))}</div>` : ''}<div class="row" style="margin-top:6px">${!F2[i].lines.some(l => l.acct && l.acct.startsWith('n:')) ? `<label class="sm" for="acc${i}">Compte :</label><select id="acc${i}" data-acc="${i}" style="width:auto;min-height:34px;padding:4px 8px;font-size:13px"><option value="">Non précisé</option>${S.accounts.map(a => `<option value="${esc(a.id)}" ${F2[i].acct === a.id ? 'selected' : ''}>${esc(acctName(a.id))}</option>`).join('')}<option value="__new">Nouveau compte…</option></select>` : ''}<button class="ghost" data-remap="${i}" style="min-height:34px">Colonnes</button></div></div>`;
+      return `<div class="ri"><div class="row"><b class="sp">${esc(f.name)}</b>${f.profile && f.profile !== 'générique' ? `<span class="pill">${esc(f.profile)}</span>` : ''}</div><div class="sm mut">${f.rows} ligne${f.rows > 1 ? 's' : ''} · ${f.from ? esc(dShort(f.from)) + ' → ' + esc(dShort(f.to)) : 'aucune date'} · ${esc(accs)}${ex.length ? ` · ton historique de ce compte : ${esc(dShort(ex[0]))} → ${esc(dShort(ex[ex.length - 1]))}` : ''}</div>${gap ? `<div class="sm" style="color:var(--warn)">${esc(gap)}</div>` : ''}${F2[i].map.warn?.length ? `<div class="sm" style="color:var(--warn)">${esc(F2[i].map.warn.join(' '))}</div>` : ''}<div class="row" style="margin-top:6px">${!F2[i].lines.some(l => l.acct && l.acct.startsWith('n:')) ? `<label class="sm" for="acc${i}">Compte :</label><select id="acc${i}" data-acc="${i}" style="width:auto;min-height:34px;padding:4px 8px;font-size:13px"><option value="">Non précisé</option>${S.accounts.map(a => `<option value="${esc(a.id)}" ${F2[i].acct === a.id ? 'selected' : ''}>${esc(acctName(a.id))}</option>`).join('')}<option value="__new">Nouveau compte…</option></select>` : ''}<button class="ghost" data-remap="${i}" style="min-height:34px">Colonnes</button></div></div>`;
     })
     .join('');
   const T = [
@@ -190,6 +174,7 @@ function renderImport() {
     ['check', 'À vérifier', s.manual.n + s.ambiguous.n + s.modified.n],
     ['err', 'Erreurs', s.invalid.n + s.excluded.n],
   ];
+  const tabs = T.filter(x => x[2] || IMP.tab === x[0] || x[0] === 'new');
   const items = p.items.filter(it =>
     IMP.tab === 'new'
       ? it.status === 'new'
@@ -217,7 +202,10 @@ function renderImport() {
   openSheet(
     `${HEAD("Vérifier l'import")}${IMP.errs.length ? `<div class="ri" style="color:var(--dan)">${IMP.errs.map(esc).join('<br>')}</div>` : ''}${coverage}
    ${IMP.same.length ? `<p class="pill w" style="white-space:normal">Déjà importé avant : ${esc(IMP.same.join(', '))}</p>` : ''}
-   <div class="scroll"><table class="stbl" style="margin-top:8px"><tr><th>Lignes lues</th><th class="n">${s.total}</th><th class="n">Entrées</th><th class="n">Sorties</th></tr>
+   ${
+     s.new.n === s.total
+       ? ''
+       : `<div class="scroll"><table class="stbl" style="margin-top:8px"><tr><th>Lignes lues</th><th class="n">${s.total}</th><th class="n">Entrées</th><th class="n">Sorties</th></tr>
    ${[
      ['Nouvelles', 'new'],
      ['Déjà présentes', 'present'],
@@ -234,13 +222,18 @@ function renderImport() {
          `<tr><td>${r[0]}</td><td class="n">${s[r[1]].n}</td><td class="n">${s[r[1]].in ? esc(fm(s[r[1]].in)) : ''}</td><td class="n">${s[r[1]].out ? esc(fm(s[r[1]].out)) : ''}</td></tr>`,
      )
      .join('')}
-   </table></div><p class="sm mut">${s.check ? '' : '<b style="color:var(--dan)">Écart de comptage, import bloqué.</b> '}Impact net : <b class="tn">${esc(fms(addAmt))}</b></p>
-   <div class="tabs" role="tablist">${T.filter(x => x[2] || IMP.tab === x[0] || x[0] === 'new')
-     .map(
-       x =>
-         `<button role="tab" data-tab="${x[0]}" aria-selected="${IMP.tab === x[0]}">${x[1]}<span class="tc">${x[2]}</span></button>`,
-     )
-     .join('')}</div>
+   </table></div>`
+   }<p class="sm mut">${s.check ? '' : '<b style="color:var(--dan)">Écart de comptage, import bloqué.</b> '}Impact net : <b class="tn">${esc(fms(addAmt))}</b></p>
+   ${
+     tabs.length < 2
+       ? ''
+       : `<div class="tabs" role="tablist">${tabs
+           .map(
+             x =>
+               `<button role="tab" data-tab="${x[0]}" aria-selected="${IMP.tab === x[0]}">${x[1]}<span class="tc">${x[2]}</span></button>`,
+           )
+           .join('')}</div>`
+   }
    ${IMP.tab === 'check' && decided.some(it => it.reason === 'MANUAL_STRONG' && it.decision !== 'link') ? '<button data-bulk="manual">Rattacher toutes les saisies sûres</button>' : ''}
    <div id="impItems">${
      items
@@ -275,12 +268,11 @@ function itemHTML(it) {
     l = f.lines[it.li];
   if (it.status === 'invalid' || it.status === 'excluded')
     return `<div class="ri"><div class="row"><b class="sp">${esc(f.name)} · ligne ${it.row}</b><span class="pill ${it.status === 'invalid' ? 'w' : ''}">${esc(it.why)}</span></div><div class="sm mut" style="font-family:ui-monospace,monospace;overflow-wrap:anywhere">${esc((l.cells || []).join(' ; '))}</div></div>`;
-  const line = `${esc(sugOk(l.sug) || pretty(l.lbl))} · <span class="tn">${esc(fms(l.amt))}</span> · ${esc(dShort(l.pdate || l.bd))}`;
-  if (it.status === 'new')
-    return `<div class="ri"><div class="row"><span class="sp">${line}</span>${l.pdate ? '<span class="sm mut">achat ' + esc(dShort(l.pdate)) + '</span>' : ''}</div></div>`;
+  const line = `<span class="sp">${esc(sugOk(l.sug) || pretty(l.lbl))}<small class="mut">${esc(cap(dShort(l.pdate || l.bd)))}</small></span><b class="tn">${esc(fms(l.amt))}</b>`;
+  if (it.status === 'new') return `<div class="ri"><div class="row iml">${line}</div></div>`;
   if (it.status === 'present' || it.status === 'enrich') {
     const t = BYID.get(it.target);
-    return `<div class="ri"><div class="row"><span class="sp">${line}</span><span class="pill">${esc(it.why)}</span></div>${it.status === 'enrich' ? `<div class="sm mut">Complétée avec : ${esc(it.fields.join(', '))}</div>` : ''}${t?.userCat || t?.note ? '<div class="sm mut">Tes corrections sont gardées.</div>' : ''}</div>`;
+    return `<div class="ri"><div class="row iml">${line}</div><div class="sm mut">${esc(it.why)}</div>${it.status === 'enrich' ? `<div class="sm mut">Complétée avec : ${esc(it.fields.join(', '))}</div>` : ''}${t?.userCat || t?.note ? '<div class="sm mut">Tes corrections sont gardées.</div>' : ''}</div>`;
   }
   const cands = (it.cands || [it.target]).map(id => BYID.get(id)).filter(Boolean);
   const k = it.fi + ':' + it.li;
@@ -421,6 +413,11 @@ const pickMap = m => ({
   acctNum: m.acctNum,
   acctName: m.acctName,
   bc: m.bc,
+  bal: m.bal,
+  st: m.st,
+  dir: m.dir,
+  pd: m.pd,
+  fee: m.fee,
   profile: 'enregistré',
 });
 function renderMapping() {
@@ -450,12 +447,24 @@ function renderMapping() {
   );
 }
 // Soldes lus dans les relevés : le dernier connu, et celui de chaque fin de journée
+// Le compte de tous les jours est celui des achats : un livret importé après lui ne doit pas
+// remplacer son solde
+function mainAcct() {
+  const n = {};
+  TX.forEach(t => {
+    if (t.amt < 0 && t.acct && t.acct !== 'cash' && !t.demo && !isTr(t.cat))
+      n[t.acct] = (n[t.acct] || 0) + 1;
+  });
+  return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || null;
+}
 function keepBal(F) {
+  const main = mainAcct();
   F.forEach(f => {
     const b = f.balance;
     if (
       b &&
       b.at &&
+      (!b.acct || !main || b.acct === main || (S.bal && b.acct === S.bal.acct)) &&
       (!S.bal || S.bal.src !== 'toi' || b.at > S.bal.at) &&
       (!S.bal || b.at >= S.bal.at)
     )
@@ -553,7 +562,7 @@ function showReport(rec, fresh) {
     // Un vieux relevé n'a rien à attendre du week-end
     late = lag && end >= dkey(addD(lag.from, -5)) ? lag : null;
   openSheet(
-    `${HEAD(fresh ? 'Import terminé' : "Rapport d'import")}<p>${esc(new Date(rec.at).toLocaleString('fr-FR'))} · ${esc((rec.files || []).map(f => f.name).join(', '))}</p>
+    `${HEAD(fresh ? 'Import terminé' : "Rapport d'import")}<p>${esc(new Date(rec.at).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))} · ${esc((rec.files || []).map(f => f.name).join(', '))}</p>
    <div class="kg">${[
      ['Ajoutées', c.added || 0],
      ['Déjà présentes', (c.attached || 0) + (c.enriched || 0)],
@@ -562,6 +571,7 @@ function showReport(rec, fresh) {
      ['En attente de revue', c.held || 0],
      ['Ignorées ou invalides', (c.ignored || 0) + (c.skipped || 0)],
    ]
+     .filter((k, i) => !i || k[1])
      .map(k => `<div class="k"><small>${k[0]}</small><b>${k[1]}</b></div>`)
      .join('')}</div>
    ${(rec.files || []).map(f => `<p class="sm mut">${esc(f.name)} : ${f.rows ?? '?'} lignes${f.from ? ', ' + esc(dShort(f.from)) + ' → ' + esc(dShort(f.to)) : ''}</p>`).join('')}
@@ -573,7 +583,7 @@ function showReport(rec, fresh) {
          })()
        : ''
    }
-   <p class="sm">${rec.saved === false ? '<b style="color:var(--dan)">Enregistrement non confirmé : garde la page ouverte et réessaie depuis la barre d\'erreur.</b>' : rec.status === 'annulé' ? 'Import annulé.' : 'Enregistré.'}</p>
+   <p class="sm">${rec.saved === false ? '<b style="color:var(--dan)">Enregistrement non confirmé : garde la page ouverte et réessaie depuis la barre d\'erreur.</b>' : rec.status === 'annulé' ? 'Import annulé.' : ''}</p>
    ${late ? `<p class="sm mut">${esc(lateText(late))}</p>${phoneCan('reminders') && !phoneSet.imports ? `<button class="soft" data-rep="rem">Me le rappeler ${dayName(late.ready)}</button>` : ''}` : ''}
    <div class="row" style="margin-top:12px">${rec.status !== 'annulé' ? `<button class="pri" data-rep="see">Voir les nouvelles (${c.added || 0})</button>${nChk ? `<button data-rep="chk">Catégories à vérifier (${nChk})</button>` : ''}${c.held ? `<button data-rep="held">Revoir les ${c.held} en attente</button>` : ''}<button class="dan" data-rep="undo">Annuler cet import</button>` : ''}</div>`,
     'Rapport',

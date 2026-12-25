@@ -1,5 +1,18 @@
 [
   {
+    "version": "5.2.0",
+    "date": "2026-12-25",
+    "items": [
+      "L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal",
+      "Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV",
+      "La même opération importée en CSV puis en OFX n'entre qu'une fois",
+      "Un fichier refusé te dit pourquoi, et quoi télécharger à la place",
+      "Importer un livret ne remplace plus le solde de ton compte courant",
+      "L'écran de vérification va droit au but quand tout est nouveau",
+      "Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"
+    ]
+  },
+  {
     "version": "5.1.0",
     "date": "2026-12-25",
     "items": [

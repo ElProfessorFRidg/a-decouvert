@@ -2,7 +2,7 @@
 // relient par identifiant, et changer de partie ne recalcule rien.
 const SET_PARTS = [
   [
-    ['argent', 'i-bank', 'Argent', () => (S.budget != null ? f0(S.budget) : f0(stats(0).dispo))],
+    ['argent', 'i-bank', 'Argent', () => (fresh() ? '' : f0(S.budget ?? stats(0).dispo))],
     ['comptes', 'i-card', 'Comptes et règles', () => S.accounts.length + S.rules.length || ''],
     ['categories', 'i-list', 'Catégories', () => ''],
     ['voyages', 'i-pin', 'Voyages', () => trips().length || ''],

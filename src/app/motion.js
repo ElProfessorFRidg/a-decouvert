@@ -645,7 +645,35 @@ function dashEnter(d) {
     setTimeout(() => odo(b), i ? 120 + i * 60 : 0),
   );
 }
+// Rien d'importé, rien de réglé : les chiffres de départ ne sont ceux de personne, on ne les montre pas
+const fresh = () =>
+  !demo && !TX.length && !onbDone().length && !S.bal && !S.revSet && S.budget == null;
+function startCard(d) {
+  const row = (at, c, ic, t, s = '') =>
+    `<button ${at}><span class="ic" style="--c:${c}"><svg><use href="#${ic}"/></svg></span><span class="sp"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></button>`;
+  d.innerHTML = `<div class="card start"><h2>Par quoi on commence ?</h2><div class="menu">${row('data-act="import" class="on"', 'var(--acc-ink)', 'i-up', 'Importer un relevé', 'CSV, Excel, OFX ou ZIP')}${row('data-act="add"', 'var(--acc)', 'i-plus', 'Ajouter une dépense')}${row('id="stBk"', 'var(--pos)', 'i-in', 'Restaurer une sauvegarde')}${row('id="stDemo"', 'var(--warn)', 'i-chart', "Voir l'exemple")}</div></div>`;
+  $('stDemo').onclick = () => {
+    loadDemo();
+    render();
+  };
+  $('stBk').onclick = () => {
+    const i = document.createElement('input');
+    i.type = 'file';
+    i.accept = '.json,application/json';
+    i.onchange = () => i.files[0] && restoreFile(i.files[0]);
+    i.click();
+  };
+}
 function renderDash() {
+  if (fresh()) {
+    startCard($('dash'));
+    try {
+      liveBar($('dash'));
+    } catch (e) {
+      console.error(e);
+    }
+    return;
+  }
   renderDash0();
   requestAnimationFrame(heroCount);
   const d = $('dash');

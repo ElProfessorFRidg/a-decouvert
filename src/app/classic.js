@@ -28,7 +28,9 @@ function toolTiles() {
     'jepeux',
     'i-check',
     'Je peux ?',
-    c.known || stats(0).dispo > 0 ? `${f0(Math.max(0, c.left))} libres` : 'Teste un prix',
+    !fresh() && (c.known || stats(0).dispo > 0)
+      ? `${f0(Math.max(0, c.left))} libres`
+      : 'Teste un prix',
   ]);
   T.push([
     'calendrier',
@@ -76,11 +78,13 @@ function canClassic(v, a, c, say, L) {
           sub: say,
           tone: CANT[c.k],
         })
-      : heroC({
-          over: 'Tu peux dépenser',
-          num: esc(f0(Math.max(0, c.known && c.pay ? c.left : s.rav))),
-          sub: `jusqu'au ${dSay(c.known && c.pay ? c.pay.k : dkey(addD(s.b, -1)))}`,
-        }),
+      : fresh()
+        ? ''
+        : heroC({
+            over: 'Tu peux dépenser',
+            num: esc(f0(Math.max(0, c.known && c.pay ? c.left : s.rav))),
+            sub: `jusqu'au ${dSay(c.known && c.pay ? c.pay.k : dkey(addD(s.b, -1)))}`,
+          }),
     plans = (S.plans || []).filter(p => !p.done);
   $('cnB').innerHTML = `${head}
     ${a.v && !demo ? `<div class="acts">${c.when ? `<button class="cta" data-cwait="${c.when}">Attendre le ${esc(dNear(c.when))}</button><button class="cta alt" data-ctake>Quand même</button>` : `<button class="cta" data-ctake>Je le prends</button><button class="cta alt" data-cplan>Plus tard</button>`}</div>` : ''}
@@ -178,7 +182,9 @@ function askHome(v) {
             .map(q => `<button data-akq="${esc(q)}">${esc(q)}</button>`)
             .join('')}</div>`,
         )
-      : ''
+      : S.asks?.length
+        ? ''
+        : `<div class="empty">${TX.length && !demo ? '<a class="soft" href="#reglages/claude">Connecter Claude</a>' : 'Il me faut tes opérations pour répondre.<div style="margin-top:14px"><button class="pri" data-act="import">Importer un relevé</button></div>'}</div>`
   }${S.asks?.length ? sect('Tes questions', askRows(20)) : ''}`;
   if ($('akI')) $('akI').value = keep;
 }

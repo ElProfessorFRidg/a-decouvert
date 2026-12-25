@@ -125,7 +125,7 @@ new Script(app, { filename: 'src/app' });
 const parts = {
   '<!-- styles -->': `<style>\n${css}</style>`,
   '<!-- icons -->': await read('src/icons.svg.html'),
-  '{{engine}}': safe(await read('src/engine.js')),
+  '{{engine}}': safe((await read('src/engine.js')) + (await read('src/formats.js'))),
   '{{app}}': safe(app),
   "'{{notes}}'": safe(JSON.stringify(JSON.parse(await read('src/notes.json')))),
 };

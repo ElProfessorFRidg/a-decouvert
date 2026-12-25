@@ -16,8 +16,10 @@ const PROC_RAW =
 let CITY0 = null;
 function debk(l) {
   const s = String(l || ''),
-    d = E.debank(s);
-  if (d === s) return s;
+    who = E.party(s);
+  if (who) return who;
+  const d = E.debank(s);
+  if (d === s || !E.cityFirst(s)) return d;
   if (!CITY0)
     CITY0 = new RegExp(
       '^(' +

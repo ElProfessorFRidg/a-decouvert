@@ -158,9 +158,9 @@ function triDone(v) {
   };
   const arow = t =>
     `<div class="tdl"><button class="tdm" data-tdfix="${esc(t.id)}" title="Changer la catégorie">${cic(t.cat, 's')}<span class="sp"><b>${esc(disp(t))}</b><small>${esc(CAT[t.cat].n)} · ${esc(dShort(t.d))}</small></span><b class="tn ${t.amt > 0 ? 'pos' : ''}">${esc(fms(t.amt))}</b></button><button class="ib soft tdb" data-tdok="${esc(t.id)}" aria-label="Valider ${esc(CAT[t.cat].n)}" title="Valider"><svg class="i"><use href="#i-check"/></svg></button></div>`;
-  v.innerHTML = `<div class="tdone"><div class="card tdh"><div class="tdtop"><span class="ic l" style="--c:var(--pos)"><svg><use href="#i-check"/></svg></span><div class="sp"><h2>Tout est trié</h2></div></div>${ansBtn()}${audBtn()}
+  v.innerHTML = `<div class="tdone"><div class="card tdh"><div class="tdtop"><span class="ic l" style="--c:var(--pos)"><svg><use href="#i-check"/></svg></span><div class="sp"><h2>${TX.length ? 'Tout est trié' : 'Rien à trier'}</h2></div></div>${ansBtn()}${audBtn()}
    ${nT ? `<div class="tdst"><div><small>Classées par toi</small><b class="tn">${nU}</b></div><div><small>Classées toutes seules</small><b class="tn">${nA}</b></div><div><small>Dernier import</small><b>${imp ? esc(new Date(imp.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })) : 'Aucun'}</b></div></div>` : ''}
-   <div class="tdact"><a class="pri" href="#operations"><svg class="i"><use href="#i-list"/></svg>Voir les opérations</a><button data-act="import"><svg class="i"><use href="#i-up"/></svg>Importer un relevé</button>${bill() ? '' : '<a class="gh" href="#accueil">Retour à l\'accueil</a>'}</div></div>
+   <div class="tdact">${TX.length ? '<a class="pri" href="#operations"><svg class="i"><use href="#i-list"/></svg>Voir les opérations</a>' : ''}<button data-act="import"${TX.length ? '' : ' class="pri"'}><svg class="i"><use href="#i-up"/></svg>Importer un relevé</button>${bill() ? '' : '<a class="gh" href="#accueil">Retour à l\'accueil</a>'}</div></div>
    ${
      R.length || A.length
        ? `<div class="tdg ${R.length && A.length ? 'two' : ''}">

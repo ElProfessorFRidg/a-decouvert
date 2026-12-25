@@ -315,6 +315,7 @@ function renderTx(keep) {
   fc.textContent = activeF();
   $('list').classList.toggle('dense', S.density === 'compact');
   $('txsec').classList.toggle('sel', selMode);
+  $('txsec').classList.toggle('none', !TX.length);
   if (!keep) {
     let inn = 0,
       out = 0,
@@ -341,7 +342,7 @@ function renderTx(keep) {
       `<span><b>${FL.length}</b> opération${FL.length > 1 ? 's' : ''}${lo ? `<span class="dts">${esc(lo === hi ? yr(lo) : yr(lo) + ' → ' + yr(hi))}</span>` : ''}</span><span class="pos">+${esc(fm(inn))}</span><span>−${esc(fm(out))}</span>${activeF() || F.q ? `<span>net <b class="tn">${esc(fms(inn - out))}</b></span>` : ''}`;
   }
   if (!FL.length) {
-    box.innerHTML = `<div class="empty">${TX.length ? 'Rien ne correspond.<div style="margin-top:12px"><button class="soft" data-q="reset">Effacer les filtres</button></div>' : S.wiped ? 'Ta base est vide.' : "Aucune opération pour l'instant."}${TX.length ? '' : '<div style="margin-top:14px"><button class="pri" data-act="import">Importer un relevé</button></div>'}</div>`;
+    box.innerHTML = `<div class="empty">${TX.length ? 'Rien ne correspond.<div style="margin-top:12px"><button class="soft" data-q="reset">Effacer les filtres</button></div>' : "Aucune opération pour l'instant."}${TX.length ? '' : '<div style="margin-top:14px"><button class="pri" data-act="import">Importer un relevé</button></div>'}</div>`;
     renderBulk();
     return;
   }
