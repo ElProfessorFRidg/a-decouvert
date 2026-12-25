@@ -1,8 +1,9 @@
-// Deux habillages de la même app : « Billet » et « Classique ». Mêmes données, mêmes calculs ; on
-// passe de l'un à l'autre dans Réglages, sans rien perdre.
-const UI0 = 'billet';
-const bill = () => (S.ui || UI0) === 'billet';
-const UIK = 'budget-perso-habit';
+// Deux habillages de la même app : « Classique », et « Billet » au choix dans Réglages. Mêmes
+// données, mêmes calculs. Billet a été imposé un temps sous le nom 'billet' : ce nom et l'ancienne
+// clé sont ignorés exprès, pour que chacun retrouve Classique.
+const UI0 = 'classique';
+const bill = () => (S.ui || UI0) === 'neuf';
+const UIK = 'budget-perso-interface';
 const TO_BILL = { accueil: 'mois', plus: 'toi' },
   TO_CLASSIC = {
     mois: 'accueil',
@@ -82,7 +83,7 @@ function uiApply() {
   uiNow = on;
   document.documentElement.classList.toggle('bill', on);
   try {
-    localStorage.setItem(UIK, on ? 'billet' : 'classique');
+    localStorage.setItem(UIK, on ? 'neuf' : 'classique');
   } catch (e) {}
   n.querySelectorAll('a,button').forEach(x => x.remove());
   n.insertAdjacentHTML(

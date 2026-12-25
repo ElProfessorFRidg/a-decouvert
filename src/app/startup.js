@@ -421,7 +421,7 @@ async function boot() {
   try {
     const th = localStorage.getItem('budget-perso-theme');
     if (th && th !== 'system') document.documentElement.dataset.appTheme = th;
-    if ((localStorage.getItem(UIK) || UI0) === 'billet')
+    if ((localStorage.getItem(UIK) || UI0) === 'neuf')
       document.documentElement.classList.add('bill');
   } catch (e) {}
   const loc = await bootLocal(loadLocal());
@@ -435,8 +435,8 @@ async function boot() {
     }
   }
   // Un habillage choisi pendant l'exemple n'est écrit que là : rien d'autre n'est enregistré.
-  if (!S.ui && document.documentElement.classList.contains('bill') !== (UI0 === 'billet'))
-    S.ui = UI0 === 'billet' ? 'classique' : 'billet';
+  if (!S.ui && document.documentElement.classList.contains('bill') !== bill())
+    S.ui = bill() ? 'classique' : 'neuf';
   demo = !TX.length && !S.wiped && !S.imports.length;
   if (demo) loadDemo();
   else if (autoLink() | migDirty) {

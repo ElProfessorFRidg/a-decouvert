@@ -1,6 +1,5 @@
 """Chemins partagés par les tests navigateur. Lancer `npm run build` avant."""
 
-import atexit
 import os
 from pathlib import Path
 
@@ -9,21 +8,15 @@ os.chdir(ROOT)
 Path(".tmp").mkdir(exist_ok=True)
 
 TMP_URL = (ROOT / ".tmp").as_uri()
-BILLET_URL = (ROOT / "dist" / "index.html").as_uri()
+DIST_URL = (ROOT / "dist" / "index.html").as_uri()
 
 
-def billet():
+def classique():
     return (ROOT / "dist" / "index.html").read_text()
 
 
-# L'app s'ouvre sur l'interface Billet ; ces tests-ci vérifient l'interface classique, gardée entière.
-def classique():
-    html = billet()
-    assert html.count("const UI0 = 'billet';") == 1
-    return html.replace("const UI0 = 'billet';", "const UI0 = 'classique';")
-
-
-_c = ROOT / ".tmp" / f"classique-{os.getpid()}.html"
-_c.write_text(classique())
-atexit.register(lambda: _c.unlink(missing_ok=True))
-DIST_URL = _c.as_uri()
+# L'app s'ouvre sur l'interface classique ; ces tests-ci vérifient Billet, au choix dans Réglages.
+def billet():
+    html = classique()
+    assert html.count("const UI0 = 'classique';") == 1
+    return html.replace("const UI0 = 'classique';", "const UI0 = 'neuf';")

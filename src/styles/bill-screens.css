@@ -1008,26 +1008,26 @@
   border-radius: 6px;
   overflow: hidden;
 }
-.uip.billet {
+.uip.neuf {
   grid-template: 22px 2fr 1fr 1.4fr / 1.6fr 1fr;
   gap: 2px;
   padding: 6px;
   background: light-dark(#e6eee4, #0c1b16);
 }
-.uip.billet i {
+.uip.neuf i {
   border-radius: 2px;
   background: light-dark(#bccdba, #36564a);
 }
-.uip.billet i:first-child {
+.uip.neuf i:first-child {
   grid-column: 1/3;
   width: 46%;
   margin-bottom: 4px;
   background: light-dark(#10231b, #eaf3ec);
 }
-.uip.billet i:nth-child(2) {
+.uip.neuf i:nth-child(2) {
   grid-row: 2/4;
 }
-.uip.billet i:nth-child(n + 5) {
+.uip.neuf i:nth-child(n + 5) {
   background: light-dark(#0f7a4c, #5bd69a);
 }
 .uip.classique {

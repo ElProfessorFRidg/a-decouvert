@@ -209,12 +209,13 @@ async function liveSend() {
 function liveBar(d) {
   const todo = (S.liveTodo || []).length,
     lost = todo ? 0 : liveList().filter(t => liveState(t) === 'absent').length,
-    n = nightNow(),
+    // Classique garde sa phrase du haut et n'a ni sortie ni boulot : seuls les paiements y comptent
+    n = bill() && nightNow(),
     h = new Date().getHours(),
     row = (a, icon, text, v = '') =>
       `<button class="lvb" ${a}>${icon}<span class="sp">${esc(text)}</span>${v ? `<b class="num">${esc(v)}</b>` : ''}${svgI('i-r', 18)}</button>`;
-  const wk = !todo && !n && workNow(),
-    ask = !todo && !n && !wk && !lost && inNews();
+  const wk = bill() && !todo && !n && workNow(),
+    ask = bill() && !todo && !n && !wk && !lost && inNews();
   const html = todo
     ? row(
         'data-act="live"',
@@ -239,7 +240,7 @@ function liveBar(d) {
                   svgI('i-check', 20),
                   liveNew > 1 ? `${liveNew} paiements reçus` : 'Un paiement reçu',
                 )
-              : !demo && (h >= 18 || h < 3) && nightDay()
+              : bill() && !demo && (h >= 18 || h < 3) && nightDay()
                 ? row('data-page="sortie"', svgI('g-soiree', 20), 'Tu sors ce soir ?')
                 : '';
   if (html) d.innerHTML = html;

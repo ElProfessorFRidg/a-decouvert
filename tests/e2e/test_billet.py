@@ -57,7 +57,7 @@ with sync_playwright() as p:
     at = lambda: ev("() => decodeURIComponent(location.hash.slice(1))")
     txt = lambda q: ev('([q]) => (document.querySelector(q)?.innerText || "").replace(/\\s+/g, " ").trim()', [q])
 
-    ok('habillage : Billet par défaut, cinq boutons', ev("() => document.documentElement.classList.contains('bill') && document.querySelectorAll('.bnav > *').length === 5"))
+    ok('habillage : Billet, cinq boutons', ev("() => document.documentElement.classList.contains('bill') && document.querySelectorAll('.bnav > *').length === 5"))
     ok('mois : ce qui reste en grand', ev("() => document.querySelector('#mN .num').textContent.replace(/\\D/g, '') === String(Math.round(Math.abs(__T.stats(0).rav) / 100))"), txt('#mN'))
     ok('mois : tient sans défiler', ev('() => document.documentElement.scrollHeight <= innerHeight'), ev('() => document.documentElement.scrollHeight'))
     s = ev("() => { const P = [...document.querySelectorAll('#mS .pc:not(.perf)')].map(e => e.getBoundingClientRect()); let o = 0; P.forEach((a, i) => P.slice(i + 1).forEach(b => { if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) o++; })); return { n: P.length, o, min: Math.min(...P.map(r => Math.min(r.width, r.height))) }; }")
@@ -217,7 +217,7 @@ with sync_playwright() as p:
     ok('classique : une adresse Billet mène à son équivalent', ev('() => __T.view()') == 'accueil', ev('() => __T.view()'))
     ok('classique : mêmes données', ev('() => JSON.stringify(__T.TX())') == data)
     go('reglages/apparence')
-    tap('[data-ui=billet]')
+    tap('[data-ui=neuf]')
     go('accueil')
     ok('Billet : revenu', ev('() => __T.view()') == 'mois' and ev("() => document.documentElement.classList.contains('bill')"))
     ok('aucune erreur', not errs, errs)

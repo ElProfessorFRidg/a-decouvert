@@ -49,7 +49,6 @@ $('v-imports').addEventListener('click', e => {
 function renderPlus() {
   $('v-plus').innerHTML = `<div class="menu">${[
     ['#trier', 'i-sort', 'À trier', ''],
-    ['#calendrier', 'i-cal', 'Calendrier'],
     ['#budgets', 'i-target', 'Budgets et objectifs', "Enveloppes, objectifs d'épargne"],
     ['#abonnements', 'i-repeat', 'Abonnements', 'Ce que tu paies chaque mois'],
     ['@cash', 'g-cash', 'Espèces', ''],
@@ -99,12 +98,12 @@ function renderSet() {
   };
   const parts = {
     apparence: `<div class="card"><div class="uis" role="radiogroup" aria-label="Interface">${[
-      ['billet', 'Billet'],
       ['classique', 'Classique'],
+      ['neuf', 'Billet'],
     ]
       .map(
         o =>
-          `<button role="radio" aria-checked="${(S.ui || UI0) === o[0]}" data-ui="${o[0]}"><span class="uip ${o[0]}" aria-hidden="true">${'<i></i>'.repeat(o[0] === 'billet' ? 6 : 5)}</span><b>${o[1]}</b></button>`,
+          `<button role="radio" aria-checked="${bill() === (o[0] === 'neuf')}" data-ui="${o[0]}"><span class="uip ${o[0]}" aria-hidden="true">${'<i></i>'.repeat(o[0] === 'neuf' ? 6 : 5)}</span><b>${o[1]}</b></button>`,
       )
       .join(
         '',
@@ -194,7 +193,7 @@ function renderSet() {
   v.querySelectorAll('[data-ui]').forEach(
     b =>
       (b.onclick = () => {
-        if ((S.ui || UI0) === b.dataset.ui) return;
+        if (bill() === (b.dataset.ui === 'neuf')) return;
         S.ui = b.dataset.ui;
         buzz(8);
         save();
