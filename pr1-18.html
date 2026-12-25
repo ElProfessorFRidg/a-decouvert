@@ -5307,6 +5307,13 @@ details.more > div {
     display: none;
   }
 }
+.notes {
+  margin: 10px 0 14px;
+  padding-left: 20px;
+}
+.notes li + li {
+  margin-top: 6px;
+}
 
 .ov {
   position: fixed;
@@ -31824,15 +31831,32 @@ async function loadDevices() {
   });
 }
 
+const NOTES = [{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+function notesSheet() {
+  const day = d =>
+    new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  openSheet(
+    `${HEAD('Nouveautés')}${NOTES.map(
+      (n, i) =>
+        `<details class="more"${i ? '' : ' open'}><summary><span class="sp"><b>Version ${esc(n.version)}</b><small class="mut" style="display:block">${esc(day(n.date))}</small></span><svg class="i"><use href="#i-down"/></svg></summary><ul class="notes">${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`,
+    ).join('')}`,
+    'Nouveautés',
+  );
+}
+
 function appCard() {
   if (!window.nativeApp) return '';
   const a = appState || {},
     ready = a.pending ? 'Mise à jour prête' : a.needsIPA ? 'Nouvelle version à installer' : '';
-  return `<div class="card" style="margin-top:12px" id="appC"><h2>App</h2><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>Version ${esc(nativeApp.version)} (${esc(nativeApp.build)})</b><small class="mut" style="display:block">${ready || (nativeApp.updated ? 'Mise à jour sans réinstaller' : "Celle de l'installation")}</small></span></div>${
+  return `<div class="card" style="margin-top:12px" id="appC"><h2>App</h2><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>Version ${esc(NOTES[0].version)}</b><small class="mut" style="display:block">${ready || (nativeApp.updated ? 'Mise à jour sans réinstaller' : "Celle de l'installation")} · ${esc(nativeApp.version)}</small></span></div>${
     a.needsIPA
       ? '<p class="sm mut" style="margin:8px 0 0">Celle-ci passe par AltStore ou KSign. Tes données restent.</p>'
       : ''
-  }<button class="${a.pending ? 'pri' : 'soft'}" style="margin-top:12px" id="upGo">${a.pending ? 'Redémarrer' : 'Rechercher une mise à jour'}</button></div>`;
+  }<button class="${a.pending ? 'pri' : 'soft'}" style="margin-top:12px" id="upGo">${a.pending ? 'Redémarrer' : 'Rechercher une mise à jour'}</button><button class="soft" style="margin-top:8px" id="upNew">Nouveautés</button></div>`;
 }
 async function findUpdate(manual) {
   appState = await nativeApp.check(manual);
@@ -31871,6 +31895,7 @@ function phoneWire() {
       true,
     ),
   );
+  on('upNew', notesSheet);
   on('upGo', b => {
     if (appState?.pending) return restartApp();
     b.disabled = true;
@@ -31889,7 +31914,8 @@ async function phoneStart() {
   findUpdate(false);
   const KEY = 'budget-perso-version',
     seen = localStorage.getItem(KEY);
-  if (nativeApp.updated && seen !== nativeApp.build) toast('App mise à jour');
+  if (nativeApp.updated && seen !== nativeApp.build)
+    toast('App mise à jour', { label: 'Nouveautés', fn: notesSheet });
   localStorage.setItem(KEY, nativeApp.build);
   if (nativeVault.linked) setInterval(() => document.hidden || comeBack(), 60_000);
 }
