@@ -1,0 +1,80 @@
+[
+  {
+    "version": "0.12.0",
+    "date": "2026-12-25",
+    "items": [
+      "Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute",
+      "Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts",
+      "Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"
+    ]
+  },
+  {
+    "version": "0.11.0",
+    "date": "2026-12-24",
+    "items": [
+      "Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"
+    ]
+  },
+  {
+    "version": "0.10.0",
+    "date": "2026-12-24",
+    "items": [
+      "Barre du bas, menus et raccourcis natifs de l'iPhone",
+      "Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages",
+      "Rappels avant les prélèvements",
+      "Barre, menus et widgets se mettent à jour sans réinstaller"
+    ]
+  },
+  {
+    "version": "0.9.0",
+    "date": "2026-12-24",
+    "items": [
+      "Mises à jour servies et signées par ton serveur",
+      "Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"
+    ]
+  },
+  {
+    "version": "0.8.0",
+    "date": "2026-12-24",
+    "items": [
+      "Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"
+    ]
+  },
+  {
+    "version": "0.7.0",
+    "date": "2026-12-24",
+    "items": [
+      "Synchro chiffrée entre tes appareils, avec sa propre section",
+      "L'app se met à jour toute seule, sans nouvel IPA",
+      "Une app d'essai pour chaque modification, dans la source AltStore"
+    ]
+  },
+  {
+    "version": "0.6.0",
+    "date": "2026-12-24",
+    "items": [
+      "Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV",
+      "Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"
+    ]
+  },
+  {
+    "version": "0.5.0",
+    "date": "2026-12-24",
+    "items": ["Copie chiffrée de tes données sur ton serveur"]
+  },
+  {
+    "version": "0.4.0",
+    "date": "2026-12-24",
+    "items": ["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]
+  },
+  {
+    "version": "0.3.0",
+    "date": "2026-12-24",
+    "items": ["Claude dans l'app iPhone, avec un code et un plafond par mois"]
+  },
+  {
+    "version": "0.2.0",
+    "date": "2026-12-24",
+    "items": ["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]
+  }
+]

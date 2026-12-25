@@ -1,11 +1,11 @@
 {
   "name": "budget-perso",
-  "version": "1.0.0",
+  "version": "0.12.0",
   "private": true,
   "type": "commonjs",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node tests/engine.test.js && node tests/merge.test.js && node tests/subscriptions.test.js && node tests/hostile.test.js",
+    "test": "node tests/engine.test.js && node tests/merge.test.js && node tests/subscriptions.test.js && node tests/hostile.test.js && node tests/notes.test.js",
     "test:e2e": "npm run build && node tests/e2e/run.mjs",
     "format": "prettier --write src tests/*.js build.mjs"
   },

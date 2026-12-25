@@ -1,4 +1,5 @@
 # Barre, widgets, rappels et raccourcis : ce que la page demande à l'iPhone. App simulée, données synthétiques.
+import json
 import sys
 from playwright.sync_api import sync_playwright
 from common import TMP_URL
@@ -117,6 +118,13 @@ with sync_playwright() as p:
     g.wait_for_timeout(300)
     g.evaluate("document.getElementById('exW').click()")
     g.wait_for_timeout(300)
+    g.evaluate("document.getElementById('upNew').click()")
+    g.wait_for_timeout(500)
+    notes = g.evaluate("[...document.querySelectorAll('details.more')].map(d => [d.open, d.querySelector('b').textContent, d.querySelectorAll('li').length])")
+    want = json.load(open('src/notes.json'))
+    ok('nouveautés version par version', notes == [[i == 0, 'Version ' + n['version'], len(n['items'])] for i, n in enumerate(want)], notes)
+    g.evaluate("document.querySelector('[data-close]').click()")
+    g.wait_for_timeout(500)
     g.evaluate('window.allow = false')
     g.evaluate("document.getElementById('exW').click()")
     g.wait_for_timeout(500)

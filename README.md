@@ -118,7 +118,7 @@ pip install playwright && playwright install chromium
 npm run test:e2e
 ```
 
-L'app iPhone se teste sur un Mac avec `npm run build && ios/test.sh`. Pour publier une version, changer `version` dans `package.json` puis pousser un tag annoté `v1.2.3` : son message devient les notes de version. Un tag `v1.2.3-beta.1` fait une pré-release, sans toucher à la source AltStore.
+L'app iPhone se teste sur un Mac avec `npm run build && ios/test.sh`. Pour publier une version, ajouter ses nouveautés en tête de `src/notes.json`, mettre la même `version` dans `package.json` puis pousser un tag annoté `v1.2.3` : son message devient les notes de version. Un tag `v1.2.3-beta.1` fait une pré-release, sans toucher à la source AltStore.
 
 ## Mises à jour sans IPA
 

@@ -287,3 +287,10 @@ details.more > div {
     display: none;
   }
 }
+.notes {
+  margin: 10px 0 14px;
+  padding-left: 20px;
+}
+.notes li + li {
+  margin-top: 6px;
+}

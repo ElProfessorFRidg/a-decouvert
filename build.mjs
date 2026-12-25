@@ -86,6 +86,7 @@ const parts = {
   '<!-- icons -->': await read('src/icons.svg.html'),
   '{{engine}}': safe(await read('src/engine.js')),
   '{{app}}': safe(app),
+  "'{{notes}}'": safe(JSON.stringify(JSON.parse(await read('src/notes.json')))),
 };
 
 let html = await read('src/index.html');

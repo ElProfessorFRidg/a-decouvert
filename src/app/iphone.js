@@ -198,15 +198,32 @@ async function loadDevices() {
   });
 }
 
+const NOTES = '{{notes}}';
+function notesSheet() {
+  const day = d =>
+    new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  openSheet(
+    `${HEAD('Nouveautés')}${NOTES.map(
+      (n, i) =>
+        `<details class="more"${i ? '' : ' open'}><summary><span class="sp"><b>Version ${esc(n.version)}</b><small class="mut" style="display:block">${esc(day(n.date))}</small></span><svg class="i"><use href="#i-down"/></svg></summary><ul class="notes">${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`,
+    ).join('')}`,
+    'Nouveautés',
+  );
+}
+
 function appCard() {
   if (!window.nativeApp) return '';
   const a = appState || {},
     ready = a.pending ? 'Mise à jour prête' : a.needsIPA ? 'Nouvelle version à installer' : '';
-  return `<div class="card" style="margin-top:12px" id="appC"><h2>App</h2><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>Version ${esc(nativeApp.version)} (${esc(nativeApp.build)})</b><small class="mut" style="display:block">${ready || (nativeApp.updated ? 'Mise à jour sans réinstaller' : "Celle de l'installation")}</small></span></div>${
+  return `<div class="card" style="margin-top:12px" id="appC"><h2>App</h2><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>Version ${esc(NOTES[0].version)}</b><small class="mut" style="display:block">${ready || (nativeApp.updated ? 'Mise à jour sans réinstaller' : "Celle de l'installation")} · ${esc(nativeApp.version)}</small></span></div>${
     a.needsIPA
       ? '<p class="sm mut" style="margin:8px 0 0">Celle-ci passe par AltStore ou KSign. Tes données restent.</p>'
       : ''
-  }<button class="${a.pending ? 'pri' : 'soft'}" style="margin-top:12px" id="upGo">${a.pending ? 'Redémarrer' : 'Rechercher une mise à jour'}</button></div>`;
+  }<button class="${a.pending ? 'pri' : 'soft'}" style="margin-top:12px" id="upGo">${a.pending ? 'Redémarrer' : 'Rechercher une mise à jour'}</button><button class="soft" style="margin-top:8px" id="upNew">Nouveautés</button></div>`;
 }
 async function findUpdate(manual) {
   appState = await nativeApp.check(manual);
@@ -245,6 +262,7 @@ function phoneWire() {
       true,
     ),
   );
+  on('upNew', notesSheet);
   on('upGo', b => {
     if (appState?.pending) return restartApp();
     b.disabled = true;
@@ -263,7 +281,8 @@ async function phoneStart() {
   findUpdate(false);
   const KEY = 'budget-perso-version',
     seen = localStorage.getItem(KEY);
-  if (nativeApp.updated && seen !== nativeApp.build) toast('App mise à jour');
+  if (nativeApp.updated && seen !== nativeApp.build)
+    toast('App mise à jour', { label: 'Nouveautés', fn: notesSheet });
   localStorage.setItem(KEY, nativeApp.build);
   if (nativeVault.linked) setInterval(() => document.hidden || comeBack(), 60_000);
 }

@@ -81,7 +81,6 @@ jobs:
     permissions:
       contents: write
     env:
-      TITLE: ${{ github.event.pull_request.title }}
       SHA: ${{ github.event.pull_request.head.sha }}
     steps:
       - uses: actions/checkout@v6
@@ -93,7 +92,7 @@ jobs:
           path: ipa
       - run: |
           ipa=BudgetPerso-$VERSION.ipa
-          printf '%s\n\nPR %s, commit %s\n' "$TITLE" "$PR" "${SHA:0:7}" > notes.md
+          { node ios/notes.mjs; printf '\nPR %s, commit %s\n' "$PR" "${SHA:0:7}"; } > notes.md
           gh release view "$TAG" >/dev/null 2>&1 ||
             gh release create "$TAG" "ipa/$ipa" --target "$SHA" --prerelease \
               --title "Essai de la PR $PR ($VERSION)" --notes-file notes.md
