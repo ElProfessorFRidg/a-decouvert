@@ -389,8 +389,10 @@ function renderSet() {
           await finish(
             api,
             async () => {
-              had = !!CMETA?.rec;
+              const was = CMETA;
+              had = !!was?.rec;
               const r = await ckEnable(v, rm, k);
+              if (CMETA === was) return (had = false);
               pinLenSet(CMETA.salt, v, k);
               return r;
             },

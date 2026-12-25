@@ -63,26 +63,32 @@ const unpackZ = z => pipe(b64d(z), new DecompressionStream('deflate-raw')).text(
 const canZip = () => typeof CompressionStream !== 'undefined';
 // Une écriture à la fois : une ancienne, plus lente à compresser, ne doit pas finir après la neuve.
 let writing = null;
-async function writeLocal(clean) {
+async function writeLocal(clean, rekey) {
   while (writing) await writing.catch(() => {});
-  const p = (writing = writeBox(clean));
+  const p = (writing = writeBox(clean, rekey));
   try {
     await p;
   } finally {
     if (writing === p) writing = null;
   }
 }
-async function writeBox(clean = cleanTX()) {
-  const at = S.updatedAt || 0,
+// `rekey` change de clé : la nouvelle ne s'installe qu'une fois les données écrites avec elle. Ce
+// qu'il faut pour retrouver la clé depuis le code (`m`, rien de secret) voyage avec elles : l'app
+// coupée à n'importe quel moment sait toujours rouvrir ce qui est écrit.
+async function writeBox(clean = cleanTX(), rekey) {
+  const key = rekey ? rekey.key : CKEY,
+    m = rekey ? rekey.meta : CMETA,
+    at = S.updatedAt || 0,
     plain = JSON.stringify({ S, TX: clean }),
     old = localStorage.getItem(LKEY);
   if (!canZip() || (plain.length < ZIP_AT && !localStorage.getItem(LKEYZ))) {
-    localStorage.setItem(LKEY, CKEY ? JSON.stringify({ x: await encS(plain), at }) : plain);
+    localStorage.setItem(LKEY, key ? JSON.stringify({ x: await encS(plain, key), at, m }) : plain);
+    rekey?.done();
     return;
   }
   const z = await packZ(plain);
   if (old && (await unpackZ(z)) !== plain) throw new Error('compression');
-  const val = JSON.stringify(CKEY ? { zx: await encS(z), at } : { z, at });
+  const val = JSON.stringify(key ? { zx: await encS(z, key), at, m } : { z, at });
   try {
     localStorage.setItem(LKEYZ, val);
   } catch (e) {
@@ -91,7 +97,18 @@ async function writeBox(clean = cleanTX()) {
     localStorage.removeItem(LKEY);
     localStorage.setItem(LKEYZ, val);
   }
+  rekey?.done();
   localStorage.removeItem(LKEY);
+}
+async function changeKey(key, meta) {
+  const done = () => {
+    CKEY = key;
+    CMETA = meta;
+    if (meta) localStorage.setItem(CKEY_LS, JSON.stringify(meta));
+    else localStorage.removeItem(CKEY_LS);
+  };
+  if (demo || lockPending) done();
+  else await writeLocal(undefined, { key, meta, done });
 }
 // Une sauvegarde automatique au démarrage (liens, migration) n'est pas une modification faite
 // pendant le chargement

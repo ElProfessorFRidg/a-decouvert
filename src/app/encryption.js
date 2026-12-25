@@ -192,9 +192,11 @@ async function ckEnable(pass, remember, kind) {
     at: Date.now(),
     kind: kind === 'pin' ? 'pin' : 'pass',
   };
-  CKEY = key;
-  CMETA = meta;
-  localStorage.setItem(CKEY_LS, JSON.stringify(meta));
+  try {
+    await changeKey(key, meta);
+  } catch (e) {
+    return false;
+  }
   if (remember) await ckIDB('put', { key, salt });
   else await ckIDB('del');
   if (saved.settings) baseSv = { ...saved };
@@ -211,9 +213,11 @@ async function ckEnable(pass, remember, kind) {
   return save(true);
 }
 async function ckDisable() {
-  CKEY = null;
-  CMETA = null;
-  localStorage.removeItem(CKEY_LS);
+  try {
+    await changeKey(null, null);
+  } catch (e) {
+    return false;
+  }
   await ckIDB('del');
   saved = {};
   if (col) {

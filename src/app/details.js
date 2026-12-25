@@ -133,6 +133,7 @@ function refSection(t) {
         `<button class="soft" data-owe="${esc(t.id)}"><svg class="i" style="vertical-align:-4px"><use href="#i-user"/></svg> Partager</button>`,
       !fois &&
         foisAsk(t) &&
+        !subs().some(s => s.ids.includes(t.id)) &&
         '<button class="soft" data-fois=""><svg class="i" style="vertical-align:-4px"><use href="#i-cal"/></svg> En plusieurs fois</button>',
     ].filter(Boolean);
   return (

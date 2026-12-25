@@ -76,8 +76,52 @@ with sync_playwright() as p:
     ok('rouverte avec la clé retenue', pg.evaluate("__T('TX.length')") == 12001, pg.evaluate("__T('TX.length')"))
     meta, raw = pg.evaluate("__T('CKEY_LS')"), pg.evaluate("localStorage.getItem('budget-perso-v3')")
     pg.evaluate(f"localStorage.removeItem('{meta}')")
+    go(pg)
+    ok('réglage du code disparu : retrouvé avec les données', pg.evaluate("__T('TX.length')") == 12001)
+    raw = pg.evaluate("(()=>{const o=JSON.parse(localStorage.getItem('budget-perso-v3'));delete o.m;const t=JSON.stringify(o);localStorage.setItem('budget-perso-v3',t);return t})()")
+    pg.evaluate(f"localStorage.removeItem('{meta}')")
     go(pg, "document.getElementById('bkR')")
     ok("clé disparue : rien d'écrit, pas d'exemple", pg.evaluate("localStorage.getItem('budget-perso-v3')") == raw)
+    pg.close()
+
+    # Coupée à n'importe quel moment d'un changement de code, l'app doit pouvoir rouvrir ses données
+    CUT = """async n => {
+      const P = Storage.prototype, set = P.setItem, del = P.removeItem, L = [];
+      const note = () => L.push(['budget-perso-v2', 'budget-perso-v3', __T('CKEY_LS')].map(k => localStorage.getItem(k)));
+      P.setItem = function (k, v) { set.call(this, k, v); note(); };
+      P.removeItem = function (k) { del.call(this, k); note(); };
+      const r = [await __T('ckEnable("258025",true,"pin")'), await __T('ckEnable("147014",true,"pin")'), await __T('ckDisable()')];
+      P.setItem = set; P.removeItem = del;
+      const keys = {}; let bad = 0;
+      for (const [a, z, m] of L) {
+        const o = [a, z].filter(Boolean).map(x => JSON.parse(x)), meta = o.find(x => x.m)?.m;
+        if (!o.length) bad++;
+        for (const x of o) {
+          if (!x.x && !x.zx) continue;
+          if (!meta) { bad++; continue; }
+          window.__m = meta; window.__x = x.x || x.zx;
+          keys[meta.salt] ||= await __T('(async()=>(await ckTry("258025",__m))||(await ckTry("147014",__m)))()');
+          window.__k = keys[meta.salt];
+          try { await __T('decS(__x,__k)'); } catch (e) { bad++; }
+        }
+      }
+      return [r, L.length > 5, bad];
+    }"""
+    for n in (300, 5000):
+        pg = page()
+        pg.evaluate(FILL, n)
+        want = pg.evaluate(SUM)
+        r = pg.evaluate(CUT, n)
+        ok(f'{n} opérations : code posé, changé, retiré, lisible à chaque instant', r == [[True, True, True], True, 0], r)
+        go(pg)
+        ok(f'{n} opérations : tout est là sans code', pg.evaluate(SUM) == want)
+        pg.close()
+
+    pg = page()
+    pg.evaluate(FILL, 3000)
+    pg.evaluate("window.__max=1000")
+    r = pg.evaluate("(async()=>[await __T('ckEnable(\"258025\",true,\"pin\")'),__T('CKEY'),localStorage.getItem(__T('CKEY_LS'))])()")
+    ok('pas la place de chiffrer : refusé, rien ne change', r == [False, None, None] and pg.evaluate(KEYS)[0] > 0, r)
     pg.close()
 
     pg = page()
@@ -93,6 +137,9 @@ with sync_playwright() as p:
     pg.evaluate("x=>localStorage.setItem('budget-perso-v3',x)", full)
     go(pg)
     ok('lisible à nouveau : tout revient', pg.evaluate(SUM) == want)
+    pg.evaluate("localStorage.setItem('budget-perso-v2','{abîmé')")
+    go(pg)
+    ok("une case abîmée n'empêche pas d'ouvrir l'autre, et reste de côté", pg.evaluate(SUM) == want and pg.evaluate("localStorage.getItem('budget-perso-illisible:budget-perso-v2')") == '{abîmé')
     pg.close()
 
     pg = page()

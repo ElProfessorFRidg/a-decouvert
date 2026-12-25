@@ -390,11 +390,16 @@ const openBox = async o => {
 };
 async function bootLocal(L) {
   if (!L.length) return null;
-  if (L.some(o => o.x || o.zx)) {
+  const shut = L.find(o => o.x || o.zx);
+  if (shut) {
     let meta = null;
     try {
       meta = JSON.parse(localStorage.getItem(CKEY_LS) || 'null');
     } catch (e) {}
+    if (shut.m?.salt && shut.m.salt !== meta?.salt) {
+      meta = shut.m;
+      localStorage.setItem(CKEY_LS, JSON.stringify(meta));
+    }
     if (!meta) return { bad: true };
     if (alDue()) await ckIDB('del');
     let k = await ckRemembered(meta);
@@ -408,14 +413,17 @@ async function bootLocal(L) {
     lockPending = null;
     alSeen(true);
   }
-  const got = [];
+  const got = [],
+    lost = [];
   for (const o of L)
     try {
       got.push(await openBox(o));
     } catch (e) {
       console.warn('stockage', e);
-      return { bad: true };
+      lost.push(o.box);
     }
+  if (!got.length) return { bad: true };
+  setAside(lost);
   // Les deux cases ne coexistent que si une page plus ancienne a écrit entre-temps : on garde tout
   return got.length < 2 ? got[0] : E.mergeState(null, got[0], got[1]);
 }

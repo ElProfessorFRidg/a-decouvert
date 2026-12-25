@@ -6,9 +6,9 @@ function loadLocal() {
       if (!t) return null;
       try {
         const o = JSON.parse(t);
-        return o && (o.S || o.x || o.z || o.zx) ? o : { bad: true };
+        return o && (o.S || o.x || o.z || o.zx) ? { ...o, box: k } : { bad: true, box: k };
       } catch (e) {
-        return { bad: true };
+        return { bad: true, box: k };
       }
     },
     L = [read(LKEYZ), read(LKEY)].filter(Boolean);

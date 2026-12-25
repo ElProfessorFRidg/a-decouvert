@@ -1,5 +1,12 @@
 [
   {
+    "version": "5.4.2",
+    "date": "2026-12-26",
+    "items": [
+      "Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"
+    ]
+  },
+  {
     "version": "5.4.1",
     "date": "2026-12-26",
     "items": [

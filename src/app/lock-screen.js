@@ -628,8 +628,10 @@ function lockSetup(done, again) {
           step1(k, 'Les codes ne correspondent pas', 'l');
           return;
         }
-        const rm = $('lsR').checked;
-        if (!(await ckEnable(v, rm, k)) && again) return 'Enregistrement impossible, réessaie';
+        const rm = $('lsR').checked,
+          was = CMETA,
+          kept = await ckEnable(v, rm, k);
+        if (CMETA === was || (!kept && again)) return 'Enregistrement impossible, réessaie';
         pinLenSet(CMETA.salt, v, k);
         el.querySelector('.cp').mark?.(false);
         await api.ok(520);
