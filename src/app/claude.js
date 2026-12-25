@@ -39,7 +39,7 @@ const AIACT = [
   ['subs', "Trouver l'app d'un abonnement", 'quick'],
   ['bilan', 'Bilan du mois', 'quick'],
   ['vanne', 'Vannes et Devine', 'quick'],
-  ['accueil', 'Phrases du haut', 'quick'],
+  ['accueil', 'Phrases du haut', 'default'],
 ];
 // Ce que le relais a compté ce mois-ci, au dernier appel
 const AITASK = {
