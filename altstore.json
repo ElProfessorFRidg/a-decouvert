@@ -1,7 +1,7 @@
 {
   "name": "Budget perso",
   "subtitle": "Ton budget, sur ton iPhone et nulle part ailleurs",
-  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-47/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-56/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
   "website": "https://github.com/ElProfessorFRidg/a-decouvert",
   "tintColor": "#2f5bff",
   "apps": [
@@ -11,23 +11,23 @@
       "developerName": "ElProfessorFRidg",
       "subtitle": "Importe tes relevés, vois où part ton argent",
       "localizedDescription": "Tu importes ton relevé bancaire, elle trie tes dépenses et te chambre dessus.\n\nImport CSV ou ZIP sans doublon, abonnements détectés, budgets, espèces, voyages, un jeu sur tes propres chiffres et un bilan par année.\n\nTout reste sur ton iPhone, chiffré si tu crées un code. L'app marche sans réseau.",
-      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-47/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-56/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
       "tintColor": "#2f5bff",
       "category": "utilities",
       "screenshots": [
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-47/docs/iphone/accueil.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-47/docs/iphone/operations.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-47/docs/iphone/devine.jpg"
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-56/docs/iphone/accueil.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-56/docs/iphone/operations.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-56/docs/iphone/devine.jpg"
       ],
       "versions": [
         {
-          "version": "0.1.47",
-          "buildVersion": "47",
-          "date": "2026-12-25T18:49:01Z",
-          "localizedDescription": "Version 5.0.0\n\n- Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit\n- Prends ton planning en photo, Claude pose tes créneaux et tu valides\n- Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé\n- Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit\n- Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message\n- Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus\n- Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense\n- Dettes : qui te doit quoi, ce que tu dois, et le solde par personne\n- Partage une dépense en tirant sur une barre, à deux ou à dix\n- Relance prête à envoyer : gentil, cash ou sans pitié\n- Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre\n- Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »\n- Un widget Boulot avec ton prochain service\n- Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois\n- Devine : plus rien de coupé sur les petits iPhone\n- Le nom de tes potes ne part jamais chez Claude\n\nPR 1, commit 321c481",
-          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-47/BudgetPerso-0.1.47.ipa",
-          "size": 1252970,
-          "sha256": "633b8f189d35326fbb7a35feffaee3a7ad87476961dd85353d6d86211e88deb6",
+          "version": "0.1.56",
+          "buildVersion": "56",
+          "date": "2026-12-25T23:22:56Z",
+          "localizedDescription": "Version 5.4.1\n\n- Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque\n\nPR 1, commit af4d079",
+          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-56/BudgetPerso-0.1.56.ipa",
+          "size": 1284349,
+          "sha256": "ed26a33ed40363f752acb28875325801701e66d101416ecf0c640b3057d42489",
           "minOSVersion": "16.0"
         }
       ],
