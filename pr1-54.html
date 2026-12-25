@@ -2259,6 +2259,15 @@ a[href="#operations"].ghost,
   line-height: 1.2;
   outline: none;
 }
+.brk {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 320px);
+  margin: 28px auto 0;
+}
+.brk button {
+  min-height: 50px;
+}
 .cp-s {
   margin: 0;
   color: var(--mut);
@@ -4457,6 +4466,33 @@ details.addf[open] > summary {
 .tx .s2 .nimp {
   font-weight: 600;
 }
+.txsec.none .txhead,
+.txsec.none #tot {
+  display: none;
+}
+.start h2 {
+  margin: 4px 2px 14px;
+  font-size: 22px;
+}
+.start .menu button {
+  width: 100%;
+  min-height: 64px;
+}
+.start .menu small {
+  display: block;
+  margin-top: 1px;
+}
+.start .menu .on {
+  background: var(--pri-bg);
+  color: var(--acc-ink);
+}
+.start .menu .on small {
+  color: inherit;
+}
+.start .menu .on .ic {
+  background: rgb(255 255 255 / 0.18);
+  color: inherit;
+}
 .empty {
   padding: 44px 16px;
   text-align: center;
@@ -5689,6 +5725,13 @@ body.on-trier .toast {
   border-radius: 16px;
   padding: 12px 14px;
   margin: 8px 0;
+}
+.iml small {
+  display: block;
+  margin-top: 2px;
+}
+.iml .tn {
+  flex: none;
 }
 .stbl {
   width: 100%;
@@ -8024,6 +8067,9 @@ a.soft {
 }
 .tabs button .tc {
   display: block;
+  padding: 0;
+  background: none;
+  box-shadow: none;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   color: inherit;
@@ -8549,6 +8595,44 @@ div.audh {
   width: 32px;
   height: 32px;
   border-radius: 10px;
+}
+
+.foisr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 0;
+  background: none;
+  text-align: left;
+}
+.foisr .sp {
+  min-width: 0;
+}
+.foisr b {
+  overflow-wrap: anywhere;
+}
+.foisr small {
+  display: block;
+  color: var(--mut);
+  font-size: 13px;
+  font-weight: 500;
+}
+.fbar {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 3px;
+  max-width: 220px;
+  margin-top: 7px;
+}
+.fbar i {
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.fbar i.on {
+  background: var(--acc);
 }
 
 /* calendrier, prévision */
@@ -14603,7 +14687,7 @@ button.wide {
 
 <div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<input type="file" id="fileIn" multiple accept=".csv,.tsv,.txt,.zip,text/csv,application/zip" hidden>
+<input type="file" id="fileIn" multiple accept=".csv,.tsv,.txt,.zip,.ofx,.qfx,.qif,.xlsx,.xls,text/csv,application/zip,application/octet-stream" hidden>
 
 <script>
 // Moteur pur : lecture des relevés, normalisation, rapprochement, validation, annulation,
@@ -14730,25 +14814,32 @@ const Engine = (() => {
     const u = new Uint8Array(buf);
     let text,
       enc = 'UTF-8';
+    // Le « texte Unicode » d'Excel
+    const wide =
+      u[0] === 0xff && u[1] === 0xfe
+        ? 'utf-16le'
+        : u[0] === 0xfe && u[1] === 0xff
+          ? 'utf-16be'
+          : '';
+    if (wide) return { text: clean(new TextDecoder(wide).decode(u)), enc: 'UTF-16' };
     try {
       text = new TextDecoder('utf-8', { fatal: true }).decode(u);
     } catch (e) {
       text = new TextDecoder('windows-1252').decode(u);
       enc = 'Windows-1252';
     }
-    return { text: text.replace(/^﻿/, '').replace(HIDDEN, ''), enc };
+    return { text: clean(text), enc };
   }
+  const clean = t => t.replace(/^\ufeff/, '').replace(HIDDEN, '');
   // Largeur nulle, sens d'écriture et étiquettes Unicode : invisibles à l'écran, ils servent à
   // déguiser un libellé ou à y cacher un message
   const HIDDEN = /[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]|\udb40[\udc00-\udc7f]/g;
   // Le contenu fait foi, pas l'extension
-  function readText(buf) {
-    const u = new Uint8Array(buf);
-    for (const c of u)
-      if (c < 9 || (c > 13 && c < 32 && c !== 26) || c === 127)
-        throw new Error("ce n'est pas un fichier texte");
+  function readText(buf, any) {
     const d = decode(buf);
-    if (/^\s*(%PDF|\{\\rtf|<)/.test(d.text)) throw new Error("ce n'est pas un relevé CSV");
+    if (/[\0-\x08\x0e-\x19\x1b-\x1f\x7f]/.test(d.text))
+      throw new Error("ce n'est pas un fichier texte");
+    if (!any && /^\s*(%PDF|\{\\rtf|<)/.test(d.text)) throw new Error("ce n'est pas un relevé CSV");
     return d;
   }
   function detectSep(txt) {
@@ -14825,8 +14916,21 @@ const Engine = (() => {
       d <= new Date(y, m, 0).getDate()
     );
   }
-  function pDate(s) {
+  const MOIS3 = 'jan|feb|fev|mar|apr|avr|may|mai|jun|juin|jul|juil|aug|aou|sep|oct|nov|dec';
+  const MOISN = { jan: 1, feb: 2, fev: 2, mar: 3, apr: 4, avr: 4, may: 5, mai: 5, jun: 6, juin: 6 };
+  Object.assign(MOISN, { jul: 7, juil: 7, aug: 8, aou: 8, sep: 9, oct: 10, nov: 11, dec: 12 });
+  const DATEW = new RegExp(
+    `^(\\d{1,2})(?:er)?[\\s.-]+(${MOIS3})[a-z]*\\.?[\\s.,-]+(\\d{4}|\\d{2})\\b|^(${MOIS3})[a-z]*\\.? (\\d{1,2}),? (\\d{4})\\b`,
+  );
+  /** `mdy` : les mois d'abord. Une date seule ne le dit pas, voir `monthFirst`. */
+  function pDate(s, mdy) {
     s = String(s ?? '').trim();
+    if (/^(19|20)\d{6}$/.test(s)) s = `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}`;
+    else if (/^[\da-z]/i.test(s) && /[a-z]{3}/i.test(s) && s.length < 40) {
+      const w = DATEW.exec(stripAcc(s).toLowerCase());
+      if (w) s = w[1] ? `${w[1]}/${MOISN[w[2]]}/${w[3]}` : `${w[5]}/${MOISN[w[4]]}/${w[6]}`;
+      if (w) mdy = false;
+    }
     let m = s.match(
         /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/,
       ),
@@ -14843,6 +14947,7 @@ const Engine = (() => {
       );
       if (!m) return null;
       [, d, mo, y, h, mi] = m;
+      if (mdy) [d, mo] = [mo, d];
       if (y.length === 2) y = '20' + y;
     }
     y = +y;
@@ -14857,6 +14962,16 @@ const Engine = (() => {
       if (!(h === 0 && mi === 0)) time = p2(h) + ':' + p2(mi);
     }
     return { date: `${y}-${p2(mo)}-${p2(d)}`, time };
+  }
+  function monthFirst(D) {
+    let us = false;
+    for (const s of D) {
+      const m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](?:\d{4}|\d{2})(?!\d)/.exec(String(s ?? '').trim());
+      if (!m) continue;
+      if (+m[1] > 12) return false;
+      if (+m[2] > 12) us = true;
+    }
+    return us;
   }
   // Undefined = cellule vide ; NaN = illisible ; nombre = centimes
   function pNum(s) {
@@ -14904,28 +15019,56 @@ const Engine = (() => {
     valeur: /valeur|value date/,
     label:
       /libell|description|label|intitul|d[ée]tail|nature|b[ée]n[ée]ficiaire|payee|wording|op[ée]ration$/,
-    sug: /libell.*sugg|marchand|commer[çc]ant|merchant/,
-    amt: /^(montant|amount|somme)/,
+    sug: /libell.*(sugg|simplif)|marchand|commer[çc]ant|merchant/,
+    amt: /^(montant|amount|somme|total amount)|^net$/,
     deb: /d[ée]bit/,
     cre: /cr[ée]dit/,
-    cur: /devise|currency/,
-    ref: /r[ée]f[ée]rence|^id$|transaction id|identifiant|^ref/,
+    cur: /^(?!.*orig).*(devise|currency)/,
+    ref: /^(?!.*(payment|paiement)).*r[ée]f[ée]rence|^id$|transaction ?id|transferwise id|identifiant|^ref/,
     acctNum: /num[ée]ro.*compte|account number|^compte$|^iban$/,
     acctName: /libell.*compte|nom du compte|account name/,
     bc: /^cat[ée]gor(ie|y)$/,
     bp: /^cat[ée]gorie (parente|principale)$/,
     com: /^(comment|note|memo)/,
-    solde: /^(solde|balance)/,
+    solde: /^(solde|balance|running balance)/,
+    st: /^(state|status|statut|[ée]tat)$/,
+    dir: /^(sens|direction|(d[ée]bit|d) ?\/ ?(cr[ée]dit|c)|(cr[ée]dit|c) ?\/ ?(d[ée]bit|d))$/,
+  };
+  // Le libellé complet passe devant le court, et le nom seul ne sert qu'à défaut
+  const LABEL2 =
+    /^(libelle (de l.)?operation|detail de l.ecriture|libelle (complet|detaille|long))$/;
+  const LABEL0 = /^(partner name|counterparty( name)?|name|nom|payee|tiers|motif)$|^libelle court$/;
+  const labelRank = c => (LABEL2.test(c) ? 3 : LABEL0.test(c) ? 1 : H2.label.test(c) ? 2 : 0);
+  const H2 = Object.fromEntries(
+    Object.entries(H).map(([k, r]) => [k, new RegExp(stripAcc(r.source), r.flags)]),
+  );
+  const headOf = r =>
+    r.map(x =>
+      stripAcc(x)
+        .toLowerCase()
+        .replace(/[_\s]+/g, ' ')
+        .trim(),
+    );
+  // Une vraie ligne d'en-tête nomme une date et un montant, et ne contient aucune valeur
+  const isHead = r => {
+    const c = headOf(r);
+    return (
+      c.some(x => x.length < 50 && /date/.test(x)) &&
+      c.some(
+        x => x.length < 50 && /montant|amount|debit|credit|somme|solde|balance|^net$/.test(x),
+      ) &&
+      !r.some(x => pDate(x) || Number.isFinite(pNum(x)))
+    );
   };
   function guessMap(rows) {
     const kw = /date|libell|montant|d[ée]bit|cr[ée]dit|description|amount|label|intitul|solde/i;
-    let h = -1;
-    for (let i = 0; i < Math.min(15, rows.length); i++)
+    let h = rows.slice(0, 40).findIndex(isHead);
+    for (let i = 0; h < 0 && i < Math.min(15, rows.length); i++)
       if (rows[i].filter(c => kw.test(c)).length >= 2) {
         h = i;
         break;
       }
-    const hd = h >= 0 ? rows[h].map(x => stripAcc(x).toLowerCase().trim()) : [],
+    const hd = h >= 0 ? headOf(rows[h]) : [],
       m = {
         h,
         date: -1,
@@ -14942,16 +15085,26 @@ const Engine = (() => {
         bc: -1,
         bp: -1,
         com: -1,
+        st: -1,
+        dir: -1,
+        pd: -1,
+        fee: -1,
         soldes: [],
         profile: 'générique',
         warn: [],
         ok: false,
       };
-    const H2 = Object.fromEntries(
-      Object.entries(H).map(([k, r]) => [k, new RegExp(stripAcc(r.source), r.flags)]),
-    );
+    let rank = 0;
     hd.forEach((c, i) => {
       const t = k => H2[k].test(c);
+      if (t('st')) {
+        if (m.st < 0) m.st = i;
+        return;
+      }
+      if (t('dir')) {
+        if (m.dir < 0) m.dir = i;
+        return;
+      }
       if (t('acctName')) {
         if (m.acctName < 0) m.acctName = i;
         return;
@@ -15008,11 +15161,12 @@ const Engine = (() => {
         if (m.com < 0) m.com = i;
         return;
       }
-      if (t('label')) {
-        if (m.label < 0) m.label = i;
-        return;
+      if (labelRank(c) > rank) {
+        rank = labelRank(c);
+        m.label = i;
       }
     });
+    if (m.label < 0) m.label = m.sug;
     if (m.date < 0 && hd.length)
       hd.forEach((c, i) => {
         if (m.date < 0 && /date/.test(c) && i !== m.vd) m.date = i;
@@ -15029,6 +15183,19 @@ const Engine = (() => {
       m.warn.push(
         "Le fichier n'a qu'une colonne « Solde » : c'est peut-être un solde cumulé et pas le montant de chaque opération. Choisis la colonne du montant toi-même.",
       );
+    const at = r => hd.findIndex(c => r.test(c));
+    // Revolut date l'achat et son débit, et met les frais à part
+    const from = at(/^(started date|date de debut|date started\b.*)$/),
+      to = at(/^(completed date|date de fin|date completed\b.*)$/);
+    if (from >= 0 && to >= 0) {
+      Object.assign(m, { date: to, pd: from, profile: 'Revolut' });
+      m.fee = at(/^(fee|frais)$/);
+    }
+    // Le montant net ou total compte déjà les frais
+    const net = at(/^(net$|total amount)/);
+    if (net >= 0) m.amt = net;
+    if (!bourso && m.soldes.length && (m.amt >= 0 || m.deb >= 0 || m.cre >= 0)) m.bal = m.soldes[0];
+    if (m.ref >= 0 && !goodRef(rows.slice(h + 1), m.ref)) m.ref = -1;
     if (h < 0) m.warn.push('Aucun en-tête reconnu : choisis les colonnes.');
     m.ok =
       h >= 0 &&
@@ -15039,23 +15206,98 @@ const Engine = (() => {
     return m;
   }
 
+  // Un motif de virement (« LOYER ») revient chaque mois : pris pour un identifiant, il ferait
+  // passer deux opérations pour la même
+  function goodRef(rows, i) {
+    const V = rows.map(r => String(r[i] ?? '').trim()).filter(Boolean);
+    return (
+      V.length > 0 && new Set(V).size === V.length && V.every(x => /\d/.test(x) && !/\s/.test(x))
+    );
+  }
+  // Sans en-tête (LCL), le contenu des colonnes dit ce qu'elles sont
+  function guessBare(rows, m) {
+    const R = rows.slice(0, 60),
+      n = Math.min(20, Math.max(...R.map(r => r.length)));
+    if (R.length < 3) return m;
+    const C = [...Array(n).keys()].map(i => {
+      const V = R.map(r => String(r[i] ?? '').trim()).filter(Boolean),
+        part = f => V.filter(f).length / R.length;
+      return {
+        i,
+        d: part(x => pDate(x)),
+        a: V.some(x => /[.,]\d{1,2}$/.test(x)) ? part(x => Number.isFinite(pNum(x))) : 0,
+        neg: V.some(x => pNum(x) < 0),
+        t: V.reduce((a, x) => a + (/[a-z]{3}/i.test(x) ? x.length : 0), 0) / R.length,
+      };
+    });
+    const D = C.filter(c => c.d >= 0.8),
+      A = C.filter(c => c.d < 0.5 && c.a >= 0.8),
+      L = C.filter(c => c.d < 0.5 && c.a < 0.5 && c.t >= 4).sort((a, b) => b.t - a.t);
+    // Sans un seul montant négatif, rien ne dit ce qui entre et ce qui sort
+    if (!D.length || !A.length || !L.length || !A[0].neg) return m;
+    return Object.assign(m, {
+      date: D[0].i,
+      vd: D[1]?.i ?? -1,
+      amt: A[0].i,
+      label: L[0].i,
+      bare: true,
+      profile: 'sans en-tête',
+      warn: [],
+      ok: true,
+    });
+  }
+
   // « PAIEMENT PSC 1012 LILLE KFC CARTE 4974 », « FACTURE CARTE DU 101226 FNAC CARTE 4974XX » :
   // la date d'achat collée au début, le numéro de carte à la fin
   const PSC =
     /^(?:paiement|facture|achat|depense)\s+(?:par\s+)?(?:psc|carte|cb)\s+(?:du\s+)?(\d{2})\/?(\d{2})(?:\/?(\d{4}|\d{2}))?(?=\s)/i;
+  // Ailleurs, la date d'achat suit le numéro de carte ou le nom : Société Générale, Crédit
+  // Agricole (deux époques), Caisse d'Épargne et Banque Populaire, La Banque Postale, LCL
+  const CARDS = [
+    /^carte x?\d{4} (?<d>\d{2})\/(?<m>\d{2})(?:\/(?<y>\d{4}|\d{2}))? (?<n>.+?)(?: \d{5}iopd)?(?: commerce electronique)?$/i,
+    /^paiement par carte x?\d{4} (?<n>.+?)(?: (?<d>\d{2})\/(?<m>\d{2}))?$/i,
+    /^(?<n>.+?) (?<d>\d{2})\/(?<m>\d{2}) paiement par carte$/i,
+    /^cb (?<n>.+?) fact (?<d>\d{2})(?<m>\d{2})(?<y>\d{2})\b/i,
+    /^achat cb (?<n>.+?) (?<d>\d{2})\.(?<m>\d{2})\.(?<y>\d{4}|\d{2})\b/i,
+    /^cb (?<n>.+?) (?<d>\d{2})\/(?<m>\d{2})\/(?<y>\d{4}|\d{2})$/i,
+  ];
+  // Le nom au milieu d'un virement ou d'un prélèvement : « DE: », « /DE », « ECH/ », « REF : »
+  const PARTY = [
+    /^(?:\d+ )?(?:prelevement|prlv|vir|virement)\b.*?\b(?:de|pour) ?: ?(?<n>.+?)(?= (?:id|motif|ref|date|mandat|chez|remise)\b ?:?|$)/i,
+    /^(?:prlv|vir)\b[^/]*\/(?:de|ben|frm) (?<n>[^/]+?)(?= ?\/|$)/i,
+    /^prlv sepa (?<n>.+?) ech\//i,
+    /^prelevement de (?<n>.+?) ref ?:/i,
+    /^virement (?:de|pour) (?<n>.+?) (?:compte|ref ?:)/i,
+  ];
+  const named = (L, l) => {
+    const s = String(l || '')
+      .slice(0, 200)
+      .replace(/\s+/g, ' ')
+      .trim();
+    for (const r of L) {
+      const g = r.exec(s)?.groups;
+      if (g) return g;
+    }
+    return null;
+  };
+  const cityFirst = l => PSC.test(String(l || ''));
+  const party = l => named(PARTY, l)?.n || null;
   function debank(l) {
     const s = String(l || '');
-    return PSC.test(s)
-      ? s
-          .replace(PSC, '')
-          .replace(/\s+carte\s+\d{4}[\dx* ]*$/i, '')
-          .trim() || s
-      : s;
+    if (!PSC.test(s)) return named(CARDS, s)?.n || s;
+    return (
+      s
+        .replace(PSC, '')
+        .replace(/\s+carte\s+\d{4}[\dx* ]*$/i, '')
+        .trim() || s
+    );
   }
   function labelDate(lbl, bd) {
-    const lm =
-      String(lbl).match(/\b(?:carte|cb|achat)\s+(\d{2})\/(\d{2})(?:\/(\d{2,4}))?\b/i) ||
-      String(lbl).match(PSC);
+    const c = named(CARDS, lbl),
+      lm =
+        String(lbl).match(/\b(?:carte|cb|achat)\s+(\d{2})\/(\d{2})(?:\/(\d{2,4}))?\b/i) ||
+        String(lbl).match(PSC) ||
+        (c?.d ? [null, c.d, c.m, c.y] : null);
     if (!lm || !bd) return null;
     const b = pYMD(bd);
     let y = lm[3] ? (lm[3].length === 2 ? 2000 + +lm[3] : +lm[3]) : b.getFullYear();
@@ -15068,14 +15310,45 @@ const Engine = (() => {
   // Une ligne du fichier -> ligne normalisée (ou invalide/exclue avec raison)
   function stageRows(rows, m, opt = {}) {
     const out = [];
-    const cell = (r, i) => (i >= 0 ? String(r[i] ?? '').trim() : '');
-    rows.slice(m.h + 1).forEach((r, k) => {
+    const cell = (r, i) => (i >= 0 ? String(r[i] ?? '').trim() : ''),
+      body = rows.slice(m.h + 1),
+      mdy = monthFirst(body.map(r => cell(r, m.date))),
+      head = m.h >= 0 ? headOf(rows[m.h]).join('|') : null,
+      money = [m.amt, m.deb, m.cre].filter(i => i >= 0);
+    let prev = null;
+    body.forEach((r, k) => {
       const row = m.h + 2 + k,
         L = { row, cells: r, status: 'ok' };
       const ds = cell(r, m.date),
-        dt = pDate(ds),
-        lbl = cell(r, m.label);
-      let v;
+        dt = pDate(ds, mdy);
+      let lbl = cell(r, m.label),
+        v;
+      if (/[\r\n]/.test(lbl)) lbl = lbl.replace(/\s+/g, ' ');
+      const out1 = why => {
+        L.status = 'excluded';
+        L.reason = why;
+        out.push(L);
+      };
+      if (m.bare && !lbl) {
+        lbl = r
+          .filter((x, i) => i !== m.date && i !== m.vd && i !== m.amt && /[a-z]{3}/i.test(x))
+          .join(' ')
+          .trim();
+        // LCL ouvre et ferme son fichier par le solde, sans libellé
+        const b = pNum(cell(r, m.amt));
+        if (!lbl && dt && (!k || k === body.length - 1) && Number.isFinite(b)) {
+          L.sold = { amt: b, at: dt.date };
+          return out1('Solde du compte');
+        }
+      }
+      if (!dt && !ds && money.length && money.every(i => !cell(r, i))) {
+        // La Société Générale écrit la suite d'un libellé sur les lignes d'après
+        if (!lbl || !prev || r.length < 3) return out1("Ligne d'information");
+        prev.lbl = (prev.lbl + ' ' + lbl).replace(/\s+/g, ' ').slice(0, 300);
+        return out1('Suite du libellé');
+      }
+      if (head && !dt && headOf(r).join('|') === head) return out1('En-tête répété');
+      if (WAITING.test(stripAcc(cell(r, m.st)))) return out1('Opération en attente ou annulée');
       if (!dt && !/\d/.test(ds) && /solde|total|report|encours|^$/i.test(lbl)) {
         L.status = 'excluded';
         L.reason = 'Ligne de synthèse ou vide';
@@ -15102,6 +15375,9 @@ const Engine = (() => {
           L.reason = 'Débit ou crédit illisible';
         } else v = (c ? Math.abs(c) : 0) - (d ? Math.abs(d) : 0);
       }
+      if (v > 0 && /^(d|debit|out|sortie|-)$/i.test(stripAcc(cell(r, m.dir)))) v = -v;
+      const fee = pNum(cell(r, m.fee));
+      if (fee) v -= Math.abs(fee);
       if (L.status === 'ok' && !dt) {
         if (/solde|total|report|^$/i.test(lbl) && !ds.match(/\d/)) {
           L.status = 'excluded';
@@ -15122,7 +15398,7 @@ const Engine = (() => {
           amt: v,
           bd: dt.date,
           time: dt.time,
-          vd: m.vd >= 0 ? pDate(cell(r, m.vd))?.date || null : null,
+          vd: m.vd >= 0 ? pDate(cell(r, m.vd), mdy)?.date || null : null,
           lbl: lbl || '(sans libellé)',
           sug: cell(r, m.sug) || null,
           bc: cell(r, m.bc) || null,
@@ -15140,24 +15416,108 @@ const Engine = (() => {
           const b = pNum(cell(r, m.bal));
           if (typeof b === 'number' && !Number.isNaN(b)) L.bal = b;
         }
+        const from = m.pd >= 0 ? pDate(cell(r, m.pd), mdy) : null;
         L.pdate = labelDate(L.lbl, L.bd);
+        if (from && from.date <= L.bd && dayDiff(L.bd, from.date) <= 15)
+          Object.assign(L, { pdate: from.date, time: from.time });
         if (L.pdate === L.bd) L.pdate = null;
-      }
+        prev = L;
+      } else prev = null;
       out.push(L);
     });
     return out;
   }
+  const WAITING =
+    /pending|en attente|en cours|processing|revert|declin|fail|cancel|annul|refus|rejet|echou|expire/i;
+
+  // Au-dessus de l'en-tête, beaucoup de banques écrivent le compte et son solde
+  function headInfo(rows) {
+    const o = { acct: null, bal: null };
+    let day = null;
+    for (const r of rows) {
+      const line = stripAcc(r.join(' ')).replace(/\s+/g, ' ').trim().slice(0, 300),
+        c0 = stripAcc(r[0]).trim(),
+        ds = /\d{2}\/\d{2}\/\d{4}/.exec(line)?.[0],
+        dt = ds && pDate(ds)?.date;
+      if (/francs/i.test(line)) continue;
+      if (/^date$/i.test(c0) && dt) day = dt;
+      const n =
+        (/^numero (de )?compte/i.test(c0) && String(r[1] ?? '').replace(/\s/g, '')) ||
+        /\bcompte\b[^\d]{0,60}\bn[°o.]? ?:? ?(\d{8,14})\b/i.exec(line)?.[1];
+      if (n && /^[\dA-Z]{6,34}$/i.test(n)) o.acct = o.acct || 'n:' + n;
+      if (o.bal || !/\bsolde\b/i.test(line) || /ancien|precedent|initial/i.test(line)) continue;
+      const v = pNum(
+        /(?:^|[^\d])([+-]? ?\d{1,3}(?:[ .]?\d{3})*[,.]\d{1,2})(?!\d)/.exec(
+          line.replace(ds || '', ''),
+        )?.[1],
+      );
+      if (Number.isFinite(v)) o.bal = { amt: v, at: dt || null };
+    }
+    if (o.bal) o.bal.at = o.bal.at || day;
+    return o;
+  }
+  // Un solde écrit après chaque opération : si l'enchaînement tombe juste, on garde celui de
+  // chaque fin de journée, dans le sens du fichier
+  function endOfDay(lines) {
+    const L = lines.filter(l => l.status === 'ok' && typeof l.bal === 'number');
+    if (L.length < 3 || new Set(L.map(l => l.acct)).size > 1) return;
+    let up = 0,
+      down = 0;
+    for (let i = 1; i < L.length; i++) {
+      if (L[i - 1].bal + L[i].amt === L[i].bal) up++;
+      if (L[i].bal + L[i - 1].amt === L[i - 1].bal) down++;
+    }
+    if (Math.max(up, down) < (L.length - 1) * 0.8) return;
+    const last = {};
+    (up >= down ? L : [...L].reverse()).forEach(l => (last[l.bd] = l.bal));
+    L.forEach(l => (l.bal = last[l.bd]));
+  }
+  /** Relit les lignes d'un fichier avec ses colonnes et son compte du moment. */
+  function stage(f) {
+    f.lines = stageRows(f.rows, f.map, { flip: f.flip, acct: f.acct });
+    endOfDay(f.lines);
+    const ends = f.lines.filter(l => l.sold).map(l => l.sold),
+      days = f.lines.filter(l => l.status === 'ok').map(l => l.bd),
+      b =
+        fileBalance(f) ||
+        ends.sort((x, y) => (x.at < y.at ? -1 : 1)).pop() ||
+        (f.head?.bal ? { ...f.head.bal, at: f.head.bal.at || days.sort().pop() } : null);
+    f.balance = b ? { acct: f.acct || null, ...b } : null;
+    return f;
+  }
 
   function parseText(name, text, enc, opt = {}) {
-    const sep = detectSep(text),
+    let sep = detectSep(text),
       rows = parseCSV(text, sep),
       m = guessMap(rows);
-    const fp = hash(text.replace(/\r\n?/g, '\n').trim());
+    // Des lignes d'adresse au-dessus du tableau trompent le comptage : l'en-tête reconnu tranche
+    if (!m.ok && text.length < 2e6) {
+      const tries = [';', ',', '\t', '|']
+        .filter(s => s !== sep)
+        .flatMap(s => {
+          try {
+            const R = parseCSV(text, s);
+            return [{ s, R, M: guessMap(R) }];
+          } catch (e) {
+            return [];
+          }
+        });
+      const t = tries.find(x => x.M.ok);
+      if (t) [sep, rows, m] = [t.s, t.R, t.M];
+    }
+    return fromRows(name, rows, m, { enc, sep, seed: text }, opt);
+  }
+  /** Un tableau déjà lu → un fichier prêt à importer. `seed` : son contenu, pour le reconnaître. */
+  function fromRows(name, rows, m, { enc, sep, seed }, opt = {}) {
+    if (!m.ok && m.h < 0) guessBare(rows, m);
+    const fp = hash(seed.replace(/\r\n?/g, '\n').trim());
     const sig =
       m.h >= 0 ? hash(rows[m.h].map(x => stripAcc(x).toLowerCase().trim()).join('|')) : null;
     const saved = sig && opt.profiles?.[sig];
     if (saved) {
-      Object.assign(m, saved.map, { warn: [], ok: true });
+      // Le nombre de lignes au-dessus du tableau change d'un export à l'autre, pas les colonnes
+      Object.assign(m, saved.map, { h: m.h, warn: [], ok: true });
+      if (m.ref >= 0 && !goodRef(rows.slice(m.h + 1), m.ref)) m.ref = -1;
     }
     const f = {
       name,
@@ -15168,11 +15528,10 @@ const Engine = (() => {
       sig,
       fp,
       flip: !!saved?.flip,
-      acct: saved?.acct || null,
+      head: headInfo(rows.slice(0, Math.max(0, m.h))),
     };
-    f.lines = stageRows(rows, m, { flip: f.flip, acct: f.acct });
-    f.balance = fileBalance(f);
-    return f;
+    f.acct = f.head.acct || saved?.acct || null;
+    return stage(f);
   }
   // Solde du compte au moment de l'export (colonne « solde du compte » identique sur toutes les
   // lignes, BoursoBank) ; jamais pris pour un montant
@@ -15289,8 +15648,7 @@ const Engine = (() => {
   function restage(f) {
     f.map.ok =
       f.map.date >= 0 && f.map.label >= 0 && (f.map.amt >= 0 || f.map.deb >= 0 || f.map.cre >= 0);
-    f.lines = stageRows(f.rows, f.map, { flip: f.flip, acct: f.acct });
-    return f;
+    return stage(f);
   }
 
   const CRC = Array.from({ length: 256 }, (_, n) => {
@@ -15327,11 +15685,9 @@ const Engine = (() => {
     if (n !== size) throw new Error('ZIP corrompu (taille)');
     return out;
   }
-  async function unzip(buf) {
+  function zipDir(buf) {
     if (buf.byteLength < 22) throw new Error('ZIP illisible ou corrompu');
-    const dv = new DataView(buf),
-      out = [],
-      used = [];
+    const dv = new DataView(buf);
     let e = buf.byteLength - 22;
     const lim = Math.max(0, e - 65557);
     while (e >= lim && dv.getUint32(e, true) !== 0x06054b50) e--;
@@ -15339,7 +15695,23 @@ const Engine = (() => {
     const n = dv.getUint16(e + 10, true);
     if (n > T.ZIP_MAX_ENTRIES)
       throw new Error(`ZIP trop gros (${n} fichiers, max ${T.ZIP_MAX_ENTRIES})`);
-    const dir = dv.getUint32(e + 16, true);
+    return { dv, n, dir: dv.getUint32(e + 16, true) };
+  }
+  /** Ce ZIP contient-il ce chemin ? Un .xlsx est un ZIP comme un autre. */
+  function zipHas(buf, path) {
+    const { dv, n, dir } = zipDir(buf);
+    for (let i = 0, p = dir; i < n && p + 46 <= buf.byteLength; i++) {
+      const nl = dv.getUint16(p + 28, true);
+      if (nl === path.length && p + 46 + nl <= buf.byteLength)
+        if (new TextDecoder().decode(new Uint8Array(buf, p + 46, nl)) === path) return true;
+      p += 46 + nl + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
+    }
+    return false;
+  }
+  async function unzip(buf, keep = /\.(csv|tsv|txt)$/i) {
+    const { dv, n, dir } = zipDir(buf),
+      out = [],
+      used = [];
     let p = dir,
       total = 0;
     for (let i = 0; i < n; i++) {
@@ -15362,7 +15734,7 @@ const Engine = (() => {
       p += 46 + nl + el + cl;
       if (name.endsWith('/') || /(^|\/)(__MACOSX|\.)/.test(name)) continue;
       const base = name.split('/').pop();
-      if (!/\.(csv|tsv|txt)$/i.test(base)) {
+      if (!keep.test(base)) {
         out.push({ name: base, skip: 'format non pris en charge' });
         continue;
       }
@@ -15396,7 +15768,7 @@ const Engine = (() => {
       if (meth === 0 && csz !== usz) throw new Error('ZIP corrompu (taille)');
       const raw = meth === 0 ? data.slice() : await inflate(data, usz);
       if (crc32(raw) !== crc) throw new Error('ZIP corrompu (somme de contrôle)');
-      out.push({ name: base, buf: raw.buffer });
+      out.push({ name: base, path: name, buf: raw.buffer });
     }
     return out;
   }
@@ -16141,7 +16513,7 @@ const Engine = (() => {
     ),
   );
   const LISTS =
-      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz asks nights liveTodo jobs shifts dus'.split(
+      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz asks nights liveTodo jobs shifts dus fois'.split(
         ' ',
       ),
     MAPS =
@@ -16204,6 +16576,16 @@ const Engine = (() => {
       );
     const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi,
       day = x => /^\d{4}-\d\d-\d\d$/.test(x);
+    if (S.fois)
+      S.fois = S.fois.filter(
+        p =>
+          typeof p.id === 'string' &&
+          typeof p.name === 'string' &&
+          int(p.n, 2, 60) &&
+          int(p.amt, 1, 1e8) &&
+          day(p.d) &&
+          ['k', 'tx', 'cat'].every(k => p[k] == null || typeof p[k] === 'string'),
+      );
     if (S.jobs)
       S.jobs = S.jobs.filter(
         j =>
@@ -16756,9 +17138,7 @@ const Engine = (() => {
       });
     const m =
         s.match(I.re) ||
-        (debank(lbl) !== String(lbl)
-          ? (q => q && Object.assign(q, { index: 1 }))(s.match(I.re0))
-          : null),
+        (cityFirst(lbl) ? (q => q && Object.assign(q, { index: 1 }))(s.match(I.re0)) : null),
       v = m && m.index > 0 ? I.M.get(m[1].replace(/[\s'-]+/g, ' ')) : null;
     for (const [c, r2] of I.cre)
       if (r2.test(s) && s.split(' ').length > 1) {
@@ -16843,6 +17223,8 @@ const Engine = (() => {
     placeOf,
     trips,
     debank,
+    cityFirst,
+    party,
     payKind,
     mergeState,
     recur,
@@ -16878,6 +17260,11 @@ const Engine = (() => {
     labelDate,
     parseText,
     restage,
+    stage,
+    fromRows,
+    goodRef,
+    monthFirst,
+    zipHas,
     unzip,
     plan,
     summarize,
@@ -16894,6 +17281,433 @@ const Engine = (() => {
   };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
+// Les relevés qui ne sont pas des CSV : OFX, QIF, Excel, tableau HTML. Chacun devient un tableau
+// de lignes, puis suit exactement le même chemin qu'un CSV.
+// Tout se reconnaît au contenu : les banques nomment souvent « .xls » un tableau HTML ou un CSV.
+(E => {
+  const T = E.T,
+    HEAD = ['Date', "Date d'achat", 'Libellé', 'Montant', 'Devise', 'Référence', 'Compte', 'Nom'];
+  const fail = m => {
+    throw new Error(m);
+  };
+  const tooMany = n => n > T.ROWS_MAX && fail(`plus de ${T.ROWS_MAX} lignes`);
+  const squash = s =>
+    String(s || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  // Des opérations déjà lues : les colonnes sont connues d'avance
+  function statement(name, enc, profile, ops, text, info) {
+    if (!ops.length) fail('aucune opération dans ce fichier');
+    const rows = [HEAD, ...ops],
+      m = E.guessMap([HEAD]);
+    Object.assign(m, { date: 0, pd: 1, label: 2, amt: 3, cur: 4, ref: 5, acctNum: 6, acctName: 7 });
+    Object.assign(m, { h: 0, deb: -1, cre: -1, sug: -1, vd: -1, bal: -1, st: -1, dir: -1 });
+    Object.assign(m, { profile, warn: [], ok: true });
+    if (!E.goodRef(ops, 5)) m.ref = -1;
+    const f = {
+      name,
+      enc,
+      rows,
+      map: m,
+      sig: null,
+      fp: E.hash(text.replace(/\r\n?/g, '\n').trim()),
+      flip: false,
+      head: info,
+      acct: info.acct,
+    };
+    return E.stage(f);
+  }
+  // Le nom est coupé à 32 lettres et la suite est dans l'autre champ, ou l'un répète l'autre
+  function fullLabel(a, b) {
+    a = squash(a);
+    b = squash(b);
+    if (!a || !b) return (a || b).slice(0, 300);
+    const x = a.toLowerCase(),
+      y = b.toLowerCase();
+    return (y.includes(x) ? b : x.includes(y) ? a : a + ' ' + b).slice(0, 300);
+  }
+
+  // Un lecteur de balises qui avance toujours : jamais d'expression rationnelle sur tout le fichier
+  function* tags(x) {
+    let i = x.indexOf('<');
+    while (i >= 0) {
+      if (x.startsWith('<!--', i)) {
+        const e = x.indexOf('-->', i);
+        if (e < 0) return;
+        i = x.indexOf('<', e);
+        continue;
+      }
+      if (x.startsWith('<![CDATA[', i)) {
+        const e = x.indexOf(']]>', i);
+        if (e < 0) return;
+        yield ['#', '', x.slice(i + 9, e), true];
+        i = x.indexOf('<', e);
+        continue;
+      }
+      const j = x.indexOf('>', i);
+      if (j < 0) return;
+      const k = x.indexOf('<', j),
+        raw = x.slice(i + 1, Math.min(j, i + 2000)),
+        n = /^(\/?)(?:[\w-]+:)?([\w.-]+)/.exec(raw);
+      if (n) yield [n[1] + n[2].toLowerCase(), raw, x.slice(j + 1, k < 0 ? x.length : k)];
+      i = k;
+    }
+  }
+  const attr = (raw, n) => {
+    const m = new RegExp(`(?:^|[\\s:])${n}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i').exec(raw);
+    return m ? plain(m[1] ?? m[2]) : '';
+  };
+  const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', euro: '€' };
+  Object.assign(ENT, {
+    eacute: 'é',
+    egrave: 'è',
+    ecirc: 'ê',
+    agrave: 'à',
+    ccedil: 'ç',
+    ocirc: 'ô',
+  });
+  const plain = s =>
+    String(s).replace(/&(#x[\da-f]{1,6}|#\d{1,7}|[a-z]{2,8});/gi, (x, k) => {
+      if (k[0] !== '#') return ENT[k] ?? ENT[k.toLowerCase()] ?? x;
+      const c = /^#x/i.test(k) ? parseInt(k.slice(2), 16) : +k.slice(1);
+      return c >= 32 && c < 0x110000 && !(c >= 0xd800 && c < 0xe000)
+        ? String.fromCodePoint(c)
+        : ' ';
+    });
+
+  const ofxDay = s => {
+    const m = /^\s*(\d{4})-?(\d{2})-?(\d{2})/.exec(s || '');
+    return m ? `${m[1]}-${m[2]}-${m[3]}` : '';
+  };
+  function ofx(name, { text, enc }) {
+    const ops = [],
+      bal = {},
+      dup = new Map();
+    let t = null,
+      acct = '',
+      cur = '',
+      led = null;
+    const end = () => {
+      if (!t) return;
+      const o = t;
+      t = null;
+      // Certaines banques répètent une opération dans deux listes du même fichier
+      const k = o.fitid && `${acct}|${o.fitid}|${o.dtposted}|${o.trnamt}|${o.name}|${o.memo}`;
+      if (k && dup.has(k)) return;
+      dup.set(k, 1);
+      const d = ofxDay(o.dtposted);
+      ops.push([
+        d || o.dtposted || '',
+        ofxDay(o.dtuser),
+        fullLabel(o.name || o.payee, o.memo) || squash(o.trntype),
+        squash(o.trnamt),
+        cur,
+        squash(o.fitid),
+        acct,
+        '',
+      ]);
+      tooMany(ops.length);
+    };
+    let field = null;
+    for (const [n, , v, raw] of tags(text)) {
+      const s = raw ? v : plain(v).trim();
+      if (n === '#') {
+        if (t && field) t[field] = squash((t[field] || '') + ' ' + s);
+        continue;
+      }
+      if (n === 'stmttrn') {
+        end();
+        t = {};
+      } else if (n === '/stmttrn' || n === '/banktranlist') end();
+      else if (n === 'acctid') acct = s.replace(/\s/g, '').slice(0, 40);
+      else if (n === 'curdef') cur = s.toUpperCase();
+      else if (n === 'ledgerbal') led = {};
+      else if (n === '/ledgerbal') led = null;
+      else if (led && n === 'balamt') led.amt = E.pNum(s);
+      else if (led && n === 'dtasof') led.at = ofxDay(s);
+      else if (t && n === 'name' && t.payee === '') t.payee = s;
+      else if (t && n === 'payee') t.payee = '';
+      else if (t && n[0] !== '/' && !(n in t)) t[n] = s;
+      field = n[0] === '/' ? null : n === 'name' && t?.payee != null ? 'payee' : n;
+      if (led && Number.isFinite(led.amt) && led.at) bal[acct] = { amt: led.amt, at: led.at };
+    }
+    end();
+    const A = [...new Set(ops.map(o => o[6]))];
+    // Un numéro trop court ne distingue aucun compte
+    if (A.some(a => a && !/^[\w-]{4,34}$/.test(a))) ops.forEach(o => (o[6] = ''));
+    const one = A.length === 1 ? A[0] : '';
+    return statement(name, enc, 'OFX', ops, text, {
+      acct: one && ops[0][6] ? 'n:' + one : null,
+      bal: (A.length === 1 && bal[one]) || null,
+    });
+  }
+
+  function qif(name, { text, enc }) {
+    const ops = [];
+    let kind = /^\s*!/.test(text) ? '' : 'op',
+      r = {};
+    for (const l of text.split(/\r\n|\r|\n/)) {
+      const s = l.trim();
+      if (!s) continue;
+      if (s[0] === '!') {
+        r = {};
+        kind = /^!type:\s*(bank|ccard|cash|oth|other|port)/i.test(s) ? 'op' : '';
+        continue;
+      }
+      if (kind !== 'op') continue;
+      if (s[0] !== '^') {
+        // Les lignes d'une ventilation (S, E, $) répètent le total : on garde l'opération entière
+        if (!(s[0] in r)) r[s[0]] = s.slice(1).trim();
+        continue;
+      }
+      const lbl = fullLabel(r.P, r.M),
+        amt = r.T || r.U;
+      if (
+        r.D &&
+        amt &&
+        !/^(opening balance|solde (initial|d.ouverture|anterieur))/i.test(E.stripAcc(lbl))
+      )
+        ops.push([r.D, '', lbl || squash(r.N || r.L), amt, '', '', '', '']);
+      r = {};
+      tooMany(ops.length);
+    }
+    // Quicken écrit 25/12'26 ou 12/25' 6
+    ops.forEach(o => {
+      o[0] = o[0].replace(/'\s*(\d+)/, (x, y) => '/' + y.padStart(2, '0')).replace(/\s/g, '');
+    });
+    const us = E.monthFirst(ops.map(o => o[0]));
+    ops.forEach(o => (o[0] = E.pDate(o[0], us)?.date || o[0]));
+    return statement(name, enc, 'QIF', ops, text, { acct: null, bal: null });
+  }
+
+  // Plusieurs tableaux dans un fichier : un par compte, le plus souvent
+  function tables(name, enc, L, opt, seed) {
+    const good = L.filter(t => t.rows.length > 1),
+      known = good.filter(t => E.guessMap(t.rows).ok),
+      use = known.length ? known : good.sort((a, b) => b.rows.length - a.rows.length).slice(0, 1);
+    if (!use.length) fail('aucun tableau dans ce fichier');
+    return use.map(t => {
+      const n = use.length > 1 && t.name ? `${name} (${t.name})` : name;
+      return E.fromRows(n, t.rows, E.guessMap(t.rows), { enc, seed: seed + '|' + t.name }, opt);
+    });
+  }
+  // Tableau HTML ou « feuille de calcul XML 2003 » : lignes et cases ne changent que de nom
+  function markup(name, { text, enc }, opt) {
+    const L = [];
+    let rows = null,
+      r = null,
+      c = null;
+    const cell = () => {
+      if (r && c !== null) {
+        r.push(squash(c));
+        if (r.length > T.COLS_MAX) fail('trop de colonnes');
+      }
+      c = null;
+    };
+    const row = () => {
+      cell();
+      if (r && rows && r.some(Boolean)) rows.push(r);
+      r = null;
+      if (rows) tooMany(rows.length);
+    };
+    for (const [n, raw, v, cd] of tags(text)) {
+      const s = cd ? v : plain(v);
+      if (n === 'table') {
+        row();
+        rows = [];
+        L.push({ name: '', rows });
+      } else if (n === 'tr' || n === 'row') {
+        row();
+        if (!rows) L.push({ name: '', rows: (rows = []) });
+        r = [];
+      } else if (n === 'td' || n === 'th' || n === 'cell') {
+        cell();
+        if (!r) continue;
+        const at = n === 'cell' ? +attr(raw, 'Index') : 0;
+        while (at > r.length + 1 && at <= T.COLS_MAX) r.push('');
+        c = s;
+        if (/\/\s*$/.test(raw)) cell();
+      } else if (n === '/td' || n === '/th' || n === '/cell') cell();
+      else if (n === '/tr' || n === '/row' || n === '/table') row();
+      else if (n !== 'script' && n !== 'style' && c !== null)
+        c += (/^\/?(br|p|div)$/.test(n) ? ' ' : '') + s;
+      if (c && c.length > T.CELL_MAX) fail('une case est trop longue');
+    }
+    row();
+    return tables(name, enc, L, opt, text);
+  }
+
+  const DAY0 = Date.UTC(1899, 11, 30);
+  function serial(v, y1904) {
+    const ms = DAY0 + Math.round((v + (y1904 ? 1462 : 0)) * 1440) * 60000;
+    if (!(v > 0) || ms > 4e12) return String(v);
+    const s = new Date(ms).toISOString();
+    return v % 1 ? s.slice(0, 16).replace('T', ' ') : s.slice(0, 10);
+  }
+  // Un format de nombre est une date s'il parle de jours, de mois ou d'années hors du texte fixe
+  const isDay = f => /[dy]/i.test(f.replace(/"[^"]*"|\\.|\[[^\]]*\]/g, ''));
+  const DAYS = new Set([
+    14, 15, 16, 17, 22, 27, 28, 29, 30, 31, 36, 50, 51, 52, 53, 54, 55, 56, 57, 58,
+  ]);
+  function sheet(x, str, dates, y1904) {
+    const rows = [];
+    let r = null,
+      c = null,
+      on = false;
+    const cell = () => {
+      if (!c || !r) return;
+      const { t, s, col } = c;
+      let v = c.v;
+      c = null;
+      if (t === 's') v = str[+v] ?? '';
+      else if (t === 'e') v = '';
+      else if ((!t || t === 'n') && v !== '' && Number.isFinite(+v)) {
+        // 12.340000000000002 : la virgule flottante d'Excel, pas un montant
+        v = dates.has(s) ? serial(+v, y1904) : String(+(+v).toFixed(4));
+      } else if (t === 'd') v = v.replace('T', ' ').slice(0, 16);
+      if (col >= T.COLS_MAX) fail('trop de colonnes');
+      while (r.length < col) r.push('');
+      r[col] = squash(v).slice(0, T.CELL_MAX);
+    };
+    const row = () => {
+      cell();
+      if (r?.some(Boolean)) rows.push(r);
+      r = null;
+      tooMany(rows.length);
+    };
+    for (const [n, raw, v, cd] of tags(x)) {
+      if (n === 'row') {
+        row();
+        r = [];
+      } else if (n === '/row') row();
+      else if (n === 'c') {
+        cell();
+        const m = /^([A-Z]{1,3})\d/.exec(attr(raw, 'r'));
+        let col = r ? r.length : 0;
+        if (m) col = [...m[1]].reduce((a, k) => a * 26 + k.charCodeAt(0) - 64, 0) - 1;
+        c = { t: attr(raw, 't'), s: +attr(raw, 's') || 0, col, v: '' };
+        on = false;
+        if (/\/\s*$/.test(raw)) cell();
+      } else if (n === '/c') cell();
+      else if (n === 'v' || n === 't') {
+        on = !/\/\s*$/.test(raw);
+        if (c && on) c.v += plain(v);
+      } else if (n === '/v' || n === '/t') on = false;
+      else if (n === '#' && c && on && cd) c.v += v;
+    }
+    row();
+    return rows;
+  }
+  function xlsx(name, parts, opt) {
+    const read = p => {
+        const z = parts.find(x => x.path === p);
+        if (z?.skip) fail(z.skip);
+        return z ? E.decode(z.buf).text : '';
+      },
+      rel = {},
+      str = [],
+      dates = new Set(),
+      fmt = {},
+      S = [];
+    let y1904 = false;
+    for (const [n, raw] of tags(read('xl/_rels/workbook.xml.rels')))
+      if (n === 'relationship') rel[attr(raw, 'Id')] = attr(raw, 'Target');
+    for (const [n, raw] of tags(read('xl/workbook.xml'))) {
+      if (n === 'workbookpr') y1904 = /^(1|true)$/.test(attr(raw, 'date1904'));
+      if (n === 'sheet' && !/hidden/i.test(attr(raw, 'state')))
+        S.push([attr(raw, 'name'), rel[attr(raw, 'id')] || '']);
+    }
+    let s = null,
+      ph = false;
+    for (const [n, raw, v, cd] of tags(read('xl/sharedStrings.xml'))) {
+      if (n === 'si') {
+        if (s !== null) str.push(s);
+        s = /\/\s*$/.test(raw) ? (str.push(''), null) : '';
+        if (str.length > 500000) fail('trop de cases');
+      } else if (n === '/si') {
+        if (s !== null) str.push(s);
+        s = null;
+      } else if (n === 'rph') ph = true;
+      else if (n === '/rph') ph = false;
+      else if (s !== null && !ph && (n === 't' || cd)) s = (s + plain(v)).slice(0, T.CELL_MAX);
+    }
+    let xf = false,
+      k = 0;
+    for (const [n, raw] of tags(read('xl/styles.xml'))) {
+      if (n === 'numfmt') fmt[attr(raw, 'numFmtId')] = attr(raw, 'formatCode');
+      else if (n === 'cellxfs') xf = true;
+      else if (n === '/cellxfs') xf = false;
+      else if (n === 'xf' && xf) {
+        const id = attr(raw, 'numFmtId');
+        if (fmt[id] != null ? isDay(fmt[id]) : DAYS.has(+id)) dates.add(k);
+        k++;
+      }
+    }
+    const L = S.slice(0, 20).map(([nm, to]) => {
+      const p = to[0] === '/' ? to.slice(1) : 'xl/' + to.replace(/^\.\//, '');
+      return { name: nm, rows: sheet(read(p), str, dates, y1904) };
+    });
+    return tables(
+      name,
+      'Excel',
+      L,
+      opt,
+      L.map(t => t.rows.map(r => r.join('\t')).join('\n')).join(),
+    );
+  }
+
+  const magic = (u, ...b) => b.every((x, i) => u[i] === x);
+  const PART = /\.(xml|rels)$/i,
+    READ = /\.(csv|tsv|txt|ofx|qfx|ofc|qif|xlsx|xls|asc)$/i;
+  /** Un fichier choisi par la personne → { files, errs }. Lève une erreur s'il est illisible. */
+  async function readFile(name, buf, opt = {}, inner = false) {
+    const u = new Uint8Array(buf, 0, Math.min(16, buf.byteLength)),
+      one = f => ({ files: [].concat(f), errs: [] });
+    if (!u.length) fail('fichier vide');
+    if (magic(u, 0x50, 0x4b, 5, 6)) fail('ce ZIP est vide');
+    if (magic(u, 0x50, 0x4b, 3, 4)) {
+      if (E.zipHas(buf, 'xl/workbook.xml')) return one(xlsx(name, await E.unzip(buf, PART), opt));
+      if (E.zipHas(buf, 'content.xml'))
+        fail('format LibreOffice : enregistre-le en .xlsx ou en CSV');
+      if (E.zipHas(buf, 'word/document.xml')) fail("c'est un document Word, pas un relevé");
+      if (inner) fail('un ZIP dans un ZIP');
+      const out = { files: [], errs: [] };
+      for (const z of await E.unzip(buf, READ)) {
+        try {
+          if (z.skip) fail(z.skip);
+          out.files.push(...(await readFile(z.name, z.buf, opt, true)).files);
+        } catch (e) {
+          out.errs.push(`${name} › ${z.name} : ${e.message}`);
+        }
+      }
+      if (!out.files.length && !out.errs.length) fail('ce ZIP est vide');
+      return out;
+    }
+    if (magic(u, 0x25, 0x50, 0x44, 0x46))
+      fail('un PDF ne se lit pas. Sur le site de ta banque, télécharge en CSV, Excel ou OFX');
+    if (magic(u, 0xd0, 0xcf, 0x11, 0xe0))
+      fail('ancien format Excel (.xls) : ouvre-le et enregistre-le en .xlsx, ou exporte en CSV');
+    if (magic(u, 0xff, 0xd8) || magic(u, 0x89, 0x50, 0x4e, 0x47) || magic(u, 0, 0, 0))
+      fail("c'est une image. Il faut le fichier de la banque : CSV, Excel ou OFX");
+    const d = E.readText(buf, true),
+      top = d.text.slice(0, 4000);
+    if (!d.text.trim()) fail('fichier vide');
+    if (/^\s*\{/.test(top))
+      fail('ça ressemble à une sauvegarde : elle se restaure dans les réglages');
+    if (/^\s*OFXHEADER|<OFX>|<\?OFX/i.test(top)) return one(ofx(name, d));
+    if (/^\s*(!(type|account|option|clear)\b)/i.test(top)) return one(qif(name, d));
+    if (/\.qif$/i.test(name) && /^D.*\r?\n/m.test(top) && /^\^/m.test(d.text))
+      return one(qif(name, d));
+    if (/^\s*</.test(top)) {
+      if (/<(table|tr|(\w+:)?workbook)\b/i.test(d.text)) return one(markup(name, d, opt));
+      fail("ce n'est pas un relevé de compte");
+    }
+    if (/^\s*\{\\rtf/.test(top)) fail("ce n'est pas un relevé de compte");
+    return one(E.parseText(name, d.text, d.enc, opt));
+  }
+  Object.assign(E, { readFile });
+})(typeof module !== 'undefined' && module.exports ? require('./engine.js') : Engine);
 
 </script>
 <script>
@@ -17925,8 +18739,10 @@ const PROC_RAW =
 let CITY0 = null;
 function debk(l) {
   const s = String(l || ''),
-    d = E.debank(s);
-  if (d === s) return s;
+    who = E.party(s);
+  if (who) return who;
+  const d = E.debank(s);
+  if (d === s || !E.cityFirst(s)) return d;
   if (!CITY0)
     CITY0 = new RegExp(
       '^(' +
@@ -18765,6 +19581,23 @@ let S = JSON.parse(JSON.stringify(DEF)),
   sample = null,
   canImg = false,
   downloads = null;
+// Un écran repose dix fois la même question (abonnements, habitudes) : une seule réponse le temps de
+// l'afficher, oubliée ensuite, donc jamais périmée.
+let _once = null;
+const once = (k, f) => {
+  if (!_once) return f();
+  if (!_once.has(k)) _once.set(k, f());
+  return _once.get(k);
+};
+function drawOnce(f) {
+  if (_once) return f();
+  _once = new Map();
+  try {
+    return f();
+  } finally {
+    _once = null;
+  }
+}
 function reindex() {
   BYID = new Map(TX.map(t => [t.id, t]));
   TX.forEach(E.derive);
@@ -19143,13 +19976,14 @@ function iname(t) {
 }
 // Jamais réguliers : cadeau, prime, ventes, intérêts
 const IONE = new Set(['rev_cadeau', 'rev_prime', 'rev_ventes', 'rev_interets']);
-function regIncomes() {
+const regIncomes = () => once('inc', incFind).slice();
+function incFind() {
   const by = {},
     hz = dataEnd();
   TX.forEach(t => {
     if (t.demo && !demo) return;
     if (t.amt > 0 && !isTr(t.cat) && t.cat !== 'rev_remb' && !t.covers?.length && !IONE.has(t.cat))
-      (by[ikey(t)] = by[ikey(t)] || []).push(t);
+      (by[ikey(t)] ||= []).push(t);
   });
   const out = [];
   for (const k in by) {
@@ -19312,7 +20146,8 @@ function coverage(aS, bS) {
   const days = Math.max(0, Math.round((E.pYMD(bS) - E.pYMD(a)) / DAY));
   return { from: a, days, partial: aS < f };
 }
-function excSet() {
+const excSet = () => once('exc', excFind);
+function excFind() {
   const by = {};
   TX.forEach(t => {
     if (t.amt < 0) (by[t.cat] = by[t.cat] || []).push(-t.amt);
@@ -19347,7 +20182,8 @@ const FREQ = [
 ];
 // Fin des données connues : un abonnement ou un revenu qui ne tombe plus alors que les relevés
 // vont plus loin est considéré comme arrêté
-function dataEnd() {
+const dataEnd = () => once('end', endFind);
+function endFind() {
   let m = '';
   TX.forEach(t => {
     if (!t.demo && t.d > m) m = t.d;
@@ -19358,11 +20194,13 @@ const lapsed = (nx, step, hz) =>
   !!hz && ymd(addD(nx, Math.max(10, Math.round((step || 30) * 0.5)))) < hz;
 const mbase = t => (t.amt > 0 ? '+' : '-') + kcore(clean(sameName(t)) || ctext(t));
 const NOSUB = ['bouffe', 'soiree', 'transport', 'shopping', 'loisirs', 'a_classer'];
-function subs() {
+const subs = () => once('subs', subFind).slice();
+function subFind() {
   const by = {},
+    fx = foisTx(),
     hz = dataEnd();
   TX.forEach(t => {
-    if (t.amt < 0 && !isTr(t.cat)) (by[mbase(t)] = by[mbase(t)] || []).push(t);
+    if (t.amt < 0 && !isTr(t.cat) && !fx.has(t.id)) (by[mbase(t)] ||= []).push(t);
   });
   const out = [];
   for (const base in by) {
@@ -19558,7 +20396,7 @@ function occurrences(s, from, to) {
     g = 0;
   const dom = s.dom || d.getDate();
   while (d < from && g++ < 500) d = stepD(d, s.step, dom);
-  while (d < to && g++ < 1500) {
+  while (d < to && (!s.until || d <= s.until) && g++ < 1500) {
     r.push(new Date(d));
     d = stepD(d, s.step, dom);
   }
@@ -19648,7 +20486,9 @@ function stats(off = 0) {
     dl = live ? Math.max(1, Math.round((b - E.pYMD(today)) / DAY)) : 0;
   const sb = subs().filter(s => s.status === 'confirmé' || s.status === 'potentiel');
   const due = live ? (x => (x < a ? a : x))(dueFrom(today)) : null,
-    upL = live ? sb.flatMap(s => occurrences(s, due, b).map(d => ({ s, d }))) : [];
+    upL = live
+      ? sb.concat(foisRuns()).flatMap(s => occurrences(s, due, b).map(d => ({ s, d })))
+      : [];
   const up = upL.reduce((x, o) => x + o.s.amt, 0);
   const ri = regIncomes(),
     revAuto = ri.reduce((x, s) => x + s.mon, 0);
@@ -19671,7 +20511,8 @@ function stats(off = 0) {
     rav = dispo - sp.tot - up;
   const ex = excSet(),
     cov = coverage(dkey(addD(now, -30)), today);
-  const l30 = inR(dkey(addD(now, -30)), today + 'T99').filter(t => !ex.has(t.id));
+  const fx = foisTx(),
+    l30 = inR(dkey(addD(now, -30)), today + 'T99').filter(t => !ex.has(t.id) && !fx.has(t.id));
   const s30 = spendBy(l30);
   const nonAbo = s30.tot - (s30.m.abo || 0) - (s30.m.banque || 0),
     avg = cov.days >= 7 ? nonAbo / cov.days : null;
@@ -19891,6 +20732,65 @@ const cic = (c, cls = '') => {
     : icon(g, cls);
 };
 const mono = (t, cls = '') => cic(t.cat, cls);
+// Ce qui a planté, sans ce qui était écrit à l'écran : à copier pour le signaler, jamais envoyé.
+const ERRK = 'budget-perso-erreurs',
+  errClean = s =>
+    String(s || '')
+      .replace(/"[^"]*"|«[^»]*»|'[^']{12,}'/g, '…')
+      .replace(/\d{3,}(?!:\d)/g, '…')
+      .slice(0, 300);
+const errList = () => {
+  try {
+    return JSON.parse(localStorage.getItem(ERRK) || '[]').slice(-8);
+  } catch (e) {
+    return [];
+  }
+};
+function noteError(e, where) {
+  const at = String(e?.stack || '')
+    .split('\n')
+    .filter(l => /:\d+:\d+/.test(l))
+    .slice(0, 3)
+    .map(l => l.trim().replace(/\(?https?:\/\/[^\s)]*?(:\d+:\d+)\)?/, '$1'))
+    .join(' < ');
+  try {
+    const L = errList(),
+      x = {
+        t: new Date().toISOString().slice(0, 16),
+        v: NOTES[0].version,
+        where,
+        m: errClean(e?.message || e),
+        at,
+      };
+    if (L.at(-1)?.m === x.m && L.at(-1)?.where === where) L.pop();
+    localStorage.setItem(ERRK, JSON.stringify(L.concat(x)));
+  } catch (_) {}
+}
+const errWhere = () => {
+  try {
+    return view;
+  } catch (e) {
+    return 'démarrage';
+  }
+};
+addEventListener('error', e => e.error && noteError(e.error, errWhere()));
+addEventListener(
+  'unhandledrejection',
+  e => e.reason instanceof Error && noteError(e.reason, errWhere()),
+);
+async function copyReport() {
+  const txt = [
+    `Budget perso ${NOTES[0].version}, ${window.nativeApp ? 'iPhone' : 'web'}`,
+    navigator.userAgent,
+    ...errList().map(x => `${x.t} ${x.v} ${x.where} : ${x.m} ${x.at}`),
+  ].join('\n');
+  try {
+    await (window.nativeApp ? nativeApp.copy(txt, false) : navigator.clipboard.writeText(txt));
+    toast('Copié');
+  } catch (e) {
+    toast('Copie impossible');
+  }
+}
 function toast(msg, action) {
   const t = $('toast');
   t.innerHTML = `<span>${esc(msg)}</span>`;
@@ -20213,7 +21113,13 @@ const bar = (lab, v, max, col, right, sub, attrs = '') =>
   `<div class="br" ${attrs}><span class="bl"><span class="dot" style="background:${col}"></span>${esc(lab)}</span><span class="tr"><i style="width:${max ? Math.max(1, Math.round((Math.abs(v) / max) * 100)) : 0}%;background:${col}"></i></span><span class="bv">${right}${sub ? `<small>${sub}</small>` : ''}</span></div>`;
 
 const LKEY = 'budget-perso-v2',
-  LKEY1 = 'budget-perso-v1';
+  LKEY1 = 'budget-perso-v1',
+  LKEYZ = 'budget-perso-v3',
+  LBAD = 'budget-perso-illisible',
+  // Une page n'a que 5 Mo : au-delà de quelques milliers d'opérations, elles sont rangées
+  // compressées, dix fois plus petites. Dans une autre case, pour qu'une page plus ancienne ne
+  // puisse ni la lire de travers ni l'écraser.
+  ZIP_AT = 1e6;
 let col = null,
   storeMode = 'local',
   saved = {},
@@ -20247,6 +21153,59 @@ function setSave(st, msg) {
     b.innerHTML = `<span class="sp">${esc(msg || 'Enregistrement impossible.')} Tes données sont encore à l'écran, ne ferme pas la page.</span><button class="ghost" id="retry">Réessayer</button><button class="ghost" data-act="backup">Télécharger une sauvegarde</button>`;
     $('retry').onclick = () => save(true);
   } else b.hidden = true;
+}
+// Mis de côté à taille égale : déplacer tient toujours, copier pourrait déborder.
+function setAside(keys) {
+  keys.forEach(k => {
+    const x = localStorage.getItem(k);
+    if (!x) return;
+    localStorage.removeItem(k);
+    try {
+      localStorage.setItem(LBAD + ':' + k, x);
+    } catch (e) {
+      localStorage.setItem(k, x);
+    }
+  });
+}
+const dropAside = () =>
+  Object.keys(localStorage)
+    .filter(k => k.startsWith(LBAD))
+    .forEach(k => localStorage.removeItem(k));
+const pipe = (data, through) => new Response(new Blob([data]).stream().pipeThrough(through));
+const packZ = async s => b64e(await pipe(s, new CompressionStream('deflate-raw')).arrayBuffer());
+const unpackZ = z => pipe(b64d(z), new DecompressionStream('deflate-raw')).text();
+const canZip = () => typeof CompressionStream !== 'undefined';
+// Une écriture à la fois : une ancienne, plus lente à compresser, ne doit pas finir après la neuve.
+let writing = null;
+async function writeLocal(clean) {
+  while (writing) await writing.catch(() => {});
+  const p = (writing = writeBox(clean));
+  try {
+    await p;
+  } finally {
+    if (writing === p) writing = null;
+  }
+}
+async function writeBox(clean = cleanTX()) {
+  const at = S.updatedAt || 0,
+    plain = JSON.stringify({ S, TX: clean }),
+    old = localStorage.getItem(LKEY);
+  if (!canZip() || (plain.length < ZIP_AT && !localStorage.getItem(LKEYZ))) {
+    localStorage.setItem(LKEY, CKEY ? JSON.stringify({ x: await encS(plain), at }) : plain);
+    return;
+  }
+  const z = await packZ(plain);
+  if (old && (await unpackZ(z)) !== plain) throw new Error('compression');
+  const val = JSON.stringify(CKEY ? { zx: await encS(z), at } : { z, at });
+  try {
+    localStorage.setItem(LKEYZ, val);
+  } catch (e) {
+    // L'ancienne case ne part d'abord que si la nouvelle tient à coup sûr dans la place rendue
+    if (!old || val.length > old.length) throw e;
+    localStorage.removeItem(LKEY);
+    localStorage.setItem(LKEYZ, val);
+  }
+  localStorage.removeItem(LKEY);
 }
 // Une sauvegarde automatique au démarrage (liens, migration) n'est pas une modification faite
 // pendant le chargement
@@ -20460,6 +21419,7 @@ async function ckEnable(pass, remember, kind) {
   saved = {};
   try {
     localStorage.removeItem(LKEY1);
+    dropAside();
     if (remC) localStorage.setItem(RKEY, salt);
   } catch (e) {}
   if (remC && !col) {
@@ -21058,6 +22018,8 @@ function lockShow(meta, onKey) {
       CMETA = null;
       localStorage.removeItem(CKEY_LS);
       localStorage.removeItem(LKEY);
+      localStorage.removeItem(LKEYZ);
+      dropAside();
       pinLenSet('', '', 'pass');
       await ckIDB('del');
       el.remove();
@@ -21283,13 +22245,6 @@ const cleanTX = () =>
     const { d, noTime, ...r } = t;
     return r;
   });
-async function writeLocal(clean = cleanTX()) {
-  const plain = JSON.stringify({ S, TX: clean });
-  localStorage.setItem(
-    LKEY,
-    CKEY ? JSON.stringify({ x: await encS(plain), at: S.updatedAt || 0 }) : plain,
-  );
-}
 async function doSave() {
   if (saving) {
     await new Promise(r => setTimeout(r, 200));
@@ -21309,8 +22264,8 @@ async function doSave() {
     ok = storeMode === 'compte';
     msg =
       e?.name === 'QuotaExceededError'
-        ? 'Stockage du navigateur plein.'
-        : 'Stockage du navigateur indisponible.';
+        ? 'Plus de place pour enregistrer.'
+        : 'Enregistrement impossible ici.';
   }
   // Serveur : uniquement du chiffré. Sans code, rien ne part (reste sur l'appareil). Les noms de
   // documents sont opaques (empreinte avec une clé secrète rangée dans les réglages chiffrés) et
@@ -21396,22 +22351,25 @@ async function doSave() {
   return ok;
 }
 
+// Ce qui est rangé ici, tel quel. Une case présente mais illisible n'est pas une case vide : sans
+// cette différence, l'exemple s'afficherait et le premier import écraserait tout.
 function loadLocal() {
-  let r = null;
-  try {
-    r = JSON.parse(localStorage.getItem(LKEY) || 'null');
-  } catch (e) {}
-  if (r && r.x) return { enc: r.x, at: r.at };
-  if (!r) {
-    try {
-      const o = JSON.parse(localStorage.getItem(LKEY1) || 'null');
-      if (o?.S) {
-        const m = E.migrate(o.S, o.TX || []);
-        r = { S: m.S, TX: m.TX, migrated: true };
+  const read = k => {
+      const t = localStorage.getItem(k);
+      if (!t) return null;
+      try {
+        const o = JSON.parse(t);
+        return o && (o.S || o.x || o.z || o.zx) ? o : { bad: true };
+      } catch (e) {
+        return { bad: true };
       }
-    } catch (e) {}
-  }
-  return r;
+    },
+    L = [read(LKEYZ), read(LKEY)].filter(Boolean);
+  if (L.length) return L;
+  const o = read(LKEY1);
+  if (!o?.S) return [];
+  const m = E.migrate(o.S, o.TX || []);
+  return [{ S: m.S, TX: m.TX, migrated: true }];
 }
 // Plusieurs appareils : on garde les changements de chacun.
 // remAt = version du compte vue en dernier par cet appareil. Si le compte a bougé depuis
@@ -22222,6 +23180,9 @@ function badges() {
 }
 function render() {
   if (uiNow !== null && uiNow !== bill()) return route();
+  drawOnce(renderView);
+}
+function renderView() {
   _ba = null;
   phoneData();
   $('demoBar').hidden = !demo;
@@ -22230,6 +23191,9 @@ function render() {
     localStorage.setItem('budget-perso-theme', S.theme || 'system');
   } catch (e) {}
   badges();
+  $('v-' + view)
+    .querySelector('.oops')
+    ?.remove();
   try {
     ({
       accueil: renderDash,
@@ -22258,12 +23222,19 @@ function render() {
     })[view]();
   } catch (e) {
     console.error(e);
+    noteError(e, view);
     $('v-' + view).insertAdjacentHTML(
       'afterbegin',
-      `<p class="card" style="color:var(--dan)">Erreur d'affichage : ${esc(e.message)}</p>`,
+      `<div class="card oops" role="alert"><h2>Cet écran a un problème</h2><p class="mut">Tes données sont intactes.</p><div class="row"><button class="pri" data-oops="again">Réessayer</button><button data-oops="copy">Copier le détail</button></div></div>`,
     );
   }
 }
+addEventListener('click', e => {
+  const b = e.target.closest?.('[data-oops]');
+  if (!b) return;
+  if (b.dataset.oops === 'again') render();
+  else copyReport();
+});
 const lastImpId = () => S.imports.filter(m => m.status !== 'annulé').slice(-1)[0]?.id;
 const freshImpId = () => {
   const m = S.imports.filter(m => m.status !== 'annulé').slice(-1)[0];
@@ -22587,6 +23558,7 @@ function renderTx(keep) {
   fc.textContent = activeF();
   $('list').classList.toggle('dense', S.density === 'compact');
   $('txsec').classList.toggle('sel', selMode);
+  $('txsec').classList.toggle('none', !TX.length);
   if (!keep) {
     let inn = 0,
       out = 0,
@@ -22613,7 +23585,7 @@ function renderTx(keep) {
       `<span><b>${FL.length}</b> opération${FL.length > 1 ? 's' : ''}${lo ? `<span class="dts">${esc(lo === hi ? yr(lo) : yr(lo) + ' → ' + yr(hi))}</span>` : ''}</span><span class="pos">+${esc(fm(inn))}</span><span>−${esc(fm(out))}</span>${activeF() || F.q ? `<span>net <b class="tn">${esc(fms(inn - out))}</b></span>` : ''}`;
   }
   if (!FL.length) {
-    box.innerHTML = `<div class="empty">${TX.length ? 'Rien ne correspond.<div style="margin-top:12px"><button class="soft" data-q="reset">Effacer les filtres</button></div>' : S.wiped ? 'Ta base est vide.' : "Aucune opération pour l'instant."}${TX.length ? '' : '<div style="margin-top:14px"><button class="pri" data-act="import">Importer un relevé</button></div>'}</div>`;
+    box.innerHTML = `<div class="empty">${TX.length ? 'Rien ne correspond.<div style="margin-top:12px"><button class="soft" data-q="reset">Effacer les filtres</button></div>' : "Aucune opération pour l'instant."}${TX.length ? '' : '<div style="margin-top:14px"><button class="pri" data-act="import">Importer un relevé</button></div>'}</div>`;
     renderBulk();
     return;
   }
@@ -23181,9 +24153,9 @@ function triDone(v) {
   };
   const arow = t =>
     `<div class="tdl"><button class="tdm" data-tdfix="${esc(t.id)}" title="Changer la catégorie">${cic(t.cat, 's')}<span class="sp"><b>${esc(disp(t))}</b><small>${esc(CAT[t.cat].n)} · ${esc(dShort(t.d))}</small></span><b class="tn ${t.amt > 0 ? 'pos' : ''}">${esc(fms(t.amt))}</b></button><button class="ib soft tdb" data-tdok="${esc(t.id)}" aria-label="Valider ${esc(CAT[t.cat].n)}" title="Valider"><svg class="i"><use href="#i-check"/></svg></button></div>`;
-  v.innerHTML = `<div class="tdone"><div class="card tdh"><div class="tdtop"><span class="ic l" style="--c:var(--pos)"><svg><use href="#i-check"/></svg></span><div class="sp"><h2>Tout est trié</h2></div></div>${ansBtn()}${audBtn()}
+  v.innerHTML = `<div class="tdone"><div class="card tdh"><div class="tdtop"><span class="ic l" style="--c:var(--pos)"><svg><use href="#i-check"/></svg></span><div class="sp"><h2>${TX.length ? 'Tout est trié' : 'Rien à trier'}</h2></div></div>${ansBtn()}${audBtn()}
    ${nT ? `<div class="tdst"><div><small>Classées par toi</small><b class="tn">${nU}</b></div><div><small>Classées toutes seules</small><b class="tn">${nA}</b></div><div><small>Dernier import</small><b>${imp ? esc(new Date(imp.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })) : 'Aucun'}</b></div></div>` : ''}
-   <div class="tdact"><a class="pri" href="#operations"><svg class="i"><use href="#i-list"/></svg>Voir les opérations</a><button data-act="import"><svg class="i"><use href="#i-up"/></svg>Importer un relevé</button>${bill() ? '' : '<a class="gh" href="#accueil">Retour à l\'accueil</a>'}</div></div>
+   <div class="tdact">${TX.length ? '<a class="pri" href="#operations"><svg class="i"><use href="#i-list"/></svg>Voir les opérations</a>' : ''}<button data-act="import"${TX.length ? '' : ' class="pri"'}><svg class="i"><use href="#i-up"/></svg>Importer un relevé</button>${bill() ? '' : '<a class="gh" href="#accueil">Retour à l\'accueil</a>'}</div></div>
    ${
      R.length || A.length
        ? `<div class="tdg ${R.length && A.length ? 'two' : ''}">
@@ -26337,14 +27309,27 @@ const srcName = {
   demo: 'Exemple',
 };
 function refSection(t) {
-  return (t.amt < 0 && !isTr(t.cat) ? owedRow(t) : '') + refSection0(t);
+  if (!(t.amt < 0) || isTr(t.cat)) return refSection0(t);
+  const fois = foisRow(t),
+    owe = owedRow(t),
+    soft = [
+      !owe &&
+        `<button class="soft" data-owe="${esc(t.id)}"><svg class="i" style="vertical-align:-4px"><use href="#i-user"/></svg> Partager</button>`,
+      !fois &&
+        foisAsk(t) &&
+        '<button class="soft" data-fois=""><svg class="i" style="vertical-align:-4px"><use href="#i-cal"/></svg> En plusieurs fois</button>',
+    ].filter(Boolean);
+  return (
+    (soft.length ? `<div class="dsec row">${soft.join('')}</div>` : '') +
+    [owe, fois].map(x => x && `<div class="dsec">${x}</div>`).join('') +
+    refSection0(t)
+  );
 }
 function owedRow(t) {
   const L = dusOf().filter(d => d.tx === t.id && d.v > 0);
-  if (!L.length)
-    return `<div class="dsec"><button class="soft" data-owe="${esc(t.id)}"><svg class="i" style="vertical-align:-4px"><use href="#i-user"/></svg> Partager</button></div>`;
+  if (!L.length) return '';
   const left = L.reduce((x, d) => x + dueLeft(d), 0);
-  return `<div class="dsec"><button class="owed ${left ? '' : 'ok'}" data-owe="${esc(t.id)}"><span class="sp"><small>${left ? 'On te doit' : 'Réglé'}</small><b>${esc(L.map(d => d.who).join(', '))}</b></span><b class="tn">${esc(fm(left || L.reduce((x, d) => x + d.v, 0)))}</b></button></div>`;
+  return `<button class="owed ${left ? '' : 'ok'}" data-owe="${esc(t.id)}"><span class="sp"><small>${left ? 'On te doit' : 'Réglé'}</small><b>${esc(L.map(d => d.who).join(', '))}</b></span><b class="tn">${esc(fm(left || L.reduce((x, d) => x + d.v, 0)))}</b></button>`;
 }
 function refSection0(t) {
   const line = (o, amt, act) =>
@@ -26763,6 +27748,7 @@ $('dBody').addEventListener('click', e => {
   } else if (b.dataset.recat) recatClick(t, b);
   else if ('nmfind' in b.dataset) nameFind(t, b);
   else if (b.dataset.owe) shareSheet(b.dataset.owe);
+  else if ('fois' in b.dataset) foisSheet(b.dataset.fois, t);
   else if ('linkpick' in b.dataset) linkPicker(t);
   else if (b.dataset.rule) {
     const r = JSON.parse(b.dataset.rule);
@@ -27172,25 +28158,9 @@ async function readFiles(list) {
         errs.push(`${f.name} : trop gros`);
         continue;
       }
-      if (/\.zip$/i.test(f.name) || /zip/.test(f.type)) {
-        for (const z of await E.unzip(await f.arrayBuffer())) {
-          if (z.skip) {
-            errs.push(`${f.name} › ${z.name} : ${z.skip}`);
-            continue;
-          }
-          try {
-            const d = E.readText(z.buf);
-            files.push(E.parseText(z.name, d.text, d.enc, { profiles: S.profiles }));
-          } catch (e) {
-            errs.push(`${f.name} › ${z.name} : ${e.message}`);
-          }
-        }
-      } else if (/\.(xlsx?|pdf|ods|ofx|qif)$/i.test(f.name))
-        errs.push(`${f.name} : format non pris en charge, exporte en CSV`);
-      else {
-        const d = E.readText(await f.arrayBuffer());
-        files.push(E.parseText(f.name, d.text, d.enc, { profiles: S.profiles }));
-      }
+      const r = await E.readFile(f.name, await f.arrayBuffer(), { profiles: S.profiles });
+      files.push(...r.files);
+      errs.push(...r.errs);
     } catch (e) {
       errs.push(`${f.name} : ${e.message}`);
     }
@@ -27266,7 +28236,7 @@ function renderImport() {
         E.dayDiff(f.from, ex[ex.length - 1]) > 7
       )
         gap = `Trou possible du ${dShort(ex[ex.length - 1])} au ${dShort(f.from)} (aucun relevé importé entre les deux).`;
-      return `<div class="ri"><div class="row"><b class="sp">${esc(f.name)}</b><span class="pill">${esc(f.profile)}</span><span class="pill">${esc(f.enc)}</span></div><div class="sm mut">${f.rows} ligne${f.rows > 1 ? 's' : ''} · ${f.from ? esc(dShort(f.from)) + ' → ' + esc(dShort(f.to)) : 'aucune date'} · ${esc(accs)}${ex.length ? ` · ton historique de ce compte : ${esc(dShort(ex[0]))} → ${esc(dShort(ex[ex.length - 1]))}` : ''}</div>${gap ? `<div class="sm" style="color:var(--warn)">${esc(gap)}</div>` : ''}${F2[i].map.warn?.length ? `<div class="sm" style="color:var(--warn)">${esc(F2[i].map.warn.join(' '))}</div>` : ''}<div class="row" style="margin-top:6px">${!F2[i].lines.some(l => l.acct && l.acct.startsWith('n:')) ? `<label class="sm" for="acc${i}">Compte :</label><select id="acc${i}" data-acc="${i}" style="width:auto;min-height:34px;padding:4px 8px;font-size:13px"><option value="">Non précisé</option>${S.accounts.map(a => `<option value="${esc(a.id)}" ${F2[i].acct === a.id ? 'selected' : ''}>${esc(acctName(a.id))}</option>`).join('')}<option value="__new">Nouveau compte…</option></select>` : ''}<button class="ghost" data-remap="${i}" style="min-height:34px">Colonnes</button></div></div>`;
+      return `<div class="ri"><div class="row"><b class="sp">${esc(f.name)}</b>${f.profile && f.profile !== 'générique' ? `<span class="pill">${esc(f.profile)}</span>` : ''}</div><div class="sm mut">${f.rows} ligne${f.rows > 1 ? 's' : ''} · ${f.from ? esc(dShort(f.from)) + ' → ' + esc(dShort(f.to)) : 'aucune date'} · ${esc(accs)}${ex.length ? ` · ton historique de ce compte : ${esc(dShort(ex[0]))} → ${esc(dShort(ex[ex.length - 1]))}` : ''}</div>${gap ? `<div class="sm" style="color:var(--warn)">${esc(gap)}</div>` : ''}${F2[i].map.warn?.length ? `<div class="sm" style="color:var(--warn)">${esc(F2[i].map.warn.join(' '))}</div>` : ''}<div class="row" style="margin-top:6px">${!F2[i].lines.some(l => l.acct && l.acct.startsWith('n:')) ? `<label class="sm" for="acc${i}">Compte :</label><select id="acc${i}" data-acc="${i}" style="width:auto;min-height:34px;padding:4px 8px;font-size:13px"><option value="">Non précisé</option>${S.accounts.map(a => `<option value="${esc(a.id)}" ${F2[i].acct === a.id ? 'selected' : ''}>${esc(acctName(a.id))}</option>`).join('')}<option value="__new">Nouveau compte…</option></select>` : ''}<button class="ghost" data-remap="${i}" style="min-height:34px">Colonnes</button></div></div>`;
     })
     .join('');
   const T = [
@@ -27275,6 +28245,7 @@ function renderImport() {
     ['check', 'À vérifier', s.manual.n + s.ambiguous.n + s.modified.n],
     ['err', 'Erreurs', s.invalid.n + s.excluded.n],
   ];
+  const tabs = T.filter(x => x[2] || IMP.tab === x[0] || x[0] === 'new');
   const items = p.items.filter(it =>
     IMP.tab === 'new'
       ? it.status === 'new'
@@ -27302,7 +28273,10 @@ function renderImport() {
   openSheet(
     `${HEAD("Vérifier l'import")}${IMP.errs.length ? `<div class="ri" style="color:var(--dan)">${IMP.errs.map(esc).join('<br>')}</div>` : ''}${coverage}
    ${IMP.same.length ? `<p class="pill w" style="white-space:normal">Déjà importé avant : ${esc(IMP.same.join(', '))}</p>` : ''}
-   <div class="scroll"><table class="stbl" style="margin-top:8px"><tr><th>Lignes lues</th><th class="n">${s.total}</th><th class="n">Entrées</th><th class="n">Sorties</th></tr>
+   ${
+     s.new.n === s.total
+       ? ''
+       : `<div class="scroll"><table class="stbl" style="margin-top:8px"><tr><th>Lignes lues</th><th class="n">${s.total}</th><th class="n">Entrées</th><th class="n">Sorties</th></tr>
    ${[
      ['Nouvelles', 'new'],
      ['Déjà présentes', 'present'],
@@ -27319,13 +28293,18 @@ function renderImport() {
          `<tr><td>${r[0]}</td><td class="n">${s[r[1]].n}</td><td class="n">${s[r[1]].in ? esc(fm(s[r[1]].in)) : ''}</td><td class="n">${s[r[1]].out ? esc(fm(s[r[1]].out)) : ''}</td></tr>`,
      )
      .join('')}
-   </table></div><p class="sm mut">${s.check ? '' : '<b style="color:var(--dan)">Écart de comptage, import bloqué.</b> '}Impact net : <b class="tn">${esc(fms(addAmt))}</b></p>
-   <div class="tabs" role="tablist">${T.filter(x => x[2] || IMP.tab === x[0] || x[0] === 'new')
-     .map(
-       x =>
-         `<button role="tab" data-tab="${x[0]}" aria-selected="${IMP.tab === x[0]}">${x[1]}<span class="tc">${x[2]}</span></button>`,
-     )
-     .join('')}</div>
+   </table></div>`
+   }<p class="sm mut">${s.check ? '' : '<b style="color:var(--dan)">Écart de comptage, import bloqué.</b> '}Impact net : <b class="tn">${esc(fms(addAmt))}</b></p>
+   ${
+     tabs.length < 2
+       ? ''
+       : `<div class="tabs" role="tablist">${tabs
+           .map(
+             x =>
+               `<button role="tab" data-tab="${x[0]}" aria-selected="${IMP.tab === x[0]}">${x[1]}<span class="tc">${x[2]}</span></button>`,
+           )
+           .join('')}</div>`
+   }
    ${IMP.tab === 'check' && decided.some(it => it.reason === 'MANUAL_STRONG' && it.decision !== 'link') ? '<button data-bulk="manual">Rattacher toutes les saisies sûres</button>' : ''}
    <div id="impItems">${
      items
@@ -27360,12 +28339,11 @@ function itemHTML(it) {
     l = f.lines[it.li];
   if (it.status === 'invalid' || it.status === 'excluded')
     return `<div class="ri"><div class="row"><b class="sp">${esc(f.name)} · ligne ${it.row}</b><span class="pill ${it.status === 'invalid' ? 'w' : ''}">${esc(it.why)}</span></div><div class="sm mut" style="font-family:ui-monospace,monospace;overflow-wrap:anywhere">${esc((l.cells || []).join(' ; '))}</div></div>`;
-  const line = `${esc(sugOk(l.sug) || pretty(l.lbl))} · <span class="tn">${esc(fms(l.amt))}</span> · ${esc(dShort(l.pdate || l.bd))}`;
-  if (it.status === 'new')
-    return `<div class="ri"><div class="row"><span class="sp">${line}</span>${l.pdate ? '<span class="sm mut">achat ' + esc(dShort(l.pdate)) + '</span>' : ''}</div></div>`;
+  const line = `<span class="sp">${esc(sugOk(l.sug) || pretty(l.lbl))}<small class="mut">${esc(cap(dShort(l.pdate || l.bd)))}</small></span><b class="tn">${esc(fms(l.amt))}</b>`;
+  if (it.status === 'new') return `<div class="ri"><div class="row iml">${line}</div></div>`;
   if (it.status === 'present' || it.status === 'enrich') {
     const t = BYID.get(it.target);
-    return `<div class="ri"><div class="row"><span class="sp">${line}</span><span class="pill">${esc(it.why)}</span></div>${it.status === 'enrich' ? `<div class="sm mut">Complétée avec : ${esc(it.fields.join(', '))}</div>` : ''}${t?.userCat || t?.note ? '<div class="sm mut">Tes corrections sont gardées.</div>' : ''}</div>`;
+    return `<div class="ri"><div class="row iml">${line}</div><div class="sm mut">${esc(it.why)}</div>${it.status === 'enrich' ? `<div class="sm mut">Complétée avec : ${esc(it.fields.join(', '))}</div>` : ''}${t?.userCat || t?.note ? '<div class="sm mut">Tes corrections sont gardées.</div>' : ''}</div>`;
   }
   const cands = (it.cands || [it.target]).map(id => BYID.get(id)).filter(Boolean);
   const k = it.fi + ':' + it.li;
@@ -27506,6 +28484,11 @@ const pickMap = m => ({
   acctNum: m.acctNum,
   acctName: m.acctName,
   bc: m.bc,
+  bal: m.bal,
+  st: m.st,
+  dir: m.dir,
+  pd: m.pd,
+  fee: m.fee,
   profile: 'enregistré',
 });
 function renderMapping() {
@@ -27535,12 +28518,24 @@ function renderMapping() {
   );
 }
 // Soldes lus dans les relevés : le dernier connu, et celui de chaque fin de journée
+// Le compte de tous les jours est celui des achats : un livret importé après lui ne doit pas
+// remplacer son solde
+function mainAcct() {
+  const n = {};
+  TX.forEach(t => {
+    if (t.amt < 0 && t.acct && t.acct !== 'cash' && !t.demo && !isTr(t.cat))
+      n[t.acct] = (n[t.acct] || 0) + 1;
+  });
+  return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || null;
+}
 function keepBal(F) {
+  const main = mainAcct();
   F.forEach(f => {
     const b = f.balance;
     if (
       b &&
       b.at &&
+      (!b.acct || !main || b.acct === main || (S.bal && b.acct === S.bal.acct)) &&
       (!S.bal || S.bal.src !== 'toi' || b.at > S.bal.at) &&
       (!S.bal || b.at >= S.bal.at)
     )
@@ -27638,7 +28633,7 @@ function showReport(rec, fresh) {
     // Un vieux relevé n'a rien à attendre du week-end
     late = lag && end >= dkey(addD(lag.from, -5)) ? lag : null;
   openSheet(
-    `${HEAD(fresh ? 'Import terminé' : "Rapport d'import")}<p>${esc(new Date(rec.at).toLocaleString('fr-FR'))} · ${esc((rec.files || []).map(f => f.name).join(', '))}</p>
+    `${HEAD(fresh ? 'Import terminé' : "Rapport d'import")}<p>${esc(new Date(rec.at).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))} · ${esc((rec.files || []).map(f => f.name).join(', '))}</p>
    <div class="kg">${[
      ['Ajoutées', c.added || 0],
      ['Déjà présentes', (c.attached || 0) + (c.enriched || 0)],
@@ -27647,6 +28642,7 @@ function showReport(rec, fresh) {
      ['En attente de revue', c.held || 0],
      ['Ignorées ou invalides', (c.ignored || 0) + (c.skipped || 0)],
    ]
+     .filter((k, i) => !i || k[1])
      .map(k => `<div class="k"><small>${k[0]}</small><b>${k[1]}</b></div>`)
      .join('')}</div>
    ${(rec.files || []).map(f => `<p class="sm mut">${esc(f.name)} : ${f.rows ?? '?'} lignes${f.from ? ', ' + esc(dShort(f.from)) + ' → ' + esc(dShort(f.to)) : ''}</p>`).join('')}
@@ -27658,7 +28654,7 @@ function showReport(rec, fresh) {
          })()
        : ''
    }
-   <p class="sm">${rec.saved === false ? '<b style="color:var(--dan)">Enregistrement non confirmé : garde la page ouverte et réessaie depuis la barre d\'erreur.</b>' : rec.status === 'annulé' ? 'Import annulé.' : 'Enregistré.'}</p>
+   <p class="sm">${rec.saved === false ? '<b style="color:var(--dan)">Enregistrement non confirmé : garde la page ouverte et réessaie depuis la barre d\'erreur.</b>' : rec.status === 'annulé' ? 'Import annulé.' : ''}</p>
    ${late ? `<p class="sm mut">${esc(lateText(late))}</p>${phoneCan('reminders') && !phoneSet.imports ? `<button class="soft" data-rep="rem">Me le rappeler ${dayName(late.ready)}</button>` : ''}` : ''}
    <div class="row" style="margin-top:12px">${rec.status !== 'annulé' ? `<button class="pri" data-rep="see">Voir les nouvelles (${c.added || 0})</button>${nChk ? `<button data-rep="chk">Catégories à vérifier (${nChk})</button>` : ''}${c.held ? `<button data-rep="held">Revoir les ${c.held} en attente</button>` : ''}<button class="dan" data-rep="undo">Annuler cet import</button>` : ''}</div>`,
     'Rapport',
@@ -29180,7 +30176,8 @@ function balSheet() {
 // Moyenne des trois périodes d'avant. Une période que les relevés ne couvrent pas en entier ferait
 // baisser la moyenne : elle ne compte que s'il n'y a rien de mieux, ramenée à sa durée. Une grosse
 // dépense qui sort de l'ordinaire est laissée de côté, sauf les charges (loyer, abonnements).
-function monthlyAvg() {
+const monthlyAvg = () => once('avg', avgFind);
+function avgFind() {
   const f = firstDate().slice(0, 10),
     hz = dataEnd(),
     ex = excSet(),
@@ -37401,7 +38398,35 @@ function dashEnter(d) {
     setTimeout(() => odo(b), i ? 120 + i * 60 : 0),
   );
 }
+// Rien d'importé, rien de réglé : les chiffres de départ ne sont ceux de personne, on ne les montre pas
+const fresh = () =>
+  !demo && !TX.length && !onbDone().length && !S.bal && !S.revSet && S.budget == null;
+function startCard(d) {
+  const row = (at, c, ic, t, s = '') =>
+    `<button ${at}><span class="ic" style="--c:${c}"><svg><use href="#${ic}"/></svg></span><span class="sp"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></button>`;
+  d.innerHTML = `<div class="card start"><h2>Par quoi on commence ?</h2><div class="menu">${row('data-act="import" class="on"', 'var(--acc-ink)', 'i-up', 'Importer un relevé', 'CSV, Excel, OFX ou ZIP')}${row('data-act="add"', 'var(--acc)', 'i-plus', 'Ajouter une dépense')}${row('id="stBk"', 'var(--pos)', 'i-in', 'Restaurer une sauvegarde')}${row('id="stDemo"', 'var(--warn)', 'i-chart', "Voir l'exemple")}</div></div>`;
+  $('stDemo').onclick = () => {
+    loadDemo();
+    render();
+  };
+  $('stBk').onclick = () => {
+    const i = document.createElement('input');
+    i.type = 'file';
+    i.accept = '.json,application/json';
+    i.onchange = () => i.files[0] && restoreFile(i.files[0]);
+    i.click();
+  };
+}
 function renderDash() {
+  if (fresh()) {
+    startCard($('dash'));
+    try {
+      liveBar($('dash'));
+    } catch (e) {
+      console.error(e);
+    }
+    return;
+  }
   renderDash0();
   requestAnimationFrame(heroCount);
   const d = $('dash');
@@ -37479,7 +38504,7 @@ function dashCards(s) {
 // relient par identifiant, et changer de partie ne recalcule rien.
 const SET_PARTS = [
   [
-    ['argent', 'i-bank', 'Argent', () => (S.budget != null ? f0(S.budget) : f0(stats(0).dispo))],
+    ['argent', 'i-bank', 'Argent', () => (fresh() ? '' : f0(S.budget ?? stats(0).dispo))],
     ['comptes', 'i-card', 'Comptes et règles', () => S.accounts.length + S.rules.length || ''],
     ['categories', 'i-list', 'Catégories', () => ''],
     ['voyages', 'i-pin', 'Voyages', () => trips().length || ''],
@@ -37503,7 +38528,12 @@ const SET_PARTS = [
       'Synchro',
       () => (window.nativeVault?.linked ? 'Activée' : 'Désactivée'),
     ],
-    ['donnees', 'i-down', 'Sauvegarde', () => ''],
+    [
+      'donnees',
+      'i-down',
+      'Sauvegarde',
+      () => (demo ? '' : window.nativeVault?.linked ? 'Synchronisée' : bkAgo()),
+    ],
     ['app', 'i-more', "À propos de l'app", () => NOTES[0].version],
   ],
 ];
@@ -37603,7 +38633,9 @@ function dailyPace() {
     ex = excSet(),
     // Seulement ce que la prévision compte à sa date : un abonnement pas confirmé reste dans le rythme
     fixed = new Set(
-      subs().flatMap(s => (s.status === 'confirmé' || s.status === 'potentiel' ? s.ids : [])),
+      subs()
+        .flatMap(s => (s.status === 'confirmé' || s.status === 'potentiel' ? s.ids : []))
+        .concat([...foisTx().keys()]),
     ),
     // Après le relevé, on n'a que ce qui a été noté à la main : ces jours-là ne disent pas le rythme
     end = bankEnd() || dataEnd(),
@@ -37631,6 +38663,7 @@ function forecast(days, mod = {}) {
     ev = [];
   subs()
     .filter(s => (s.status === 'confirmé' || s.status === 'potentiel') && !mod.cut?.has(s.k))
+    .concat(foisRuns())
     .forEach(s =>
       occurrences(s, from, to).forEach(d =>
         ev.push({ d: d < today ? today : d, v: -s.amt, name: s.name, cat: s.cat, sub: true }),
@@ -44225,7 +45258,9 @@ function toolTiles() {
     'jepeux',
     'i-check',
     'Je peux ?',
-    c.known || stats(0).dispo > 0 ? `${f0(Math.max(0, c.left))} libres` : 'Teste un prix',
+    !fresh() && (c.known || stats(0).dispo > 0)
+      ? `${f0(Math.max(0, c.left))} libres`
+      : 'Teste un prix',
   ]);
   T.push([
     'calendrier',
@@ -44273,11 +45308,13 @@ function canClassic(v, a, c, say, L) {
           sub: say,
           tone: CANT[c.k],
         })
-      : heroC({
-          over: 'Tu peux dépenser',
-          num: esc(f0(Math.max(0, c.known && c.pay ? c.left : s.rav))),
-          sub: `jusqu'au ${dSay(c.known && c.pay ? c.pay.k : dkey(addD(s.b, -1)))}`,
-        }),
+      : fresh()
+        ? ''
+        : heroC({
+            over: 'Tu peux dépenser',
+            num: esc(f0(Math.max(0, c.known && c.pay ? c.left : s.rav))),
+            sub: `jusqu'au ${dSay(c.known && c.pay ? c.pay.k : dkey(addD(s.b, -1)))}`,
+          }),
     plans = (S.plans || []).filter(p => !p.done);
   $('cnB').innerHTML = `${head}
     ${a.v && !demo ? `<div class="acts">${c.when ? `<button class="cta" data-cwait="${c.when}">Attendre le ${esc(dNear(c.when))}</button><button class="cta alt" data-ctake>Quand même</button>` : `<button class="cta" data-ctake>Je le prends</button><button class="cta alt" data-cplan>Plus tard</button>`}</div>` : ''}
@@ -44375,7 +45412,9 @@ function askHome(v) {
             .map(q => `<button data-akq="${esc(q)}">${esc(q)}</button>`)
             .join('')}</div>`,
         )
-      : ''
+      : S.asks?.length
+        ? ''
+        : `<div class="empty">${TX.length && !demo ? '<a class="soft" href="#reglages/claude">Connecter Claude</a>' : 'Il me faut tes opérations pour répondre.<div style="margin-top:14px"><button class="pri" data-act="import">Importer un relevé</button></div>'}</div>`
   }${S.asks?.length ? sect('Tes questions', askRows(20)) : ''}`;
   if ($('akI')) $('akI').value = keep;
 }
@@ -45383,6 +46422,179 @@ $('v-analyse').addEventListener('keydown', e => {
   }
 });
 
+// Achats payés en plusieurs fois : { id, name, cat, amt (un paiement), n, d (le premier) }.
+// Ce qui reste tombe à date fixe, puis s'arrête : ni un abonnement, ni une habitude.
+const BNPL =
+  /\b(klarna|alma|scalapay|floa|oney|cofidis|cetelem|sofinco|younited|clearpay|pledg|payin[34])\b|\b[2-4] ?x\b|\b(4x|3x|pay in [34])\b/;
+const foisDay = (p, i) => {
+  const a = E.pYMD(p.d),
+    x = new Date(a.getFullYear(), a.getMonth() + i, 1);
+  return new Date(
+    x.getFullYear(),
+    x.getMonth(),
+    Math.min(a.getDate(), mLen(x.getFullYear(), x.getMonth())),
+  );
+};
+// La première part est souvent plus chère de quelques centimes, ou de petits frais
+const foisFits = (p, t) =>
+  t.amt < 0 &&
+  (p.tx === t.id ||
+    (p.k === mkey(t) &&
+      Math.abs(-t.amt - p.amt) <= Math.max(150, p.amt * 0.04) &&
+      t.d.slice(0, 10) >= ymd(addD(E.pYMD(p.d), -4)) &&
+      t.d.slice(0, 10) <= ymd(addD(foisDay(p, p.n - 1), 12))));
+const foisOf = t => (S.fois || []).find(p => foisFits(p, t));
+const foisTx = () =>
+  once('foistx', () => {
+    const m = new Map();
+    if (S.fois?.length)
+      TX.forEach(t => {
+        const p = t.amt < 0 && foisOf(t);
+        if (p) m.set(t.id, p.id);
+      });
+    return m;
+  });
+// Les achats en cours, avec la forme d'un prélèvement régulier qui aurait une dernière date.
+function foisRuns() {
+  if (!S.fois?.length) return [];
+  const from = dueFrom(dkey(new Date())),
+    seen = foisTx();
+  return S.fois
+    .map(p => {
+      const ids = [...seen].filter(x => x[1] === p.id).map(x => x[0]);
+      let paid = 0;
+      while (paid < p.n && foisDay(p, paid) < from) paid++;
+      paid = Math.min(p.n, Math.max(paid, ids.length));
+      return {
+        k: 'f:' + p.id,
+        fois: p,
+        name: p.name,
+        cat: CAT[p.cat] ? p.cat : 'en_ligne',
+        amt: p.amt,
+        step: 0,
+        dom: E.pYMD(p.d).getDate(),
+        freq: 'mensuel',
+        next: foisDay(p, Math.min(paid, p.n - 1)),
+        until: foisDay(p, p.n - 1),
+        status: 'confirmé',
+        ids,
+        paid,
+        left: p.n - paid,
+        rest: (p.n - paid) * p.amt,
+      };
+    })
+    .filter(r => r.left > 0)
+    .sort((a, b) => a.next - b.next);
+}
+const nth = i => (i === 1 ? '1er' : i + 'e');
+function foisRow(t) {
+  const p = foisOf(t);
+  if (!p) return '';
+  const r = foisRuns().find(x => x.fois === p);
+  return `<button class="owed ${r ? '' : 'ok'}" data-fois="${esc(p.id)}"><span class="sp"><small>${r ? `En ${p.n} fois, ${r.paid} payé${r.paid > 1 ? 's' : ''}` : `En ${p.n} fois`}</small><b>${r ? `Reste ${esc(fm(r.rest))}` : 'Tout est payé'}</b></span>${r ? `<b class="tn">${esc(dShort(ymd(r.next)))}</b>` : ''}</button>`;
+}
+const foisAsk = t => -t.amt >= 5000 || BNPL.test(E.normSearch((t.lbl || '') + ' ' + (t.sug || '')));
+function foisCard() {
+  const L = foisRuns();
+  return `<div class="card" style="margin-top:12px" id="foisC"><div class="row" style="flex-wrap:nowrap"><span class="sp"><h3>En plusieurs fois</h3>${L.length ? `<small class="mut">Reste ${esc(fm(L.reduce((x, r) => x + r.rest, 0)))}</small>` : ''}</span><button data-fois="">Ajouter</button></div>${L.map(
+    r =>
+      `<button class="foisr" data-fois="${esc(r.fois.id)}">${cic(r.cat, 's')}<span class="sp"><b>${esc(r.name)}</b><small>${esc(fm(r.amt))} le ${esc(dShort(ymd(r.next)))}</small><i class="fbar" style="--n:${r.fois.n}" role="img" aria-label="${r.paid} sur ${r.fois.n} payés">${[...Array(r.fois.n)].map((_, i) => `<i${i < r.paid ? ' class="on"' : ''}></i>`).join('')}</i></span><b class="tn">${esc(fm(r.rest))}</b></button>`,
+  ).join('')}</div>`;
+}
+// Ouverte depuis une dépense, tout est déjà rempli : il ne reste que le nombre de paiements.
+function foisSheet(id, t) {
+  const p = (S.fois || []).find(x => x.id === id),
+    today = dkey(new Date()),
+    src = p || { n: 4, d: today },
+    N = [...new Set([2, 3, 4, 10, 12, src.n])].sort((a, b) => a - b),
+    // Des paiements identiques déjà passés chez le même commerçant : celui-ci n'est pas le premier
+    before = t
+      ? TX.filter(
+          x =>
+            x !== t &&
+            x.d < t.d &&
+            mkey(x) === mkey(t) &&
+            Math.abs(x.amt - t.amt) <= 150 &&
+            E.dayDiff(t.d.slice(0, 10), x.d.slice(0, 10)) <= 100,
+        ).length
+      : 0;
+  openSheet(
+    `${HEAD('En plusieurs fois')}${t || p ? '' : `<label class="f" for="foN">Achat</label><input id="foN" maxlength="40" placeholder="Téléphone, canapé">`}
+    <label class="f" for="foC">Nombre de paiements</label><select id="foC">${N.map(n => `<option value="${n}" ${n === src.n ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <div class="g2" style="margin-top:12px"><div><label class="f" for="foA">Chaque paiement (€)</label><input id="foA" inputmode="decimal" value="${p || t ? esc(eur2(p ? p.amt : -t.amt)) : ''}"></div><div id="foW">${
+      t && !p
+        ? ''
+        : `<label class="f" for="foD">Premier paiement</label><input id="foD" type="date" value="${esc(src.d)}">`
+    }</div></div>
+    <div id="foL" aria-live="polite"></div>
+    <div class="sfoot">${p ? '<button class="dan" id="foX">Retirer</button>' : ''}<button class="pri" id="foOk">Enregistrer</button></div>`,
+    'En plusieurs fois',
+  );
+  let at = Math.min(before, 3);
+  const nums = () => {
+      if (!t || p) return;
+      const n = +$('foC').value;
+      at = Math.min(at, n - 1);
+      $('foW').innerHTML =
+        `<label class="f" for="foI">Celui-ci est le</label><select id="foI">${[...Array(n)].map((_, i) => `<option value="${i}" ${i === at ? 'selected' : ''}>${nth(i + 1)}</option>`).join('')}</select>`;
+      $('foI').onchange = e => {
+        at = +e.target.value;
+        draw();
+      };
+    },
+    read = () => {
+      const n = +$('foC').value,
+        amt = cents($('foA').value);
+      let d = $('foD')?.value || today;
+      if ($('foI')) d = ymd(foisDay({ d: E.effDate(t).slice(0, 10) }, -at));
+      return { n, amt: amt > 0 ? amt : null, d };
+    },
+    draw = () => {
+      const o = read(),
+        L = [...Array(o.n)].map((_, i) => foisDay(o, i));
+      $('foL').innerHTML = o.amt
+        ? `<div class="kv" style="margin-top:14px"><div><span>Total</span><span>${esc(fm(o.amt * o.n))}</span></div><div><span>Dernier paiement</span><span>${esc(dFull(ymd(L[o.n - 1])))}</span></div></div>`
+        : '';
+    };
+  nums();
+  draw();
+  $('foC').onchange = () => {
+    nums();
+    draw();
+  };
+  $('foA').oninput = draw;
+  if ($('foD')) $('foD').onchange = draw;
+  const done = m => {
+    closeSheet(true);
+    save();
+    render();
+    if (detId && BYID.has(detId)) renderDetail();
+    toast(m);
+  };
+  $('foOk').onclick = () => {
+    const o = read(),
+      name = p?.name || (t ? disp(t) : $('foN').value.trim());
+    if (!name) return toast("Nom de l'achat");
+    if (!o.amt) return toast('Montant invalide');
+    if (p) Object.assign(p, o);
+    else
+      (S.fois ||= []).push({
+        id: 'x' + Date.now().toString(36),
+        name: name.slice(0, 40),
+        cat: t && t.cat !== 'a_classer' ? t.cat : 'en_ligne',
+        ...(t ? { k: mkey(t), tx: t.id } : {}),
+        ...o,
+      });
+    const r = foisRuns().find(x => x.name === name && x.fois.n === o.n);
+    done(r ? `Reste ${fm(r.rest)}, compté dans tes prévisions` : 'Enregistré');
+  };
+  if ($('foX'))
+    $('foX').onclick = () => {
+      S.fois = S.fois.filter(x => x !== p);
+      done('Retiré');
+    };
+}
+
 function renderSubs() {
   const v = $('v-abonnements'),
     all = subs(),
@@ -45401,6 +46613,7 @@ function renderSubs() {
       : 0;
   const occ = all
     .filter(s => s.status !== 'ignoré' && !s.stop)
+    .concat(foisRuns())
     .flatMap(s => occurrences(s, now, addD(now, 60)).map(d => ({ s, d })))
     .sort((a, b) => a.d - b.d);
   const card = s => {
@@ -45425,7 +46638,7 @@ function renderSubs() {
        : ''
    }</div>
    <div class="card">${cut.length ? `<h3>Si tu arrêtes</h3><div class="kg"><div class="k"><small>Par mois</small><b>${esc(fm(cm))}</b></div><div class="k"><small>Par an</small><b>${esc(fm(cm * 12))}</b></div><div class="k"><small>Reste à vivre de cette période</small><b>+${esc(fm(cutRest))}</b><small>échéances restantes évitées</small></div><div class="k"><small>Placé 1 an / 5 ans à ${esc(String(S.livret).replace('.', ','))} %</small><b>${esc(f0(fv(12)))} / ${esc(f0(fv(60)))}</b></div></div>` : ''}
-   ${bill() ? '<button class="howr" data-goto="calendrier"><span>Prochaines échéances</span><svg class="i"><use href="#i-r"/></svg></button>' : fold('echeances', 'Échéances à 60 jours', occ.map(o => `<div class="rl"><span>${esc(dShort(ymd(o.d)))} · ${esc(o.s.name)}</span><b class="tn">${esc(fm(o.s.amt))}</b></div>`).join('') || '<p class="mut">Aucune.</p>')}</div></div>${
+   ${bill() ? '<button class="howr" data-goto="calendrier"><span>Prochaines échéances</span><svg class="i"><use href="#i-r"/></svg></button>' : fold('echeances', 'Échéances à 60 jours', occ.map(o => `<div class="rl"><span>${esc(dShort(ymd(o.d)))} · ${esc(o.s.name)}</span><b class="tn">${esc(fm(o.s.amt))}</b></div>`).join('') || '<p class="mut">Aucune.</p>')}</div></div>${foisCard()}${
      ri.length
        ? `<div class="card" style="margin-top:12px"><div class="row"><h2 class="sp">Revenus réguliers</h2><b class="tn pos">+${esc(fm(ri.reduce((x, s) => x + s.mon, 0)))}/mois</b></div>${ri
            .map(
@@ -45453,6 +46666,7 @@ function renderSubs() {
 $('v-abonnements').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
+  if ('fois' in b.dataset) return foisSheet(b.dataset.fois);
   if (b.dataset.icat) {
     const [k, c] = b.dataset.icat.split('|');
     setIncomeCat(k, c);
@@ -45648,6 +46862,8 @@ function respectCard() {
     fixU = P.fix.reduce((x, r) => x + r.up, 0);
   const det = (id, head, body) =>
     `<details class="how rsd" data-h="${id}"${budOpen.has(id) ? ' open' : ''}><summary>${head}</summary><div>${body}</div></details>`;
+  if (fresh())
+    return `<div class="card"><h2>Ton budget</h2><button class="pri" id="bSet" style="width:100%;min-height:50px;margin-top:4px">Le fixer</button></div>`;
   return `<div class="card"><h2>${over ? 'Dépassement' : 'Encore à dépenser'}</h2><div class="rsv tn${over ? ' bad' : ''}">${esc(f0(Math.abs(s.rav)))}</div>${s.perDay > 0 ? `<p class="rsn">soit <b>${esc(f0(s.perDay))} par jour</b> jusqu'au ${esc(end)}</p>` : ''}${bar(s.sp.tot, s.dispo, over ? 'var(--dan)' : 'var(--acc)')}<p class="sm mut">${esc(f0(s.sp.tot))} dépensés sur ${esc(f0(s.dispo))}${s.up ? ` · ${esc(f0(s.up))} à venir` : ''}</p>${state ? `<p class="rsm ${state[0]}">${esc(state[1])}</p>` : ''}${tight && odd && odd.d > s.dispo * 0.05 ? `<p class="sm mut">Ce qui change le plus : ${esc(GROUPS[odd.g][0])}, ${esc(f0(odd.d))} de plus que d'habitude</p>` : ''}<button class="howb" id="abHow">Comment c'est calculé<svg class="i"><use href="#i-r"/></svg></button></div>
   <div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Tes ${esc(f0(s.dispo))}</h2><button class="soft" id="bProp" ${S.autoBud?.on ? 'hidden' : ''}><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> Proposer</button></div>
   ${
@@ -45689,7 +46905,7 @@ function renderBud() {
     .filter(t => t.amt < 0 && !isTr(t.cat))
     .reduce((a, t) => a + ((100 - (-t.amt % 100)) % 100), 0);
   const AB = !!S.autoBud?.on;
-  v.innerHTML = `${respectCard()}${autoCard()}
+  v.innerHTML = `${respectCard()}${fresh() ? '' : autoCard()}
    <div class="card" style="margin-top:12px"><h2>Objectifs</h2><p class="sm mut" ${S.goals.length ? '' : 'hidden'}>Épargne prévue : ${esc(fm(saved))} par période. Objectifs : ${esc(fm(needT))} nécessaires par mois au total.${needT > saved ? ` <b style="color:var(--warn)">Dépasse ton épargne prévue</b>` : ''}</p>
    ${
      need
@@ -45710,12 +46926,17 @@ function renderBud() {
    ${plansCard()}
    <div class="card" style="margin-top:12px"><div class="row"><h3 class="sp" style="margin:0">En arrondissant chaque dépense à l'euro</h3><b class="tn">${esc(fm(rd))} de côté</b></div></div>`;
   plansBind(v);
-  autoBind(v);
   v.querySelectorAll('[data-why]').forEach(
     b =>
       (b.onclick = () =>
         b.dataset.why === 'a_classer' ? (location.hash = '#trier') : envHow(b.dataset.why)),
   );
+  if ($('bSet')) {
+    $('bSet').onclick = onbStart;
+    goalBind(v);
+    return;
+  }
+  autoBind(v);
   $('abHow').onclick = () => budHow(0);
   $('bAll').onclick = () => {
     showAllBud = !showAllBud;
@@ -45749,6 +46970,9 @@ function renderBud() {
       renderBud();
     };
   };
+  goalBind(v);
+}
+function goalBind(v) {
   $('gOk').onclick = () => {
     const n = $('gN').value.trim(),
       t = cents($('gT').value),
@@ -46319,7 +47543,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
@@ -47647,7 +48871,8 @@ const W_LOCK = {
 };
 // Dessinés d'avance pour chaque jour qui vient : un widget ne calcule rien, et l'app peut rester
 // fermée jusqu'à la fin de la période.
-function phoneWidgets() {
+const phoneWidgets = () => drawOnce(widgetsDraw);
+function widgetsDraw() {
   if (demo || !TX.some(t => !t.demo)) return null;
   const s = stats(0),
     today = E.pYMD(dkey(new Date())),
@@ -47876,7 +49101,8 @@ function phoneReminders() {
   if (demo) return [];
   const today = E.pYMD(dkey(new Date()));
   return stats(0)
-    .sb.flatMap(s => occurrences(s, today, addD(today, 45)).map(d => ({ s, d })))
+    .sb.concat(foisRuns())
+    .flatMap(s => occurrences(s, today, addD(today, 45)).map(d => ({ s, d })))
     .map(o => {
       const at = addD(E.pYMD(ymd(o.d)), -1);
       at.setHours(18, 0, 0, 0);
@@ -48238,7 +49464,7 @@ function renderSet() {
         .join('') || '<p class="mut">Vide.</p>'
     }${S.trash.length > 8 ? `<button class="ghost" id="restAll">Tout restaurer (${S.trash.length})</button>` : ''}
     <h2 style="margin-top:16px;color:var(--dan)">Effacer</h2><button class="dan" id="wipe">Tout effacer…</button></div>`,
-    app: `${appCard()}<div class="card" style="margin-top:12px"><h2>Diagnostic</h2><button id="diag">Lancer les tests du moteur</button><div id="diagOut"></div><details class="adv lgl"><summary>Confidentialité et mentions légales</summary><div class="sm">
+    app: `${appCard()}<div class="card" style="margin-top:12px"><h2>Diagnostic</h2><div class="bkg"><button id="diag">Lancer les tests du moteur</button><button data-oops="copy">Copier le rapport d'erreurs</button></div><div id="diagOut"></div><details class="adv lgl"><summary>Confidentialité et mentions légales</summary><div class="sm">
 <p>Tes opérations restent dans ce navigateur. Avec un code de chiffrement, une copie chiffrée (AES-256) va sur ton compte : sans ton code, personne ne peut la lire, ni le serveur ni l'auteur de l'app.</p>
 <p>Claude, si tu l'actives : libellés masqués, montants, dates, voyages et ce que tu lui précises, pour proposer un nom et une catégorie. Quand tu lui poses une question : ta question, les totaux que l'app calcule pour y répondre et le nom des commerçants, jamais le nom d'une personne.</p>
 <p>Base commune, si tu l'actives : nom, type de lieu, ville et catégorie de tes commerçants, liés à ton compte. La désactiver retire ta contribution.</p>
@@ -48467,17 +49693,39 @@ function renderSet() {
       'Effacer',
     );
     holdBtn($('wOk'), 1200, () => {
-      const keep = { theme: S.theme, ia: S.ia };
+      const undo = undoAll(),
+        keep = { theme: S.theme, ia: S.ia };
       S = { ...JSON.parse(JSON.stringify(DEF)), ...keep, wiped: true };
       TX = [];
       reindex();
       demo = false;
+      dropAside();
       closeSheet(true);
       save(true);
       render();
-      toast('Tout est effacé');
+      toast('Tout est effacé', undo);
     });
   };
+}
+const bkAgo = () => {
+  if (!S.bkAt) return 'Jamais';
+  const n = E.dayDiff(dkey(new Date()), dkey(new Date(S.bkAt)));
+  return n < 1 ? "Aujourd'hui" : n < 2 ? 'Hier' : `Il y a ${n} jours`;
+};
+// Juste avant de tout remplacer ou effacer : de quoi revenir en arrière d'un geste.
+function undoAll() {
+  const was = demo ? null : JSON.stringify({ S, TX: cleanTX() });
+  return (
+    was && {
+      label: 'Annuler',
+      fn: () => {
+        adopt(JSON.parse(was));
+        demo = false;
+        save(true);
+        render();
+      },
+    }
+  );
 }
 async function dl(name, data, type) {
   if (downloads) {
@@ -48498,12 +49746,12 @@ async function dl(name, data, type) {
     return false;
   }
 }
-function backup() {
+async function backup() {
   const clean = TX.map(t => {
     const { d, noTime, ...r } = t;
     return r;
   });
-  dl(
+  const ok = await dl(
     'budget-perso-sauvegarde-' + dkey(new Date()) + '.json',
     JSON.stringify(
       { app: 'budget-perso', schema: 2, exportedAt: new Date().toISOString(), S, TX: clean },
@@ -48511,6 +49759,10 @@ function backup() {
       1,
     ),
   );
+  if (!ok || demo) return;
+  S.bkAt = Date.now();
+  save();
+  if (view === 'reglages') renderSet();
 }
 function restoreFile(f) {
   if (f.size > E.T.FILE_MAX) {
@@ -48535,10 +49787,20 @@ function restoreFile(f) {
     const ids = new Set(TX.map(t => t.id)),
       nNew = m.TX.filter(t => !ids.has(t.id)).length;
     openSheet(
-      `${HEAD('Restaurer une sauvegarde')}<p>${m.TX.length} opérations, ${(m.S.imports || []).length} imports, ${(m.S.rules || []).length} règles${o.exportedAt ? ', du ' + esc(new Date(o.exportedAt).toLocaleString('fr-FR')) : ''}.</p><button id="rsM" style="width:100%;min-height:50px;margin-top:8px">Ajouter les ${nNew} absente${nNew > 1 ? 's' : ''}</button>${TX.filter(t => !t.demo).length ? `<p class="sm mut" style="margin:10px 0 0">Tout remplacer efface les ${TX.filter(t => !t.demo).length} opérations d'ici.</p>` : ''}<div class="sfoot"><button data-close>Annuler</button><button class="pri dan" id="rsR">Tout remplacer</button></div>`,
+      `${HEAD('Restaurer une sauvegarde')}<p>${[
+        [m.TX.length, 'opération'],
+        [(m.S.imports || []).length, 'import'],
+        [(m.S.rules || []).length, 'règle'],
+      ]
+        .filter((x, i) => !i || x[0])
+        .map(([n, w]) => `${n} ${w}${n > 1 ? 's' : ''}`)
+        .join(
+          ', ',
+        )}${o.exportedAt ? ', du ' + esc(new Date(o.exportedAt).toLocaleString('fr-FR')) : ''}.</p><button id="rsM" style="width:100%;min-height:50px;margin-top:8px">Ajouter les ${nNew} absente${nNew > 1 ? 's' : ''}</button>${TX.filter(t => !t.demo).length ? `<p class="sm mut" style="margin:10px 0 0">Tout remplacer efface les ${TX.filter(t => !t.demo).length} opérations d'ici.</p>` : ''}<div class="sfoot"><button data-close>Annuler</button><button class="pri dan" id="rsR">Tout remplacer</button></div>`,
       'Restaurer',
     );
     $('rsM').onclick = () => {
+      const undo = undoAll();
       demoEnd();
       TX = TX.concat(m.TX.filter(t => !ids.has(t.id)));
       const known = new Set(S.imports.map(x => x.id));
@@ -48549,16 +49811,17 @@ function restoreFile(f) {
       closeSheet(true);
       save(true);
       render();
-      toast(nNew + ' opérations ajoutées');
+      toast(`${nNew} opération${nNew > 1 ? 's' : ''} ajoutée${nNew > 1 ? 's' : ''}`, undo);
     };
     $('rsR').onclick = () => {
+      const undo = undoAll();
       adopt({ S: m.S, TX: m.TX });
       S.wiped = false;
       demo = false;
       closeSheet(true);
       save(true);
       render();
-      toast('Sauvegarde restaurée');
+      toast('Sauvegarde restaurée', undo);
     };
   });
 }
@@ -48723,7 +49986,7 @@ function demoIn(now) {
 // L'exemple part avec ce qu'on a essayé sur ses chiffres : ni part, ni défi, ni règle tirés de
 // fausses dépenses. Ce que la personne a écrit d'elle-même (solde, objectif, achat prévu) reste.
 const DEMO_OUT =
-  'bud budLock defis sim subs rules mem memP memN notNight same sameP sameSeen recat trash held quiz revOff jobs shifts dus pals'.split(
+  'bud budLock defis sim subs rules mem memP memN notNight same sameP sameSeen recat trash held quiz revOff jobs shifts dus fois pals'.split(
     ' ',
   );
 let demoS = '{}';
@@ -49127,29 +50390,65 @@ function selOpen(sel, trig) {
   }
 }
 
-async function bootLocal(loc) {
-  if (!loc?.enc) return loc;
-  let meta = null;
-  try {
-    meta = JSON.parse(localStorage.getItem(CKEY_LS) || 'null');
-  } catch (e) {}
-  if (!meta) return null;
-  if (alDue()) await ckIDB('del');
-  let k = await ckRemembered(meta);
-  if (!k)
-    k = await new Promise(res => {
-      lockPending = 'local';
-      lockShow(meta, () => res(CKEY));
-    });
-  CKEY = k;
-  CMETA = meta;
-  lockPending = null;
-  alSeen(true);
-  try {
-    return JSON.parse(await decS(loc.enc));
-  } catch (e) {
-    return null;
+const openBox = async o => {
+  if (o.bad) throw new Error('illisible');
+  if (o.S) return o;
+  const t = o.z || (await decS(o.zx || o.x));
+  const r = JSON.parse(o.x ? t : await unpackZ(t));
+  if (!r?.S) throw new Error('illisible');
+  return r;
+};
+async function bootLocal(L) {
+  if (!L.length) return null;
+  if (L.some(o => o.x || o.zx)) {
+    let meta = null;
+    try {
+      meta = JSON.parse(localStorage.getItem(CKEY_LS) || 'null');
+    } catch (e) {}
+    if (!meta) return { bad: true };
+    if (alDue()) await ckIDB('del');
+    let k = await ckRemembered(meta);
+    if (!k)
+      k = await new Promise(res => {
+        lockPending = 'local';
+        lockShow(meta, () => res(CKEY));
+      });
+    CKEY = k;
+    CMETA = meta;
+    lockPending = null;
+    alSeen(true);
   }
+  const got = [];
+  for (const o of L)
+    try {
+      got.push(await openBox(o));
+    } catch (e) {
+      console.warn('stockage', e);
+      return { bad: true };
+    }
+  // Les deux cases ne coexistent que si une page plus ancienne a écrit entre-temps : on garde tout
+  return got.length < 2 ? got[0] : E.mergeState(null, got[0], got[1]);
+}
+// Des données sont là mais ne se lisent pas : rien n'est écrit tant que la personne n'a pas choisi.
+function brokenShow() {
+  lockPending = 'illisible';
+  const el = lockHost(),
+    raw = () =>
+      JSON.stringify(
+        Object.fromEntries(
+          [LKEYZ, LKEY, CKEY_LS].map(k => [k, localStorage.getItem(k)]).filter(x => x[1]),
+        ),
+      );
+  el.innerHTML = `<div class="cp cp-forgot"><div class="cp-head"><div class="cp-top"><h1 class="cp-t">Tes données ne se lisent pas</h1><p class="cp-s">Rien n'est effacé.</p></div></div><div class="brk"><button class="pri" id="bkR">Réessayer</button><button id="bkS">Garder une copie du fichier</button><button class="holdd" id="bkN"><span>Maintenir pour repartir de zéro</span></button></div></div>`;
+  $('bkR').onclick = () => (window.nativeApp ? nativeApp.restart() : location.reload());
+  $('bkS').onclick = async () => {
+    downloads = downloads || (await window.claude?.use?.('downloads').catch(() => null));
+    dl('budget-perso-illisible-' + dkey(new Date()) + '.json', raw());
+  };
+  holdBtn($('bkN'), 1200, () => {
+    setAside([LKEYZ, LKEY, CKEY_LS]);
+    window.nativeApp ? nativeApp.restart() : location.reload();
+  });
 }
 let booting = true;
 // Fin du chargement : on retire le squelette et on joue l'entrée une seule fois, avec les
@@ -49175,7 +50474,17 @@ async function boot() {
     if ((localStorage.getItem(UIK) || UI0) === 'neuf')
       document.documentElement.classList.add('bill');
   } catch (e) {}
-  const loc = await bootLocal(loadLocal());
+  let loc = await bootLocal(loadLocal());
+  if (loc?.bad) {
+    // Une copie existe ailleurs : elle revient d'elle-même à la connexion
+    if (window.nativeApp ? window.nativeVault?.linked : window.claude?.use) {
+      setAside([LKEYZ, LKEY]);
+      loc = null;
+    } else {
+      markReady();
+      return brokenShow();
+    }
+  }
   if (loc) {
     if (syncSeen() && (loc.S?.updatedAt || 0) === syncSeen())
       bootBase = JSON.parse(JSON.stringify({ S: loc.S, TX: loc.TX || [] }));
