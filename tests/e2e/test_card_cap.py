@@ -102,6 +102,7 @@ with sync_playwright() as p:
         and n[0][1] == 'KFC',
         n,
     )
+    pg.click('.homef > summary')
     ok('sans plafond : invitation à le définir', 'Définir' in pg.inner_text('.rmd[data-act=cap]'))
     pg.click('[data-act=cap]')
     pg.wait_for_timeout(700)
@@ -195,7 +196,7 @@ with sync_playwright() as p:
     pg.click('#cpNo')
     pg.wait_for_timeout(500)
     ok('retirer le plafond', pg.evaluate("__T.S().cardCap") is None)
-    pg.evaluate("location.hash='#reglages'")
+    pg.evaluate("location.hash='#reglages/argent'")
     pg.wait_for_timeout(600)
     pg.fill('#s-cardCap', '600')
     pg.press('#s-cardCap', 'Tab')

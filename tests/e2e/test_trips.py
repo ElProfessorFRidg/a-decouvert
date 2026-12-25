@@ -268,7 +268,7 @@ with sync_playwright() as p:
     ok('« Préciser » ouvre le champ même quand il est sûr', pg.locator('#rcH').count() == 1)
     pg.keyboard.press('Escape')
     pg.wait_for_timeout(400)
-    pg.evaluate("location.hash='#reglages'")
+    pg.evaluate("location.hash='#reglages/voyages'")
     pg.wait_for_timeout(700)
     tx = pg.inner_text('#tripC')
     ok('Réglages : les deux voyages', 'Barcelone (Espagne)' in tx and 'Rome (Italie)' in tx, tx)

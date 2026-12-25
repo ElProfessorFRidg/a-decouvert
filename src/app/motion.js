@@ -690,6 +690,7 @@ function renderDash() {
       'beforeend',
       `<div class="recent"><div class="row" style="flex-wrap:nowrap;margin:18px 4px 8px"><h2 class="sp" style="margin:0">Dernières opérations</h2><a class="soft seeall" href="#operations">Tout voir<svg class="i"><use href="#i-r"/></svg></a></div><div class="list">${L.map(t => rowHTML(t, lastImpId())).join('')}</div></div>`,
     );
+  homeFold(d);
 }
 function dashCards(s) {
   const M = {};

@@ -153,7 +153,7 @@ with sync_playwright() as p:
         and len(pg.evaluate("__P")) == n,
     )
     pg.click('#qz [data-qz=x]')
-    pg.evaluate("location.hash='#reglages'")
+    pg.evaluate("location.hash='#reglages/apparence'")
     pg.wait_for_timeout(400)
     pg.select_option('#sVa', 'soft')
     ok('réglage enregistré', pg.evaluate("__T.S().vannes") == 'soft')

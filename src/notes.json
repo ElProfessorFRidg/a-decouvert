@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.15.0",
+    "date": "2026-12-25",
+    "items": [
+      "Réglages : une liste courte, et chaque sujet a sa page",
+      "Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran",
+      "Abonnements : une ligne chacun, touche pour voir le détail et modifier",
+      "Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »",
+      "Un bouton retour en haut des écrans ouverts depuis Plus"
+    ]
+  },
+  {
     "version": "0.14.0",
     "date": "2026-12-25",
     "items": [
@@ -24,7 +35,9 @@
   {
     "version": "0.12.1",
     "date": "2026-12-25",
-    "items": ["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]
+    "items": [
+      "Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"
+    ]
   },
   {
     "version": "0.12.0",
@@ -87,21 +100,29 @@
   {
     "version": "0.5.0",
     "date": "2026-12-24",
-    "items": ["Copie chiffrée de tes données sur ton serveur"]
+    "items": [
+      "Copie chiffrée de tes données sur ton serveur"
+    ]
   },
   {
     "version": "0.4.0",
     "date": "2026-12-24",
-    "items": ["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]
+    "items": [
+      "Claude cherche sur internet les commerçants qu'il ne reconnaît pas"
+    ]
   },
   {
     "version": "0.3.0",
     "date": "2026-12-24",
-    "items": ["Claude dans l'app iPhone, avec un code et un plafond par mois"]
+    "items": [
+      "Claude dans l'app iPhone, avec un code et un plafond par mois"
+    ]
   },
   {
     "version": "0.2.0",
     "date": "2026-12-24",
-    "items": ["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]
+    "items": [
+      "Première version iPhone : import de fichiers, Face ID, mode hors ligne"
+    ]
   }
 ]

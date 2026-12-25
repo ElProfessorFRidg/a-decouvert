@@ -95,52 +95,58 @@ function renderSet() {
         : S[f[0]];
     return `<div><label class="f" for="s-${f[0]}">${f[1]}</label><input id="s-${f[0]}" data-set="${f[0]}" data-t="${f[2]}" inputmode="decimal" value="${esc(x === '' ? '' : f[2] === 'eur' ? String(x / 100).replace('.', ',') : x)}"${f[0] === 'budget' ? ` placeholder="${esc(String(Math.round(stats(0).rev - S.epargne) / 100).replace('.', ','))}"` : ''}${auto ? ` placeholder="${esc(String(ra / 100).replace('.', ','))}"` : ''}></div>`;
   };
-  v.innerHTML = `<div class="g2c"><div class="card"><h2>Apparence</h2><div class="g2"><div><label class="f" for="sPf">Profil</label><select id="sPf" data-set="profile" data-t="txt">${PROFILES.map(o => `<option value="${o[0]}" ${(S.profile || 'lyceen') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div><div><label class="f" for="sTh">Thème</label><select id="sTh" data-set="theme" data-t="txt">${[
-    ['system', 'Auto'],
-    ['light', 'Clair'],
-    ['dark', 'Sombre'],
-  ]
-    .map(o => `<option value="${o[0]}" ${S.theme === o[0] ? 'selected' : ''}>${o[1]}</option>`)
-    .join(
-      '',
-    )}</select></div><div><label class="f" for="sSt">Écran au démarrage</label><select id="sSt" data-set="start" data-t="txt">${['accueil', 'operations', 'trier', 'analyse', 'budgets'].map(k => `<option value="${k}" ${(ALIAS[S.start] || S.start) === k ? 'selected' : ''}>${VIEWS[k]}</option>`).join('')}</select></div><div><label class="f" for="sTo">Ton des textes de Claude</label><select id="sTo" data-set="ton" data-t="txt"><option value="neutre" ${S.ton !== 'cash' ? 'selected' : ''}>Neutre</option><option value="cash" ${S.ton === 'cash' ? 'selected' : ''}>Direct</option></select></div><div><label class="f" for="sVa">Vannes</label><select id="sVa" data-set="vannes" data-t="txt">${[
-    ['trash', 'Trash'],
-    ['soft', 'Gentilles'],
-    ['non', 'Aucune'],
-  ]
-    .map(o => `<option value="${o[0]}" ${VAN() === o[0] ? 'selected' : ''}>${o[1]}</option>`)
-    .join('')}</select></div></div></div>
-   <div class="card"><h2>Argent</h2><div class="g2">${NUMF.slice(0, 4).map(fld).join('')}</div><details class="adv"><summary>Calculs avancés</summary><div class="g2">${NUMF.slice(4).map(fld).join('')}</div></details><button class="soft" id="obRe" style="margin-top:12px">Refaire la configuration</button></div></div>
-   <div class="g2c" style="margin-top:12px"><div class="card"><h2>Comptes</h2>${S.accounts.map(a => `<div class="rl"><input data-acn="${esc(a.id)}" value="${esc(a.name || '')}" aria-label="Nom du compte"><span class="sm mut tn">${esc(a.num ? mask(a.num) : 'saisi')}</span></div>`).join('') || '<p class="mut">Aucun compte.</p>'}
-    <h2 style="margin-top:16px">Règles</h2>${S.rules.map((r, i) => `<div class="rl"><span>« ${esc(r.m)} » ${r.s === '+' ? '(entrées)' : ''} ${r.acct ? '(' + esc(acctName(r.acct)) + ')' : ''} → <b>${esc(CAT[r.c]?.n)}</b> <span class="sm mut">${TX.filter(t => ruleHit(t, r)).length} opérations</span></span><button class="ghost dan" data-rdel="${i}">Supprimer</button></div>`).join('') || '<p class="mut">Aucune règle.</p>'}</div>
-   ${catsCard()}${demo ? '' : tripsCard()}<div class="card secc" style="margin-top:12px"><h2>Chiffrement</h2><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="ic" style="--c:${encOn() ? 'var(--pos)' : 'var(--mut)'}"><svg><use href="#i-lock"/></svg></span><span class="sp"><b>${encOn() ? 'Activé' : 'Désactivé'}</b><small class="mut">${encOn() ? 'AES-256 · ce navigateur et ton compte' : 'Pas synchronisé avec ton compte'}</small></span></div><div class="row" style="margin-top:12px;gap:8px">${encOn() ? '<button id="ckLock">Verrouiller</button><button id="ckChg">Changer le code</button>' : '<button class="pri" id="ckOn">Activer</button>'}</div>${
-     encOn()
-       ? `<div class="rl" style="margin-top:12px"><span>Clé de secours<small class="sm mut" style="display:block">${CMETA.rec ? 'Créée' : 'Aucune : code oublié = données perdues'}</small></span><button class="soft" id="ckRec">${CMETA.rec ? 'Refaire' : 'Créer'}</button></div><div class="rl"><label for="ckAl">Verrouiller après</label><select id="ckAl" style="width:auto">${[
-           [0, 'Jamais'],
-           [1, '1 minute'],
-           [5, '5 minutes'],
-           [15, '15 minutes'],
-           [60, '1 heure'],
-         ]
-           .map(
-             o => `<option value="${o[0]}" ${alMin() === o[0] ? 'selected' : ''}>${o[1]}</option>`,
-           )
-           .join('')}</select></div>`
-       : ''
-   }</div>${syncCard()}${extrasCard()}${appCard()}${
-     dbNs && !window.nativeVault
-       ? `<div class="card" style="margin-top:12px" id="commC"><h2>Base commune</h2><label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><span class="sp">Partager mes commerçants<small class="sm mut" style="display:block">Nom, type de lieu, ville et catégorie, jamais de montant ni de date. Visible par les autres utilisateurs, lié à ton compte.</small></span><span class="sw"><input type="checkbox" id="shareC" ${S.share === true ? 'checked' : ''} aria-label="Partager mes commerçants"><i></i></span></label><p class="sm mut" style="margin:10px 0 0">${commErr && S.share ? '<span style="color:var(--dan)">Partage refusé pour ton compte pour l\'instant</span> · ' : ''}${COMM ? `${COMM.size} commerçant${COMM.size > 1 ? 's' : ''} · ${COMMDOCS.filter(d => d.id !== myUid).length} contributeur${COMMDOCS.filter(d => d.id !== myUid).length > 1 ? 's' : ''}` : 'Chargement…'}</p>${
-           amOwner && COMM && COMM.size
-             ? `<details class="adv"><summary>Modérer</summary><div class="cmod">${commTop()
-                 .map(
-                   x =>
-                     `<div class="rl"><div><b>${esc(x.name || x.k)}</b><small class="sm mut" style="display:block">${x.cat && CAT[x.cat] ? esc(CAT[x.cat].n) + ' · ' : ''}${x.city ? esc(x.city) + ' · ' : ''}${x.n} vote${x.n > 1 ? 's' : ''}</small></div><button class="ghost dan" data-cdel="${esc(x.k)}">Retirer</button></div>`,
-                 )
-                 .join('')}</div></details>`
-             : ''
-         }</div>`
-       : ''
-   }<div class="card" style="margin-top:12px"><h2>Claude</h2><label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><b class="sp">Utiliser Claude</b><span class="sw"><input type="checkbox" id="sIa" ${S.ia ? 'checked' : ''} aria-label="Utiliser Claude"><i></i></span></label><p class="sm mut" style="margin:8px 0 0">Reçoit des libellés masqués (sans IBAN, carte ni nom), leurs montants et dates, tes voyages et ce que tu lui précises. Jamais ton solde ni ton fichier.</p>${window.nativeClaude ? `<button class="soft" style="margin-top:12px" id="ncBtn">${nativeClaude.linked ? 'Changer la connexion' : 'Connecter Claude'}</button>` : ''}
+  const parts = {
+    apparence: `<div class="card"><div class="g2"><div><label class="f" for="sPf">Profil</label><select id="sPf" data-set="profile" data-t="txt">${PROFILES.map(o => `<option value="${o[0]}" ${(S.profile || 'lyceen') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div><div><label class="f" for="sTh">Thème</label><select id="sTh" data-set="theme" data-t="txt">${[
+      ['system', 'Auto'],
+      ['light', 'Clair'],
+      ['dark', 'Sombre'],
+    ]
+      .map(o => `<option value="${o[0]}" ${S.theme === o[0] ? 'selected' : ''}>${o[1]}</option>`)
+      .join(
+        '',
+      )}</select></div><div><label class="f" for="sSt">Écran au démarrage</label><select id="sSt" data-set="start" data-t="txt">${['accueil', 'operations', 'trier', 'analyse', 'budgets'].map(k => `<option value="${k}" ${(ALIAS[S.start] || S.start) === k ? 'selected' : ''}>${VIEWS[k]}</option>`).join('')}</select></div><div><label class="f" for="sTo">Ton des textes de Claude</label><select id="sTo" data-set="ton" data-t="txt"><option value="neutre" ${S.ton !== 'cash' ? 'selected' : ''}>Neutre</option><option value="cash" ${S.ton === 'cash' ? 'selected' : ''}>Direct</option></select></div><div><label class="f" for="sVa">Vannes</label><select id="sVa" data-set="vannes" data-t="txt">${[
+      ['trash', 'Trash'],
+      ['soft', 'Gentilles'],
+      ['non', 'Aucune'],
+    ]
+      .map(o => `<option value="${o[0]}" ${VAN() === o[0] ? 'selected' : ''}>${o[1]}</option>`)
+      .join('')}</select></div></div></div>`,
+    argent: `<div class="card"><div class="g2">${NUMF.slice(0, 4).map(fld).join('')}</div><details class="adv"><summary>Calculs avancés</summary><div class="g2">${NUMF.slice(4).map(fld).join('')}</div></details><button class="soft" id="obRe" style="margin-top:12px">Refaire la configuration</button></div>`,
+    comptes: `<div class="card"><h2>Comptes</h2>${S.accounts.map(a => `<div class="rl"><input data-acn="${esc(a.id)}" value="${esc(a.name || '')}" aria-label="Nom du compte"><span class="sm mut tn">${esc(a.num ? mask(a.num) : 'saisi')}</span></div>`).join('') || '<p class="mut">Aucun compte.</p>'}
+    <h2 style="margin-top:16px">Règles</h2>${S.rules.map((r, i) => `<div class="rl"><span>« ${esc(r.m)} » ${r.s === '+' ? '(entrées)' : ''} ${r.acct ? '(' + esc(acctName(r.acct)) + ')' : ''} → <b>${esc(CAT[r.c]?.n)}</b> <span class="sm mut">${TX.filter(t => ruleHit(t, r)).length} opérations</span></span><button class="ghost dan" data-rdel="${i}">Supprimer</button></div>`).join('') || '<p class="mut">Aucune règle.</p>'}</div>`,
+    categories: catsCard(),
+    voyages: demo ? '' : tripsCard(),
+    chiffrement: `<div class="card secc"><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="ic" style="--c:${encOn() ? 'var(--pos)' : 'var(--mut)'}"><svg><use href="#i-lock"/></svg></span><span class="sp"><b>${encOn() ? 'Activé' : 'Désactivé'}</b><small class="mut">${encOn() ? 'AES-256 · ce navigateur et ton compte' : 'Pas synchronisé avec ton compte'}</small></span></div><div class="row" style="margin-top:12px;gap:8px">${encOn() ? '<button id="ckLock">Verrouiller</button><button id="ckChg">Changer le code</button>' : '<button class="pri" id="ckOn">Activer</button>'}</div>${
+      encOn()
+        ? `<div class="rl" style="margin-top:12px"><span>Clé de secours<small class="sm mut" style="display:block">${CMETA.rec ? 'Créée' : 'Aucune : code oublié = données perdues'}</small></span><button class="soft" id="ckRec">${CMETA.rec ? 'Refaire' : 'Créer'}</button></div><div class="rl"><label for="ckAl">Verrouiller après</label><select id="ckAl" style="width:auto">${[
+            [0, 'Jamais'],
+            [1, '1 minute'],
+            [5, '5 minutes'],
+            [15, '15 minutes'],
+            [60, '1 heure'],
+          ]
+            .map(
+              o => `<option value="${o[0]}" ${alMin() === o[0] ? 'selected' : ''}>${o[1]}</option>`,
+            )
+            .join('')}</select></div>`
+        : ''
+    }</div>`,
+    synchro: syncCard(),
+    iphone: extrasCard(),
+    commerces:
+      dbNs && !window.nativeVault
+        ? `<div class="card" style="margin-top:12px" id="commC"><h2>Base commune</h2><label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><span class="sp">Partager mes commerçants<small class="sm mut" style="display:block">Nom, type de lieu, ville et catégorie, jamais de montant ni de date. Visible par les autres utilisateurs, lié à ton compte.</small></span><span class="sw"><input type="checkbox" id="shareC" ${S.share === true ? 'checked' : ''} aria-label="Partager mes commerçants"><i></i></span></label><p class="sm mut" style="margin:10px 0 0">${commErr && S.share ? '<span style="color:var(--dan)">Partage refusé pour ton compte pour l\'instant</span> · ' : ''}${COMM ? `${COMM.size} commerçant${COMM.size > 1 ? 's' : ''} · ${COMMDOCS.filter(d => d.id !== myUid).length} contributeur${COMMDOCS.filter(d => d.id !== myUid).length > 1 ? 's' : ''}` : 'Chargement…'}</p>${
+            amOwner && COMM && COMM.size
+              ? `<details class="adv"><summary>Modérer</summary><div class="cmod">${commTop()
+                  .map(
+                    x =>
+                      `<div class="rl"><div><b>${esc(x.name || x.k)}</b><small class="sm mut" style="display:block">${x.cat && CAT[x.cat] ? esc(CAT[x.cat].n) + ' · ' : ''}${x.city ? esc(x.city) + ' · ' : ''}${x.n} vote${x.n > 1 ? 's' : ''}</small></div><button class="ghost dan" data-cdel="${esc(x.k)}">Retirer</button></div>`,
+                  )
+                  .join('')}</div></details>`
+              : ''
+          }</div>`
+        : '',
+    claude: `<div class="card"><label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><b class="sp">Utiliser Claude</b><span class="sw"><input type="checkbox" id="sIa" ${S.ia ? 'checked' : ''} aria-label="Utiliser Claude"><i></i></span></label><p class="sm mut" style="margin:8px 0 0">Reçoit des libellés masqués (sans IBAN, carte ni nom), leurs montants et dates, tes voyages et ce que tu lui précises. Jamais ton solde ni ton fichier.</p>${window.nativeClaude ? `<button class="soft" style="margin-top:12px" id="ncBtn">${nativeClaude.linked ? 'Changer la connexion' : 'Connecter Claude'}</button>` : ''}
    ${
      S.ia
        ? `<label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><span class="sp">Noms des commerçants automatiques</span><span class="sw"><input type="checkbox" id="autoNm" ${S.autoNames !== false ? 'checked' : ''} aria-label="Noms des commerçants automatiques"><i></i></span></label>${webState !== 'off' ? `<label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><span class="sp">Recherche internet<small class="sm mut" style="display:block">${webState === 'ready' ? (window.nativeClaude ? 'Google, Bing et DuckDuckGo' : 'Parallel Search') : webState === 'reauth' ? 'Parallel Search à reconnecter' : 'Parallel Search non connecté'}</small></span><span class="sw"><input type="checkbox" id="webNm" ${S.web !== false && webState === 'ready' ? 'checked' : ''} ${webState === 'ready' ? '' : 'disabled'} aria-label="Recherche internet"><i></i></span></label>` : ''}<details class="adv"><summary>Modèles</summary><div class="g2" style="margin-top:10px">${AIACT.map(a => `<div><label class="f" for="aim-${a[0]}">${a[1]}</label>${modelSelect(a[0])}</div>`).join('')}</div>
@@ -151,8 +157,8 @@ function renderSet() {
        : ''
    }</details>`
        : ''
-   }
-    <h2 style="margin-top:16px">Sauvegarde</h2>
+   }</div>`,
+    donnees: `<div class="card"><h2>Sauvegarde</h2>
     <div class="bkg"><button data-act="backup">Sauvegarde complète (JSON)</button><button id="rsBtn">Restaurer…</button><input type="file" id="rsF" accept=".json,application/json" hidden><button id="csvAll">Exporter en CSV</button></div>
     <h2 style="margin-top:16px">Corbeille (${S.trash.length})</h2>${
       S.trash
@@ -163,13 +169,15 @@ function renderSet() {
         )
         .join('') || '<p class="mut">Vide.</p>'
     }${S.trash.length > 8 ? `<button class="ghost" id="restAll">Tout restaurer (${S.trash.length})</button>` : ''}
-    <h2 style="margin-top:16px">Diagnostic</h2><button id="diag">Lancer les tests du moteur</button><div id="diagOut"></div>
-    <h2 style="margin-top:16px;color:var(--dan)">Effacer</h2><button class="dan" id="wipe">Tout effacer…</button><details class="adv lgl"><summary>Confidentialité et mentions légales</summary><div class="sm">
+    <h2 style="margin-top:16px;color:var(--dan)">Effacer</h2><button class="dan" id="wipe">Tout effacer…</button></div>`,
+    app: `${appCard()}<div class="card" style="margin-top:12px"><h2>Diagnostic</h2><button id="diag">Lancer les tests du moteur</button><div id="diagOut"></div><details class="adv lgl"><summary>Confidentialité et mentions légales</summary><div class="sm">
 <p>Tes opérations restent dans ce navigateur. Avec un code de chiffrement, une copie chiffrée (AES-256) va sur ton compte : sans ton code, personne ne peut la lire, ni le serveur ni l'auteur de l'app.</p>
 <p>Claude, si tu l'actives : libellés masqués, montants, dates, voyages et ce que tu lui précises, pour proposer un nom et une catégorie.</p>
 <p>Base commune, si tu l'actives : nom, type de lieu, ville et catégorie de tes commerçants, liés à ton compte. La désactiver retire ta contribution.</p>
 <p>Cette app n'ajoute ni publicité ni mesure d'audience. « Tout effacer » supprime tout ce qu'elle garde ici et sur ton compte.</p>
-<p><b>Éditeur</b> : particulier, publication non professionnelle ; son identité est connue de l'hébergeur.<br><b>Hébergeur</b> : Anthropic, PBC (claude.ai), 548 Market Street, PMB 90375, San Francisco, CA 94104, États-Unis.</p></div></details></div></div>`;
+<p><b>Éditeur</b> : particulier, publication non professionnelle ; son identité est connue de l'hébergeur.<br><b>Hébergeur</b> : Anthropic, PBC (claude.ai), 548 Market Street, PMB 90375, San Francisco, CA 94104, États-Unis.</p></div></details></div>`,
+  };
+  v.innerHTML = setScreen(parts);
   v.querySelectorAll('[data-set]').forEach(
     i =>
       (i.onchange = () => {

@@ -11,12 +11,16 @@ const VIEWS = {
 };
 const ALIAS = { transactions: 'accueil', apercu: 'accueil' };
 let view = 'accueil';
-let lastView = null;
+let lastView = null,
+  subView = '',
+  lastSub = '';
 function route() {
-  let v = location.hash.slice(1);
+  let [v, part = ''] = location.hash.slice(1).split('/');
   v = ALIAS[v] || v;
   if (!VIEWS[v]) v = VIEWS[S.start] ? S.start : ALIAS[S.start] || 'accueil';
-  const changed = lastView && lastView !== v;
+  subView = v === 'reglages' && setName(part) ? part : '';
+  const changed = lastView && (lastView !== v || lastSub !== subView);
+  lastSub = subView;
   if (v === 'accueil' && lastView !== 'accueil') {
     dashIn = true;
     homeOff = 0;
@@ -30,7 +34,7 @@ function route() {
     el.classList.add('vin');
   }
   Object.keys(VIEWS).forEach(k => ($('v-' + k).hidden = k !== v));
-  $('title').textContent = VIEWS[v];
+  $('title').textContent = setName(subView) || VIEWS[v];
   $('hello').textContent =
     v === 'accueil'
       ? cap(
@@ -42,6 +46,8 @@ function route() {
         )
       : '';
   const inPlus = ['abonnements', 'imports', 'reglages', 'budgets', 'trier'].includes(v);
+  $('back').hidden = !inPlus;
+  $('back').classList.toggle('deep', !!subView);
   document.querySelectorAll('.side a,.bnav a').forEach(a => {
     const h = a.getAttribute('href').slice(1);
     a.setAttribute(
@@ -67,6 +73,7 @@ addEventListener('hashchange', () => {
   route();
   scrollTo(0, 0);
 });
+$('back').onclick = () => (location.hash = subView ? '#reglages' : '#plus');
 function badges() {
   const n = TX.filter(t => toCheck(t) && !t.userCat).length;
   document.querySelectorAll('[data-badge]').forEach(b => {

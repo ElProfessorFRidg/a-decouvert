@@ -18,36 +18,15 @@ function renderSubs() {
     .filter(s => s.status !== 'ignoré' && !s.stop)
     .flatMap(s => occurrences(s, now, addD(now, 60)).map(d => ({ s, d })))
     .sort((a, b) => a.d - b.d);
-  const card =
-    s => `<div class="ri"><div class="row"><b class="sp">${esc(s.name)}</b><span class="pill ${s.status === 'confirmé' ? 'a' : s.status === 'à confirmer' ? 'w' : ''}">${esc(s.status)}</span></div>
-   <div class="sm mut">${esc(s.freq)} · ${esc(fm(s.amt))} · ${esc(fm(s.mon))}/mois · ${esc(f0(s.yr))}/an · prochain vers le ${esc(dShort(ymd(s.next)))}${s.n ? ` · ${s.n} paiement${s.n > 1 ? 's' : ''}, ${esc(fm(s.cum))} au total` : ''}</div>
+  const card = s => {
+    const line = `<span class="sp"><b>${esc(s.name)}</b><small${s.rise ? ' class="up"' : ''}>${s.rise ? 'Prix en hausse · ' : ''}${esc(s.freq)} · ${esc(dShort(ymd(s.next)))}</small></span><b class="tn">${esc(fm(s.amt))}</b><svg class="i"><use href="#i-r"/></svg>`;
+    const more = `<div class="in"><div class="sm mut">${s.mon === s.amt ? '' : esc(fm(s.mon)) + '/mois · '}${esc(f0(s.yr))}/an${s.n ? ` · ${s.n} paiement${s.n > 1 ? 's' : ''}, ${esc(fm(s.cum))} au total` : ''}</div>
    ${s.change ? `<div class="sm" style="color:var(--${s.rise ? 'dan' : 'pos'})">Nouveau prix depuis le ${esc(dShort(s.change.d))} : ${esc(fm(s.change.from))} → ${esc(fm(s.change.to))}${s.rise ? `, soit +${esc(fm(Math.round(s.rise * s.fac * 12)))} par an` : ''}</div>` : ''}${s.note ? `<div class="sm">${esc(s.note)}</div>` : ''}
-   <div class="row" style="margin-top:6px">${s.status !== 'confirmé' ? `<button data-sst="${esc(s.k)}|confirmé">C'est un abonnement</button><button data-sst="${esc(s.k)}|ignoré">Non</button>` : ''}${s.agg && !S.subs[s.k]?.name && sample && S.ia ? `<button class="soft" data-sguess="${esc(s.k)}"><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> C'est quelle app ?</button>` : ''}<button data-sedit="${esc(s.k)}">${s.agg && !S.subs[s.k]?.name ? 'Nommer' : 'Modifier'}</button>${s.ids.length ? `<button class="ghost" data-sops="${esc(s.k)}">Opérations</button>` : ''}<label class="row sm"><input type="checkbox" data-cut="${esc(s.k)}" ${S.subs[s.k]?.cut ? 'checked' : ''} style="width:18px;min-height:18px"> simuler l'arrêt</label>${s.use != null ? `<span class="sm">${s.use} usage${s.use > 1 ? 's' : ''}/mois · ${s.use ? esc(fm(Math.round(s.mon / s.use))) + ' par usage' : 'pas utilisé'}</span>` : ''}</div></div>`;
+   <div class="row" style="margin-top:6px">${s.agg && !S.subs[s.k]?.name && sample && S.ia ? `<button class="soft" data-sguess="${esc(s.k)}"><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> C'est quelle app ?</button>` : ''}<button data-sedit="${esc(s.k)}">${s.agg && !S.subs[s.k]?.name ? 'Nommer' : 'Modifier'}</button>${s.ids.length ? `<button class="ghost" data-sops="${esc(s.k)}">Opérations</button>` : ''}<label class="row sm"><input type="checkbox" data-cut="${esc(s.k)}" ${S.subs[s.k]?.cut ? 'checked' : ''} style="width:18px;min-height:18px"> simuler l'arrêt</label>${s.use != null ? `<span class="sm">${s.use} usage${s.use > 1 ? 's' : ''}/mois · ${s.use ? esc(fm(Math.round(s.mon / s.use))) + ' par usage' : 'pas utilisé'}</span>` : ''}</div></div>`;
+    return `<div class="sub">${fold('abo:' + s.k, cic(s.cat, 's') + line, more, 'subr')}${s.status !== 'confirmé' ? `<div class="ask"><button data-sst="${esc(s.k)}|confirmé">Confirmer</button><button data-sst="${esc(s.k)}|ignoré">Non</button></div>` : ''}</div>`;
+  };
   const ri = regIncomes();
-  v.innerHTML = `${sample && S.ia && !demo && all.some(x => !x.stop) ? `<button class="aigo" data-act="adv" style="margin:0 0 12px"><svg class="i"><use href="#i-spark"/></svg><span class="sp">Faire le tri avec Claude</span></button>` : ''}${
-    ri.length
-      ? `<div class="card" style="margin-bottom:12px"><div class="row"><h2 class="sp">Revenus réguliers</h2><b class="tn pos">+${esc(fm(ri.reduce((x, s) => x + s.mon, 0)))}/mois</b></div>${ri
-          .map(
-            s =>
-              `<div class="inc"><div class="row" style="flex-wrap:nowrap">${cic(s.cat, 's')}<span class="sp"><b>${esc(s.name)}</b><span class="sm mut" style="display:block">${s.vary ? 'montant et date variables' : esc(s.freq) + (s.vamt ? ' · ' + Math.round(s.lo / 100) + ' à ' + esc(f0(s.hi)) : '') + ' · vers le ' + esc(dShort(ymd(s.next)))}</span></span><b class="tn pos" style="white-space:nowrap">${s.vamt ? '≈ ' : ''}+${esc(fm(s.vary ? s.mon : (s.exp ?? s.amt)))}${s.vary ? '<small class="mut" style="font-weight:500">/mois</small>' : ''}</b><button class="ib ghost" data-iig="${esc(s.k)}" aria-label="Pas régulier" style="width:44px;min-height:44px"><svg class="i" style="width:16px;height:16px"><use href="#i-x"/></svg></button></div>${
-                BYID.get(s.ids[s.ids.length - 1])?.userCat
-                  ? ''
-                  : `<div class="ichips">${[
-                      ['rev_job', 'Salaire'],
-                      ['rev_poche', 'Argent de poche'],
-                      ['rev_aides', 'Aides'],
-                      ['rev_autre', 'Autre'],
-                    ]
-                      .map(
-                        ([c, n]) =>
-                          `<button data-icat="${esc(s.k)}|${c}" aria-pressed="${s.cat === c}">${n}</button>`,
-                      )
-                      .join('')}</div>`
-              }</div>`,
-          )
-          .join('')}</div>`
-      : ''
-  }<div class="kg"><div class="k"><small>Confirmés par mois</small><b>${esc(fm(mon))}</b><small>${conf.length} abonnement${conf.length > 1 ? 's' : ''}</small></div><div class="k"><small>Par an</small><b>${esc(fm(mon * 12))}</b><small>${S.taux ? Math.round((mon * 12) / S.taux) + ' h de travail' : ''}</small></div><div class="k"><small>Part du revenu prévu</small><b>${pct(mon, S.rev)} %</b><small></small></div></div>
+  v.innerHTML = `${sample && S.ia && !demo && all.some(x => !x.stop) ? `<button class="aigo" data-act="adv" style="margin:0 0 12px"><svg class="i"><use href="#i-spark"/></svg><span class="sp">Faire le tri avec Claude</span></button>` : ''}<div class="kg"><div class="k"><small>Confirmés par mois</small><b>${esc(fm(mon))}</b><small>${conf.length} abonnement${conf.length > 1 ? 's' : ''}</small></div><div class="k"><small>Par an</small><b>${esc(fm(mon * 12))}</b><small>${S.taux ? Math.round((mon * 12) / S.taux) + ' h de travail' : ''}</small></div><div class="k"><small>Part du revenu prévu</small><b>${pct(mon, S.rev)} %</b><small></small></div></div>
    <div class="g2c" style="margin-top:12px"><div class="card"><div class="row"><h3 class="sp">Confirmés</h3><button data-sadd>Ajouter</button></div>${conf.map(card).join('') || '<p class="mut">Aucun.</p>'}<h3 style="margin-top:14px">Possibles</h3>${pot.map(card).join('') || '<p class="mut">Rien de détecté.</p>'}${
      stopL.length
        ? `<h3 style="margin-top:14px">Arrêtés</h3><div class="stpl">${stopL
@@ -61,7 +40,30 @@ function renderSubs() {
        : ''
    }</div>
    <div class="card">${cut.length ? `<h3>Si tu arrêtes</h3><div class="kg"><div class="k"><small>Par mois</small><b>${esc(fm(cm))}</b></div><div class="k"><small>Par an</small><b>${esc(fm(cm * 12))}</b></div><div class="k"><small>Reste à vivre de cette période</small><b>+${esc(fm(cutRest))}</b><small>échéances restantes évitées</small></div><div class="k"><small>Placé 1 an / 5 ans à ${esc(String(S.livret).replace('.', ','))} %</small><b>${esc(f0(fv(12)))} / ${esc(f0(fv(60)))}</b></div></div>` : ''}
-   <h3 style="margin-top:14px">Échéances à 60 jours</h3>${occ.map(o => `<div class="rl"><span>${esc(dShort(ymd(o.d)))} · ${esc(o.s.name)}</span><b class="tn">${esc(fm(o.s.amt))}</b></div>`).join('') || '<p class="mut">Aucune.</p>'}</div></div>`;
+   ${fold('echeances', 'Échéances à 60 jours', occ.map(o => `<div class="rl"><span>${esc(dShort(ymd(o.d)))} · ${esc(o.s.name)}</span><b class="tn">${esc(fm(o.s.amt))}</b></div>`).join('') || '<p class="mut">Aucune.</p>')}</div></div>${
+     ri.length
+       ? `<div class="card" style="margin-top:12px"><div class="row"><h2 class="sp">Revenus réguliers</h2><b class="tn pos">+${esc(fm(ri.reduce((x, s) => x + s.mon, 0)))}/mois</b></div>${ri
+           .map(
+             s =>
+               `<div class="inc"><div class="row" style="flex-wrap:nowrap">${cic(s.cat, 's')}<span class="sp"><b>${esc(s.name)}</b><span class="sm mut" style="display:block">${s.vary ? 'montant et date variables' : esc(s.freq) + (s.vamt ? ' · ' + Math.round(s.lo / 100) + ' à ' + esc(f0(s.hi)) : '') + ' · vers le ' + esc(dShort(ymd(s.next)))}</span></span><b class="tn pos" style="white-space:nowrap">${s.vamt ? '≈ ' : ''}+${esc(fm(s.vary ? s.mon : (s.exp ?? s.amt)))}${s.vary ? '<small class="mut" style="font-weight:500">/mois</small>' : ''}</b><button class="ib ghost" data-iig="${esc(s.k)}" aria-label="Pas régulier" style="width:44px;min-height:44px"><svg class="i" style="width:16px;height:16px"><use href="#i-x"/></svg></button></div>${
+                 BYID.get(s.ids[s.ids.length - 1])?.userCat
+                   ? ''
+                   : `<div class="ichips">${[
+                       ['rev_job', 'Salaire'],
+                       ['rev_poche', 'Argent de poche'],
+                       ['rev_aides', 'Aides'],
+                       ['rev_autre', 'Autre'],
+                     ]
+                       .map(
+                         ([c, n]) =>
+                           `<button data-icat="${esc(s.k)}|${c}" aria-pressed="${s.cat === c}">${n}</button>`,
+                       )
+                       .join('')}</div>`
+               }</div>`,
+           )
+           .join('')}</div>`
+       : ''
+   }`;
 }
 $('v-abonnements').addEventListener('click', e => {
   const b = e.target.closest('button');

@@ -57,6 +57,7 @@ final class JourneyTests: XCTestCase {
         XCTAssertFalse(text("Exemple, rien").exists, "aucun relevé importé")
         tap(tab("Plus"))
         tap(button("Réglages"))
+        tap(app.links.matching(NSPredicate(format: "label BEGINSWITH 'Chiffrement'")).firstMatch)
         let enable = button("Activer")
         for _ in 0..<12 where !enable.isHittable { app.swipeUp() }
         tap(enable)

@@ -165,21 +165,28 @@ function renderAna() {
   const cmpHTML = `<div class="cmph">${hb ? `<b class="tn ${dT >= 1 ? 'up' : dT <= -1 ? 'dn' : ''}">${esc(sg(dT))}</b><span>${dT >= 1 ? "dépensés en plus qu'avant" : dT <= -1 ? "dépensés en moins qu'avant" : "autant qu'avant"}${B.sp.tot ? ' · ' + (dT > 0 ? '+' : '') + pct(dT, B.sp.tot) + ' %' : ''}</span>` : `<span>Pas encore d'historique pour la période d'avant.</span>`}</div>
    <div class="cmpab" style="--lc:${lc}"><div><i></i><span><b>${esc(R.la)}</b><small>${esc(dShort(R.A[0]))} → ${esc(dShort(toA))} · ${A.days} j${A.cov.partial ? ', historique partiel' : ''}</small></span></div><div><i class="sb"></i><span><b>${esc(R.lb)}</b><small>${esc(dShort(R.B[0]))} → ${esc(dShort(toB))} · ${B.days} j${B.cov.partial ? ', historique ' + (B.cov.days ? 'partiel' : 'absent') : ''}</small></span></div></div>
    ${chart}${upM || dnM || rzH ? `<div class="cmpi">${upM ? ins(upM, 'bad', 'Plus forte hausse') : ''}${dnM ? ins(dnM, 'good', 'Plus forte baisse') : ''}${rzH}</div>` : ''}
-   <div class="cmpk">${kp('Mes dépenses', A.sp.tot, B.sp.tot, false)}${kp('Revenus', A.inc, B.inc, true)}${kp('Net', A.net, B.net, true)}${kp('Moyenne par jour', A.sp.tot / Math.max(1, A.cov.days), hb ? B.sp.tot / B.cov.days : 0, false)}${kp('Dépenses brutes', A.gross, B.gross, false)}${kp('Opérations', A.n, B.n, null, String)}</div>
+   ${fold('chiffres', 'Tous les chiffres', `<div class="cmpk">${kp('Mes dépenses', A.sp.tot, B.sp.tot, false)}${kp('Revenus', A.inc, B.inc, true)}${kp('Net', A.net, B.net, true)}${kp('Moyenne par jour', A.sp.tot / Math.max(1, A.cov.days), hb ? B.sp.tot / B.cov.days : 0, false)}${kp('Dépenses brutes', A.gross, B.gross, false)}${kp('Opérations', A.n, B.n, null, String)}</div>`)}
    ${gs.length ? `<div class="cmps"><h3>Par catégorie</h3></div>${stk(A, 'Maintenant', '')}${hb ? stk(B, 'Avant', 'b') : ''}<div style="margin-top:8px">${gs.map(g => crow(GROUPS[g][0], `data-cmp="g:${g}"`, icon(g, 's'), A.sp.m[g] || 0, B.sp.m[g] || 0, GROUPS[g][1], mxg)).join('')}</div>` : ''}
-   ${ms.length ? `<div class="cmps"><h3>Commerçants</h3></div><div>${ms.map(m => crow(m, `data-merch="${esc(m)}"`, mgf(m) ? icon(mgf(m), 's') : '', A.merch[m] || 0, B.merch[m] || 0, mgf(m) ? GROUPS[mgf(m)][1] : 'var(--acc)', mxm)).join('')}</div>` : ''}`;
-  v.innerHTML = `<button class="wrapb" data-act="wrap"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button><button class="quizb" data-act="quiz"><span class="qi">?</span><span class="sp"><b>Devine tes dépenses</b>${S.quiz?.length ? `<small>dernier score ${S.quiz[S.quiz.length - 1].s} · record ${Math.max(...S.quiz.map(x => x.s))}</small>` : ''}</span><svg class="i"><use href="#i-r"/></svg></button>${habitsCard()}<div class="card" style="margin-top:12px"><div class="row"><h2 class="sp">Comparer</h2><select id="cmpM" style="width:auto">${[
-    ['month', 'Ce mois vs mêmes jours du précédent'],
-    ['lastmonth', "Mois dernier vs celui d'avant"],
-    ['30', '30 jours vs 30 précédents'],
-    ['90', '90 jours vs 90 précédents'],
-    ['365', '12 mois vs 12 précédents'],
-  ]
-    .map(o => `<option value="${o[0]}" ${cmpMode === o[0] ? 'selected' : ''}>${o[1]}</option>`)
-    .join('')}</select></div>
+   ${ms.length ? fold('commercants', 'Commerçants', `<div>${ms.map(m => crow(m, `data-merch="${esc(m)}"`, mgf(m) ? icon(mgf(m), 's') : '', A.merch[m] || 0, B.merch[m] || 0, mgf(m) ? GROUPS[mgf(m)][1] : 'var(--acc)', mxm)).join('')}</div>`) : ''}`;
+  v.innerHTML = `${anaTabs()}${anaPane(
+    'repartition',
+    `<button class="wrapb" data-act="wrap"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button><button class="quizb" data-act="quiz"><span class="qi">?</span><span class="sp"><b>Devine tes dépenses</b>${S.quiz?.length ? `<small>dernier score ${S.quiz[S.quiz.length - 1].s} · record ${Math.max(...S.quiz.map(x => x.s))}</small>` : ''}</span><svg class="i"><use href="#i-r"/></svg></button>`,
+  )}${anaPane(
+    'comparer',
+    `<div class="card"><select id="cmpM" aria-label="Périodes comparées">${[
+      ['month', 'Ce mois vs mêmes jours du précédent'],
+      ['lastmonth', "Mois dernier vs celui d'avant"],
+      ['30', '30 jours vs 30 précédents'],
+      ['90', '90 jours vs 90 précédents'],
+      ['365', '12 mois vs 12 précédents'],
+    ]
+      .map(o => `<option value="${o[0]}" ${cmpMode === o[0] ? 'selected' : ''}>${o[1]}</option>`)
+      .join('')}</select>
    ${cmpHTML}
-   
-   </div>
+   </div>`,
+  )}${anaPane(
+    'habitudes',
+    `${habitsCard()}
    <div class="g2c" style="margin-top:12px"><div class="card"><h3>Alimentation (30 jours${cov30 < 30 ? ', ' + cov30 + " j d'historique" : ''})</h3>
     <div class="kg">${[
       [
@@ -237,27 +244,30 @@ function renderAna() {
       )
       .join('')}</div>
     ${ns.length ? `<div class="list ngl" role="list">${(nAll ? ns : ns.slice(0, 6)).map(nightHTML).join('')}</div>${ns.length > 6 && !nAll ? `<button class="ghost ngm" data-nall>Voir les ${ns.length - 6} autres</button>` : ''}` : '<p class="mut">Aucune.</p>'}</div></div>
-   <div class="g2c" style="margin-top:12px"><div class="card" ${demo || TX.some(t => !t.noTime && !t.demo) ? '' : 'hidden'}><h3>Quand tu dépenses (30 jours)</h3><p class="sm mut">${noTime ? `${noTime} sans heure, non comptée${noTime > 1 ? 's' : ''}` : ''}</p>
-    <div class="heat">${'<span></span>' + ['0h', '3h', '6h', '9h', '12h', '15h', '18h', '21h'].map(x => `<span>${x}</span>`).join('') + Hm.map((r, i) => `<span>${['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'][i]}</span>` + r.map(x => `<i title="${esc(fm(x))}" aria-label="${esc(fm(x))}" style="${x ? `background:color-mix(in srgb,var(--acc) ${Math.round(15 + (85 * x) / hm)}%,var(--surf2))` : ''}"></i>`).join('')).join('')}</div></div>
-   <div class="card"><h3>Si tu continues comme ça</h3>${cov90 < 30 ? '<p class="sm mut">Moins de 30 jours d\'historique</p>' : ''}${
-     cov90 >= 30
-       ? `<div class="bars">${Object.entries(a90.m)
-           .sort((a, b) => b[1] - a[1])
-           .map(([g, x], i, arr) =>
-             bar(
-               GROUPS[g][0],
-               x,
-               arr[0][1],
-               GROUPS[g][1],
-               esc(f0((x * 365) / cov90)),
-               S.taux ? Math.round((x * 365) / cov90 / S.taux) + ' h de travail' : '',
-             ),
-           )
-           .join(
-             '',
-           )}</div><p><b>${esc(f0((a90.tot * 365) / cov90))} par an</b>${S.taux ? ` <span class="sm mut">soit ${Math.round((a90.tot * 365) / cov90 / S.taux)} h à ${esc(fm(S.taux))}/h</span>` : ''}</p>`
-       : ''
-   }</div></div>`;
+   <div class="card" style="margin-top:12px" ${demo || TX.some(t => !t.noTime && !t.demo) ? '' : 'hidden'}><h3>Quand tu dépenses (30 jours)</h3><p class="sm mut">${noTime ? `${noTime} sans heure, non comptée${noTime > 1 ? 's' : ''}` : ''}</p>
+    <div class="heat">${'<span></span>' + ['0h', '3h', '6h', '9h', '12h', '15h', '18h', '21h'].map(x => `<span>${x}</span>`).join('') + Hm.map((r, i) => `<span>${['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'][i]}</span>` + r.map(x => `<i title="${esc(fm(x))}" aria-label="${esc(fm(x))}" style="${x ? `background:color-mix(in srgb,var(--acc) ${Math.round(15 + (85 * x) / hm)}%,var(--surf2))` : ''}"></i>`).join('')).join('')}</div></div>`,
+  )}${anaPane(
+    'projection',
+    `<div class="card"><h3>Si tu continues comme ça</h3>${cov90 < 30 ? '<p class="sm mut">Moins de 30 jours d\'historique</p>' : ''}${
+      cov90 >= 30
+        ? `<div class="bars">${Object.entries(a90.m)
+            .sort((a, b) => b[1] - a[1])
+            .map(([g, x], i, arr) =>
+              bar(
+                GROUPS[g][0],
+                x,
+                arr[0][1],
+                GROUPS[g][1],
+                esc(f0((x * 365) / cov90)),
+                S.taux ? Math.round((x * 365) / cov90 / S.taux) + ' h de travail' : '',
+              ),
+            )
+            .join(
+              '',
+            )}</div><p><b>${esc(f0((a90.tot * 365) / cov90))} par an</b>${S.taux ? ` <span class="sm mut">soit ${Math.round((a90.tot * 365) / cov90 / S.taux)} h à ${esc(fm(S.taux))}/h</span>` : ''}</p>`
+        : ''
+    }</div>`,
+  )}`;
   {
     const ent = Object.entries(A.sp.m).sort((x, y) => y[1] - x[1]),
       tot = A.sp.tot || 1;
@@ -279,7 +289,7 @@ function renderAna() {
         [x4, y4] = p(RI, a1);
       arcs += `<path d="M${x1} ${y1}A${RO} ${RO} 0 ${L} 1 ${x2} ${y2}L${x3} ${y3}A${RI} ${RI} 0 ${L} 0 ${x4} ${y4}Z" fill="${GROUPS[g][1]}" data-cmp="g:${g}" style="cursor:pointer"><title>${esc(GROUPS[g][0])} ${esc(fm(x))}</title></path>`;
     });
-    v.insertAdjacentHTML(
+    v.querySelector('[data-pane="repartition"]').insertAdjacentHTML(
       'afterbegin',
       `<div class="card" style="margin-bottom:12px"><h2>Où part ton argent</h2><p class="sm mut">${esc(R.la)}</p><div class="donut"><svg viewBox="0 0 150 150" width="150" height="150" role="img" aria-label="Répartition des dépenses">${arcs || `<circle cx="75" cy="75" r="51" fill="none" stroke="var(--surf3)" stroke-width="22"/>`}<text pointer-events="none" x="75" y="72" text-anchor="middle" font-size="17" font-weight="800" fill="var(--ink)">${esc(f0(A.sp.tot))}</text><text pointer-events="none" x="75" y="90" text-anchor="middle" font-size="10.5" fill="var(--mut)">dépensés</text></svg>
      <div class="bars">${
@@ -300,7 +310,7 @@ function renderAna() {
      }</div></div></div>`,
     );
     if (sample && S.ia && !demo)
-      v.insertAdjacentHTML(
+      v.querySelector('[data-pane="projection"]').insertAdjacentHTML(
         'beforeend',
         `<div class="card" style="margin-top:12px"><h3>Bilan écrit</h3><button class="soft" id="bilan"><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> Écrire le bilan</button><div id="bilanOut"></div></div>`,
       );
