@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.12.1",
+    "date": "2026-12-25",
+    "items": ["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]
+  },
+  {
     "version": "0.12.0",
     "date": "2026-12-25",
     "items": [

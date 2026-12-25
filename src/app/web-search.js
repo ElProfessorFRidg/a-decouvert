@@ -643,5 +643,11 @@ async function aiInvestigate(todo, opt = {}) {
   (Array.isArray(r) ? r : r?.items || []).forEach(o => {
     if (o && typeof o === 'object') o.pages = pages;
   });
-  return applyAI(todo, r, true);
+  const n = applyAI(todo, r, true);
+  // Le modèle le plus fort vient de chercher ces noms : autoNames n'a pas à les redemander.
+  const asked = new Set(todo.map(aiKey));
+  TX.forEach(t => {
+    if (asked.has(aiKey(t)) && !t.ai?.nameTry) t.ai = { ...(t.ai || {}), nameTry: Date.now() };
+  });
+  return n;
 }

@@ -46,9 +46,11 @@ RUN = """async () => {
     return { text: JSON.stringify(data.operations.map((o, i) => ({ i, cat: 'sorties', conf: 0.8, what: 'lieu', name: '', nc: 0, fmt: '', city: '', why: 'x', q: '' }))) };
   };
   __T.use(Object.assign(async () => ({}), { tx, task }));
+  __T.TX()[5].ai = { name: 'Zoé', nc: 0.9, nameTry: 1 };
+  __T.TX()[6].ai = { nameTry: 1 };
   await __T.aiAll(true);
   const sent = calls.flatMap(c => c[1].operations.map(o => o.libelle));
-  return { names: calls.map(c => c[0]), sizes: calls.map(c => c[1].operations.length), sent, same: new Set(calls.map(c => JSON.stringify(c[1].categories))).size, most, early, done: __T.TX().filter(t => t.ai?.cat === 'sorties').length };
+  return { names: calls.map(c => c[0]), sizes: calls.map(c => c[1].operations.length), sent, same: new Set(calls.map(c => JSON.stringify(c[1].categories))).size, most, early, kept: [__T.TX()[5].ai.name, __T.TX()[5].ai.nameTry, __T.TX()[6].ai.nameTry], done: __T.TX().filter(t => t.ai?.cat === 'sorties').length };
 }"""
 GROUND = """() => {
   const t = { lbl: 'CARTE 03/01/26 SVM STADE MISTRAL CB*4321', sug: 'S.v.m', amt: -900, d: '2026-01-03T12:30' };
@@ -83,6 +85,7 @@ with sync_playwright() as p:
     ok('le premier lot part seul', not r['early'] and r['names'][:2] == ['classer', 'classer'], r['names'])
     ok('puis trois à la fois au plus', r['most'] == 3, r['most'])
     ok('mêmes catégories dans chaque lot', r['same'] == 1, r['same'])
+    ok('un nom déjà demandé ne l’est pas de nouveau', r['kept'] == ['Zoé', 1, 1], r['kept'])
     ok('tout est classé', r['done'] == 230, r['done'])
     ok('zéro erreur', not errs, errs)
     b.close()

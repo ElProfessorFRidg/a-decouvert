@@ -227,7 +227,11 @@ function applyAI(todo, r, deep) {
     if (CAT[o.cat] && o.cat !== 'a_classer') {
       const conf = Math.max(0, Math.min(0.84, +o.conf || 0));
       if (deep && t.ai && t.ai.conf > conf) return;
+      const { nameTry, name, nc: sure } = t.ai || {};
       t.ai = {
+        // Sans eux, autoNames redemanderait ce nom après chaque tri
+        ...(nameTry ? { nameTry } : {}),
+        ...(name && !nm ? { name, nc: sure } : {}),
         cat: o.cat,
         conf,
         why: String(o.why || '').slice(0, 80),
