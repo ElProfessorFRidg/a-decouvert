@@ -1507,11 +1507,11 @@ const Engine = (() => {
     ),
   );
   const LISTS =
-      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz asks nights liveTodo'.split(
+      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz asks nights liveTodo jobs shifts dus'.split(
         ' ',
       ),
     MAPS =
-      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP revOff recat aud sim'.split(
+      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP revOff recat aud sim pals'.split(
         ' ',
       );
   const DAYS = ['bd', 'ud', 'pdate', 'vd', 'dOverride', 'legacyDate'];
@@ -1568,6 +1568,39 @@ const Engine = (() => {
           ['at', 'end', 'amt'].every(k => Number.isSafeInteger(n[k])) &&
           (n.done == null || Number.isSafeInteger(n.done)),
       );
+    const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi,
+      day = x => /^\d{4}-\d\d-\d\d$/.test(x);
+    if (S.jobs)
+      S.jobs = S.jobs.filter(
+        j =>
+          typeof j.id === 'string' &&
+          typeof j.n === 'string' &&
+          int(j.r, 1, 1e5) &&
+          int(j.pd, 1, 31) &&
+          ['cut', 'sun', 'hol', 'nt'].every(k => j[k] == null || int(j[k], 0, 200)),
+      );
+    if (S.shifts)
+      S.shifts = S.shifts.filter(
+        s =>
+          typeof s.id === 'string' &&
+          day(s.d) &&
+          int(s.a, 0, 1800) &&
+          int(s.b, s.a + 1, 1800) &&
+          (s.p == null || int(s.p, 0, 1440)) &&
+          (s.r == null || int(s.r, 1, 1e5)),
+      );
+    if (S.dus)
+      S.dus = S.dus.filter(
+        d =>
+          typeof d.id === 'string' &&
+          typeof d.who === 'string' &&
+          d.who.trim() &&
+          Number.isSafeInteger(d.v) &&
+          d.v &&
+          day(d.at) &&
+          (d.by == null || (plainObj(d.by) && Object.values(d.by).every(Number.isSafeInteger))),
+      );
+    for (const k of ['pren', 'dueTon']) if (S[k] != null && typeof S[k] !== 'string') delete S[k];
     if (S.liveTodo)
       S.liveTodo = S.liveTodo.filter(a => typeof a.id === 'string' && Number.isFinite(a.at));
     if (S.defis)

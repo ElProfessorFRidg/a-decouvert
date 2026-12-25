@@ -486,6 +486,18 @@ function qRun(c) {
     sim: r.sim,
   };
 }
+// Les heures et les dettes, sans un seul nom de personne : Claude n'a pas à savoir qui doit quoi.
+function qIn() {
+  const j = jobsOf()[0],
+    p = j && payNext(j),
+    B = dueBook(),
+    due = s => B.reduce((x, y) => x + Math.max(0, s * y.net), 0);
+  return [
+    ...(p ? [`prochaine paie : ${f0(p.v)} le ${qDay(p.at)} pour ${hDur(p.min)} de travail`] : []),
+    ...(due(1) ? [`des proches lui doivent ${f0(due(1))}`] : []),
+    ...(due(-1) ? [`doit ${f0(due(-1))} à des proches`] : []),
+  ];
+}
 function qFacts() {
   const s = stats(0),
     n = balNow(),
@@ -496,6 +508,7 @@ function qFacts() {
     `mois compté du ${qDay(s.as)} au ${qDay(dkey(addD(s.b, -1)))}`,
     n ? `solde estimé : ${f0(n.v)}` : 'solde inconnu',
     ...(S.taux > 0 ? [`gagne ${fm(S.taux)} de l'heure`] : []),
+    ...qIn(),
     ...S.goals.slice(0, 5).map(g => `objectif ${g.n} : ${f0(g.s)} sur ${f0(g.t)}`),
   ].map(x => x.slice(0, 200));
 }

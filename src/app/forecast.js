@@ -47,6 +47,7 @@ function forecast(days, mod = {}) {
       ev.push({ d: d < today ? today : d, v: s.exp ?? s.amt, name: s.name, cat: s.cat }),
     ),
   );
+  workEvents(ev, ri, from, to);
   (S.plans || []).forEach(p => {
     if (p.done || !p.when || p.id === mod.skip) return;
     const d = E.pYMD(p.when);

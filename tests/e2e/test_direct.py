@@ -119,6 +119,8 @@ with sync_playwright() as p:
     n1 = T('TX.length')
     arrive()
     ok('accusé perdu : jamais compté deux fois', T('TX.length') == n1 and g.evaluate('phone.length') == 0, T('TX.length') - n1)
+    arrive(pay('E2', '3,00 €', 'Le Comptoir', 58))
+    ok('automatisation lancée deux fois : un seul paiement', T('TX.length') == n1 and g.evaluate('phone.length') == 0, T('TX.length') - n1)
     T("trashTx(['dE'])")
     arrive(pay('E', '3,00 €', 'Le Comptoir'))
     ok('supprimé puis renvoyé : il ne revient pas', not T("BYID.has('dE')"))

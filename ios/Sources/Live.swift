@@ -54,6 +54,7 @@ enum Live {
 
     static private(set) var waiting: [Arrival] = load("arrivees.json") ?? []
     private static var book: Book? = load("direct.json")
+    private static var lastPay: Arrival?
 
     // MARK: Côté page
 
@@ -83,17 +84,20 @@ enum Live {
     static func pay(amount: String, merchant: String, card: String) async -> Bool {
         guard book != nil else { return false }
         let clean = merchant.trimmingCharacters(in: .whitespacesAndNewlines)
-        // Raccourcis lance parfois deux fois la même automatisation.
-        let twin = waiting.contains {
-            $0.kind == "pay" && $0.amount == amount && $0.merchant == clean
-                && Date().timeIntervalSince1970 * 1000 - $0.at < 10_000
+        // Raccourcis lance parfois deux fois la même automatisation. Le premier paiement a pu être
+        // rangé entre-temps par la page : l'attente ne suffit pas à reconnaître le second.
+        let now = Date().timeIntervalSince1970 * 1000
+        let same = { (item: Arrival) in
+            item.kind == "pay" && item.amount == amount && item.merchant == clean
+                && now - item.at < 10_000
         }
-        guard !twin else { return true }
+        guard !waiting.contains(where: same), lastPay.map(same) != true else { return true }
         let cents = Self.cents(amount)
-        add(
-            Arrival(
-                kind: "pay", amount: String(amount.prefix(60)), merchant: String(clean.prefix(80)),
-                card: String(card.prefix(60))))
+        let item = Arrival(
+            kind: "pay", amount: String(amount.prefix(60)), merchant: String(clean.prefix(80)),
+            card: String(card.prefix(60)))
+        lastPay = item
+        add(item)
         await spend(cents ?? 0)
         await notify(cents == nil ? "inconnu" : "paye", cents, clean)
         return true

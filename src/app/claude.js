@@ -36,6 +36,7 @@ const AIACT = [
   ['link', 'Associer les remboursements', 'default'],
   ['saisie', 'Saisie en phrase', 'quick'],
   ['ticket', 'Lire un ticket', 'default'],
+  ['planning', 'Lire un planning', 'default'],
   ['subs', "Trouver l'app d'un abonnement", 'quick'],
   ['bilan', 'Bilan du mois', 'quick'],
   ['vanne', 'Vannes et Devine', 'quick'],
@@ -649,6 +650,15 @@ async function aiParse(text) {
         categories: taskCats(),
       },
     ],
+  );
+}
+async function aiPlan(blob, who) {
+  const today = mToday();
+  return ask(
+    `Lis cette photo d'un planning de travail. Nous sommes le ${today}. JSON strict {"creneaux":[{"date":"AAAA-MM-JJ","debut":"HH:MM","fin":"HH:MM","pause":minutes}],"noms":["..."]}. ${who ? `Seulement la ligne de ${who}.` : "S'il y a plusieurs personnes, creneaux vide et noms rempli."} N'invente rien d'illisible.`,
+    { images: [blob] },
+    'planning',
+    () => ['planning', { jour: today, qui: who || '' }],
   );
 }
 async function aiTicket(blob) {

@@ -62,6 +62,10 @@ const scripts = [
   'bill-you',
   'live',
   'night',
+  'work',
+  'dues',
+  'bill-work',
+  'bill-dues',
   'cash',
   'analysis',
   'subscriptions',
@@ -90,6 +94,7 @@ const styles = [
   'bill-paper',
   'bill',
   'bill-screens',
+  'incoming',
 ];
 
 const read = file => readFile(new URL(file, import.meta.url), 'utf8');

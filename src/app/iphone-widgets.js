@@ -734,6 +734,96 @@ function wPayday(pays, now) {
     inline: wText(`${o.s.name} ${when.toLowerCase()}`, 13, { secret: true }),
   };
 }
+// Le prochain service. Pendant, le compteur et la barre avancent sans l'app.
+function wWork(now) {
+  const on = workNow(now),
+    L = shiftsOf()
+      .filter(s => shiftTime(s, s.a) > now)
+      .sort((a, b) => shiftTime(a, a.a) - shiftTime(b, b.a)),
+    s = on || L[0];
+  if (!s) return wEmpty('boulot', 'Boulot', 'Pose tes heures');
+  const p = payNext(jobBy(s.j) || {}),
+    v = f0(shiftCents(s)),
+    n = Math.round((E.pYMD(s.d) - E.pYMD(dkey(new Date(now)))) / DAY),
+    day = n < 1 ? "Aujourd'hui" : n === 1 ? 'Demain' : cap(dNear(s.d)),
+    from = shiftTime(s, s.a),
+    until = shiftTime(s, s.b),
+    clock = size => ({
+      type: 'date',
+      date: from,
+      style: 'timer',
+      size,
+      weight: 'heavy',
+      color: 'white',
+      lines: 1,
+    }),
+    bar = { type: 'live', date: from, until, color: '#ffd479' },
+    face = on
+      ? [
+          wText('Au boulot', 13, { weight: 'semibold', color: W_SOFT }),
+          { type: 'space' },
+          clock(26),
+          wText(`${v} à ${hAt(s.b)}`, 13, { weight: 'semibold', color: 'white', secret: true }),
+          bar,
+        ]
+      : [
+          wText(day, 13, { weight: 'semibold', color: W_SOFT }),
+          { type: 'space' },
+          wText(hAt(s.a), 28, { weight: 'heavy', color: 'white' }),
+          wText(`jusqu'à ${hAt(s.b)}`, 13, { color: W_SOFT }),
+          wText(v, 17, { weight: 'bold', color: '#ffd479', secret: true }),
+        ],
+    line = (a, b) =>
+      w$(
+        'row',
+        {},
+        wText(a, 12, { color: 'white', lines: 1 }),
+        { type: 'space' },
+        wText(b, 12, { weight: 'semibold', color: 'white', secret: true }),
+      ),
+    side = [
+      ...L.filter(x => x !== s)
+        .slice(0, 3)
+        .map(x => line(`${dShort(x.d)}, ${hAt(x.a)}`, f0(shiftCents(x)))),
+      p && line(`Paie du ${dShort(p.at)}`, f0(p.v)),
+    ].filter(Boolean),
+    fill = ['#1f4a5f', '#0d2430'];
+  return {
+    small: wFull(fill, 'boulot', ...face),
+    medium: side.length
+      ? w$(
+          'row',
+          { ...wPad, open: 'boulot', fill, gap: 18 },
+          w$('column', { grow: true, tall: true, gap: 4 }, ...face),
+          w$('column', { grow: true, gap: 8 }, ...side),
+        )
+      : wFull(fill, 'boulot', ...face),
+    rectangular: on
+      ? w$(
+          'column',
+          { open: 'boulot', gap: 3, grow: true },
+          wText('Au boulot', 13, { weight: 'semibold' }),
+          wText(`${v} à ${hAt(s.b)}`, 15, { weight: 'bold', secret: true }),
+          { type: 'live', date: from, until },
+        )
+      : wLock('boulot', day, hSpan(s), v),
+    inline: wText(
+      on ? `Au boulot jusqu'à ${hAt(s.b)}` : `Boulot ${day.toLowerCase()} ${hAt(s.a)}`,
+      13,
+    ),
+  };
+}
+// Une image par changement : chaque minuit, chaque prise de service, chaque fin.
+function wWorkTimes() {
+  const now = Date.now(),
+    end = now + 14 * DAY,
+    T = shiftsOf().flatMap(s => [shiftTime(s, s.a), shiftTime(s, s.b)]),
+    N = [...Array(14)].map((_, i) => addD(E.pYMD(dkey(new Date())), i).getTime());
+  return [N[0], now, ...[...T, ...N.slice(1)].filter(t => t > now && t < end)]
+    .sort((a, b) => a - b)
+    .filter((t, i, L) => t !== L[i - 1])
+    .slice(0, 40);
+}
 function wGoals() {
   const L = (S.goals || []).filter(g => g.t > 0);
   if (!L.length) return wEmpty('budgets', 'Objectifs', 'Ajoute un objectif dans Budgets');
@@ -1040,25 +1130,25 @@ function wSaved(s) {
 function wOwed() {
   const L = owedList().filter(o => !o.done),
     sum = L.reduce((a, o) => a + o.left, 0);
-  if (!L.length) return wEmpty('accueil', 'On te doit', 'Personne ne te doit rien');
+  if (!L.length) return wEmpty('dettes', 'On te doit', 'Personne ne te doit rien');
   const face = [
     wText('On te doit', 13, { weight: 'semibold', color: W_MUTE }),
     wText(f0(sum), 30, { weight: 'heavy', color: W_POS, secret: true }),
     wText([...new Set(L.map(o => o.who))].slice(0, 3).join(', '), 13, { lines: 2, secret: true }),
   ];
   return {
-    small: wCard('accueil', ...face),
+    small: wCard('dettes', ...face),
     medium: w$(
       'row',
-      { ...wPad, open: 'accueil', gap: 16 },
+      { ...wPad, open: 'dettes', gap: 16 },
       w$('column', { gap: 5, width: 108 }, ...face.slice(0, 2)),
       w$(
         'column',
         { gap: 8, grow: true },
-        ...L.slice(0, 3).map(o => wLine(o.who, fm(o.left), dShort(E.effDate(o.t)))),
+        ...L.slice(0, 3).map(o => wLine(o.who, fm(o.left), dShort(o.at))),
       ),
     ),
-    rectangular: wLock('accueil', 'On te doit', f0(sum), L[0].who),
+    rectangular: wLock('dettes', 'On te doit', f0(sum), L[0].who),
   };
 }
 function wQuiz() {
@@ -1139,10 +1229,11 @@ const W_LOCK = {
   epargne: ['banknote', 'budgets'],
   objectifs: ['target', 'budgets'],
   calme: ['flame.fill', 'accueil'],
+  boulot: ['briefcase.fill', 'boulot'],
   trier: ['tray.full.fill', 'trier'],
   carte: ['creditcard.fill', 'accueil'],
   especes: ['banknote', 'act:cash'],
-  du: ['person.2.fill', 'accueil'],
+  du: ['person.2.fill', 'dettes'],
   devine: ['questionmark', 'act:quiz'],
   vanne: ['quote.opening', 'accueil'],
 };
@@ -1219,6 +1310,14 @@ function phoneWidgets() {
         id: 'paie',
         name: 'Prochaine paie',
         entries: daily(pays.length ? 31 : 1, now => wPayday(pays, now)),
+      },
+      {
+        id: 'boulot',
+        name: 'Boulot',
+        entries: wWorkTimes().map(at => {
+          const v = wWork(at);
+          return { at, views: { ...v, large: wTall(v.medium) } };
+        }),
       },
       { id: 'epargne', name: 'Mis de côté', entries: [...once(() => wSaved(s)), ...end] },
       { id: 'objectifs', name: 'Objectifs', entries: once(wGoals) },

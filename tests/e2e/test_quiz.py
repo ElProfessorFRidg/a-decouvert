@@ -66,6 +66,9 @@ JAUGE = r"""async()=>{const T=__T,o=[];T.quizOpen();const hl=(ref,real,refT)=>({
 for(const [a,b,c] of [[2500,3300],[2500,2400],[2500,2510],[1000000,1234500,'Le week-end du 12 décembre'],[50000,400]]){T.qz().q=hl(a,b,c);T.qz().done=null;T.quizDraw();document.querySelector('#qz [data-qi="0"]').click();await new Promise(f=>setTimeout(f,1500));const z=document.querySelector('#qz .qst.g'),R=e=>e.getBoundingClientRect(),g=R(z),bar=R(z.querySelector('.col')),m=R(z.querySelector('.col b')),l=R(z.querySelector('.ln span')),n=R(z.querySelector('.ln'));
 if(l.right>bar.left)o.push([a,b,'repère sur la barre']);if(m.top<bar.top||m.bottom>g.bottom+1||m.left<bar.left||m.right>bar.right)o.push([a,b,'montant hors de la barre']);if(Math.abs(a-b)>a*.03&&(bar.top<n.bottom-1)!==(b>a))o.push([a,b,'mauvais côté du trait']);if(l.top<g.top)o.push([a,b,'repère coupé']);if(z.querySelector('.ln').compareDocumentPosition(z.querySelector('.col'))!==4)o.push('trait devant');if(b===3300&&!document.querySelector('#qz .qres p').textContent.replace(/\s/g,' ').includes('8 € de plus'))o.push('écart')}
 T.quizClose();T.quizReset();return o}"""
+ALLFIT = r"""()=>{const T=__T,o=[];T.quizOpen();const X=T.quizData(),P=T.quizPeriods(X),seen={};let n=0;
+for(const c of T.quizAll(X,P)){const k=c.key.split('|').slice(0,2).join('|');if((seen[k]=(seen[k]||0)+1)>30)continue;const z=c.make();if(!z)continue;n++;T.qz().q=z;T.qz().done=null;T.quizDraw();const m=document.querySelector('#qz main');if(m.scrollHeight>m.clientHeight+2)o.push([m.scrollHeight-m.clientHeight,z.k,z.t,z.q])}
+T.quizClose();T.quizReset();return [n,o.slice(0,5)]}"""
 with sync_playwright() as p:
     b = getattr(p, ENG).launch()
     pg = page(b, 390, 844, 'tests/fixtures/riche.csv')
@@ -253,6 +256,9 @@ with sync_playwright() as p:
         if w == 320:
             r = q.evaluate(JAUGE)
             ok('jauge à 320 px', not r, r)
+            # Le tirage est au hasard : chaque sorte de question est mesurée, pas seulement une partie
+            r = q.evaluate(ALLFIT)
+            ok('320×568 : toutes les questions tiennent', r[0] > 300 and not r[1], r)
         q.evaluate("__T.quizOpen()")
         W = []
         n = 0

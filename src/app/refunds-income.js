@@ -11,7 +11,8 @@ function allocOf(r) {
   (r.covers || []).forEach(id => {
     const e = BYID.get(id);
     if (!e || e.amt >= 0) return;
-    const a = Math.min(rem, -e.amt);
+    // Un virement qui solde plusieurs dettes dit combien va à chaque dépense
+    const a = Math.min(rem, -e.amt, r.split?.[id] ?? Infinity);
     if (a > 0) {
       out.set(id, a);
       rem -= a;
@@ -58,6 +59,7 @@ function unlinkRefund(r, silent) {
   });
   delete r.covers;
   delete r.coverAuto;
+  delete r.split;
   if (!silent) r.noAuto = true;
 }
 const HINTCAT = [
@@ -93,12 +95,7 @@ function hintOf(r, e) {
   const rl = E.normSearch(r.lbl + ' ' + (r.sug || '') + ' ' + (r.note || ''));
   let h = memHit(S.linkMem, r, e) ? 3 : 0;
   const el = E.normSearch(disp(e) + ' ' + e.lbl + ' ' + (e.sug || ''));
-  if (e.owed && !e.owed.done) {
-    const w = E.normSearch(e.owed.who)
-      .split(' ')
-      .filter(x => x.length >= 3);
-    if (w.length && w.some(x => rl.includes(x))) h = Math.max(h, 3);
-  }
+  if (dusOf().some(d => d.tx === e.id && d.v > 0 && !d.done && saysWho(r, d.who))) h = 3;
   LSYN.forEach(re => {
     if (re.test(rl) && re.test(el)) h = Math.max(h, 2);
   });
@@ -173,12 +170,14 @@ const LSYN = [
 ];
 const near = (a, b) => Math.abs(a - b) <= Math.max(100, Math.round(b * 0.05));
 function autoLink() {
+  const paid = dueLink(),
+    used = dueUsed();
   const exps = TX.filter(e => e.amt < 0 && !isTr(e.cat) && !e.demo).sort((a, b) =>
     a.d.localeCompare(b.d),
   );
-  let n = 0;
+  let n = paid;
   const free = e => -e.amt - refundShare(e);
-  TX.filter(r => isRefundable(r) && !r.covers?.length && !r.noAuto && !r.demo)
+  TX.filter(r => isRefundable(r) && !r.covers?.length && !r.noAuto && !r.demo && !used.has(r.id))
     .sort((a, b) => a.d.localeCompare(b.d))
     .forEach(r => {
       const lo = dkey(addD(E.pYMD(r.d.slice(0, 10)), -30)),
@@ -247,27 +246,27 @@ function autoLink() {
     });
   // Liens auto déjà faits : si le remboursement dépasse et qu'un autre achat du même commerçant
   // comble l'écart, on l'ajoute
-  TX.filter(r => r.covers?.length && r.coverAuto && !r.noAuto && !r.demo && r.amt > 0).forEach(
-    r => {
-      const cur = r.covers.map(id => BYID.get(id)).filter(Boolean);
-      if (!cur.length) return;
-      const lo = dkey(addD(E.pYMD(r.d.slice(0, 10)), -30)),
-        hi = dkey(addD(E.pYMD(r.d.slice(0, 10)), 2));
-      const W = exps
-        .filter(e => e.d >= lo && e.d < hi && !r.covers.includes(e.id) && free(e) > 0)
-        .map(e => ({ e, h: hintOf(r, e), f: free(e), dd: Math.abs(E.dayDiff(r.d, e.d)) }))
-        .filter(x => x.h >= 0);
-      const nx = refundExtend(r, cur, W, true);
-      if (nx.length > cur.length) {
-        linkRefund(
-          r,
-          nx.map(e => e.id),
-          true,
-        );
-        n++;
-      }
-    },
-  );
+  TX.filter(
+    r => r.covers?.length && r.coverAuto && !r.split && !r.noAuto && !r.demo && r.amt > 0,
+  ).forEach(r => {
+    const cur = r.covers.map(id => BYID.get(id)).filter(Boolean);
+    if (!cur.length) return;
+    const lo = dkey(addD(E.pYMD(r.d.slice(0, 10)), -30)),
+      hi = dkey(addD(E.pYMD(r.d.slice(0, 10)), 2));
+    const W = exps
+      .filter(e => e.d >= lo && e.d < hi && !r.covers.includes(e.id) && free(e) > 0)
+      .map(e => ({ e, h: hintOf(r, e), f: free(e), dd: Math.abs(E.dayDiff(r.d, e.d)) }))
+      .filter(x => x.h >= 0);
+    const nx = refundExtend(r, cur, W, true);
+    if (nx.length > cur.length) {
+      linkRefund(
+        r,
+        nx.map(e => e.id),
+        true,
+      );
+      n++;
+    }
+  });
   return n;
 }
 // Complète un lien : ajoute 1 ou 2 achats du même commerçant (indice fort) si la somme colle
@@ -303,6 +302,7 @@ function refundExtend(r, pick, W, linked) {
   return best;
 }
 function migrateLinks() {
+  if (dueMigrate()) migDirty = true;
   TX.forEach(t => {
     if (!t.link) return;
     const o = BYID.get(t.link);
@@ -429,7 +429,7 @@ function regIncomes() {
           : sf);
     }
   });
-  return out.sort((a, b) => b.mon - a.mon);
+  return workIncomes(out).sort((a, b) => b.mon - a.mon);
 }
 
 const inR = (a, b) =>

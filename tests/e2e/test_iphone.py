@@ -111,7 +111,7 @@ with sync_playwright() as p:
     sizes = {'small', 'medium', 'large', 'circular', 'rectangular', 'inline'}
     ok('chaque format prévu, au plus 41 dates', all({'small', 'medium', 'circular', 'rectangular', 'inline'} <= set(e['views']) <= sizes and e['views']['inline']['type'] == 'text' for w in book['widgets'] for e in w['entries']) and all(len(w['entries']) <= 41 for w in book['widgets']))
     ok('ni trop large ni trop profond', all(len(n.get('items', [])) <= 40 for n in seen) and max(depth(v) for w in book['widgets'] for e in w['entries'] for v in e['views'].values()) <= 14)
-    goals = {'accueil', 'operations', 'trier', 'analyse', 'abonnements', 'budgets', 'imports', 'reglages', 'plus'} | {'act:' + a for a in ('menu', 'add', 'import', 'cash', 'quiz', 'month', 'period', 'wrap')}
+    goals = {'accueil', 'operations', 'trier', 'analyse', 'abonnements', 'budgets', 'imports', 'reglages', 'plus', 'boulot', 'dettes'} | {'act:' + a for a in ('menu', 'add', 'import', 'cash', 'quiz', 'month', 'period', 'wrap')}
     ok('chaque widget ouvre un écran connu', {n['open'] for n in seen if 'open' in n} <= goals and all(v.get('open') for w in book['widgets'] for e in w['entries'] for k, v in e['views'].items() if k != 'inline'), {n['open'] for n in seen if 'open' in n} - goals)
     ok('chaque volet touché existe', all({n['flip'] for n in nodes(v) if 'flip' in n} == {n['when'] for n in nodes(v) if 'when' in n} for w in book['widgets'] for e in w['entries'] for v in e['views'].values()))
     size = len(json.dumps(book, ensure_ascii=False, separators=(',', ':')).encode())

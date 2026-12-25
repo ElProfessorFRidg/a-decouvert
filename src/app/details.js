@@ -128,11 +128,11 @@ function refSection(t) {
   return (t.amt < 0 && !isTr(t.cat) ? owedRow(t) : '') + refSection0(t);
 }
 function owedRow(t) {
-  const o = t.owed;
-  if (!o)
-    return `<div class="dsec"><button class="soft" data-owe="${esc(t.id)}"><svg class="i" style="vertical-align:-4px"><use href="#i-user"/></svg> On me doit…</button></div>`;
-  const left = Math.max(0, o.amt - refundShare(t));
-  return `<div class="dsec"><button class="owed ${left ? '' : 'ok'}" data-owe="${esc(t.id)}"><span class="sp"><small>${left ? 'On te doit' : 'Réglé'}</small><b>${esc(o.who)}</b></span><b class="tn">${esc(fm(left || o.amt))}</b></button></div>`;
+  const L = dusOf().filter(d => d.tx === t.id && d.v > 0);
+  if (!L.length)
+    return `<div class="dsec"><button class="soft" data-owe="${esc(t.id)}"><svg class="i" style="vertical-align:-4px"><use href="#i-user"/></svg> Partager</button></div>`;
+  const left = L.reduce((x, d) => x + dueLeft(d), 0);
+  return `<div class="dsec"><button class="owed ${left ? '' : 'ok'}" data-owe="${esc(t.id)}"><span class="sp"><small>${left ? 'On te doit' : 'Réglé'}</small><b>${esc(L.map(d => d.who).join(', '))}</b></span><b class="tn">${esc(fm(left || L.reduce((x, d) => x + d.v, 0)))}</b></button></div>`;
 }
 function refSection0(t) {
   const line = (o, amt, act) =>
@@ -550,7 +550,7 @@ $('dBody').addEventListener('click', e => {
     }
   } else if (b.dataset.recat) recatClick(t, b);
   else if ('nmfind' in b.dataset) nameFind(t, b);
-  else if (b.dataset.owe) owedSheet(b.dataset.owe);
+  else if (b.dataset.owe) shareSheet(b.dataset.owe);
   else if ('linkpick' in b.dataset) linkPicker(t);
   else if (b.dataset.rule) {
     const r = JSON.parse(b.dataset.rule);

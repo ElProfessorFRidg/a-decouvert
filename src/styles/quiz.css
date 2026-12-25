@@ -750,14 +750,19 @@
   #qz header {
     height: 52px;
   }
+  #qz h2 {
+    margin-top: 10px;
+    font-size: 23px;
+  }
   #qz .qv {
-    font-size: 60px;
+    padding-top: 6px;
+    font-size: 48px;
   }
   #qz .qrw {
     margin-top: 0;
   }
   #qz .qr {
-    height: 104px;
+    height: 98px;
   }
   #qz .k-duel .qo {
     min-height: 128px;

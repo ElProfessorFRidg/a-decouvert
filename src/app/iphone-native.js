@@ -201,6 +201,7 @@ async function phoneSend(ask) {
       const items = [
           ...(phoneSet.reminders ? phoneReminders() : []),
           ...(phoneSet.imports ? importReminders() : []),
+          ...(phoneSet.reminders && !demo ? payReminders() : []),
         ].sort((a, b) => a.at - b.at),
         text = JSON.stringify(items);
       if (ask || text !== remindSent) {
@@ -224,7 +225,12 @@ function extrasCard() {
       ? row('exW', 'Widgets', 'Leurs montants se lisent sans ton code', phoneSet.widgets)
       : '') +
     (phoneCan('reminders')
-      ? row('exR', 'Rappel des prélèvements', 'La veille à 18 h', phoneSet.reminders) +
+      ? row(
+          'exR',
+          'Prélèvements et paie',
+          'La veille à 18 h, ta paie le matin',
+          phoneSet.reminders,
+        ) +
         row(
           'exI',
           "Rappel d'import",

@@ -196,12 +196,14 @@ let nightSent = '';
 async function nightSync() {
   if (!phoneOn || !phoneCan('night')) return;
   const n = nightNow(),
-    plan = n && {
-      id: n.id,
-      until: n.end,
-      counters: { soir: n.amt - nightSpent(n) },
-      views: nightViews(n),
-    },
+    plan = n
+      ? {
+          id: n.id,
+          until: n.end,
+          counters: { soir: n.amt - nightSpent(n) },
+          views: nightViews(n),
+        }
+      : workPlan(demo ? null : workNow()),
     text = JSON.stringify(plan);
   if (text === nightSent) return;
   nightSent = text;

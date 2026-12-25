@@ -41,6 +41,45 @@ function planCurve(r) {
   $('plL').innerHTML =
     `<span class="${b.under >= 0 ? 'neg' : ''}"><b class="num">${esc(m0(low))}</b> au plus bas${b.low ? `, le ${esc(dNear(b.K[b.low]))}` : ''}</span>${up ? `<span><b class="num ${up.left < 0 ? 'neg' : ''}">${esc(f0(Math.abs(up.left < 0 ? up.left : up.per)))}</b> ${up.left < 0 ? 'manquent' : 'par jour'} jusqu'au ${esc(dNear(up.pay.k))}</span>` : ''}`;
 }
+// Ce qui rentre : la prochaine paie et ce qu'on te doit, avant de parler de dépenser moins.
+function inTiles() {
+  const j = jobsOf()[0],
+    now = j && workNow(),
+    p = j && payNext(j),
+    B = dueBook(),
+    net = B.reduce((x, y) => x + y.net, 0),
+    nx = j && !now && workNext(),
+    tile = (to, icon, title, v, sub, cls = '') =>
+      `<button class="inx ${cls}" data-page="${to}">${icon}<small>${esc(title)}</small><b class="num">${v}</b><small>${esc(sub)}</small></button>`;
+  return `<div class="bh2"><h2>Ce qui rentre</h2></div><div class="ins">${tile(
+    'boulot',
+    grpI('travail', 22),
+    j ? j.n : 'Boulot',
+    now ? bigN(earned(now)) : p ? bigN(p.v) : j ? bigF(j.r) : '?',
+    now
+      ? `au boulot jusqu'à ${hAt(now.b)}`
+      : p
+        ? `le ${dNear(p.at)}, ${hDur(p.min)}`
+        : nx
+          ? `${dNear(nx.d)}, ${hAt(nx.a)}`
+          : j
+            ? "de l'heure"
+            : 'pose tes heures',
+    now ? 'on' : '',
+  )}${tile(
+    'dettes',
+    svgI('i-user', 22),
+    net < 0 ? 'Tu dois' : 'On te doit',
+    Math.abs(net) < 10000 ? bigX(Math.abs(net)) : bigN(Math.abs(net)),
+    B.length
+      ? B.filter(x => x.net >= 0 === net >= 0)
+          .slice(0, 3)
+          .map(x => x.who)
+          .join(', ')
+      : 'personne',
+    net < 0 ? 'mi' : '',
+  )}</div>`;
+}
 let plSlide = false;
 function renderPlan() {
   const v = $('v-plan'),
@@ -57,6 +96,7 @@ function renderPlan() {
   <div id="plT">${planTop(r)}</div>
   ${r.b.known ? '<div id="plG"></div><div class="pll" id="plL"></div>' : `<button class="cta alt wide" data-act="bal">Ajouter mon solde pour voir la suite</button>`}
   <div id="plK"></div>
+  ${inTiles()}
   ${
     lev.length || S0.length
       ? `<div class="bh2"><h2>Et si</h2><span class="mut">essaie, rien ne change</span></div>

@@ -49,6 +49,8 @@ const GOTO = [
   ['especes|liquide', 'act:cash'],
   ['bilan|mon annee|wrapped', 'act:wrap'],
   ['(?:ma )?(?:sortie|soiree)|je sors', 'sortie'],
+  ['(?:mon )?(?:boulot|taf|travail|planning)|(?:mes )?heures|(?:ma )?paie', 'boulot'],
+  ["(?:mes )?dettes|(?:mes )?comptes|on me doit|qui me doit(?: de l'argent)?", 'dettes'],
   ['(?:paiements )?en direct|apple pay', 'act:live'],
 ].map(([re, to]) => [new RegExp(`^(?:${re})$`), to]);
 const SAIDM =
@@ -215,6 +217,12 @@ function readBar(text, { now = new Date(), names = [] } = {}) {
   const raw = String(text || '').trim(),
     n = plain(raw);
   if (!n) return null;
+  const sh = readShift(n, now),
+    due = readDue(raw),
+    cut = !due && readSplit(raw);
+  if (sh) return { k: 'shift', s: sh };
+  if (due) return { k: 'due', ...due };
+  if (cut) return { k: 'cut', ...cut };
   const amt = saidAmount(n);
   if (
     /\b(?:je peux|puis[- ]je|j'ai le droit|ca passe|c'est bon pour|me payer|m'acheter|m'offrir|abordable)\b/.test(

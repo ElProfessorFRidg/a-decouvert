@@ -11,6 +11,8 @@ Une app de budget pour téléphone. Tu importes ton relevé bancaire, elle trie 
 - Plan : la date de tes objectifs, et ce qui la rapproche
 - Toi : où part ton argent, tes habitudes, tes défis, et une page par commerçant
 - Paiements en direct : un paiement Apple Pay arrive dans l'app à la seconde, et la ligne du relevé le rejoint plus tard
+- Boulot : tes heures posées au doigt, ce que tu gagnes en direct, et la paie reçue comparée à la paie attendue
+- Dettes : qui te doit quoi, une dépense partagée en tirant une barre, et le virement qui solde tout seul
 - Ce soir : une somme pour la sortie, qui se vide à chaque verre, jusque sur l'écran verrouillé
 - Import CSV ou ZIP, sans doublon même si les périodes se chevauchent
 - Contrôle au centime avec le solde de chaque jour quand la banque le donne
@@ -53,6 +55,12 @@ Ce qu'Apple impose : seulement les paiements sans contact en magasin, pas ceux s
 Siri et Raccourcis ont aussi « Noter une dépense », « Combien il me reste » et « Je peux me l'acheter ? ». Sur iOS 18, « Écrire » et « Je peux ? » vont dans le Centre de contrôle.
 
 Pour répondre app fermée, le budget restant est gardé hors du chiffrement, comme pour les widgets. Éteindre le réglage l'efface.
+
+## Boulot et dettes
+
+Une heure posée vaut le prix net de l'heure, avec les majorations du dimanche, des jours fériés et de la nuit (21 h à 6 h) si tu les règles. L'app les additionne sur la période de paie et reconnaît le virement. Elle ne connaît ni les cotisations exactes ni les primes : si ta paie est normale malgré l'écart, « C'est normal » recale le prix de l'heure. Le passage du brut au net est une moyenne (78 %).
+
+La photo d'un planning part au relais Claude si tu l'as connecté, avec le nom que tu choisis dessus. Rien n'est posé sans ton accord. Les dettes et les noms de tes proches restent sur l'appareil.
 
 ## Lancer
 

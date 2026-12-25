@@ -143,6 +143,8 @@ test('ne sert pas à discuter : ni question libre, ni consigne, ni outil', async
     { task: 'ticket', data: { categories: CATS } },
     { task: 'ticket', data: { categories: CATS }, image: 'iVBORw0KGgo=' },
     { task: 'ticket', data: { categories: CATS }, image: { url: 'https://x' } },
+    { task: 'planning', data: { jour: '2026-12-25', qui: '' } },
+    { task: 'planning', data: { jour: 'demain', qui: '' }, image: 'iVBORw0KGgo=' },
   ])
     assert.deepEqual(await ask(body), { status: 400, code: 'bad_request' }, JSON.stringify(body));
   assert.equal(sent.length, 0);

@@ -1,5 +1,27 @@
 [
   {
+    "version": "5.0.0",
+    "date": "2026-12-25",
+    "items": [
+      "Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit",
+      "Prends ton planning en photo, Claude pose tes créneaux et tu valides",
+      "Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé",
+      "Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit",
+      "Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message",
+      "Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus",
+      "Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense",
+      "Dettes : qui te doit quoi, ce que tu dois, et le solde par personne",
+      "Partage une dépense en tirant sur une barre, à deux ou à dix",
+      "Relance prête à envoyer : gentil, cash ou sans pitié",
+      "Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre",
+      "Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »",
+      "Un widget Boulot avec ton prochain service",
+      "Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois",
+      "Devine : plus rien de coupé sur les petits iPhone",
+      "Le nom de tes potes ne part jamais chez Claude"
+    ]
+  },
+  {
     "version": "4.0.0",
     "date": "2026-12-25",
     "items": [

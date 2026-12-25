@@ -547,6 +547,7 @@ function pocketSheet() {
   openSheet(
     `${HEAD('Ta poche')}<div class="pk">${row('data-act="bal"', 'Compte', f.known && !demo ? `au ${dShort(balNow().at)}, puis tes opérations` : '', f.known ? esc(fm(f.now)) : 'Ajouter')}
     ${row('data-act="cash"', 'Espèces', W.last ? `dernier retrait le ${dShort(W.last)}` : '', esc(W.on ? f0(W.bal) : 'Ajouter'))}
+    ${jobsOf()[0] && payNext(jobsOf()[0]) ? (p => row('data-page="boulot" data-close', 'Prochaine paie', `le ${dSay(p.at)}, ${hDur(p.min)}`, esc(f0(p.v)), 'pos'))(payNext(jobsOf()[0])) : ''}
     ${ow.length ? row('data-act="owed"', 'On te doit', [...new Set(ow.map(o => o.who))].slice(0, 3).join(', '), esc(f0(ow.reduce((a, o) => a + o.left, 0))), 'pos') : ''}
     ${c.cap || c.n ? row('data-act="cap"', 'Plafond carte', c.cap ? `${f0(c.used)} sur ${f0(c.cap)}, 30 jours` : `${f0(c.used)} payés sur 30 jours`, c.cap ? esc(f0(c.left)) : 'Définir', c.cap && c.left < 0 ? 'neg' : '') : ''}
     ${row('data-kp="inc"', 'Entrées', `prévu ${f0(s.revPlan || s.rev)}`, esc(f0(s.inc)), 'pos')}

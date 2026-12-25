@@ -14,7 +14,6 @@ function quickAdd(r) {
       csrc: r.cat ? 'dictionnaire' : 'aucun',
       conf: r.cat ? 0.9 : 0,
       ...(r.cash && { acct: 'cash' }),
-      ...(r.owed && { owed: r.owed }),
     });
   TX.push(t);
   reindex();
@@ -42,10 +41,9 @@ const merNames = () => {
     .sort((a, b) => b[1] - a[1])
     .map(x => x[0]);
 };
-// « Léo me doit 5 », « 12 de Sarah en liquide » : la même phrase dit qui et comment.
+// « 12 kebab en liquide » : la même phrase dit combien et comment.
 function readMore(text, r) {
-  const n = plain(text),
-    m = text.match(/([\p{L}'-]+)\s+me\s+doi(?:t|vent)\s+(\d+(?:[.,]\d{1,2})?)/iu);
+  const n = plain(text);
   if (/\b(?:liquide|especes|cash)\b/.test(n)) {
     r.cash = true;
     r.label =
@@ -54,9 +52,13 @@ function readMore(text, r) {
         .replace(/\s+/g, ' ')
         .trim() || 'Espèces';
   }
-  if (m) r.owes = { who: cap(m[1]), amt: Math.round(parseFloat(m[2].replace(',', '.')) * 100) };
   return r;
 }
+// La dépense dont parle « Paul me doit 12 resto » : celle du mot dit, sinon celle d'aujourd'hui.
+const wrDue = c => {
+  const t = c.v > 0 && (c.why ? dueOn(c.why, 0, 14) : dueOn('', 0, 1, true));
+  return t && -t.amt >= c.v ? t : null;
+};
 let wrNames = [],
   wrC = null;
 function writeSheet(q = '') {
@@ -71,6 +73,8 @@ function writeSheet(q = '') {
     ideas = [
       'je peux 30 ?',
       `sortie ${Math.max(5, Math.round((nightUsual() || 2500) / 500) * 5)}`,
+      `${pals()[0] || 'Lucas'} me doit 12`,
+      jobsOf().length ? 'boulot samedi 14h-20h' : '',
       g && g !== 'a_classer' ? `combien en ${grpN(g).toLowerCase()} en ${lm}` : '',
       top || '',
       'plus grosse dépense du mois',
@@ -127,14 +131,26 @@ function wrDraw(q) {
     },
     add: () => {
       const r = readMore(q, localParse(q));
-      if (r.owes)
-        return `<div class="wrl">${grpI('revenus', 26)}<span class="sp"><b>${esc(r.owes.who)} te doit ${esc(f0(r.owes.amt))}</b><small>Sur ta dernière dépense</small></span></div><div class="acts">${goBtn('Noter')}</div>`;
       return `<div class="wrl">${r.cat ? catI(r.cat, 26) : svgI('i-plus', 26)}<span class="sp"><b>${esc(r.label || 'Dépense')}</b><small>${esc([r.cat ? CAT[r.cat].n : 'à trier', r.date === mToday() ? "aujourd'hui" : dShort(r.date), r.cash ? 'espèces' : ''].filter(Boolean).join(', '))}</small></span><b class="num ${r.amount > 0 ? 'pos' : ''}">${esc(fms(Math.round(r.amount * 100)))}</b></div><div class="acts">${goBtn('Noter')}</div>`;
     },
     budget: () =>
       `<div class="wrl">${c.g ? grpI(c.g, 26) : svgI('i-target', 26)}<span class="sp"><b>${esc(c.g ? GROUPS[c.g][0] : 'Budget du mois')}</b><small>${c.g ? (envOf(c.g) ? `${esc(f0(envOf(c.g)))} aujourd'hui` : 'pas encore de part') : `${esc(f0(stats(0).dispo))} aujourd'hui${S.autoBud?.on ? ', coupe le budget auto' : ''}`}</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn('Régler')}</div>`,
     night: () =>
       `<div class="wrl">${svgI('g-soiree', 26)}<span class="sp"><b>Ce soir</b><small>${nightNow() ? `${esc(f0(nightNow().amt))} aujourd'hui` : 'la somme de ta sortie'}</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn("C'est parti")}</div>`,
+    shift: () => {
+      const j = jobsOf()[0];
+      return `<div class="wrl">${grpI('travail', 26)}<span class="sp"><b>${esc(cap(dLong(c.s.d)))}</b><small>${esc(hSpan(c.s))}, ${esc(hDur(shiftMin(c.s)))}</small></span>${j ? `<b class="num pos">${esc(f0(shiftCents({ ...c.s, j: j.id })))}</b>` : ''}</div><div class="acts">${goBtn(j ? 'Poser' : "Régler mon prix de l'heure")}</div>`;
+    },
+    due: () => {
+      const t = wrDue(c);
+      return `<div class="wrl">${svgI('i-user', 26)}<span class="sp"><b>${esc(c.v > 0 ? `${c.who} te doit` : `Tu dois à ${c.who}`)}</b><small>${esc(t ? `sur ${disp(t)}, ${dNear(t.d)}` : c.why || "aujourd'hui")}</small></span><b class="num ${c.v > 0 ? 'pos' : 'neg'}">${esc(fm(Math.abs(c.v)))}</b></div><div class="acts">${goBtn('Noter')}</div>`;
+    },
+    cut: () => {
+      const t = BYID.get(c.id);
+      if (!t)
+        return `<div class="wrl">${svgI('i-user', 26)}<span class="sp"><b>Aucune dépense${c.v ? ` de ${esc(fx(c.v))}` : ''} ces deux semaines</b></span></div>`;
+      return `<div class="wrl">${catI(t.cat, 26)}<span class="sp"><b>${esc(disp(t))}</b><small>avec ${esc(c.who.join(', '))}</small></span><b class="num">${esc(fm(Math.floor(-t.amt / (c.who.length + 1))))}</b><small>chacun</small></div><div class="acts">${goBtn('Partager')}</div>`;
+    },
     goal: () =>
       `<div class="wrl">${svgI('i-flag', 26)}<span class="sp"><b>${esc(cap(c.name || 'Objectif'))}</b><small>objectif</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn('Créer')}</div>`,
     open: () =>
@@ -220,28 +236,38 @@ function wrRun(q) {
   }
   if (c.k === 'add') {
     const r = readMore(q, localParse(q));
-    if (r.owes) {
-      const t = TX.filter(x => x.amt < 0 && !isTr(x.cat) && !x.owed && !x.demo).sort((a, b) =>
-        b.d.localeCompare(a.d),
-      )[0];
-      if (!t) return toast('Aucune dépense à partager');
-      t.owed = { who: r.owes.who, amt: Math.min(-t.amt, r.owes.amt) };
-      t.edited = Date.now();
-      save();
-      out();
-      render();
-      return toast(`${r.owes.who} te doit ${f0(t.owed.amt)} sur ${disp(t)}`, {
-        label: 'Annuler',
-        fn: () => {
-          delete t.owed;
-          save();
-          render();
-        },
-      });
-    }
     out();
     quickAdd({ ...r, label: r.label || 'Dépense' });
     return;
+  }
+  if (c.k === 'shift') {
+    out('boulot');
+    if (!jobsOf().length) return;
+    const add = shiftAdd([c.s]);
+    save();
+    render();
+    buzz([6, 30, 10]);
+    return shiftToast(add, 1 - add.length);
+  }
+  if (c.k === 'due') {
+    const t = wrDue(c),
+      d = dueAdd(c.who, c.v, { ...(c.why && { why: c.why }), ...(t && { tx: t.id }) });
+    out();
+    dueLink();
+    dueDone();
+    buzz([6, 30, 10]);
+    return toast(`${c.v > 0 ? `${c.who} te doit` : `Tu dois à ${c.who}`} ${fx(Math.abs(c.v))}`, {
+      label: 'Annuler',
+      fn: () => {
+        S.dus = dusOf().filter(x => x !== d);
+        dueDone();
+      },
+    });
+  }
+  if (c.k === 'cut') {
+    if (!c.id) return;
+    closeSheet(true);
+    return shareSheet(c.id, c.who);
   }
   if (c.k === 'night') {
     nightStart(c.v);

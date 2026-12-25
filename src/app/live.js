@@ -61,6 +61,8 @@ function liveRead(a) {
   delete t.live;
   return E.derive(t);
 }
+const liveTwin = (o, t) =>
+  o.live && o.amt === t.amt && o.lbl === t.lbl && Math.abs(o.live.at - t.live.at) < 1e4;
 let liveBusy = false,
   // Arrivés depuis la dernière fois que la personne a regardé
   liveNew = 0;
@@ -78,6 +80,8 @@ async function liveDrain() {
       demoEnd();
       for (const a of fresh) {
         const t = liveRead(a);
+        // Raccourcis lance parfois deux fois la même automatisation : un seul paiement
+        if (t && a.kind === 'pay' && [...TX, ...made].some(o => liveTwin(o, t))) continue;
         if (t) made.push(t);
         else S.liveTodo = [...(S.liveTodo || []), a].slice(-30);
       }
@@ -209,6 +213,8 @@ function liveBar(d) {
     h = new Date().getHours(),
     row = (a, icon, text, v = '') =>
       `<button class="lvb" ${a}>${icon}<span class="sp">${esc(text)}</span>${v ? `<b class="num">${esc(v)}</b>` : ''}${svgI('i-r', 18)}</button>`;
+  const wk = !todo && !n && workNow(),
+    ask = !todo && !n && !wk && !lost && inNews();
   const html = todo
     ? row(
         'data-act="live"',
@@ -217,21 +223,25 @@ function liveBar(d) {
       )
     : n
       ? row('data-page="sortie"', svgI('g-soiree', 20), 'Ce soir', m0(n.amt - nightSpent(n)))
-      : lost
-        ? row(
-            'data-act="live"',
-            svgI('i-search', 20),
-            lost > 1 ? `${lost} paiements absents du relevé` : 'Un paiement absent du relevé',
-          )
-        : liveNew
-          ? row(
-              'data-act="live"',
-              svgI('i-check', 20),
-              liveNew > 1 ? `${liveNew} paiements reçus` : 'Un paiement reçu',
-            )
-          : !demo && (h >= 18 || h < 3) && nightDay()
-            ? row('data-page="sortie"', svgI('g-soiree', 20), 'Tu sors ce soir ?')
-            : '';
+      : wk
+        ? row('data-page="boulot"', grpI('travail', 20), 'Au boulot', m0(earned(wk)))
+        : ask
+          ? row(ask.a, ask.icon, ask.text, ask.v)
+          : lost
+            ? row(
+                'data-act="live"',
+                svgI('i-search', 20),
+                lost > 1 ? `${lost} paiements absents du relevé` : 'Un paiement absent du relevé',
+              )
+            : liveNew
+              ? row(
+                  'data-act="live"',
+                  svgI('i-check', 20),
+                  liveNew > 1 ? `${liveNew} paiements reçus` : 'Un paiement reçu',
+                )
+              : !demo && (h >= 18 || h < 3) && nightDay()
+                ? row('data-page="sortie"', svgI('g-soiree', 20), 'Tu sors ce soir ?')
+                : '';
   if (html) d.innerHTML = html;
   return !!html;
 }

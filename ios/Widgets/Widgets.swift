@@ -171,13 +171,14 @@ struct AddButton: View {
     }
 }
 
-/// La sortie en cours. La page dessine chaque place, y compris dans la Dynamic Island.
+/// Ce qui se passe en ce moment : une sortie, un service. La page dessine chaque place, y compris
+/// dans la Dynamic Island, et dit quel écran s'ouvre.
 struct NightWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: NightAttributes.self) { context in
             NightPart(state: context.state, name: "lock")
                 .activityBackgroundTint(NightPart.tint(context.state))
-                .widgetURL(WidgetBook.link("sortie"))
+                .widgetURL(NightPart.link(context.state))
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) { NightPart(state: context.state, name: "left") }
@@ -194,7 +195,7 @@ struct NightWidget: Widget {
             } minimal: {
                 NightPart(state: context.state, name: "dot")
             }
-            .widgetURL(WidgetBook.link("sortie"))
+            .widgetURL(NightPart.link(context.state))
         }
     }
 }
@@ -213,6 +214,10 @@ struct NightPart: View {
 
     static func views(_ state: NightAttributes.ContentState) -> [String: Node] {
         (try? JSONDecoder().decode([String: Node].self, from: Data(state.views.utf8))) ?? [:]
+    }
+
+    static func link(_ state: NightAttributes.ContentState) -> URL? {
+        WidgetBook.link(views(state)["lock"]?.open ?? "sortie")
     }
 
     static func tint(_ state: NightAttributes.ContentState) -> Color? {
