@@ -11070,8 +11070,7 @@ div.audh {
 .bill .top .hello:empty {
   display: none;
 }
-.bill .own .top,
-.bill .own .top + .banner:not([hidden]) ~ .x {
+.bill .own .top {
   display: none;
 }
 .bill .card,
@@ -11411,8 +11410,12 @@ div.audh {
   margin: 0 -8px;
   gap: 2px;
 }
+/* Sous l'heure : le bandeau de l'exemple passe avant l'écran, la marge est donc au-dessus des deux */
+.bill .own .main {
+  padding-top: env(safe-area-inset-top, 0);
+}
 .bill .own .view {
-  padding-top: calc(4px + env(safe-area-inset-top, 0));
+  padding-top: 4px;
 }
 .bill .bh .mn {
   padding: 0 2px;
@@ -12935,6 +12938,397 @@ div.audh {
   grid-column: 1/3;
   background: #2f5bff;
 }
+
+/* Question à Claude : le chiffre d'abord, la preuve juste dessous */
+.bill .akq {
+  margin: 10px 0 14px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.bill .akt {
+  margin: 0 0 14px;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+.bill .aka {
+  margin: 0 0 18px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.bill .akw {
+  margin: 0 0 18px;
+}
+.bill .aks1 {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.bill .aks1 > svg {
+  flex: none;
+  color: var(--pos);
+}
+.bill .aks1 b {
+  display: block;
+  font-weight: 700;
+}
+.bill .aks1 small {
+  color: var(--mut);
+  font-size: 15px;
+}
+.bill .aks1.on i {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--line);
+  border-top-color: var(--hi, var(--acc));
+  border-radius: 50%;
+  animation: akspin 0.9s linear infinite;
+}
+@keyframes akspin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bill .aks1.on i {
+    animation: none;
+  }
+}
+.bill .akc.many {
+  gap: 4px;
+}
+.bill .akc.many small {
+  font-size: 11px;
+}
+.bill .akr div {
+  cursor: default;
+}
+.bill .akr i.ko {
+  background: var(--dan);
+}
+.bill .akd {
+  margin: 14px 0 0;
+  border-top: 1px solid var(--line);
+}
+.bill .akd > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.bill .akd > summary::-webkit-details-marker {
+  display: none;
+}
+.bill .akd > summary > svg {
+  transition: transform 0.2s;
+}
+.bill .akd[open] > summary > svg {
+  transform: rotate(90deg);
+}
+.bill .akd > div {
+  margin: 0 0 14px;
+}
+.bill .akd ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--mut);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.bill .akd p {
+  margin: 0 0 14px;
+}
+.bill .akp > summary b {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bill .aksu {
+  margin-top: 18px;
+}
+.bill .aki {
+  margin-top: 14px;
+}
+.bill .wrk {
+  margin-top: 6px;
+}
+.bill .wri input.long,
+.bill .aki input {
+  font-size: 18px;
+}
+
+/* Sortie : la page se vide avec la somme de la soirée */
+.bill[data-tone="nuit"] {
+  color-scheme: dark;
+  --tone: #06291d;
+  --ontone: #fff;
+  --tonebox: rgb(255 255 255 / 0.16);
+  background: var(--tone);
+}
+.bill[data-tone="nuit"] body {
+  background: none;
+}
+.bill[data-tone="nuit"] body::before {
+  background: none;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+#nlv {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #14684a;
+  transform-origin: bottom;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+.bill[data-tone] #v-sortie,
+.bill[data-tone] #v-sortie button {
+  color: var(--ontone);
+}
+.bill[data-tone] #v-sortie .cta {
+  background: #fff;
+  color: #06291d;
+}
+.bill[data-tone] #v-sortie .cta.alt,
+.bill .nta button,
+.bill .ntr {
+  background: var(--tonebox);
+  color: var(--ontone);
+}
+.bill .ntb {
+  margin: 0 0 0 -6px;
+  line-height: 0.9;
+  letter-spacing: -0.065em;
+}
+.bill .nta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 22px 0 6px;
+}
+.bill .nta button {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-height: 104px;
+  padding: 12px;
+  border: 0;
+  border-radius: 14px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 650;
+  transition: transform 0.12s;
+}
+.bill .nta button:active {
+  transform: scale(0.96);
+}
+.bill .nta span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bill .nta b {
+  font-size: min(21px, 5.1vw);
+}
+.bill .ntl {
+  display: grid;
+  gap: 3px;
+  margin-top: 18px;
+}
+.bill .ntr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 650;
+}
+.bill .ntr .sp {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bill .ntp {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  margin-top: 30px;
+}
+.bill .ntp i {
+  flex: 1;
+  max-width: 44px;
+  border-radius: 4px 4px 0 0;
+  background: #7be0ae;
+  transition: background 0.15s;
+}
+.bill .ntp i.o {
+  background: #f0c64a;
+}
+.bill .ntp u {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 2px solid #fff;
+  transition: bottom 0.12s;
+}
+.bill .ntc {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.bill .ntg {
+  width: 100%;
+  height: 44px;
+  margin: 18px 0 10px;
+  --acc: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  #nlv,
+  .bill .nta button {
+    transition: none;
+  }
+}
+
+/* Paiements en direct */
+.lvb,
+.lvd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  text-align: left;
+  color: var(--ink);
+}
+.lvb {
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--surf2);
+  font-size: 16px;
+  font-weight: 700;
+}
+.lvd {
+  padding: 8px 0;
+  background: none;
+  font-size: 16px;
+}
+.lvd small,
+.lvq small {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mut);
+}
+.lvr {
+  border-bottom: 1px solid var(--line);
+}
+.lvr .acts {
+  margin: 0 0 12px;
+}
+.lvq {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+}
+.lvq label {
+  flex: 1;
+  min-width: 0;
+}
+.lvq .cnp {
+  display: flex;
+  align-items: baseline;
+  width: 92px;
+}
+.lvq input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  text-align: right;
+  font-size: 22px;
+  font-weight: 750;
+}
+.lvsw {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.lvsw small {
+  display: block;
+}
+.lvs {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  counter-reset: s;
+}
+.lvs li {
+  display: flex;
+  gap: 14px;
+  padding: 10px 0;
+  font-size: 16px;
+  line-height: 1.35;
+  counter-increment: s;
+}
+.lvs li::before {
+  content: counter(s);
+  flex: none;
+  width: 22px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.lvn {
+  margin: 14px 0 0;
+}
+.lvgo {
+  flex-wrap: nowrap;
+  align-items: center;
+  width: 100%;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+}
+.lvgo small {
+  display: block;
+}
+#lvO {
+  width: 100%;
+}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -13170,6 +13564,8 @@ div.audh {
   <main class="view" id="v-part" hidden></main>
   <main class="view" id="v-fiche" hidden></main>
   <main class="view" id="v-jepeux" hidden></main>
+  <main class="view" id="v-demande" hidden></main>
+  <main class="view" id="v-sortie" hidden></main>
  </div>
 
  <div class="dscrim" id="dscrim" hidden></div>
@@ -13229,6 +13625,7 @@ const Engine = (() => {
     MANUAL_SIM: 0.5,
     MANUAL_AUTO_SIM: 0.8,
     MANUAL_AUTO_DAYS: 1,
+    LIVE_BANK_DAYS: 5,
     FUZZY_DAYS: 3,
     FUZZY_SIM: 0.5,
     FUZZY_MAX: 100,
@@ -14007,7 +14404,46 @@ const Engine = (() => {
     history.forEach(t => {
       if (!t.demo) reg(t);
     });
-    const reserved = new Set();
+    const reserved = new Set(),
+      byAmt = new Map();
+    // Jours entre l'achat et ce que dit la ligne : sans date d'achat, la banque a pu traîner
+    const liveGap = (t, l) => {
+        const d = dayDiff(l.pdate || l.bd, effDate(t));
+        return l.pdate ? Math.abs(d) <= 1 : d >= -1 && d <= T.LIVE_BANK_DAYS;
+      },
+      liveSim = (t, l) => sim(t.mer || t.lbl, (l.sug || '') + ' ' + l.lbl);
+    function liveFor(f, l, free) {
+      const L = (idx.man.get(l.amt) || []).filter(
+        t => t.live && free(t) && !t.linked && liveGap(t, l),
+      );
+      if (!L.length) return null;
+      if (!byAmt.has(f)) {
+        const m = new Map();
+        f.lines.forEach(x => x.status === 'ok' && add(m, x.amt, x));
+        byAmt.set(f, m);
+      }
+      // Une autre ligne du même montant lui ressemble plus, et n'est pas déjà dans l'app
+      const taken = (t, s) =>
+        byAmt
+          .get(f)
+          .get(l.amt)
+          .some(
+            x =>
+              x !== l &&
+              liveGap(t, x) &&
+              liveSim(t, x) > s &&
+              !(idx.key.get(ckey(x.acct || '*', x)) || []).some(y => !y._staged),
+          );
+      return (
+        L.map(t => {
+          const s = liveSim(t, l),
+            dd = Math.abs(dayDiff(l.pdate || l.bd, effDate(t)));
+          return { t, s, dd, sure: s >= T.MANUAL_SIM || (!!l.pdate && !dd) };
+        })
+          .sort((a, b) => b.s - a.s || a.dd - b.dd)
+          .find(x => !taken(x.t, x.s)) || null
+      );
+    }
     files.forEach((f, fi) => {
       const used = new Set(),
         passed = new Map(),
@@ -14093,7 +14529,21 @@ const Engine = (() => {
             'Ancien import : même libellé, montant et date',
           );
         }
-        // 4. saisie manuelle : même montant signé, date proche, commerçant ressemblant
+        // 4. paiement reçu en direct : montant et jour d'achat sûrs, seul le nom peut changer
+        const lv = liveFor(f, l, free);
+        if (lv) {
+          reserved.add(lv.t.id);
+          Object.assign(it, {
+            status: 'manual',
+            target: lv.t.id,
+            cands: [lv.t.id],
+            reason: lv.sure ? 'MANUAL_STRONG' : 'MANUAL_WEAK',
+            why: `Reçu en direct chez « ${lv.t.mer || lv.t.lbl} » : même montant, ${lv.dd ? `${lv.dd} j d'écart` : 'même jour'}`,
+            decision: lv.sure ? 'link' : 'pending',
+          });
+          return;
+        }
+        // 5. saisie manuelle : même montant signé, date proche, commerçant ressemblant
         const ld = l.pdate || l.bd,
           mc = (idx.man.get(l.amt) || [])
             .filter(t => free(t) && !t.linked && Math.abs(dayDiff(effDate(t), ld)) <= T.MANUAL_DAYS)
@@ -14127,7 +14577,7 @@ const Engine = (() => {
           });
           return;
         }
-        // 5. libellé différent mais proche, même compte et montant : jamais fusionné sans toi
+        // 6. libellé différent mais proche, même compte et montant : jamais fusionné sans toi
         const fz = near(l.bd)
           .flatMap(d =>
             (idx.fz.get((l.acct || '?') + '|' + l.amt + '|' + d) || []).slice(0, T.FUZZY_MAX),
@@ -14653,7 +15103,7 @@ const Engine = (() => {
     ),
   );
   const LISTS =
-      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz'.split(
+      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz asks nights liveTodo'.split(
         ' ',
       ),
     MAPS =
@@ -14691,6 +15141,31 @@ const Engine = (() => {
           ? plainObj(x)
           : !(k in def) || k === 'coutMaison' || (typeof x === typeof def[k] && x !== null);
     for (const k in S) if (!right(S[k], k)) delete S[k];
+    if (S.asks)
+      S.asks = S.asks.filter(
+        x =>
+          typeof x.id === 'string' &&
+          Array.isArray(x.L) &&
+          x.L.length &&
+          x.L.every(
+            o =>
+              plainObj(o) &&
+              typeof o.q === 'string' &&
+              Array.isArray(o.C) &&
+              o.C.every(c => plainObj(c) && Array.isArray(c.l)) &&
+              (!o.r || (plainObj(o.r) && typeof o.r.titre === 'string')),
+          ),
+      );
+    if (S.liveSeen && !(Array.isArray(S.liveSeen) && S.liveSeen.every(x => typeof x === 'string')))
+      delete S.liveSeen;
+    if (S.nights)
+      S.nights = S.nights.filter(
+        n =>
+          ['at', 'end', 'amt'].every(k => Number.isSafeInteger(n[k])) &&
+          (n.done == null || Number.isSafeInteger(n.done)),
+      );
+    if (S.liveTodo)
+      S.liveTodo = S.liveTodo.filter(a => typeof a.id === 'string' && Number.isFinite(a.at));
     if (S.defis)
       S.defis = S.defis.filter(
         d => Number.isInteger(d.n) && d.n > 0 && d.n < 400 && /^\d{4}-\d\d-\d\d$/.test(d.a),
@@ -17965,12 +18440,14 @@ const domOf = L => {
     ? Math.max(...D.filter(x => x.getDate() >= l.getDate()).map(x => x.getDate()))
     : l.getDate();
 };
+// Une saisie rattachée à sa ligne compte comme la ligne elle-même.
+const fromBank = t => t.src === 'import' || !!t.linked;
 // Dernier jour couvert par un relevé : un prélèvement prévu après cette date mais avant
 // aujourd'hui est sans doute passé, il compte encore
 function bankEnd() {
   let m = '';
   TX.forEach(t => {
-    if (!t.demo && t.src === 'import' && (t.bd || '') > m) m = t.bd;
+    if (!t.demo && fromBank(t) && (t.bd || '') > m) m = t.bd;
   });
   return m;
 }
@@ -20541,6 +21018,8 @@ const VIEWS = {
   part: 'Dépenses',
   fiche: 'Commerçant',
   jepeux: 'Je peux ?',
+  demande: 'Question',
+  sortie: 'Ce soir',
 };
 const ALIAS = { transactions: 'accueil', apercu: 'accueil' };
 let view = 'accueil';
@@ -20557,12 +21036,13 @@ function route() {
     try {
       subView = decodeURIComponent(part);
     } catch (e) {}
-    if (v === 'part' ? !partOk(subView) : !subView && v !== 'jepeux') {
+    if (v === 'part' ? !partOk(subView) : !subView && !['jepeux', 'sortie'].includes(v)) {
       v = 'mois';
       subView = '';
     }
   }
   trailTo(subView ? pageOf(v, subView) : v, v);
+  if (v !== 'sortie') nightLeave();
   toneSet(v === 'trier' && bill() && triList().length ? 'org' : '');
   const changed = lastView && (lastView !== v || lastSub !== subView);
   lastSub = subView;
@@ -20674,6 +21154,8 @@ function render() {
       part: renderPart,
       fiche: renderFiche,
       jepeux: renderCan,
+      demande: renderAsk,
+      sortie: renderNight,
     })[view]();
   } catch (e) {
     console.error(e);
@@ -26459,10 +26941,10 @@ const JRS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'sam
   };
 // « kebab 8,50 samedi soir », « 12/12 cinéma 9,90 », « remboursement paul 10 » : montant,
 // jour, moment, sens de l'argent ; sans Claude
-function localParse(s) {
+function localParse(s, now = new Date()) {
   const n = E.stripAcc(s).toLowerCase();
   let rest = s;
-  const d = new Date();
+  const d = new Date(now);
   let dayKnown = true,
     moved = false;
   const cut = re => {
@@ -26472,7 +26954,7 @@ function localParse(s) {
   if (dm) {
     const y = dm[3] ? (dm[3].length === 2 ? 2000 + +dm[3] : +dm[3]) : d.getFullYear();
     d.setFullYear(y, +dm[2] - 1, +dm[1]);
-    if (!dm[3] && d > new Date()) d.setFullYear(y - 1);
+    if (!dm[3] && d > now) d.setFullYear(y - 1);
     moved = true;
     cut(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/);
   } else {
@@ -26481,7 +26963,7 @@ function localParse(s) {
     );
     if (mm) {
       d.setMonth(MOISP[mm[2]], +mm[1]);
-      if (d > new Date()) d.setFullYear(d.getFullYear() - 1);
+      if (d > now) d.setFullYear(d.getFullYear() - 1);
       moved = true;
       cut(new RegExp('\\b' + mm[1] + '(?:er)?\\s+\\S+?\\.?(?=\\s|$)', 'i'));
     } else if (/avant[- ]hier/.test(n)) {
@@ -26571,6 +27053,7 @@ const AIACT = [
   ['bilan', 'Bilan du mois', 'quick'],
   ['vanne', 'Vannes et Devine', 'quick'],
   ['accueil', 'Phrases du haut', 'default'],
+  ['demande', 'Répondre à tes questions', 'default'],
 ];
 // Ce que le relais a compté ce mois-ci, au dernier appel
 const AITASK = {
@@ -26585,6 +27068,7 @@ const AITASK = {
   vannes: 'Vannes',
   devine: 'Devine',
   accueil: "Phrases de l'accueil",
+  repondre: 'Tes questions',
 };
 function aiSpendHTML() {
   const s = S.aiSpend,
@@ -27202,15 +27686,14 @@ function balNow() {
       (B.acct && t.acct && t.acct !== B.acct)
     )
       return;
-    if (t.src === 'import') {
+    if (fromBank(t)) {
       if (t.bd && t.bd > B.at) {
         v += t.amt;
         add.push(t);
       }
     } else if (
-      !t.linked &&
-      (t.d.slice(0, 10) > B.at ||
-        (t.d.slice(0, 10) === B.at && !(B.ts && (t.created || 0) <= B.ts)))
+      t.d.slice(0, 10) > B.at ||
+      (t.d.slice(0, 10) === B.at && !(B.ts && (t.created || 0) <= B.ts))
     ) {
       v += t.amt;
       add.push(t);
@@ -27320,7 +27803,7 @@ function cardRoll(today = dkey(new Date())) {
   }
   let last = '';
   TX.forEach(t => {
-    if (t.src === 'import' && !t.demo) {
+    if (fromBank(t) && !t.demo) {
       const d = t.bd || E.effDate(t);
       if (d > last) last = d;
     }
@@ -35664,7 +36147,9 @@ function renderDash() {
   if (!d || (demo && !TX.length)) return;
   if (!homeOff)
     try {
-      vanBar(d);
+      const l = document.createElement('div');
+      if (liveBar(l)) d.prepend(l);
+      else vanBar(d);
     } catch (e) {
       console.error(e);
     }
@@ -35962,8 +36447,7 @@ function timeline(back = 90, fwd = 90) {
         (B.acct && t.acct && t.acct !== B.acct)
       )
         return;
-      if (t.src !== 'import' && t.linked) return;
-      const k = (t.src === 'import' && t.bd) || t.d.slice(0, 10);
+      const k = (fromBank(t) && t.bd) || t.d.slice(0, 10);
       by[k] = (by[k] || 0) + t.amt;
     });
   let v = f.now;
@@ -36246,6 +36730,8 @@ const GOTO = [
   ['devine|jeu|quiz', 'act:quiz'],
   ['especes|liquide', 'act:cash'],
   ['bilan|mon annee|wrapped', 'act:wrap'],
+  ['(?:ma )?(?:sortie|soiree)|je sors', 'sortie'],
+  ['(?:paiements )?en direct|apple pay', 'act:live'],
 ].map(([re, to]) => [new RegExp(`^(?:${re})$`), to]);
 const SAIDM =
   'janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre'.split(' ');
@@ -36428,6 +36914,12 @@ function readBar(text, { now = new Date(), names = [] } = {}) {
         ),
       ),
     };
+  if (
+    amt &&
+    /^(?:sortie|ce soir|je sors)\b/.test(n) &&
+    !strip(amt.rest.replace(/^(?:sortie|ce soir|je sors)(?: avec)?/, ''))
+  )
+    return { k: 'night', v: amt.v };
   let m = n.match(/^(?:budget|enveloppe|limite|max(?:imum)?|pas plus de)\b(.*)$/);
   if (m && amt) {
     const who = saidWho(
@@ -36631,6 +37123,9 @@ function canBuy(v, name) {
     v,
     known: f.known,
     before: Math.max(0, before),
+    // Le seuil entre « oui » et « serré », et les jours jugés
+    tight: Math.min(pace * 0.6, before * 0.6),
+    n,
     after,
     end,
     pay: up?.pay || null,
@@ -36916,11 +37411,13 @@ const TO_BILL = { accueil: 'mois', plus: 'toi' },
     part: 'analyse',
     fiche: 'operations',
     jepeux: 'accueil',
+    demande: 'analyse',
+    sortie: 'accueil',
   };
 const ROOTS = ['mois', 'operations', 'plan', 'toi'];
 // Écrans qui dessinent eux-mêmes leur en-tête, et ceux qui parlent d'une chose précise.
-const OWN = ['mois', 'plan', 'toi', 'part', 'fiche', 'jepeux'],
-  ABOUT = ['part', 'fiche', 'jepeux'];
+const OWN = ['mois', 'plan', 'toi', 'part', 'fiche', 'jepeux', 'demande', 'sortie'],
+  ABOUT = ['part', 'fiche', 'jepeux', 'demande', 'sortie'];
 const UPOF = {
   trier: 'mois',
   part: 'mois',
@@ -36932,6 +37429,8 @@ const UPOF = {
   imports: 'toi',
   reglages: 'toi',
   fiche: 'toi',
+  demande: 'toi',
+  sortie: 'mois',
 };
 // Chemin parcouru depuis un onglet : « retour » ramène d'où l'on vient, pas à un menu.
 let trail = [];
@@ -37089,6 +37588,8 @@ const BACKN = {
   toi: 'Toi',
   part: 'Retour',
   fiche: 'Retour',
+  demande: 'Question',
+  sortie: 'Ce soir',
   calendrier: 'Calendrier',
   analyse: 'Analyse',
 };
@@ -37297,7 +37798,7 @@ function renderMonth() {
   rulerPaint();
   $('mV').innerHTML = '';
   try {
-    if (!mDay) vanBar($('mV'));
+    if (!mDay && !liveBar($('mV'))) vanBar($('mV'));
   } catch (e) {
     console.error(e);
   }
@@ -38200,6 +38701,655 @@ $('v-jepeux').addEventListener('click', e => {
   }
 });
 
+// Une question libre : Claude choisit des calculs dans une liste fermée, l'app les fait, il répond
+// avec les résultats. Il ne reçoit ni relevé ni libellé, et ne calcule rien lui-même.
+const QTOURS = 3;
+const canQ = () => !!sample?.task && !!S.ia && !demo && TX.length > 0;
+const famKey = n => Object.keys(GROUPS).find(g => GROUPS[g][0] === n);
+const qDay = d =>
+  E.pYMD(d.slice(0, 10))
+    .toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+    .replace(/^1 /, '1er ');
+// Jamais le nom d'une personne : un virement reste « un virement ».
+const _qn = new Map();
+function qName(t) {
+  if (!t || isTr(t.cat) || /^\s*(vir|virement)\b/i.test(t.lbl || '')) return '';
+  const n = recatName(t);
+  if (!n) return '';
+  if (!_qn.has(n)) {
+    if (_qn.size > 5000) _qn.clear();
+    _qn.set(n, /\[(PERSONNE|IBAN)\]/.test(aiMask(n)) ? '' : n.replace(/\d{5,}/g, '#').slice(0, 50));
+  }
+  return _qn.get(n);
+}
+const qSub = s => qName(BYID.get(s.ids?.[0])) || (CAT[s.cat]?.n || 'un prélèvement').toLowerCase();
+const qWho = t => qName(t) || (t?.amt > 0 ? 'un virement reçu' : 'un paiement sans nom');
+const PARN = {
+  commerce: 'par commerçant',
+  famille: 'par famille',
+  categorie: 'par catégorie',
+  jour: 'par jour',
+  semaine: 'par semaine',
+  mois: 'par mois',
+  jour_semaine: 'par jour de la semaine',
+  heure: 'par heure',
+};
+function qShops() {
+  const n = {};
+  TX.forEach(t => {
+    if (t.amt >= 0 || isTr(t.cat)) return;
+    const k = qName(t);
+    if (k) n[k] = (n[k] || 0) + 1;
+  });
+  return Object.entries(n)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 200)
+    .map(x => x[0]);
+}
+// Un nom mal recopié trouve quand même son commerce ; sinon la réponse dit qu'il n'existe pas.
+function qShop(n) {
+  const p = plain(n),
+    L = merNames();
+  return (
+    L.find(x => x === n) ||
+    L.find(x => plain(x) === p) ||
+    (p.length > 3 && L.find(x => plain(x).includes(p)))
+  );
+}
+// Sans aucune opération, la première date n'existe pas
+const qFirst = () => (TX.length ? firstDate().slice(0, 10) : mToday());
+const qCov = (a, b) =>
+  TX.length ? coverage(a, ymd(addD(E.pYMD(b), 1))) : { from: a, days: 1, partial: false };
+const qSpan = c => {
+  const first = qFirst(),
+    a = c.du || first,
+    b = c.au || mToday();
+  return a <= b ? [a, b] : [b, a];
+};
+const qWhen = (a, b) => (a === b ? `le ${qDay(a)}` : `du ${qDay(a)} au ${qDay(b)}`);
+function qWhat(c) {
+  const bits = [
+    ...(c.familles || []),
+    ...(c.categories || []).map(x => CAT[x]?.n || ''),
+    ...(c.commerces || []),
+    c.mot ? `« ${c.mot} »` : '',
+  ].filter(Boolean);
+  return (
+    (bits.join(', ') || (c.sens === 'entrees' ? "Entrées d'argent" : 'Toutes tes dépenses')) +
+    (c.jours === 'weekend' ? ', le week-end' : c.jours === 'semaine' ? ', en semaine' : '') +
+    (c.min ? `, dès ${f0(c.min * 100)}` : '') +
+    (c.max ? `, jusqu'à ${f0(c.max * 100)}` : '')
+  );
+}
+function qPick(c, a, b) {
+  const inn = c.sens === 'entrees',
+    fam = new Set((c.familles || []).map(famKey)),
+    ids = new Set((c.categories || []).filter(x => CAT[x])),
+    some = fam.size || ids.size,
+    shops = (c.commerces || []).map(qShop),
+    w = c.mot ? plain(c.mot).split(' ').filter(Boolean) : [];
+  return inR(a, ymd(addD(E.pYMD(b), 1))).flatMap(t => {
+    if (isTr(t.cat) || t.demo || (inn ? t.amt <= 0 : t.amt >= 0)) return [];
+    if (shops.length && !shops.includes(disp(t))) return [];
+    if (w.length && !w.every(x => hay(t).includes(x))) return [];
+    const wd = E.pYMD(t.d.slice(0, 10)).getDay();
+    if (c.jours === 'weekend' ? wd % 6 : c.jours === 'semaine' && !(wd % 6)) return [];
+    const hit = p => !some || ids.has(p.c) || fam.has(grp(p.c)),
+      v = inn
+        ? hit({ c: t.cat })
+          ? income([t])
+          : 0
+        : parts(t).reduce((x, p) => x - (hit(p) ? p.v : 0), 0);
+    if (v <= 0 || (c.min && v < c.min * 100) || (c.max && v > c.max * 100)) return [];
+    return [{ t, v }];
+  });
+}
+const qSum = L => L.reduce((x, y) => x + y.v, 0);
+const QDAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const monY = k => E.pYMD(k).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+const monS = k =>
+  E.pYMD(k).toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '').slice(0, 5);
+// Les tranches vides comptent : un mois à zéro est une information.
+function qSplit(L, par, a, b) {
+  const M = new Map(),
+    put = (k, x, n, s = n) => {
+      const r = M.get(k) || M.set(k, { n, s, v: 0, c: 0 }).get(k);
+      if (x) {
+        r.v += x.v;
+        r.c++;
+        r.t = r.t || x.t;
+      }
+      return r;
+    },
+    monday = d => ymd(addD(E.pYMD(d), -((E.pYMD(d).getDay() + 6) % 7)));
+  if (par === 'mois')
+    for (let d = a.slice(0, 7); d <= b.slice(0, 7) && M.size < 36;) {
+      put(d, null, monY(d + '-01'), monS(d + '-01'));
+      d = ymd(addM(E.pYMD(d + '-01'), 1)).slice(0, 7);
+    }
+  if (par === 'jour_semaine')
+    [1, 2, 3, 4, 5, 6, 0].forEach(d => put(d, null, QDAYS[d], QDAYS[d].slice(0, 3)));
+  L.forEach(x => {
+    const d = x.t.d.slice(0, 10);
+    if (par === 'mois') put(d.slice(0, 7), x, monY(d), monS(d));
+    else if (par === 'jour') put(d, x, qDay(d), String(+d.slice(8)));
+    else if (par === 'semaine')
+      put(monday(d), x, `semaine du ${qDay(monday(d))}`, dShort(monday(d)));
+    else if (par === 'jour_semaine') put(E.pYMD(d).getDay(), x, '');
+    else if (par === 'heure') {
+      if (!x.t.noTime) put(x.t.d.slice(11, 13), x, `${+x.t.d.slice(11, 13)} h`);
+    } else if (par === 'commerce') put(disp(x.t), x, qWho(x.t)).page = pageOf('fiche', disp(x.t));
+    else {
+      const c = x.t.cat,
+        k = par === 'famille' ? grp(c) : c;
+      put(k, x, par === 'famille' ? GROUPS[k][0] : CAT[k].n).page = pageOf(
+        'part',
+        par === 'famille' ? k : 'c:' + k,
+      );
+    }
+  });
+  const R = [...M];
+  return ['mois', 'jour', 'semaine', 'heure'].includes(par)
+    ? R.sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(x => x[1])
+    : par === 'jour_semaine'
+      ? R.map(x => x[1])
+      : R.map(x => x[1]).sort((x, y) => y.v - x.v);
+}
+const COLS = ['mois', 'jour', 'semaine', 'heure', 'jour_semaine'];
+const qRow = r => ({
+  n: COLS.includes(r.par) ? r.s : r.n,
+  v: Math.round(r.v),
+  ...(r.page && { p: r.page }),
+});
+const qPct = (x, y) => (y ? `${Math.round((100 * x) / y)} %` : '');
+const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + f0(Math.abs(v));
+
+const QRUN = {
+  compter(c) {
+    const [a, b] = qSpan(c),
+      lost = (c.commerces || []).filter(x => !qShop(x));
+    if (lost.length)
+      return { lignes: [`Aucun commerçant appelé ${lost.join(', ')} dans les relevés`] };
+    const L = qPick(c, a, b),
+      tot = qSum(L),
+      cov = qCov(a, b),
+      days = Math.max(1, cov.days),
+      all = c.sens === 'entrees' ? tot : qSum(qPick({}, a, b)),
+      big = L.reduce((x, y) => (y.v > (x?.v || 0) ? y : x), null),
+      lignes = [
+        `total : ${f0(tot)}, ${L.length} opération${L.length > 1 ? 's' : ''}`,
+        ...(L.length
+          ? [
+              `en moyenne ${fm(Math.round(tot / L.length))} par fois`,
+              `rythme : ${f0((tot / days) * 7)} par semaine${days >= 28 ? `, ${f0((tot / days) * 30.44)} par mois` : ''}`,
+              `la plus grosse : ${fm(big.v)}, ${qWho(big.t)}, le ${qDay(big.t.d)}`,
+              `la dernière : le ${qDay(L.reduce((x, y) => (y.t.d > x ? y.t.d : x), ''))}`,
+            ]
+          : []),
+        ...(all > tot ? [`part des dépenses de la période : ${qPct(tot, all)}`] : []),
+        ...(S.taux > 0 && c.sens !== 'entrees' && tot >= S.taux
+          ? [`en heures de travail : ${Math.round(tot / S.taux)} h`]
+          : []),
+        ...(cov.partial && TX.length ? [`les relevés ne commencent que le ${qDay(cov.from)}`] : []),
+      ],
+      par = c.par && c.par !== 'rien' ? c.par : '';
+    if (!par) {
+      const R =
+        E.dayDiff(b, a) > 62
+          ? qSplit(L, 'mois', cov.from, b).slice(-12)
+          : qSplit(L, 'commerce', a, b).slice(0, 6);
+      return {
+        lignes,
+        vue: R.length > 1 && {
+          k: E.dayDiff(b, a) > 62 ? 'cols' : 'rows',
+          rows: R.map(r => qRow({ ...r, par: E.dayDiff(b, a) > 62 ? 'mois' : '' })),
+        },
+      };
+    }
+    const R = qSplit(L, par, cov.from, b),
+      col = COLS.includes(par),
+      top = col ? R.slice(-(par === 'heure' ? 24 : 31)) : R.slice(0, 15);
+    return {
+      lignes: [
+        ...lignes,
+        ...top.map(
+          r => `${r.n} : ${f0(r.v)}, ${r.c} fois${col || !tot ? '' : `, ${qPct(r.v, tot)}`}`,
+        ),
+        ...(R.length > top.length && !col ? [`et ${R.length - top.length} autres`] : []),
+      ],
+      vue: top.length > 1 && {
+        k: col ? 'cols' : 'rows',
+        rows: top.slice(col ? -14 : 0, col ? undefined : 8).map(r => qRow({ ...r, par })),
+      },
+    };
+  },
+  comparer(c) {
+    const [a, b] = qSpan(c),
+      [a2, b2] = qSpan({ du: c.du2, au: c.au2 }),
+      A = qPick(c, a, b),
+      B = qPick(c, a2, b2),
+      [x, y] = [qSum(A), qSum(B)],
+      n = (p, q) => E.dayDiff(q, p) + 1,
+      moved = (par, max) => {
+        const by = L => new Map(qSplit(L, par, a, b).map(r => [r.page, r])),
+          [P, Q] = [by(A), by(B)];
+        return [...new Set([...P.keys(), ...Q.keys()])]
+          .map(k => ({ n: (P.get(k) || Q.get(k)).n, d: (P.get(k)?.v || 0) - (Q.get(k)?.v || 0) }))
+          .filter(r => Math.abs(r.d) >= 100)
+          .sort((p, q) => Math.abs(q.d) - Math.abs(p.d))
+          .slice(0, max);
+      },
+      D = ['famille', 'categorie', 'commerce'].includes(c.par)
+        ? moved(c.par, 8)
+        : [...moved('famille', 4), ...moved('commerce', 5)],
+      // Un mois entamé face à un mois entier dirait toujours « tu dépenses moins »
+      open =
+        b >= mToday() &&
+        a.slice(8) === '01' &&
+        a2.slice(8) === '01' &&
+        a.slice(0, 7) === mToday().slice(0, 7) &&
+        b2.slice(8) > mToday().slice(8),
+      z = open ? qSum(B.filter(o => o.t.d.slice(8, 10) <= mToday().slice(8))) : 0,
+      name = (p, q) =>
+        p.slice(8) === '01' &&
+        p.slice(0, 7) === q.slice(0, 7) &&
+        (q >= mToday() || ymd(addD(E.pYMD(q), 1)).slice(8) === '01')
+          ? monY(p)
+          : qWhen(p, q),
+      same = n(a, b) === n(a2, b2) || (a.slice(8) === '01' && a2.slice(8) === '01');
+    return {
+      lignes: [
+        `${name(a, b)} : ${f0(x)}, ${A.length} fois`,
+        `${name(a2, b2)} : ${f0(y)}, ${B.length} fois`,
+        `écart : ${signed(x - y)}${y ? `, soit ${x >= y ? '+' : '−'}${qPct(Math.abs(x - y), y)}` : ''}`,
+        ...(same
+          ? []
+          : [`durées différentes : ${f0(x / n(a, b))} par jour contre ${f0(y / n(a2, b2))}`]),
+        ...(open
+          ? [
+              'la première période est encore en cours',
+              `${monY(a2)} aux mêmes dates : ${f0(z)}, écart ${signed(x - z)}`,
+            ]
+          : []),
+        ...D.map(r => `${r.n} : ${signed(r.d)}`),
+      ],
+      vue: {
+        k: 'cols',
+        rows: [
+          { n: monS(a2) + (a2.slice(0, 4) === a.slice(0, 4) ? '' : ' ' + a2.slice(2, 4)), v: y },
+          { n: monS(a) + (a2.slice(0, 4) === a.slice(0, 4) ? '' : ' ' + a.slice(2, 4)), v: x },
+        ],
+      },
+    };
+  },
+  lister(c) {
+    const [a, b] = qSpan(c),
+      L = qPick(c, a, b).sort((x, y) => y.v - x.v);
+    return {
+      lignes: [
+        `${L.length} opération${L.length > 1 ? 's' : ''}, ${f0(qSum(L))} en tout`,
+        ...L.slice(0, 12).map(x => `${qDay(x.t.d)}, ${qWho(x.t)} : ${fm(x.v)}`),
+      ],
+      vue: L.length > 0 && {
+        k: 'ops',
+        rows: L.slice(0, 6).map(x => ({ n: disp(x.t), v: x.v, id: x.t.id, d: x.t.d.slice(0, 10) })),
+      },
+    };
+  },
+  budget() {
+    const p = budPlan(),
+      s = p.s,
+      R = [...p.fix, ...p.env];
+    return {
+      lignes: [
+        `budget du mois : ${f0(s.dispo)}`,
+        `déjà dépensé : ${f0(s.sp.tot)}`,
+        s.rav >= 0 ? `il reste : ${f0(s.rav)}` : `dépassé de : ${f0(-s.rav)}`,
+        ...(s.dl ? [`encore ${s.dl} jours, soit ${f0(Math.max(0, s.perDay || 0))} par jour`] : []),
+        ...R.map(
+          r =>
+            `${GROUPS[r.g][0]} : ${f0(r.x)} sur ${f0(r.b)}, ${r.over ? `dépassé de ${f0(r.over)}` : `reste ${f0(r.left)}`}${r.up ? `, dont ${f0(r.up)} encore à payer` : ''}`,
+        ),
+      ].slice(0, 30),
+      vue: R.length > 1 && {
+        k: 'rows',
+        rows: R.slice(0, 8).map(r => ({
+          n: GROUPS[r.g][0],
+          v: r.x,
+          of: r.b,
+          p: pageOf('part', r.g),
+        })),
+      },
+    };
+  },
+  solde(c) {
+    const n = Math.max(7, Math.min(370, c.au ? E.dayDiff(c.au, mToday()) : 31)),
+      f = forecast(n),
+      up = untilPay(n >= 62 ? f : undefined);
+    const N = new Map(subs().map(s => [s.name, qSub(s)]));
+    if (!f.known) return { lignes: ["solde inconnu : il n'a pas encore été saisi dans l'app"] };
+    return {
+      lignes: [
+        `solde aujourd'hui : ${f0(f.now)}`,
+        `solde estimé le ${qDay(f.K.at(-1))} : ${f0(f.V.at(-1))}`,
+        `au plus bas : ${f0(f.V[f.low])} le ${qDay(f.K[f.low])}`,
+        f.under >= 0
+          ? `passe sous ${f0(f.floor)} le ${qDay(f.K[f.under])}`
+          : `ne passe jamais sous ${f0(f.floor)} d'ici là`,
+        `dépenses courantes estimées : ${f0(f.day)} par jour`,
+        ...(up
+          ? [
+              `prochaine rentrée : ${f0(up.pay.v)} le ${qDay(up.pay.k)}, dans ${up.days} jours`,
+              up.left >= 0
+                ? `libre d'ici là : ${f0(up.left)}, soit ${f0(up.per)} par jour`
+                : `il manque ${f0(-up.left)} d'ici là`,
+            ]
+          : ["aucune rentrée d'argent régulière connue"]),
+        ...f.ev
+          .filter(e => e.v < 0)
+          .slice(0, 8)
+          .map(
+            e =>
+              `à payer le ${qDay(e.k)} : ${e.plan ? 'achat prévu' : N.get(e.name) || 'un prélèvement'}, ${f0(-e.v)}`,
+          ),
+      ],
+      vue: { k: 'line', V: f.V, K0: f.K[0], floor: f.floor },
+    };
+  },
+  simuler(c) {
+    const today = mToday(),
+      sb = subs(),
+      x = { red: {}, cut: [], stop: {}, buy: 0, buyIn: 0, more: 0 },
+      lost = [];
+    (c.baisses || []).forEach(o => famKey(o.famille) && (x.red[famKey(o.famille)] = o.pct));
+    (c.arrets || []).forEach(n => {
+      const s = sb.find(o => plain(o.name) === plain(n) || plain(o.name).includes(plain(n))),
+        m = !s && qShop(n) && merchantData(qShop(n));
+      if (s) x.cut.push(s.k);
+      else if (m) x.stop[m.name] = Math.round(m.year / Math.max(1, Math.min(12, m.months.length)));
+      else lost.push(n);
+    });
+    x.buy = Math.round((c.achat || 0) * 100);
+    x.buyIn = c.le && c.le > today ? E.dayDiff(c.le, today) : 0;
+    x.more = Math.round((c.gain || 0) * 100);
+    const n = Math.max(31, x.buyIn + 1, Math.min(370, c.au ? E.dayDiff(c.au, today) : 90)),
+      r = simRun(x, Math.min(370, n)),
+      { a, b } = r,
+      eta = o => (o ? (o.m ? monY(ymd(o.at)) : 'déjà atteint') : 'jamais à ce rythme'),
+      can = x.buy && !x.buyIn ? canBuy(x.buy) : null;
+    return {
+      lignes: [
+        ...lost.map(l => `« ${l} » n'est ni un commerçant ni un abonnement connu`),
+        ...(r.gain ? [`gain : ${f0(r.gain)} par mois, ${f0(r.gain * 12)} par an`] : []),
+        ...(x.buy ? [`achat : ${f0(x.buy)} le ${qDay(ymd(addD(E.pYMD(today), x.buyIn)))}`] : []),
+        ...(can
+          ? [
+              `verdict de l'app pour aujourd'hui : ${{ oui: 'oui', serre: 'serré', non: 'non' }[can.k]}`,
+              ...(can.when ? [`possible à partir du ${qDay(can.when)}`] : []),
+            ]
+          : []),
+        ...(a.known
+          ? [
+              `solde le ${qDay(a.K.at(-1))} : ${f0(b.V.at(-1))} avec ces changements, ${f0(a.V.at(-1))} sans`,
+              `au plus bas : ${f0(b.V[b.low])} le ${qDay(b.K[b.low])} avec, ${f0(a.V[a.low])} sans`,
+              b.under >= 0
+                ? `avec, passe sous ${f0(b.floor)} le ${qDay(b.K[b.under])}`
+                : `avec, ne passe jamais sous ${f0(b.floor)}`,
+            ]
+          : ['solde inconnu : seul le gain par mois est sûr']),
+        ...r.goals.map(o => `objectif ${o.g.n} : ${eta(o.now)} au lieu de ${eta(o.was)}`),
+      ],
+      vue: a.known && { k: 'line', V: b.V, W: a.V, K0: a.K[0], floor: a.floor },
+      sim: x,
+    };
+  },
+  abonnements() {
+    const L = subs().filter(s => s.status === 'confirmé' || s.status === 'potentiel'),
+      ok = L.filter(s => s.status === 'confirmé'),
+      m = ok.reduce((x, s) => x + s.mon, 0);
+    return {
+      lignes: [
+        `total : ${f0(m)} par mois, ${f0(m * 12)} par an, ${ok.length} abonnement${ok.length > 1 ? 's' : ''}`,
+        ...L.map(
+          s =>
+            `${qSub(s)} : ${fm(s.amt)} ${s.freq || ''}${s.status === 'confirmé' ? '' : ', à confirmer'}${s.rise ? ', prix en hausse' : ''}`,
+        ),
+      ].slice(0, 40),
+      vue: L.length > 1 && {
+        k: 'rows',
+        rows: L.sort((x, y) => y.mon - x.mon)
+          .slice(0, 8)
+          .map(s => ({ n: s.name, v: s.mon, p: 'abonnements' })),
+      },
+    };
+  },
+  revenus(c) {
+    const [a, b] = qSpan(c),
+      L = qPick({ sens: 'entrees' }, a, b),
+      R = regIncomes().filter(s => !S.revOff?.[s.k]),
+      M = qSplit(L, 'mois', qCov(a, b).from, b);
+    return {
+      lignes: [
+        `reçu ${qWhen(a, b)} : ${f0(qSum(L))}, ${L.length} fois`,
+        ...R.map(
+          s =>
+            `régulier : ${qName(BYID.get(s.ids?.[0])) || CAT[s.cat]?.n || 'un revenu'}, ${f0(s.exp ?? s.amt)}${s.next ? `, prochain le ${qDay(ymd(s.next))}` : ''}`,
+        ),
+        ...M.slice(-12).map(r => `${r.n} : ${f0(r.v)}`),
+      ],
+      vue: M.length > 1 && {
+        k: 'cols',
+        rows: M.slice(-12).map(r => qRow({ ...r, par: 'mois' })),
+      },
+    };
+  },
+  objectifs() {
+    const eta = g => goalEta(g);
+    return {
+      lignes: [
+        ...S.goals.map(g => {
+          const o = eta(g);
+          return `objectif ${g.n} : ${f0(g.s)} sur ${f0(g.t)}, voulu pour le ${qDay(g.d)}, ${o ? (o.m ? `atteint vers ${monY(ymd(o.at))} à ce rythme` : 'atteint') : 'jamais atteint à ce rythme'}`;
+        }),
+        ...(S.plans || [])
+          .filter(p => !p.done)
+          .map(
+            p =>
+              `achat prévu : ${p.name}, ${f0(p.amt)}${p.when ? `, vers le ${qDay(p.when)}` : ''}`,
+          ),
+        ...(S.defis || [])
+          .filter(d => !d.end)
+          .map(d => `défi : ${defiName(d)}, ${defiState(d).k}, depuis le ${qDay(d.a)}`),
+      ].slice(0, 30),
+      vue: null,
+    };
+  },
+};
+function qRun(c) {
+  const run = Object.hasOwn(QRUN, c.quoi) && QRUN[c.quoi],
+    [a, b] = qSpan(c),
+    label = {
+      compter: () => `${qWhat(c)}, ${qWhen(a, b)}${PARN[c.par] ? `, ${PARN[c.par]}` : ''}`,
+      comparer: () =>
+        `${qWhat(c)}, deux périodes comparées${PARN[c.par] ? `, ${PARN[c.par]}` : ''}`,
+      lister: () => `${qWhat(c)}, une par une, ${qWhen(a, b)}`,
+      budget: () => 'Budget du mois',
+      solde: () => `Solde${c.au ? ` jusqu'au ${qDay(c.au)}` : ' à venir'}`,
+      simuler: () => 'Simulation',
+      abonnements: () => 'Abonnements',
+      revenus: () => `Revenus, ${qWhen(a, b)}`,
+      objectifs: () => 'Objectifs et achats prévus',
+    }[c.quoi];
+  if (!run) return null;
+  const r = run(c);
+  return {
+    d: label().slice(0, 200),
+    l: (r.lignes.length ? r.lignes : ['rien']).map(x => x.slice(0, 200)).slice(0, 40),
+    vue: r.vue || null,
+    sim: r.sim,
+  };
+}
+function qFacts() {
+  const s = stats(0),
+    n = balNow(),
+    first = qFirst();
+  return [
+    `relevés du ${qDay(first)} au ${qDay(bankEnd() || dataEnd() || first)}`,
+    `budget du mois : ${f0(s.dispo)}, ${s.rav >= 0 ? `reste ${f0(s.rav)}` : `dépassé de ${f0(-s.rav)}`}`,
+    `mois compté du ${qDay(s.as)} au ${qDay(dkey(addD(s.b, -1)))}`,
+    n ? `solde estimé : ${f0(n.v)}` : 'solde inconnu',
+    ...(S.taux > 0 ? [`gagne ${fm(S.taux)} de l'heure`] : []),
+    ...S.goals.slice(0, 5).map(g => `objectif ${g.n} : ${f0(g.s)} sur ${f0(g.t)}`),
+  ].map(x => x.slice(0, 200));
+}
+// Un nombre de la réponse doit exister dans ce que l'app a donné. Les petits comptes (« deux
+// fois », « 3 jours ») ne sont pas des montants.
+const qNums = s =>
+  [...String(s).matchAll(/(\d{1,3}(?:[\s\u00a0\u202f]\d{3})+|\d+)(?:,(\d+))?\s*(€|%)?/g)].map(
+    m => ({
+      s: m[0].trim(),
+      v: +(m[1].replace(/\D/g, '') + (m[2] ? '.' + m[2] : '')),
+      u: m[3] || '',
+    }),
+  );
+function qFalse(r, known) {
+  const K = new Set(known.flatMap(x => qNums(x).flatMap(n => [n.v, Math.round(n.v)])));
+  return qNums(`${r.titre} ; ${r.texte}`).find(n => !K.has(n.v) && (n.u || n.v > 12))?.s || '';
+}
+let qBusy = null;
+const threadOf = id => (S.asks || []).find(x => x.id === id);
+function qThread(id) {
+  let th = threadOf(id);
+  if (!th) {
+    th = { id: 'q' + Date.now().toString(36), at: Date.now(), L: [] };
+    S.asks = [...(S.asks || []), th].slice(-15);
+  }
+  return th;
+}
+async function qAsk(text, id) {
+  const q = String(text || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 300);
+  if (!q || qBusy || !canQ()) return null;
+  const th = qThread(id),
+    x = { q, at: Date.now(), C: [] },
+    ctl = new AbortController();
+  th.L = [...th.L, x].slice(-8);
+  th.at = x.at;
+  qBusy = { th, x, ctl };
+  save();
+  qDo(th, x, ctl);
+  return th;
+}
+async function qDo(th, x, ctl) {
+  const run = Date.now().toString(36) + Math.random().toString(36).slice(2),
+    prev = th.L.slice(0, th.L.indexOf(x)).filter(o => o.r),
+    base = {
+      question: x.q,
+      ton: S.ton === 'cash' ? 'cash' : 'neutre',
+      aujourdhui: mToday(),
+      jour: QDAYS[new Date().getDay()],
+      situation: qFacts(),
+      categories: taskCats(),
+      commerces: qShops(),
+      echanges: prev.slice(-4).map(o => ({
+        question: o.q,
+        reponse: `${o.r.titre}. ${o.r.texte}`.slice(0, 700),
+      })),
+      chiffre_faux: '',
+    },
+    paint = () => view === 'demande' && subView === th.id && renderAsk();
+  delete x.err;
+  x.C = [];
+  let sim = null,
+    stuck = false;
+  try {
+    for (let i = 0; ; i++) {
+      const last = i >= QTOURS || stuck || !!base.chiffre_faux,
+        r = await ask('', { cache: false, run: run + i, signal: ctl.signal }, 'demande', () => [
+          'repondre',
+          {
+            ...base,
+            calculs: x.C.slice(-12).map(c => ({ demande: c.d, lignes: c.l })),
+            dernier_tour: last,
+          },
+        ]);
+      if (ctl.signal.aborted) return;
+      if (r.calculs?.length && !last) {
+        // Redemander un calcul déjà fait ne mène nulle part : au tour suivant, il répond
+        stuck = true;
+        for (const c of r.calculs) {
+          const o = qRun(c);
+          if (!o || x.C.length >= 12 || x.C.some(k => k.d === o.d && k.l.join() === o.l.join()))
+            continue;
+          stuck = false;
+          if (o.sim) sim = o.sim;
+          x.C.push({ d: o.d, l: o.l, ...(o.vue && { vue: o.vue }) });
+          paint();
+        }
+        continue;
+      }
+      const bad = qFalse(r, [
+        x.q,
+        ...base.situation,
+        ...base.echanges.map(o => o.reponse),
+        ...x.C.flatMap(c => [c.d, ...c.l]),
+      ]);
+      if (bad && !base.chiffre_faux) {
+        base.chiffre_faux = bad.slice(0, 40);
+        continue;
+      }
+      // Deux fois un chiffre inventé : ses phrases sont jetées, les calculs de l'app restent.
+      const pic = x.C[Math.round(r.dessin)]?.vue ? Math.round(r.dessin) : -1;
+      x.r = bad
+        ? { titre: '', texte: '', suites: [], dessin: x.C.findIndex(c => c.vue), geste: null }
+        : { titre: r.titre, texte: r.texte, suites: r.suites || [], dessin: pic, geste: r.geste };
+      if (sim && x.r.geste?.quoi === 'essai') x.sim = sim;
+      // Seul le dessin montré est gardé : les autres ne servent plus
+      x.C.forEach((c, j) => j !== x.r.dessin && delete c.vue);
+      break;
+    }
+  } catch (e) {
+    if (ctl.signal.aborted) return;
+    x.err =
+      e?.code === 'rate_limited'
+        ? 'Claude est occupé. Réessaie dans une minute.'
+        : e?.code === 'sampling_disabled'
+          ? "Claude n'est plus disponible ce mois-ci."
+          : "Claude n'a pas pu répondre.";
+  } finally {
+    if (qBusy?.x === x) qBusy = null;
+    save();
+    if (view === 'demande' && subView === th.id) renderAsk();
+    else if (x.r)
+      toast('Claude a répondu', { label: 'Voir', fn: () => goTo(pageOf('demande', th.id)) });
+  }
+}
+const qStop = () => {
+  const b = qBusy;
+  if (!b) return;
+  b.ctl.abort();
+  qBusy = null;
+  b.x.err = 'Arrêté.';
+  save();
+  renderAsk();
+};
+// Une question se reconnaît à sa forme. Le reste garde la réponse immédiate de l'app.
+const QWORD =
+  /\?|^(?:pourquoi|comment|est[- ]ce|si |et si|que |qu'|quel|quand|combien|ou |qui |a quoi|c'est quoi|dis|explique|aide|compare|j'aimerais|je veux|je voudrais|trouve|donne)\b|\b(?:pourquoi|est[- ]ce que|devrais|conseil|economiser|gratter|trop|normal|mieux)\b/;
+function qFit(text, c) {
+  if (!canQ()) return '';
+  const n = plain(text),
+    w = n.split(' ').length;
+  if (w < 3 || !c) return '';
+  if (c.k === 'add' || c.k === 'open' || c.k === 'goal' || c.k === 'budget')
+    return QWORD.test(n) || w > 6 ? 'aussi' : '';
+  if (c.k === 'search') return 'claude';
+  if (c.k === 'ask') return c.word ? 'claude' : 'aussi';
+  return 'aussi';
+}
+
 // « Écrire » : une ligne pour noter, demander, régler ou ouvrir. La réponse vient pendant la frappe.
 function quickAdd(r) {
   demoEnd();
@@ -38272,6 +39422,7 @@ function writeSheet(q = '') {
     ),
     ideas = [
       'je peux 30 ?',
+      `sortie ${Math.max(5, Math.round((nightUsual() || 2500) / 500) * 5)}`,
       g && g !== 'a_classer' ? `combien en ${grpN(g).toLowerCase()} en ${lm}` : '',
       top || '',
       'plus grosse dépense du mois',
@@ -38279,6 +39430,9 @@ function writeSheet(q = '') {
         ? `budget ${grpN(g).toLowerCase()} ${Math.max(20, Math.ceil((s.sp.m[g] / 100) * 0.12) * 10)}`
         : '',
       'où part mon argent',
+      ...(canQ()
+        ? ['pourquoi je dépense plus ce mois-ci ?', 'où je peux gratter 50 € par mois ?']
+        : []),
     ].filter(Boolean);
   openSheet(
     `<div class="wrt"><div class="wri"><input id="wrQ" type="text" enterkeyhint="go" autocomplete="off" autocapitalize="off" placeholder="kebab 8,50" aria-label="Écris une dépense, un prix ou une question"><button class="wrx" data-close aria-label="Fermer">${svgI('i-x', 20)}</button></div><div id="wrA" aria-live="polite"></div><div class="wrg" id="wrS">${ideas.map(x => `<button data-wq="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="acts"><button class="cta alt" data-act="import">${svgI('i-up', 20)}Importer</button><button class="cta alt" data-act="add">${svgI('i-plus', 20)}En détail</button></div></div>`,
@@ -38306,9 +39460,17 @@ function writeSheet(q = '') {
 const goBtn = (label, a = '') => `<button class="cta" data-wgo ${a}>${esc(label)}</button>`;
 function wrDraw(q) {
   const c = (wrC = readBar(q, { names: wrNames })),
+    fit = qFit(q, c),
     box = $('wrA');
+  $('wrQ').classList.toggle('long', q.length > 16);
   $('wrS').hidden = !!c;
   if (!c) return (box.innerHTML = '');
+  // Une vraie question que l'app ne sait pas lire seule va droit à Claude
+  if (fit === 'claude') {
+    wrC = { k: 'claude' };
+    const n = c.k === 'search' ? TX.filter(t => E.searchFn(c.q)(t, hay(t))).length : 0;
+    return (box.innerHTML = `<div class="acts">${goBtn('Demander à Claude')}${n ? `<button class="cta alt" data-wsearch>Chercher, ${n} opération${n > 1 ? 's' : ''}</button>` : ''}</div>`);
+  }
   box.innerHTML = {
     can: () => {
       const r = canBuy(c.v, c.name),
@@ -38323,6 +39485,8 @@ function wrDraw(q) {
     },
     budget: () =>
       `<div class="wrl">${c.g ? grpI(c.g, 26) : svgI('i-target', 26)}<span class="sp"><b>${esc(c.g ? GROUPS[c.g][0] : 'Budget du mois')}</b><small>${c.g ? (envOf(c.g) ? `${esc(f0(envOf(c.g)))} aujourd'hui` : 'pas encore de part') : `${esc(f0(stats(0).dispo))} aujourd'hui${S.autoBud?.on ? ', coupe le budget auto' : ''}`}</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn('Régler')}</div>`,
+    night: () =>
+      `<div class="wrl">${svgI('g-soiree', 26)}<span class="sp"><b>Ce soir</b><small>${nightNow() ? `${esc(f0(nightNow().amt))} aujourd'hui` : 'la somme de ta sortie'}</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn("C'est parti")}</div>`,
     goal: () =>
       `<div class="wrl">${svgI('i-flag', 26)}<span class="sp"><b>${esc(cap(c.name || 'Objectif'))}</b><small>objectif</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn('Créer')}</div>`,
     open: () =>
@@ -38340,6 +39504,11 @@ function wrDraw(q) {
       return `<div class="wrl">${svgI('i-search', 26)}<span class="sp"><b>${n} opération${n > 1 ? 's' : ''}</b><small>avec « ${esc(c.q)} »</small></span></div><div class="acts">${goBtn('Chercher')}</div>`;
     },
   }[c.k]();
+  if (fit)
+    box.insertAdjacentHTML(
+      'beforeend',
+      `<button class="lnk wrk" data-wask>${svgI('i-spark', 18)}Demander plutôt à Claude</button>`,
+    );
 }
 function askHTML(c) {
   const r = askRun(c),
@@ -38374,6 +39543,14 @@ function wrTap(e) {
   if (m) {
     closeSheet(true);
     goTo(pageOf('fiche', m.dataset.wm));
+  } else if (e.target.closest('[data-wask]')) {
+    const q = $('wrQ').value;
+    closeSheet(true);
+    askGo(q);
+  } else if (e.target.closest('[data-wsearch]')) {
+    const q = $('wrQ').value.trim();
+    closeSheet(true);
+    showList({ q, period: 'all' });
   } else if (e.target.closest('[data-wgo]')) wrRun($('wrQ').value);
 }
 function wrRun(q) {
@@ -38383,6 +39560,10 @@ function wrRun(q) {
     closeSheet(true);
     if (h) goTo(h);
   };
+  if (c.k === 'claude') {
+    out();
+    return askGo(q);
+  }
   if (c.k === 'can') return out(pageOf('jepeux', c.v + (c.name ? '|' + c.name : '')));
   if (c.k === 'merchant') return out(pageOf('fiche', c.name));
   if (c.k === 'open') {
@@ -38414,33 +39595,13 @@ function wrRun(q) {
     quickAdd({ ...r, label: r.label || 'Dépense' });
     return;
   }
+  if (c.k === 'night') {
+    nightStart(c.v);
+    return out('sortie');
+  }
   if (c.k === 'budget') {
-    const snap = JSON.stringify([S.bud, S.budLock, S.budget, S.autoBud]);
-    if (c.g) (S.autoBud?.on ? S.budLock || (S.budLock = {}) : S.bud)[c.g] = c.v;
-    else {
-      // Le budget auto calcule son propre total : un montant fixé le remplace, avec les mêmes parts
-      if (S.autoBud?.on) {
-        S.bud = { ...budAuto().env };
-        S.autoBud = { ...S.autoBud, on: false };
-      }
-      S.budget = c.v;
-    }
-    _ba = null;
-    save();
     out();
-    render();
-    return toast(`${c.g ? grpN(c.g) : 'Budget du mois'} : ${f0(c.v)}`, {
-      label: 'Annuler',
-      fn: () => {
-        const o = JSON.parse(snap);
-        ['bud', 'budLock', 'budget', 'autoBud'].forEach((k, i) =>
-          o[i] == null ? delete S[k] : (S[k] = o[i]),
-        );
-        _ba = null;
-        save();
-        render();
-      },
-    });
+    return budSet(c.g, c.v);
   }
   if (c.k === 'goal') {
     out();
@@ -38463,6 +39624,198 @@ function wrRun(q) {
     q: c.mer || c.word || '',
   });
 }
+// Un budget réglé d'une phrase, d'un curseur ou sur le conseil de Claude, toujours annulable.
+function budSet(g, v) {
+  const snap = JSON.stringify([S.bud, S.budLock, S.budget, S.autoBud]);
+  if (g) (S.autoBud?.on ? S.budLock || (S.budLock = {}) : S.bud)[g] = v;
+  else {
+    // Le budget auto calcule son propre total : un montant fixé le remplace, avec les mêmes parts
+    if (S.autoBud?.on) {
+      S.bud = { ...budAuto().env };
+      S.autoBud = { ...S.autoBud, on: false };
+    }
+    S.budget = v;
+  }
+  _ba = null;
+  save();
+  render();
+  toast(`${g ? grpN(g) : 'Budget du mois'} : ${f0(v)}`, {
+    label: 'Annuler',
+    fn: () => {
+      const o = JSON.parse(snap);
+      ['bud', 'budLock', 'budget', 'autoBud'].forEach((k, i) =>
+        o[i] == null ? delete S[k] : (S[k] = o[i]),
+      );
+      _ba = null;
+      save();
+      render();
+    },
+  });
+}
+
+// La réponse à une question : le chiffre, la phrase, le dessin, puis d'où il vient.
+const qView = (v, big) => {
+  if (!v || !Array.isArray(v.rows)) return v?.k === 'line' ? '<div id="akG"></div>' : '';
+  const R = v.rows.map(r => ({ ...r, v: +r.v || 0 })),
+    top = Math.max(1, ...R.map(r => Math.max(r.v, +r.of || 0)));
+  if (v.k === 'cols') {
+    const many = R.length > 8;
+    return `<div class="fmon akc${many ? ' many' : ''}" role="img" aria-label="${esc(R.map(r => `${r.n} ${f0(r.v)}`).join(', '))}">${R.map(r => `<span><b>${r.v && (!many || r.v === top) ? esc(f0(r.v).replace(/\s*€/, '')) : ''}</b><i style="height:${Math.max(3, Math.round((big * r.v) / top))}px" class="${r.v ? '' : 'z'}"></i><small>${esc(r.n)}</small></span>`).join('')}</div>`;
+  }
+  if (v.k === 'ops')
+    return `<div class="list">${R.map(r => `<button class="lrow" data-op="${esc(r.id)}"><span class="sp"><b>${esc(r.n)}</b><small>${esc(cap(dLong(String(r.d))))}</small></span><b class="num">${esc(fm(r.v))}</b></button>`).join('')}</div>`;
+  return `<div class="wrt5 akr">${R.map(r => {
+    const tag = r.p ? 'button' : 'div';
+    return `<${tag}${r.p ? ` data-page="${esc(r.p)}"` : ''}><span>${esc(r.n)}</span><i class="${r.of && r.v > r.of ? 'ko' : ''}" style="width:${Math.round((100 * r.v) / top)}%"></i><b class="num">${esc(f0(r.v))}</b></${tag}>`;
+  }).join('')}</div>`;
+};
+function qGest(x) {
+  const g = x.r?.geste;
+  if (!g) return null;
+  const fam = famKey(g.famille),
+    c = Math.round((+g.montant || 0) * 100),
+    ok = c >= 100 && c <= 1e8,
+    date = /^\d{4}-\d\d-\d\d$/.test(g.date) && g.date > mToday() ? g.date : '',
+    nom = cap(String(g.nom || '').slice(0, 40));
+  if (g.quoi === 'budget' && fam && ok)
+    return [`Fixer ${grpN(fam)} à ${f0(c)}`, () => (budSet(fam, c), renderAsk())];
+  if (g.quoi === 'objectif' && nom && ok)
+    return [`Créer l'objectif ${nom}`, () => goalSheet(-1, { n: nom, t: c })];
+  if (g.quoi === 'achat' && nom && ok)
+    return [
+      `Prévoir ${nom}${date ? ` le ${dNear(date)}` : ''}`,
+      () => {
+        const p = planFor(c, nom) || { id: 'p' + Date.now().toString(36), name: nom, amt: c };
+        p.when = date || ymd(addM(E.pYMD(mToday()), 1)).slice(0, 8) + '01';
+        if (date) p.day = true;
+        else delete p.day;
+        if (!S.plans?.includes(p)) (S.plans || (S.plans = [])).push(p);
+        save();
+        toast(`${nom} est dans tes achats prévus`, { label: 'Voir', fn: () => goTo('plan') });
+      },
+    ];
+  const n = Math.round(+g.montant || 0);
+  if (g.quoi === 'defi' && fam && n >= 3 && n <= 60)
+    return [
+      `Défi, ${n} jours sans ${grpN(fam).toLowerCase()}`,
+      () => defiStart({ c: 'g:' + fam, n }),
+    ];
+  if (g.quoi === 'essai' && x.sim)
+    return [
+      'Ouvrir cette simulation',
+      () => {
+        S.sim = x.sim;
+        save();
+        goTo('plan');
+      },
+    ];
+  return null;
+}
+function renderAsk() {
+  const v = $('v-demande'),
+    th = threadOf(subView),
+    keep = $('akI')?.value || '';
+  if (!th?.L?.length) {
+    v.innerHTML = `${headB(backB())}<h1 class="bt">Question effacée</h1>`;
+    return;
+  }
+  const x = th.L.at(-1),
+    busy = qBusy?.x === x,
+    r = x.r,
+    err = x.err || (!busy && !r ? 'La question a été coupée.' : ''),
+    pic = r && x.C[r.dessin]?.vue,
+    act = qGest(x),
+    past = th.L.slice(0, -1)
+      .filter(o => o.r)
+      .reverse(),
+    from = x.C.length
+      ? `<details class="akd"><summary>D'où viennent ces chiffres${svgI('i-r', 18)}</summary>${x.C.map(c => `<div><b>${esc(c.d)}</b><ul>${c.l.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')}</details>`
+      : '';
+  v.innerHTML = `${headB(backB('Fermer'), `<button class="nb box ic1" data-akx aria-label="Effacer cette question">${svgI('i-trash', 20)}</button>`)}
+  <p class="akq">${esc(x.q)}</p>
+  <div aria-live="polite">${
+    busy
+      ? `<div class="akw">${x.C.map(c => `<div class="aks1">${svgI('i-check', 20)}<span class="sp"><b>${esc(c.d)}</b><small>${esc(c.l[0])}</small></span></div>`).join('')}<div class="aks1 on"><i></i><span class="sp"><b>${x.C.length ? 'Claude lit les résultats' : 'Claude choisit quoi calculer'}</b></span></div></div>`
+      : err
+        ? `<p class="aka">${esc(err)}</p>`
+        : r.titre
+          ? `<h1 class="akt num" id="akT" style="${bigS(r.titre.length <= 5 ? 128 : r.titre.length <= 8 ? 84 : 56)}">${esc(r.titre)}</h1><p class="aka">${esc(r.texte)}</p>`
+          : '<p class="aka">Claude a cité un chiffre qui n\'existe pas chez toi, sa phrase a été jetée. Voici ce que l\'app a calculé.</p>'
+  }</div>
+  ${pic ? qView(pic, 96) : ''}
+  <div class="acts">${busy ? '<button class="cta alt" data-aks>Arrêter</button>' : err ? (canQ() ? '<button class="cta" data-akr>Réessayer</button>' : '') : act ? `<button class="cta" data-akg>${esc(act[0])}</button>` : ''}</div>
+  ${busy ? '' : from}
+  ${!busy && r?.suites?.length && canQ() ? `<div class="wrg aksu">${r.suites.map(q => `<button data-akq="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}
+  ${!busy && canQ() ? `<form class="wri aki"><input id="akI" type="text" enterkeyhint="send" autocomplete="off" maxlength="300" placeholder="Et ensuite ?" aria-label="Poser une autre question"><button class="wrx" aria-label="Demander">${svgI('i-up', 20)}</button></form>` : ''}
+  ${past.length ? `<div class="bh2"><h2>Juste avant</h2></div>${past.map(o => `<details class="akd akp"><summary><span class="sp">${esc(o.q)}</span><b class="num">${esc(o.r.titre)}</b></summary><p>${esc(o.r.texte)}</p></details>`).join('')}` : ''}`;
+  shrink($('akT'));
+  if ($('akI')) $('akI').value = keep;
+  if ($('akG') && pic.V?.length > 1) {
+    const day = i => ymd(addD(E.pYMD(pic.K0), i));
+    lineBox($('akG'), {
+      V: pic.V,
+      ...(pic.W && { W: pic.W }),
+      floor: +pic.floor || 0,
+      h: 170,
+      lab: (i, full) => (i ? (full ? cap(dNear(day(i))) : dNear(day(i))) : "aujourd'hui"),
+      aria: `Solde estimé jusqu'au ${dSay(day(pic.V.length - 1))}`,
+    });
+  }
+}
+$('v-demande').addEventListener('click', e => {
+  const q = s => e.target.closest(s),
+    th = threadOf(subView),
+    x = th?.L.at(-1);
+  let b;
+  if ((b = q('[data-op]'))) return BYID.has(b.dataset.op) && openDetail(b.dataset.op);
+  if (q('[data-aks]')) return qStop();
+  if ((b = q('[data-akq]'))) return askGo(b.dataset.akq, th.id);
+  if (q('[data-akg]')) return qGest(x)?.[1]();
+  if (q('[data-akr]') && x && !qBusy) {
+    qBusy = { th, x, ctl: new AbortController() };
+    qDo(th, x, qBusy.ctl);
+    renderAsk();
+  } else if (q('[data-akx]') && th) {
+    if (qBusy?.th === th) qStop();
+    const i = S.asks.indexOf(th);
+    S.asks.splice(i, 1);
+    save();
+    goBack();
+    toast('Question effacée', {
+      label: 'Annuler',
+      fn: () => {
+        S.asks.splice(i, 0, th);
+        save();
+        render();
+      },
+    });
+  }
+});
+$('v-demande').addEventListener('submit', e => {
+  e.preventDefault();
+  askGo($('akI').value, subView);
+});
+async function askGo(text, id) {
+  if (qBusy) return toast('Claude répond déjà à une question');
+  const th = await qAsk(text, id);
+  if (!th) return;
+  buzz(6);
+  if (view === 'demande' && subView === th.id) {
+    if ($('akI')) $('akI').value = '';
+    renderAsk();
+    scrollTo(0, 0);
+  } else goTo(pageOf('demande', th.id));
+}
+const askRows = n =>
+  (S.asks || [])
+    .slice()
+    .sort((a, b) => b.at - a.at)
+    .slice(0, n)
+    .map(
+      th =>
+        `<button class="lrow" data-page="${pageOf('demande', th.id)}">${svgI('i-spark', 22)}<span class="sp"><b>${esc(th.L.at(-1)?.q || '')}</b></span><span class="mut">${esc(th.L.at(-1)?.r?.titre || '')}</span></button>`,
+    )
+    .join('');
 
 // Plan : quand l'objectif arrive, et ce qui le rapproche. Chaque levier bouge la courbe tout de suite.
 const monthN = d => d.toLocaleDateString('fr-FR', { month: 'long' });
@@ -38903,6 +40256,7 @@ function renderYou() {
   ${TX.length ? weekHTML() : ''}
   ${hab.length ? `<div class="bh2"><h2>Tes manies</h2><button class="nb" data-hall>Tout${svgI('i-r', 18)}</button></div>${hab.map(h => `<button class="man" data-page="${pageOf('fiche', h.name)}"><b>${esc(h.name)}</b><span>${h.n} fois en trois mois${h.day ? `, surtout le ${h.day}` : ''}${h.min !== h.max ? `, de ${esc(f0(h.min))} à ${esc(f0(h.max))}` : ''}</span></button>`).join('')}` : ''}
   ${recM || recY ? `<div class="reca">${recM ? `<button class="rc1 rose" data-act="month"><small>Ton mois</small><b>${esc(cap(periodName(pm)))}</b></button>` : ''}${recY ? `<button class="rc2 rose" data-act="wrapy" data-y="${y}"><small>Ton année</small><b class="num">${y}</b></button>` : ''}</div>` : ''}
+  ${canQ() || S.asks?.length ? `<div class="bh2"><h2>Tes questions</h2>${canQ() ? `<button class="nb" data-act="write">Demander${svgI('i-r', 18)}</button>` : ''}</div>${askRows(3)}` : ''}
   <div class="bh2"><h2>Le reste</h2></div>
   ${row('data-act="quiz"', 'i-eye', 'Devine tes dépenses')}
   ${row('href="#analyse"', 'i-chart', 'Analyse')}
@@ -39032,6 +40386,692 @@ $('v-trier').addEventListener('click', e => {
   buzz(4);
   renderTriage();
   scrollTo(0, 0);
+});
+
+// Paiements en direct : ce que l'iPhone a reçu pendant que l'app dormait, et ce qu'il peut répondre
+// sans elle. Swift garde les arrivées et baisse des compteurs ; les phrases et le tri sont ici.
+const liveCan = () => phoneCan('live');
+const liveOn = () => liveCan() && !!phoneSet.live;
+// « 12,50 € », « €12.50 », « 1 234,50 ». Une autre monnaie, ou rien : la somme sera demandée.
+function liveCents(text) {
+  const s = String(text || '').replace(/eur/gi, '');
+  if (/\p{L}/u.test(s) || /\p{Sc}/u.test(s.replace(/€/g, ''))) return null;
+  const k = s.replace(/[^\d.,]/g, ''),
+    m = k.match(/^(.*?)(?:[.,](\d{1,2}))?$/),
+    v = +(m[1].replace(/\D/g, '') || 0) * 100 + +(m[2] || '0').padEnd(2, '0');
+  return v > 0 && v < 1e8 ? v : null;
+}
+const isoAt = at => {
+  const d = new Date(at);
+  return `${dkey(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+// Déjà venu ici : la catégorie que ce commerçant a le plus souvent chez cette personne.
+function liveCat(lbl) {
+  const k = plain(lbl),
+    n = {};
+  TX.forEach(t => {
+    if (t.amt < 0 && !toCheck(t) && plain(disp(t)) === k) n[t.cat] = (n[t.cat] || 0) + 1;
+  });
+  return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+function liveOp(a, amt, lbl, cat) {
+  const t = E.derive({
+    id: 'd' + a.id,
+    src: 'manuel',
+    lbl,
+    amt: -Math.abs(amt),
+    ud: isoAt(a.at),
+    created: a.at,
+    live: { at: a.at, ...(a.card && { card: a.card }) },
+    cat: 'a_classer',
+    csrc: 'aucun',
+    conf: 0,
+    userCat: false,
+  });
+  cat = cat || liveCat(lbl);
+  if (cat && CAT[cat]) Object.assign(t, { cat, csrc: 'dictionnaire', conf: 0.9 });
+  else classify(t);
+  return t;
+}
+// Un appui sur l'écran verrouillé envoie « +700|Verre|bar », Siri une phrase.
+function liveRead(a) {
+  if (a.kind === 'pay') {
+    const v = liveCents(a.amount);
+    return v && liveOp(a, v, a.merchant || 'Paiement Apple Pay');
+  }
+  const m = String(a.text).match(/^\+(\d{1,7})\|([^|]{0,60})\|(\w*)$/);
+  if (m) return liveOp(a, +m[1], m[2] || 'Dépense', m[3]);
+  const r = readMore(a.text, localParse(a.text, new Date(a.at)));
+  if (!r || !(Math.abs(r.amount) > 0)) return null;
+  const t = liveOp(a, Math.round(r.amount * 100), r.label || 'Dépense', r.cat);
+  t.amt = Math.round(r.amount * 100);
+  if (r.date !== dkey(new Date(a.at)) || /soir|midi|matin|nuit/i.test(a.text))
+    t.ud = `${r.date}T${r.time || '12:00'}`;
+  if (r.cash) t.acct = 'cash';
+  delete t.live;
+  return E.derive(t);
+}
+let liveBusy = false,
+  // Arrivés depuis la dernière fois que la personne a regardé
+  liveNew = 0;
+/** Range les arrivées, puis seulement les efface côté iPhone. Rien ne peut donc être perdu, ni compté deux fois. */
+async function liveDrain() {
+  if (!phoneOn || !liveOn() || liveBusy || booting || lockPending || $('lock')) return;
+  liveBusy = true;
+  try {
+    const { items } = await nativeApp.tell('arrivals');
+    if (!items?.length) return;
+    const seen = new Set([...(S.liveSeen || []), ...TX.map(t => t.id.slice(1))]),
+      fresh = items.filter(a => !seen.has(a.id)),
+      made = [];
+    if (fresh.length) {
+      demoEnd();
+      for (const a of fresh) {
+        const t = liveRead(a);
+        if (t) made.push(t);
+        else S.liveTodo = [...(S.liveTodo || []), a].slice(-30);
+      }
+      TX.push(...made);
+      S.wiped = false;
+      reindex();
+      liveNew += made.length;
+      if (made.length === 1 && !document.hidden && Date.now() - made[0].created < 9e4)
+        toast(`${disp(made[0])}, ${fms(made[0].amt)}`, {
+          label: 'Voir',
+          fn: () => openDetail(made[0].id),
+        });
+    }
+    S.liveSeen = [...(S.liveSeen || []), ...fresh.map(a => a.id)].slice(-300);
+    if (await save(true))
+      await nativeApp.tell(
+        'arrived',
+        items.map(a => a.id),
+      );
+    _ba = null;
+    render();
+  } catch (e) {
+    console.error(e);
+  } finally {
+    liveBusy = false;
+  }
+}
+// Un paiement en direct que la banque aurait dû montrer depuis : annulé, ou d'un autre montant.
+const LIVE_WAIT = 6;
+const liveState = t =>
+  t.linked || t.live.kept
+    ? 'relevé'
+    : (bankEnd() || '') >= ymd(addD(E.pYMD(t.d.slice(0, 10)), LIVE_WAIT))
+      ? 'absent'
+      : 'attente';
+const liveList = () => TX.filter(t => t.live).sort((a, b) => b.d.localeCompare(a.d));
+
+// Ce que l'iPhone sait dire app fermée. `min` et `max` portent sur un compteur, la première ligne
+// vraie gagne, et une ligne sans compteur sert quand les chiffres ont vieilli.
+function liveBuy(c) {
+  const V = c.V.slice(0, c.known ? c.V.length : 0),
+    // Le même jugement que canBuy, retourné : jusqu'à quelle somme chaque réponse tient
+    non = c.known ? Math.min(c.left, c.low - c.floor) : c.left,
+    oui = Math.min(non, c.left - c.end * c.tight),
+    L = [
+      ['Oui. Il te resterait {apres}.', oui],
+      ['Serré. Il te resterait {apres}.', non],
+    ];
+  let min = Infinity;
+  const later = [];
+  for (let i = c.n - 1; i > 0 && V.length; i--) {
+    min = Math.min(min, V[i]);
+    later.push([min - c.floor, c.K[i]]);
+  }
+  let last = non;
+  later
+    .reverse()
+    .filter(([m]) => m > last && (last = m))
+    .slice(0, 12)
+    .forEach(([m, k]) => L.push([`Non, pas avant le ${dSay(k)}.`, m]));
+  return [
+    ...L.map(([text, m]) => ({ when: 'apres', min: Math.ceil(c.left - m), text })),
+    { when: 'apres', text: 'Non.' },
+    { text: "Ouvre l'app, mes chiffres datent." },
+  ];
+}
+function liveBook() {
+  const s = stats(0),
+    n = nightNow(),
+    has = !demo && s.dispo > 0,
+    c = has ? canBuy(0) : null,
+    end = dSay(dkey(addD(s.b, -1))),
+    old = "Ouvre l'app, mes chiffres datent.",
+    after = [
+      { when: 'soir', min: 0, text: 'Encore {soir} pour ce soir.' },
+      { when: 'soir', text: 'Soirée dépassée de {-soir}.' },
+      { when: 'reste', min: 0, text: `Il te reste {reste} jusqu'au ${end}.` },
+      { when: 'reste', text: 'Budget dépassé de {-reste}.' },
+      { text: '' },
+    ],
+    lack = [{ text: 'Le montant manque, touche pour le mettre.' }];
+  return {
+    counters: {
+      ...(has && { reste: Math.round(s.rav), libre: Math.round(c.left) }),
+      ...(n && { soir: n.amt - nightSpent(n) }),
+    },
+    until: s.b.getTime(),
+    open: n ? 'sortie' : 'act:live',
+    lines: {
+      paye: [{ text: '{montant} chez {commerce}' }],
+      'paye.nu': [{ text: '{montant} payés' }],
+      'paye.suite': after,
+      'paye.nu.suite': after,
+      inconnu: [{ text: 'Paiement chez {commerce}' }],
+      'inconnu.nu': [{ text: 'Nouveau paiement' }],
+      'inconnu.suite': lack,
+      'inconnu.nu.suite': lack,
+      note: [{ text: "C'est noté." }],
+      reste: [
+        {
+          when: 'reste',
+          min: 0,
+          text: `Il te reste {reste} jusqu'au ${end}${s.dl > 1 ? `, soit {reste/${s.dl}} par jour` : ''}.`,
+        },
+        { when: 'reste', text: 'Tu as dépassé ton budget de {-reste}.' },
+        { text: old },
+      ],
+      achat: c ? liveBuy(c) : [{ text: old }],
+    },
+  };
+}
+let liveSent = '';
+async function liveSend() {
+  if (!liveCan()) return true;
+  await liveDrain();
+  const book = phoneSet.live ? liveBook() : null,
+    text = JSON.stringify(book);
+  if (text === liveSent) return true;
+  const { saved } = await nativeApp.tell('live', book);
+  liveSent = saved ? text : '';
+  return saved;
+}
+
+// La ligne en haut du mois : ce qui attend une réponse, puis la sortie, puis ce qui vient d'arriver.
+function liveBar(d) {
+  const todo = (S.liveTodo || []).length,
+    lost = todo ? 0 : liveList().filter(t => liveState(t) === 'absent').length,
+    n = nightNow(),
+    h = new Date().getHours(),
+    row = (a, icon, text, v = '') =>
+      `<button class="lvb" ${a}>${icon}<span class="sp">${esc(text)}</span>${v ? `<b class="num">${esc(v)}</b>` : ''}${svgI('i-r', 18)}</button>`;
+  const html = todo
+    ? row(
+        'data-act="live"',
+        svgI('i-edit', 20),
+        todo > 1 ? `${todo} montants manquent` : 'Un montant manque',
+      )
+    : n
+      ? row('data-page="sortie"', svgI('g-soiree', 20), 'Ce soir', m0(n.amt - nightSpent(n)))
+      : lost
+        ? row(
+            'data-act="live"',
+            svgI('i-search', 20),
+            lost > 1 ? `${lost} paiements absents du relevé` : 'Un paiement absent du relevé',
+          )
+        : liveNew
+          ? row(
+              'data-act="live"',
+              svgI('i-check', 20),
+              liveNew > 1 ? `${liveNew} paiements reçus` : 'Un paiement reçu',
+            )
+          : !demo && (h >= 18 || h < 3) && nightDay()
+            ? row('data-page="sortie"', svgI('g-soiree', 20), 'Tu sors ce soir ?')
+            : '';
+  if (html) d.innerHTML = html;
+  return !!html;
+}
+const liveLast = () => {
+  const t = liveList()[0];
+  return t ? `Dernier reçu ${dRel(t.live.at)}` : 'Rien reçu pour le moment';
+};
+const dRel = at => {
+  const k = dkey(new Date(at)),
+    n = E.dayDiff(mToday(), k),
+    h = new Date(at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  return n <= 0 ? `à ${h}` : n === 1 ? `hier à ${h}` : `le ${dNear(k)}`;
+};
+// Raccourcis a changé de place et de mots à chaque version : ce sont ceux que la personne a sous les yeux.
+function liveSteps() {
+  const v = parseInt(nativeApp?.system, 10) || 18,
+    end = [
+      'Action <b>Ajouter un paiement</b>, de Budget perso',
+      `Touche <b>Montant</b>, puis <b>${v >= 27 ? 'Transaction' : 'Entrée du raccourci'}</b> et <b>Montant</b>. Pareil pour <b>Commerçant</b>`,
+    ];
+  return v >= 27
+    ? [
+        'Dans Raccourcis, <b>+</b>, puis <b>Automatisation</b>',
+        '<b>Cartes</b>, lorsque je présente une carte, et choisis tes cartes',
+        ...end,
+        'Allume <b>Automatisation</b>',
+      ]
+    : [
+        'Dans Raccourcis, onglet <b>Automatisation</b>, puis <b>+</b>',
+        `<b>${v >= 26 ? 'Cartes' : 'Transaction'}</b>, choisis tes cartes, puis <b>Exécuter immédiatement</b>`,
+        '<b>Nouvelle automatisation vierge</b>',
+        ...end,
+      ];
+}
+const LIVEW = {
+  relevé: 'sur le relevé',
+  attente: 'en attente de la banque',
+  absent: 'absent du relevé',
+};
+function liveSheet() {
+  liveNew = 0;
+  const on = liveOn(),
+    L = liveList(),
+    todo = S.liveTodo || [],
+    lost = L.filter(t => liveState(t) === 'absent'),
+    rest = L.filter(t => !lost.includes(t)).slice(0, 12),
+    old = parseInt(window.nativeApp?.system, 10) < 17,
+    steps = `<ol class="lvs">${liveSteps()
+      .map(x => `<li><span>${x}</span></li>`)
+      .join('')}</ol><button class="cta" id="lvO">Ouvrir Raccourcis</button>`,
+    op = (t, more = '') =>
+      `<div class="lvr"><button class="lvd" data-lvd="${esc(t.id)}">${catI(t.cat, 24)}<span class="sp"><b>${esc(disp(t))}</b><small>${esc(cap(dRel(t.live.at)))}, ${esc(t.live.kept ? 'gardé' : LIVEW[liveState(t)])}</small></span><b class="num">${esc(fms(t.amt))}</b></button>${more}</div>`;
+  openSheet(
+    `${HEAD('Paiements en direct')}
+    ${liveCan() ? `<label class="row lvsw"><span class="sp"><b>Recevoir mes paiements</b><small class="sm mut">Ton budget restant se lira sans ton code, pour répondre app fermée</small></span><span class="sw"><input type="checkbox" id="lvT" ${on ? 'checked' : ''} aria-label="Recevoir mes paiements"><i></i></span></label>` : ''}
+    ${todo.map((a, i) => `<form class="lvr lvq" data-i="${i}"><label><b>${esc(a.merchant || a.text || 'Paiement')}</b><small>${esc(cap(dRel(a.at)))}${a.amount ? `, ${esc(a.amount)}` : ''}</small></label><span class="cni cnp"><input inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Montant en euros"><b>€</b></span><button class="nb box">OK</button><button type="button" class="nb box ic1" data-lvn="${i}" aria-label="Jeter">${svgI('i-trash', 18)}</button></form>`).join('')}
+    ${lost.map(t => op(t, `<div class="acts"><button class="cta alt" data-lvk="${esc(t.id)}">Garder</button><button class="cta alt" data-lvx="${esc(t.id)}">Supprimer</button></div>`)).join('')}
+    ${rest.map(t => op(t)).join('')}
+    ${on && !old ? (L.length || todo.length ? `<details class="akd"><summary>Réglage de l'iPhone${svgI('i-r', 18)}</summary>${steps}</details>` : steps) : ''}
+    ${on ? `<p class="sm mut lvn">${old ? 'Il faut iOS 17 pour recevoir Apple Pay. Siri marche déjà.' : 'Apple Pay en magasin seulement, pas en ligne.'} « Dis Siri, note une dépense dans Budget perso »</p>` : ''}`,
+    'Paiements en direct',
+  );
+  const again = () => (closeSheet(true), liveSheet());
+  if ($('lvT'))
+    $('lvT').onchange = async e => {
+      const box = e.currentTarget;
+      if (!box.checked) await liveDrain();
+      if (!(await phoneSwitch('live', box.checked))) toast("L'iPhone n'a pas pu l'activer");
+      again();
+      if (view === 'reglages') renderSet();
+    };
+  if ($('lvO')) $('lvO').onclick = () => nativeApp.tell('go', 'shortcuts://').catch(() => {});
+  sh.querySelectorAll('.lvq').forEach(
+    f =>
+      (f.onsubmit = e => {
+        e.preventDefault();
+        const v = Math.abs(cents(f.querySelector('input').value) || 0),
+          a = todo[+f.dataset.i];
+        if (!v) return f.querySelector('input').focus();
+        TX.push(liveOp(a, v, a.merchant || a.text || 'Paiement Apple Pay'));
+        S.liveTodo = todo.filter(x => x !== a);
+        liveDone();
+        again();
+      }),
+  );
+  const on1 = (k, fn) =>
+    sh.querySelectorAll(`[data-${k}]`).forEach(
+      b =>
+        (b.onclick = () => {
+          fn(b.dataset[k]);
+          liveDone();
+          again();
+        }),
+    );
+  on1('lvn', i => (S.liveTodo = todo.filter((_, j) => j !== +i)));
+  on1('lvk', id => {
+    const t = BYID.get(id);
+    t.live.kept = true;
+    t.edited = Date.now();
+  });
+  on1('lvx', id => trashTx([id]));
+  sh.querySelectorAll('[data-lvd]').forEach(
+    b =>
+      (b.onclick = () => {
+        closeSheet(true);
+        openDetail(b.dataset.lvd);
+      }),
+  );
+}
+function liveDone() {
+  reindex();
+  _ba = null;
+  save();
+  render();
+  buzz(8);
+}
+
+// Une sortie : une somme pour ce soir, qui baisse à chaque verre. Finie à six heures du matin.
+const NIGHT_END = 6;
+const NIGHTC = new Set(
+  'bar boite entree_soiree vestiaire fastfood resto vtc cafe kebab chicha billard cine concert sorties alcool_mag orga_soiree gala'.split(
+    ' ',
+  ),
+);
+const nightLast = () => (S.nights || []).at(-1);
+const nightNow = () => {
+  const n = nightLast();
+  return n && !n.done && Date.now() < n.end ? n : null;
+};
+function nightOps(n) {
+  const end = n.done || n.end,
+    a = isoAt(n.at),
+    b = isoAt(end),
+    // Une opération se date à la minute : dans celle du début ou de la fin, l'heure de saisie tranche
+    inside = t => {
+      const d = t.d.slice(0, 16);
+      return (
+        (d > a || (d === a && (t.created || n.at) >= n.at)) &&
+        (d < b || (d === b && (t.created || end) <= end))
+      );
+    };
+  return TX.filter(t => t.amt < 0 && !isTr(t.cat) && !t.noTime && inside(t)).sort((x, y) =>
+    y.d.localeCompare(x.d),
+  );
+}
+const costOf = t => parts(t).reduce((x, p) => x - p.v, 0);
+const nightSpent = n => nightOps(n).reduce((x, t) => x + costOf(t), 0);
+// Les sorties passées, lues dans les relevés : un soir compte s'il y a eu un verre ou une entrée.
+function nightPast() {
+  const D = new Map(),
+    now = nightNow();
+  TX.forEach(t => {
+    if (t.amt >= 0 || isTr(t.cat) || t.demo || !NIGHTC.has(t.cat)) return;
+    const h = t.noTime ? null : +t.d.slice(11, 13),
+      out = grp(t.cat) === 'soiree' && t.cat !== 'tabac';
+    // Sans heure, seul ce qui ne se paye que le soir est sûr
+    if (h == null ? !out : h < 17 && h >= NIGHT_END) return;
+    const k =
+        h != null && h < NIGHT_END ? ymd(addD(E.pYMD(t.d.slice(0, 10)), -1)) : t.d.slice(0, 10),
+      r = D.get(k) || D.set(k, { k, v: 0, out: false }).get(k);
+    r.v += costOf(t);
+    r.out ||= out;
+  });
+  const today = mToday();
+  return [...D.values()]
+    .filter(r => r.out && r.v >= 300 && (!now || r.k !== today))
+    .sort((a, b) => (a.k < b.k ? -1 : 1));
+}
+const nightUsual = () => {
+  const L = nightPast()
+    .slice(-10)
+    .map(r => r.v)
+    .sort((a, b) => a - b);
+  return L.length ? L[L.length >> 1] : 0;
+};
+// Ce que tu prends d'habitude, au prix que tu payes : une touche suffit.
+function nightAdds(k = 3) {
+  const M = {},
+    since = dkey(addD(new Date(), -150));
+  TX.forEach(t => {
+    if (t.amt >= 0 || t.demo || !NIGHTC.has(t.cat) || t.d < since || costOf(t) > 6000) return;
+    const n = disp(t);
+    const id = n + t.amt,
+      r = M[id] || (M[id] = { n, v: costOf(t), c: t.cat, k: 0 });
+    r.k++;
+  });
+  const L = Object.values(M)
+    .filter(r => r.v > 0)
+    .sort((a, b) => b.k - a.k);
+  const seen = new Set(),
+    out = [];
+  for (const r of L) {
+    if (out.length === k || r.k < 2) break;
+    if (seen.has(r.n)) continue;
+    seen.add(r.n);
+    out.push(r);
+  }
+  for (const r of [
+    { n: 'Verre', v: 700, c: 'bar' },
+    { n: 'Manger', v: 900, c: 'fastfood' },
+    { n: 'Retour', v: 1200, c: 'vtc' },
+  ])
+    if (out.length < k && !out.some(x => x.c === r.c)) out.push(r);
+  return out;
+}
+function nightStart(amt) {
+  const now = new Date(),
+    end = new Date(now);
+  end.setHours(NIGHT_END, 0, 0, 0);
+  if (end - now < 36e5) end.setDate(end.getDate() + 1);
+  demoEnd();
+  const n = { id: 'n' + Date.now().toString(36), at: Date.now(), end: end.getTime(), amt };
+  S.nights = [...(S.nights || []), n].slice(-40);
+  save();
+  buzz([8, 40, 16]);
+  nightSync();
+  return n;
+}
+function nightStop() {
+  const n = nightNow();
+  if (!n) return;
+  n.done = Date.now();
+  save();
+  nightSync();
+}
+function nightAdd(i) {
+  const r = nightAdds()[i],
+    now = Date.now();
+  if (!r) return;
+  const t = liveOp({ id: 'n' + now.toString(36), at: now }, r.v, r.n, r.c);
+  delete t.live;
+  TX.push(t);
+  reindex();
+  _ba = null;
+  save();
+  render();
+  buzz([6, 30, 10]);
+  toast(`${r.n}, ${fm(r.v)}`, {
+    label: 'Annuler',
+    fn: () => {
+      TX = TX.filter(x => x !== t);
+      reindex();
+      _ba = null;
+      save();
+      render();
+    },
+  });
+}
+// Le même soir sur l'écran verrouillé et dans la Dynamic Island. Moins de 4 Ko en tout.
+function nightViews(n) {
+  const white = '#ffffff',
+    soft = '#ffffffb8',
+    big = size => wText('{soir}', size, { weight: 'heavy', design: 'rounded', color: white }),
+    // Sans les paiements en direct, l'iPhone n'a pas où noter ce qu'on touche
+    adds = (liveOn() ? nightAdds() : []).map(r =>
+      w$(
+        'column',
+        {
+          add: `+${r.v}|${r.n.replace(/\|/g, ' ').slice(0, 24)}|${r.c}`,
+          cents: r.v,
+          align: 'center',
+          gap: 1,
+          pad: [8, 4],
+          grow: true,
+          fill: ['#ffffff26'],
+          radius: 12,
+        },
+        wText(r.n, 12, { weight: 'medium', color: white }),
+        wText('+' + fm(r.v).replace(/,00/, ''), 14, { weight: 'bold', color: white }),
+      ),
+    ),
+    bar = { type: 'bar', count: 'soir', full: n.amt, color: '#7be0ae', size: 7 };
+  return {
+    lock: w$(
+      'column',
+      { pad: [14, 16], gap: 10, fill: ['#0b3d2b'] },
+      w$(
+        'row',
+        {},
+        w$(
+          'column',
+          { gap: 0 },
+          wText('Ce soir', 13, { weight: 'semibold', color: soft }),
+          big(40),
+        ),
+        { type: 'space' },
+        wText(`sur ${f0(n.amt)}`, 14, { weight: 'medium', color: soft }),
+      ),
+      bar,
+      adds.length && w$('row', { gap: 8 }, ...adds),
+    ),
+    left: w$('column', { gap: 0, pad: [0, 6] }, wText('Ce soir', 12, { color: soft }), big(26)),
+    right: w$(
+      'column',
+      { pad: [0, 6], align: 'right' },
+      wText(`sur ${f0(n.amt)}`, 13, { color: soft }),
+    ),
+    bottom: w$('column', { gap: 8 }, bar, adds.length && w$('row', { gap: 6 }, ...adds)),
+    start: { type: 'symbol', text: 'wineglass.fill', size: 13, color: '#7be0ae' },
+    end: big(15),
+    dot: {
+      type: 'ring',
+      count: 'soir',
+      full: n.amt,
+      color: '#7be0ae',
+      size: 3,
+      width: 20,
+      height: 20,
+    },
+  };
+}
+let nightSent = '';
+async function nightSync() {
+  if (!phoneOn || !phoneCan('night')) return;
+  const n = nightNow(),
+    plan = n && {
+      id: n.id,
+      until: n.end,
+      counters: { soir: n.amt - nightSpent(n) },
+      views: nightViews(n),
+    },
+    text = JSON.stringify(plan);
+  if (text === nightSent) return;
+  nightSent = text;
+  try {
+    await nativeApp.tell('night', plan);
+  } catch (e) {
+    nightSent = '';
+  }
+}
+// Un soir où tu sors d'habitude : au moins un sur trois ces deux derniers mois.
+function nightDay() {
+  const now = new Date();
+  if (now.getHours() < NIGHT_END) now.setDate(now.getDate() - 1);
+  const from = ymd(addD(now, -57));
+  return nightPast().filter(r => r.k >= from && E.pYMD(r.k).getDay() === now.getDay()).length >= 3;
+}
+
+let nightAmt = 0;
+const nightLeave = () => {
+  nightAmt = 0;
+  nightLevel(null);
+};
+const nightSay = () => {
+  const s = stats(0);
+  if (s.dispo > 0 && s.rav <= 0)
+    return `Ton budget est déjà ${s.rav < 0 ? `dépassé de ${f0(-s.rav)}` : 'fini'}.`;
+  return s.dispo > 0
+    ? s.rav - nightAmt >= 0
+      ? `Il te restera ${f0(s.rav - nightAmt)} jusqu'au ${dSay(dkey(addD(s.b, -1)))}.`
+      : `C'est ${f0(nightAmt - s.rav)} de plus que ce qu'il te reste.`
+    : '';
+};
+const nightRows = L =>
+  L.map(
+    t =>
+      `<button class="ntr" data-ntd="${esc(t.id)}"><span class="num">${esc(t.d.slice(11, 16))}</span><span class="sp">${esc(disp(t))}</span><b class="num">${esc(fm(costOf(t)).replace(/,00/, ''))}</b></button>`,
+  ).join('');
+function nightLevel(r) {
+  let x = $('nlv');
+  if (r == null) return x?.remove();
+  if (!x) {
+    x = document.createElement('div');
+    x.id = 'nlv';
+    document.body.prepend(x);
+    x.offsetWidth;
+  }
+  x.style.transform = `scaleY(${Math.max(0, Math.min(1, r)).toFixed(3)})`;
+}
+function renderNight() {
+  const v = $('v-sortie'),
+    n = nightNow(),
+    last = nightLast(),
+    fresh =
+      !n && last && !nightAmt && Date.now() - (last.done || last.end) < 18 * 36e5 ? last : null,
+    big = (x, cls = '') =>
+      `<h1 class="num ntb ${cls}" id="ntB" style="${bigS([0, 190, 176, 138, 104][Math.min(4, Math.round(len0(x)))] || 104)}">${bigN(x)}</h1>`;
+  if (n || fresh) {
+    const N = n || fresh,
+      L = nightOps(N),
+      sp = L.reduce((x, t) => x + costOf(t), 0),
+      left = N.amt - sp,
+      usual = nightUsual();
+    toneSet(left < 0 ? 'red' : 'nuit');
+    nightLevel(left < 0 ? 0 : left / N.amt);
+    v.innerHTML = `${headB(backB('Fermer'), n ? '<button class="nb box" data-nts>Terminer</button>' : '')}
+      <p class="cnw">${n ? `Ce soir, sur ${esc(f0(N.amt))}` : `Sortie du ${esc(dSay(dkey(new Date(N.at))))}`}</p>
+      ${big(Math.abs(left))}
+      <p class="cns">${n ? (left < 0 ? 'de trop.' : L.length ? `${esc(f0(sp))} dépensés.` : 'Rien dépensé encore.') : `${left < 0 ? 'de trop' : 'gardés'}. ${esc(f0(sp))} dépensés${usual ? `, d'habitude ${esc(f0(usual))}` : ''}.`}</p>
+      ${
+        n
+          ? `<div class="nta">${nightAdds()
+              .map(
+                (r, i) =>
+                  `<button data-nta="${i}">${catI(r.c, 26)}<span>${esc(r.n)}</span><b class="num">+${esc(fm(r.v).replace(/,00/, ''))}</b></button>`,
+              )
+              .join(
+                '',
+              )}</div><div class="acts"><button class="cta alt" data-act="write">Autre dépense</button></div>`
+          : '<div class="acts"><button class="cta" data-ntn>Nouvelle sortie</button></div>'
+      }
+      ${L.length ? `<div class="ntl">${nightRows(L)}</div>` : ''}`;
+    return;
+  }
+  nightLevel(null);
+  toneSet('nuit');
+  const P = nightPast().slice(-12),
+    usual = nightUsual(),
+    top = Math.max(5000, usual * 2, ...P.map(r => r.v)),
+    max = Math.ceil(top / 1000) * 1000,
+    H = 96;
+  nightAmt = nightAmt || Math.max(500, Math.round((usual || 2500) / 500) * 500);
+  v.innerHTML = `${headB(backB('Fermer'))}<p class="cnw">Ce soir</p>${big(nightAmt)}<p class="cns" id="ntS"></p>
+    ${P.length > 1 ? `<div class="ntp" style="height:${H}px" role="img" aria-label="Tes dernières sorties, ${esc(f0(usual))} d'habitude">${P.map(r => `<i data-v="${r.v}" style="height:${Math.max(3, Math.round((H * r.v) / max))}px"></i>`).join('')}<u id="ntU"></u></div><p class="ntc" id="ntC"></p>` : ''}
+    <input class="ntg" id="ntG" type="range" min="5" max="${max / 100}" step="5" value="${nightAmt / 100}" aria-label="Somme pour ce soir, en euros">
+    <div class="acts"><button class="cta" data-ntgo>C'est parti</button></div>`;
+  const draw = () => {
+    $('ntB').innerHTML = bigN(nightAmt);
+    $('ntS').textContent = nightSay();
+    if (!$('ntU')) return;
+    $('ntU').style.bottom = Math.round((H * nightAmt) / max) + 'px';
+    const over = P.filter(r => r.v > nightAmt).length;
+    v.querySelectorAll('.ntp i').forEach(b => b.classList.toggle('o', +b.dataset.v > nightAmt));
+    $('ntC').textContent = over
+      ? `Dépassé ${over} fois sur tes ${P.length} dernières sorties`
+      : `Ça aurait suffi à tes ${P.length} dernières sorties`;
+  };
+  $('ntG').oninput = e => {
+    nightAmt = +e.target.value * 100;
+    buzz(3);
+    draw();
+  };
+  draw();
+}
+$('v-sortie').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.nta) nightAdd(+b.dataset.nta);
+  else if (b.dataset.ntd) openDetail(b.dataset.ntd);
+  else if ('ntgo' in b.dataset) {
+    nightStart(nightAmt);
+    nightAmt = 0;
+    render();
+  } else if ('nts' in b.dataset) {
+    nightStop();
+    render();
+  } else if ('ntn' in b.dataset) {
+    nightAmt = Math.max(500, Math.round((nightUsual() || 2500) / 500) * 500);
+    render();
+  }
 });
 
 // Espèces : portefeuille virtuel
@@ -40938,7 +42978,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
@@ -41165,6 +43205,8 @@ function wDaily(from, n) {
   return d.map(k => (by[k] ? Math.max(0, spendBy(by[k]).tot) : 0));
 }
 
+// Un paiement reçu app fermée baisse ce compteur : le widget suit sans attendre la page.
+let wLive = false;
 function wLeft(s, i, ups) {
   const days = s.dl - i,
     over = s.rav < 0,
@@ -41172,10 +43214,12 @@ function wLeft(s, i, ups) {
     each =
       over || s.roll
         ? `${f0(s.sp.tot)} dépensés`
-        : `${f0(Math.round(s.rav / Math.max(1, days)))} par jour`,
+        : wLive
+          ? `{reste/${Math.max(1, days)}} par jour`
+          : `${f0(Math.round(s.rav / Math.max(1, days)))} par jour`,
     left = days > 1 ? `encore ${days} jours` : 'dernier jour',
     title = over ? 'Au-dessus du budget' : 'Il te reste',
-    value = f0(Math.abs(s.rav));
+    value = wLive && !over ? '{reste}' : f0(Math.abs(s.rav));
   const face = size => [
     wText(title, 13, { weight: 'semibold', color: W_SOFT }),
     wText(value, size, { weight: 'heavy', color: 'white', secret: true }),
@@ -42207,7 +44251,9 @@ function phoneWidgets() {
     fresh = wEmpty('act:import', 'Nouveau mois', 'Importe ton relevé'),
     end = s.roll ? [] : [{ at: s.b.getTime(), views: fresh }],
     joke = wJoke();
+  wLive = liveOn() && s.dispo > 0;
   return {
+    ...(wLive && { counters: { reste: Math.round(s.rav) } }),
     widgets: [
       {
         id: 'reste',
@@ -42290,7 +44336,18 @@ const QUICK = [
   { open: 'act:import', title: 'Importer un relevé', symbol: 'square.and.arrow.down' },
   { open: 'analyse', title: 'Analyse', symbol: 'chart.bar' },
 ];
-const PHONE_ACTS = ['write', 'menu', 'add', 'import', 'cash', 'quiz', 'month', 'period', 'wrap'];
+const PHONE_ACTS = [
+  'write',
+  'menu',
+  'add',
+  'import',
+  'cash',
+  'quiz',
+  'month',
+  'period',
+  'wrap',
+  'live',
+];
 
 const barTint = ([light, dark]) =>
   S.theme === 'dark' ? dark : S.theme === 'light' ? light : `${light}|${dark}`;
@@ -42342,6 +44399,8 @@ function phoneGo(target) {
     askDiscard(() => phoneGo(target));
     return;
   }
+  // Le Centre de contrôle dit « écrire » : la feuille dépend de l'habillage
+  if (target === 'ecrire') target = bill() ? 'act:write' : 'act:add';
   sheetNext = null;
   if ($('wrap') && !$('wrap').hidden) wrapClose();
   if ($('qz') && !$('qz').hidden) quizClose();
@@ -42432,12 +44491,16 @@ async function phoneSend(ask) {
   if (lockPending || $('lock')) return true;
   let ok = true;
   try {
+    // D'abord ranger ce qui est arrivé : les compteurs envoyés ensuite en tiennent compte
+    if (!(await liveSend())) ok = false;
+    await nightSync();
     if (phoneCan('widgets')) {
       const book = phoneSet.widgets ? phoneWidgets() : null,
         text = JSON.stringify(book);
       if (text !== widgetsSent) {
-        ok = (await nativeApp.tell('widgets', book)).saved;
-        widgetsSent = ok ? text : '';
+        const { saved } = await nativeApp.tell('widgets', book);
+        widgetsSent = saved ? text : '';
+        ok = ok && saved;
       }
     }
     if (phoneCan('reminders')) {
@@ -42474,6 +44537,9 @@ function extrasCard() {
           'Chaque semaine, quand la banque est à jour',
           phoneSet.imports,
         )
+      : '') +
+    (liveCan()
+      ? `<button class="row lvgo" data-act="live"><span class="sp">Paiements en direct<small class="sm mut">${phoneSet.live ? liveLast() : 'Apple Pay, Siri et soirée'}</small></span>${svgI('i-r', 18)}</button>`
       : '') +
     (window.nativeApp ? row('exV', 'Vibrations', 'Au toucher', !phoneSet.still) : '');
   return rows && `<div class="card" style="margin-top:12px" id="extC"><h2>iPhone</h2>${rows}</div>`;
@@ -42535,6 +44601,7 @@ function nativeStart() {
     barSend();
   }
   if (phoneCan('shortcuts')) nativeApp.tell('shortcuts', QUICK).catch(() => {});
+  window.nativeArrival = () => liveDrain();
   phoneData();
 }
 
@@ -42725,7 +44792,7 @@ function renderSet() {
     <h2 style="margin-top:16px;color:var(--dan)">Effacer</h2><button class="dan" id="wipe">Tout effacer…</button></div>`,
     app: `${appCard()}<div class="card" style="margin-top:12px"><h2>Diagnostic</h2><button id="diag">Lancer les tests du moteur</button><div id="diagOut"></div><details class="adv lgl"><summary>Confidentialité et mentions légales</summary><div class="sm">
 <p>Tes opérations restent dans ce navigateur. Avec un code de chiffrement, une copie chiffrée (AES-256) va sur ton compte : sans ton code, personne ne peut la lire, ni le serveur ni l'auteur de l'app.</p>
-<p>Claude, si tu l'actives : libellés masqués, montants, dates, voyages et ce que tu lui précises, pour proposer un nom et une catégorie.</p>
+<p>Claude, si tu l'actives : libellés masqués, montants, dates, voyages et ce que tu lui précises, pour proposer un nom et une catégorie. Quand tu lui poses une question : ta question, les totaux que l'app calcule pour y répondre et le nom des commerçants, jamais le nom d'une personne.</p>
 <p>Base commune, si tu l'actives : nom, type de lieu, ville et catégorie de tes commerçants, liés à ton compte. La désactiver retire ta contribution.</p>
 <p>Cette app n'ajoute ni publicité ni mesure d'audience. « Tout effacer » supprime tout ce qu'elle garde ici et sur ton compte.</p>
 <p><b>Éditeur</b> : particulier, publication non professionnelle ; son identité est connue de l'hébergeur.<br><b>Hébergeur</b> : Anthropic, PBC (claude.ai), 548 Market Street, PMB 90375, San Francisco, CA 94104, États-Unis.</p></div></details></div>`,
@@ -43218,6 +45285,10 @@ document.addEventListener('click', e => {
   }
   if (k === 'write') {
     writeSheet();
+    return;
+  }
+  if (k === 'live') {
+    liveSheet();
     return;
   }
   if (k === 'cash') {
