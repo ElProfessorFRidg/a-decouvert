@@ -1,7 +1,7 @@
 # Devine tes dépenses : réponses justes, pas de fuite, tirage qui apprend, parcours complet. Données synthétiques.
 import sys
 from playwright.sync_api import sync_playwright
-from common import TMP_URL
+from common import TMP_URL, classique
 
 ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
 fails = []
@@ -14,8 +14,7 @@ def ok(n, c, i=''):
 
 
 open('.tmp/tdv.html', 'w').write(
-    open('dist/index.html')
-    .read()
+    classique()
     .replace(
         'selWatch();\nboot();',
         "selWatch();window.__T={TX:()=>TX,S:()=>S,qz:()=>QZ,quizData,quizPeriods,quizAll,quizNext,quizScore,quizWeight,quizLeak,quizOpen,quizClose,quizText,quizReact,quizAsk,quizCustom,quizDraw,qFam,quizTicks,GROUPS,CAT,E,isTr,parts,grp,disp,quizReset:()=>{QZ=null}};boot();",

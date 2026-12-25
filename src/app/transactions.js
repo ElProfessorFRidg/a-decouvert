@@ -26,6 +26,7 @@ const F0 = () => ({
   src: '',
   imp: '',
   status: '',
+  sort: 'dd',
 });
 let FL = [],
   shown = 0,
@@ -111,7 +112,11 @@ function filtered() {
     }
     if (F.acct && (t.acct || '?') !== F.acct) return false;
     if (F.cat) {
-      if (F.cat.startsWith('g:')) {
+      // Une question peut viser plusieurs catégories : « alcool » en a trois
+      if (F.cat.includes(',')) {
+        const C = F.cat.split(',');
+        if (!parts(t).some(p => C.includes(p.c) || C.includes('g:' + grp(p.c)))) return false;
+      } else if (F.cat.startsWith('g:')) {
         if (!parts(t).some(p => grp(p.c) === F.cat.slice(2))) return false;
       } else if (!parts(t).some(p => p.c === F.cat)) return false;
     }
@@ -256,7 +261,7 @@ function rowHTML(t, lastImp) {
   ]
     .filter(Boolean)
     .join(' · ');
-  return `<div class="tx" role="listitem" data-id="${esc(t.id)}" tabindex="0" aria-current="${detId === t.id}"><input type="checkbox" class="ck" ${sel.has(t.id) ? 'checked' : ''} aria-label="Sélectionner ${esc(disp(t))}" tabindex="-1">${mono(t)}<div><div class="s1">${esc(disp(t))}${fresh ? '<span class="ndot" title="Nouvelle"></span>' : ''}</div><div class="s2">${s2}</div></div><div class="a ${t.amt > 0 ? 'p' : ''}"><span class="sr">${t.amt > 0 ? 'Entrée' : 'Sortie'} </span>${esc(fms(t.amt))}${my !== t.amt ? (t.part == null && t.refundedBy?.length ? `<small class="pos">${my === 0 ? 'remboursée' : '+' + esc(fm(refundShare(t))) + ' remboursé'}</small>` : `<small>ma part ${esc(fm(Math.abs(my)))}</small>`) : ''}</div></div>`;
+  return `<div class="tx${bill() ? billW(my) : ''}" role="listitem" data-id="${esc(t.id)}" tabindex="0" aria-current="${detId === t.id}"><input type="checkbox" class="ck" ${sel.has(t.id) ? 'checked' : ''} aria-label="Sélectionner ${esc(disp(t))}" tabindex="-1">${mono(t)}<div><div class="s1">${esc(disp(t))}${fresh ? '<span class="ndot" title="Nouvelle"></span>' : ''}</div><div class="s2">${s2}</div></div><div class="a ${t.amt > 0 ? 'p' : ''}"><span class="sr">${t.amt > 0 ? 'Entrée' : 'Sortie'} </span>${esc(fms(t.amt))}${my !== t.amt ? (t.part == null && t.refundedBy?.length ? `<small class="pos">${my === 0 ? 'remboursée' : '+' + esc(fm(refundShare(t))) + ' remboursé'}</small>` : `<small>ma part ${esc(fm(Math.abs(my)))}</small>`) : ''}</div></div>`;
 }
 let listSig = '';
 function renderTx(keep) {

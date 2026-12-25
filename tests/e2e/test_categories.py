@@ -1,7 +1,7 @@
 # Sous-catégories : icône pour chacune, identifiants uniques, recherche par nom, mot-clé, marque et faute de frappe, création directe. Données synthétiques.
 import sys
 from playwright.sync_api import sync_playwright
-from common import TMP_URL
+from common import TMP_URL, classique
 
 ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
 fails = []
@@ -14,8 +14,7 @@ def ok(n, c, i=''):
 
 
 open('.tmp/tcg.html', 'w').write(
-    open('dist/index.html')
-    .read()
+    classique()
     .replace(
         'selWatch();\nboot();',
         'selWatch();window.__T={TX:()=>TX,S:()=>S,CATS,CAT,GROUPS,catFind,catList,E:Engine,openDetail,CKW,guess};boot();',

@@ -37,8 +37,10 @@ function balProj(s) {
   if (!n) return null;
   const p = planned(dkey(new Date()), s.bs),
     avg = s.avg || 0,
-    days = s.live && !s.roll ? s.dl : 0;
-  return Math.round(n.v + s.expIn - s.up - avg * days - p);
+    days = s.live && !s.roll ? s.dl : 0,
+    from = dueFromBal(dkey(new Date())),
+    due = l => l.reduce((x, o) => x + (o.d >= from ? (o.s.exp ?? o.s.amt) : 0), 0);
+  return Math.round(n.v + due(s.inL) - due(s.upL) - avg * days - p);
 }
 // Plafond carte sur 30 jours glissants
 // Comme à la banque : seuls les paiements par carte comptent, au montant débité (ni « ma part

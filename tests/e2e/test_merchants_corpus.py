@@ -1,15 +1,14 @@
 # Classement local (sans Claude) sur ~260 libellés réalistes : taux de bon, de « je ne sais pas » et surtout de faux sûrs.
 import sys, json
 from playwright.sync_api import sync_playwright
-from common import TMP_URL
+from common import TMP_URL, classique
 from merchants_known import ROWS as A
 from merchants_control import ROWS as B
 
 ROWS = A + B
 ENG = sys.argv[1] if len(sys.argv) > 1 else 'chromium'
 open('.tmp/tco.html', 'w').write(
-    open('dist/index.html')
-    .read()
+    classique()
     .replace('selWatch();\nboot();', 'selWatch();window.__T={guess,E:Engine};boot();', 1)
 )
 with sync_playwright() as p:

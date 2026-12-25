@@ -166,7 +166,7 @@ function renderBud() {
       toast('Nom, montant et échéance');
       return;
     }
-    S.goals.push({ n, t, s: sv, d, h: sv ? [{ d: dkey(new Date()), v: sv }] : [] });
+    S.goals.push({ n, t, s: sv, s0: sv, d, h: sv ? [{ d: dkey(new Date()), v: sv }] : [] });
     save();
     renderBud();
   };

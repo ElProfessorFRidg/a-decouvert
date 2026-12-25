@@ -17,12 +17,23 @@ const BAR = [
   { id: 'analyse', title: 'Analyse', symbol: 'chart.bar.fill', go: 'analyse' },
   { id: 'plus', title: 'Plus', symbol: 'ellipsis', go: 'plus' },
 ];
+const BAR_BILL = [
+  { id: 'mois', title: 'Mois', symbol: 'banknote.fill', go: 'mois' },
+  { id: 'operations', title: 'Relevé', symbol: 'list.bullet', go: 'operations', badge: true },
+  { id: 'ecrire', title: 'Écrire', symbol: 'square.and.pencil', act: 'write' },
+  { id: 'plan', title: 'Plan', symbol: 'chart.line.uptrend.xyaxis', go: 'plan' },
+  { id: 'toi', title: 'Toi', symbol: 'person.fill', go: 'toi' },
+];
+const barNow = () => (bill() ? BAR_BILL : BAR);
 const QUICK = [
   { open: 'act:add', title: 'Ajouter une dépense', symbol: 'plus' },
   { open: 'act:import', title: 'Importer un relevé', symbol: 'square.and.arrow.down' },
   { open: 'analyse', title: 'Analyse', symbol: 'chart.bar' },
 ];
-const PHONE_ACTS = ['menu', 'add', 'import', 'cash', 'quiz', 'month', 'period', 'wrap'];
+const PHONE_ACTS = ['write', 'menu', 'add', 'import', 'cash', 'quiz', 'month', 'period', 'wrap'];
+
+const barTint = ([light, dark]) =>
+  S.theme === 'dark' ? dark : S.theme === 'light' ? light : `${light}|${dark}`;
 
 let barBadge = 0,
   barSent = '';
@@ -36,7 +47,7 @@ function barCovered() {
 function barSend(badge) {
   if (badge !== undefined) barBadge = badge;
   if (!phoneOn || !phoneCan('bar')) return;
-  const items = BAR.map(({ id, title, symbol, act, badge: b }) => ({
+  const items = barNow().map(({ id, title, symbol, act, badge: b }) => ({
     id,
     title,
     symbol,
@@ -45,9 +56,9 @@ function barSend(badge) {
   }));
   const bar = {
     items,
-    selected: BAR.some(b => b.go === view) ? view : 'plus',
+    selected: bill() ? rootOf(view) : BAR.some(b => b.go === view) ? view : 'plus',
     hidden: barCovered(),
-    color: S.theme === 'dark' ? '#3b82f6' : S.theme === 'light' ? '#2f5bff' : '#2f5bff|#3b82f6',
+    color: barTint(bill() ? ['#c2470a', '#ff9552'] : ['#2f5bff', '#3b82f6']),
     dark: S.theme === 'dark' ? true : S.theme === 'light' ? false : undefined,
   };
   const text = JSON.stringify(bar);
@@ -86,6 +97,8 @@ function phoneGo(target) {
     b.click();
     b.remove();
   } else if (Object.hasOwn(VIEWS, target)) {
+    target = homeOf(target);
+    if (target === view && target === 'mois' && mDay) return dayGo(mToday());
     if (target === view && target === 'accueil' && homeOff < 0) {
       homeOff = 0;
       dashIn = true;
@@ -237,7 +250,7 @@ function nativeStart() {
   phoneOn = true;
   window.nativeOpen = phoneGo;
   window.nativeTap = id => {
-    const b = BAR.find(x => x.id === id);
+    const b = barNow().find(x => x.id === id);
     if (!b) return;
     buzz(b.act ? 8 : 4);
     phoneGo(b.act ? 'act:' + b.act : b.go);

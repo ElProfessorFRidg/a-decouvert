@@ -1,7 +1,7 @@
 # Ce qui part à Claude : le libellé du relevé et le nom de la banque, ensemble, un lot après l'autre. Relais simulé, données synthétiques.
 import sys
 from playwright.sync_api import sync_playwright
-from common import TMP_URL
+from common import TMP_URL, classique
 
 ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
 fails = []
@@ -14,8 +14,7 @@ def ok(n, c, i=''):
 
 
 open('.tmp/tcl.html', 'w').write(
-    open('dist/index.html')
-    .read()
+    classique()
     .replace(
         'selWatch();\nboot();',
         'selWatch();window.__T={TX:()=>TX,S:()=>S,aiLabel,aiKey,ground,fmtOk,taskOps,webQ,aiAll,use:x=>{sample=x;TX=[...x.tx];S.ia=true;reindex()},label(lbl,sug){return aiLabel({lbl,sug})}};boot();',

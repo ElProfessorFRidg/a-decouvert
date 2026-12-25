@@ -1,12 +1,11 @@
 # Plafond carte sur 30 jours glissants : calcul refait à part en Python, bornes exactes (30e jour), rien d'autre que la carte, réglage, dépassement, plusieurs comptes. Données synthétiques.
 import sys, datetime as dt
 from playwright.sync_api import sync_playwright
-from common import TMP_URL
+from common import TMP_URL, classique
 
 ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
 open('.tmp/tplf.html', 'w').write(
-    open('dist/index.html')
-    .read()
+    classique()
     .replace(
         'selWatch();\nboot();',
         'selWatch();window.__T={disp,TX:()=>TX,S:()=>S,cardRoll,E:Engine,save,render};boot();',

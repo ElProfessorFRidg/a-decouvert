@@ -49,6 +49,7 @@ $('v-imports').addEventListener('click', e => {
 function renderPlus() {
   $('v-plus').innerHTML = `<div class="menu">${[
     ['#trier', 'i-sort', 'À trier', ''],
+    ['#calendrier', 'i-cal', 'Calendrier'],
     ['#budgets', 'i-target', 'Budgets et objectifs', "Enveloppes, objectifs d'épargne"],
     ['#abonnements', 'i-repeat', 'Abonnements', 'Ce que tu paies chaque mois'],
     ['@cash', 'g-cash', 'Espèces', ''],
@@ -97,7 +98,17 @@ function renderSet() {
     return `<div><label class="f" for="s-${f[0]}">${f[1]}</label><input id="s-${f[0]}" data-set="${f[0]}" data-t="${f[2]}" inputmode="decimal" value="${esc(x === '' ? '' : f[2] === 'eur' ? String(x / 100).replace('.', ',') : x)}"${f[0] === 'budget' ? ` placeholder="${esc(String(Math.round(budTotal(stats(0).rev)) / 100).replace('.', ','))}"` : ''}${auto ? ` placeholder="${esc(String(ra / 100).replace('.', ','))}"` : ''}></div>`;
   };
   const parts = {
-    apparence: `<div class="card"><div class="g2"><div><label class="f" for="sPf">Profil</label><select id="sPf" data-set="profile" data-t="txt">${PROFILES.map(o => `<option value="${o[0]}" ${(S.profile || 'lyceen') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div><div><label class="f" for="sTh">Thème</label><select id="sTh" data-set="theme" data-t="txt">${[
+    apparence: `<div class="card"><div class="uis" role="radiogroup" aria-label="Interface">${[
+      ['billet', 'Billet'],
+      ['classique', 'Classique'],
+    ]
+      .map(
+        o =>
+          `<button role="radio" aria-checked="${(S.ui || UI0) === o[0]}" data-ui="${o[0]}"><span class="uip ${o[0]}" aria-hidden="true">${'<i></i>'.repeat(o[0] === 'billet' ? 6 : 5)}</span><b>${o[1]}</b></button>`,
+      )
+      .join(
+        '',
+      )}</div></div><div class="card" style="margin-top:12px"><div class="g2"><div><label class="f" for="sPf">Profil</label><select id="sPf" data-set="profile" data-t="txt">${PROFILES.map(o => `<option value="${o[0]}" ${(S.profile || 'lyceen') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div><div><label class="f" for="sTh">Thème</label><select id="sTh" data-set="theme" data-t="txt">${[
       ['system', 'Auto'],
       ['light', 'Clair'],
       ['dark', 'Sombre'],
@@ -105,7 +116,7 @@ function renderSet() {
       .map(o => `<option value="${o[0]}" ${S.theme === o[0] ? 'selected' : ''}>${o[1]}</option>`)
       .join(
         '',
-      )}</select></div><div><label class="f" for="sSt">Écran au démarrage</label><select id="sSt" data-set="start" data-t="txt">${['accueil', 'operations', 'trier', 'analyse', 'budgets'].map(k => `<option value="${k}" ${(ALIAS[S.start] || S.start) === k ? 'selected' : ''}>${VIEWS[k]}</option>`).join('')}</select></div><div><label class="f" for="sTo">Ton des textes de Claude</label><select id="sTo" data-set="ton" data-t="txt"><option value="neutre" ${S.ton !== 'cash' ? 'selected' : ''}>Neutre</option><option value="cash" ${S.ton === 'cash' ? 'selected' : ''}>Direct</option></select></div><div><label class="f" for="sVa">Vannes</label><select id="sVa" data-set="vannes" data-t="txt">${[
+      )}</select></div><div><label class="f" for="sSt">Écran au démarrage</label><select id="sSt" data-set="start" data-t="txt">${(bill() ? ['mois', 'operations', 'trier', 'plan', 'toi'] : ['accueil', 'operations', 'trier', 'analyse', 'budgets']).map(k => `<option value="${k}" ${homeOf(ALIAS[S.start] || S.start) === k ? 'selected' : ''}>${VIEWS[k]}</option>`).join('')}</select></div><div><label class="f" for="sTo">Ton des textes de Claude</label><select id="sTo" data-set="ton" data-t="txt"><option value="neutre" ${S.ton !== 'cash' ? 'selected' : ''}>Neutre</option><option value="cash" ${S.ton === 'cash' ? 'selected' : ''}>Direct</option></select></div><div><label class="f" for="sVa">Vannes</label><select id="sVa" data-set="vannes" data-t="txt">${[
       ['hard', 'Sans pitié'],
       ['trash', 'Trash'],
       ['soft', 'Gentilles'],
@@ -180,6 +191,16 @@ function renderSet() {
 <p><b>Éditeur</b> : particulier, publication non professionnelle ; son identité est connue de l'hébergeur.<br><b>Hébergeur</b> : Anthropic, PBC (claude.ai), 548 Market Street, PMB 90375, San Francisco, CA 94104, États-Unis.</p></div></details></div>`,
   };
   v.innerHTML = setScreen(parts);
+  v.querySelectorAll('[data-ui]').forEach(
+    b =>
+      (b.onclick = () => {
+        if ((S.ui || UI0) === b.dataset.ui) return;
+        S.ui = b.dataset.ui;
+        buzz(8);
+        save();
+        render();
+      }),
+  );
   v.querySelectorAll('[data-set]').forEach(
     i =>
       (i.onchange = () => {
@@ -463,6 +484,7 @@ function restoreFile(f) {
       'Restaurer',
     );
     $('rsM').onclick = () => {
+      demoEnd();
       TX = TX.concat(m.TX.filter(t => !ids.has(t.id)));
       const known = new Set(S.imports.map(x => x.id));
       S.imports = S.imports.concat((m.S.imports || []).filter(x => !known.has(x.id)));

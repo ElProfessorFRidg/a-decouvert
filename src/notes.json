@@ -1,5 +1,22 @@
 [
   {
+    "version": "2.0.0",
+    "date": "2026-12-25",
+    "items": [
+      "Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi",
+      "Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas",
+      "Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois",
+      "Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre",
+      "« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera",
+      "Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif",
+      "Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche",
+      "Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon",
+      "Défis : une semaine sans livraison, ou un montant à ne pas dépasser",
+      "Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter",
+      "L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"
+    ]
+  },
+  {
     "version": "0.22.0",
     "date": "2026-12-25",
     "items": [

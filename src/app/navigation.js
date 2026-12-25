@@ -3,11 +3,18 @@ const VIEWS = {
   operations: 'Opérations',
   trier: 'À trier',
   analyse: 'Analyse',
+  calendrier: 'Calendrier',
   abonnements: 'Abonnements',
   budgets: 'Budgets',
   imports: 'Imports',
   reglages: 'Réglages',
   plus: 'Plus',
+  mois: 'Mois',
+  plan: 'Plan',
+  toi: 'Toi',
+  part: 'Dépenses',
+  fiche: 'Commerçant',
+  jepeux: 'Je peux ?',
 };
 const ALIAS = { transactions: 'accueil', apercu: 'accueil' };
 let view = 'accueil';
@@ -16,9 +23,21 @@ let lastView = null,
   lastSub = '';
 function route() {
   let [v, part = ''] = location.hash.slice(1).split('/');
-  v = ALIAS[v] || v;
-  if (!VIEWS[v]) v = VIEWS[S.start] ? S.start : ALIAS[S.start] || 'accueil';
+  uiApply();
+  v = homeOf(ALIAS[v] || v);
+  if (!VIEWS[v]) v = homeOf(VIEWS[S.start] ? S.start : ALIAS[S.start] || 'accueil');
   subView = v === 'reglages' && setName(part) ? part : '';
+  if (ABOUT.includes(v)) {
+    try {
+      subView = decodeURIComponent(part);
+    } catch (e) {}
+    if (v === 'part' ? !partOk(subView) : !subView && v !== 'jepeux') {
+      v = 'mois';
+      subView = '';
+    }
+  }
+  trailTo(subView ? pageOf(v, subView) : v, v);
+  toneSet(v === 'trier' && bill() && triList().length ? 'org' : '');
   const changed = lastView && (lastView !== v || lastSub !== subView);
   lastSub = subView;
   if (v === 'accueil' && lastView !== 'accueil') {
@@ -30,10 +49,10 @@ function route() {
     const el = $('v-' + v);
     el.classList.remove('vin');
     void el.offsetWidth;
-    el.classList.add('vin');
+    if (!bill()) el.classList.add('vin');
   }
   Object.keys(VIEWS).forEach(k => ($('v-' + k).hidden = k !== v));
-  $('title').textContent = setName(subView) || VIEWS[v];
+  $('title').textContent = setName(subView) || (bill() && v === 'operations' ? 'Relevé' : VIEWS[v]);
   $('hello').textContent =
     v === 'accueil'
       ? cap(
@@ -44,24 +63,31 @@ function route() {
           }),
         )
       : '';
-  const inPlus = ['abonnements', 'imports', 'reglages', 'budgets', 'trier'].includes(v);
+  const inPlus = bill()
+    ? !ROOTS.includes(v)
+    : ['calendrier', 'abonnements', 'imports', 'reglages', 'budgets', 'trier'].includes(v);
   $('back').hidden = !inPlus;
   $('back').classList.toggle('deep', !!subView);
   document.querySelectorAll('.side a,.bnav a').forEach(a => {
     const h = a.getAttribute('href').slice(1);
     a.setAttribute(
       'aria-current',
-      h === v || (inPlus && h === 'plus' && !!a.closest('.bnav')) ? 'page' : 'false',
+      h === v || (a.closest('.bnav') && (bill() ? h === rootOf(v) : inPlus && h === 'plus'))
+        ? 'page'
+        : 'false',
     );
   });
   requestAnimationFrame(() => dockMove());
   barSend();
   document.body.classList.toggle('on-trier', v === 'trier');
+  document.body.classList.toggle('own', OWN.includes(v));
+  document.body.dataset.view = v;
   // « Annuler » et « Voir » restent valables sur l'écran suivant.
   if (!$('toast').classList.contains('act')) $('toast').hidden = true;
   sheetNext = null;
   if (changed && !(editing && dirty)) closeDetail(true);
   render();
+  if (changed && bill()) zoomIn($('v-' + v));
   if (!demo && TX.length && !onbShown && onbMissing().length)
     setTimeout(() => {
       if (ov.hidden && !onbShown && onbMissing().length && !demo) {
@@ -76,7 +102,7 @@ addEventListener('hashchange', () => {
   route();
   scrollTo(0, scrolls[hereKey()] || 0);
 });
-$('back').onclick = () => (location.hash = subView ? '#reglages' : '#plus');
+$('back').onclick = () => (bill() ? goBack() : (location.hash = subView ? '#reglages' : '#plus'));
 function badges() {
   const n = TX.filter(t => toCheck(t) && !t.userCat).length;
   document.querySelectorAll('[data-badge]').forEach(b => {
@@ -92,6 +118,7 @@ function badges() {
   barSend(n);
 }
 function render() {
+  if (uiNow !== null && uiNow !== bill()) return route();
   _ba = null;
   phoneData();
   $('demoBar').hidden = !demo;
@@ -109,11 +136,18 @@ function render() {
       },
       trier: renderTriage,
       analyse: renderAna,
+      calendrier: renderCal,
       abonnements: renderSubs,
       budgets: renderBud,
       imports: renderImports,
       reglages: renderSet,
       plus: renderPlus,
+      mois: renderMonth,
+      plan: renderPlan,
+      toi: renderYou,
+      part: renderPart,
+      fiche: renderFiche,
+      jepeux: renderCan,
     })[view]();
   } catch (e) {
     console.error(e);

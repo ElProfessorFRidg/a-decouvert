@@ -1,7 +1,7 @@
 # Vannes : chiffres vrais, jamais sur un sujet sensible, réglage respecté, Claude ne reçoit que des totaux par catégorie. Données synthétiques, Claude simulé.
 import sys, re, json
 from playwright.sync_api import sync_playwright
-from common import TMP_URL
+from common import TMP_URL, classique
 
 ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
 fails = []
@@ -14,8 +14,7 @@ def ok(n, c, i=''):
 
 
 open('.tmp/tva.html', 'w').write(
-    open('dist/index.html')
-    .read()
+    classique()
     .replace(
         'selWatch();\nboot();',
         "selWatch();window.__T={vanLife,lifeText,lifePool,lifeFacts,lifeAsk,lifeRev,HARD_ANY,HARD_FEST,HARD_QUIZ,festOf,jokesFest,jokesAny,JOKES_FEST,TX:()=>TX,S:()=>S,VAN,vanHome,vanFacts,vanQuiz,vanEnd,vanAdd,vanCheck,vanData,vanBias,quizOpen,quizAnswer,quizStep,qz:()=>QZ,render,save,E,f0,stats,disp,quizDraw,setQ:q=>{QZ.q=q}};boot();",
@@ -119,7 +118,14 @@ with sync_playwright() as p:
     ok('vraie vie : une seule demande par jour', r['n'] == [1, 1], r['n'])
     ok('vraie vie : phrases locales propres', not [x for x in r['loc'] if len(x) > 130 or re.search('undefined|NaN|—', x)], r['loc'])
 
+    # Claude n'écrit le bilan que si la partie a eu une estimation en euros : on rejoue sinon
     def partie(pg):
+        for _ in range(8):
+            une_partie(pg)
+            if pg.evaluate("__T.qz().R.some(r=>r.q.k==='est'&&r.q.unit==='€')"):
+                return
+
+    def une_partie(pg):
         pg.evaluate("__T.quizOpen()")
         pg.wait_for_timeout(400)
         while not pg.evaluate("!!__T.qz().end"):

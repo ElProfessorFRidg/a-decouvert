@@ -192,11 +192,7 @@ function addSheet(o = {}) {
     if (splits.reduce((s, x) => s + x.v, 0) > Math.abs(a))
       return err('La ventilation dépasse le montant');
     const amt = kind === 'in' ? Math.abs(a) : kind === 'tr' ? -Math.abs(a) : -Math.abs(a);
-    if (demo) {
-      demo = false;
-      TX = [];
-      reindex();
-    }
+    demoEnd();
     const t = {
       id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       src: ticket || $('tk')?.files?.length ? 'ticket' : 'manuel',

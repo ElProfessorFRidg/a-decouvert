@@ -1,7 +1,7 @@
 # Relevé BoursoBank : solde de chaque jour, contrôle au centime, commentaire et catégorie parente. Données synthétiques.
 import sys, datetime as dt
 from playwright.sync_api import sync_playwright
-from common import TMP_URL
+from common import TMP_URL, classique
 
 ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
 fails = []
@@ -51,8 +51,7 @@ csv('.tmp/so1.csv')
 csv('.tmp/so2.csv', (4,))
 csv('.tmp/so3.csv', (), False)
 open('.tmp/tso.html', 'w').write(
-    open('dist/index.html')
-    .read()
+    classique()
     .replace(
         'selWatch();\nboot();',
         'selWatch();window.__T={TX:()=>TX,S:()=>S,gaps,balNow,balSheet,audSheet,reindex,save,render};boot();',

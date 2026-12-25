@@ -1,7 +1,7 @@
 # Voyages repérés sans Claude, précision donnée à Claude, propositions quand il hésite. Claude simulé, données synthétiques, dates relatives à aujourd'hui.
 import sys, datetime as dt, json, subprocess
 from playwright.sync_api import sync_playwright
-from common import TMP_URL
+from common import TMP_URL, classique
 
 ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
 fails = []
@@ -134,8 +134,7 @@ open('.tmp/voy.csv', 'w').write(
     )
 )
 open('.tmp/tvo.html', 'w').write(
-    open('dist/index.html')
-    .read()
+    classique()
     .replace(
         'selWatch();\nboot();',
         'selWatch();window.__T={TX:()=>TX,S:()=>S,openDetail,save,trips,tripOf,ctxOf};boot();',

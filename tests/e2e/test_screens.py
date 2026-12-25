@@ -1,7 +1,7 @@
 # Écrans coupés en parties : rien ne disparaît, le retour marche, ce qui est déplié le reste.
 import sys
 from playwright.sync_api import sync_playwright
-from common import TMP_URL
+from common import TMP_URL, classique
 
 ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
 fails = []
@@ -14,8 +14,7 @@ def ok(n, c, i=''):
 
 
 open('.tmp/screens.html', 'w').write(
-    open('dist/index.html')
-    .read()
+    classique()
     .replace('selWatch();\nboot();', 'selWatch();window.__T={closeSheet,render};boot();', 1)
 )
 SEEN = "q => [...document.querySelectorAll(q)].filter(x => x.checkVisibility()).length"

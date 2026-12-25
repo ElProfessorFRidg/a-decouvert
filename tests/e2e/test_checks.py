@@ -1,7 +1,7 @@
 # Contrôle des opérations : erreurs trouvées sans Claude, puis relecture par Claude avec preuves ; rien n'est changé sans validation. Données synthétiques, Claude simulé.
 import sys, datetime as dt
 from playwright.sync_api import sync_playwright
-from common import TMP_URL
+from common import TMP_URL, classique
 
 ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
 fails = []
@@ -36,8 +36,7 @@ open('.tmp/ct.csv', 'w').write(
     )
 )
 open('.tmp/tct.html', 'w').write(
-    open('dist/index.html')
-    .read()
+    classique()
     .replace(
         'selWatch();\nboot();',
         'selWatch();window.__T={TX:()=>TX,S:()=>S,doubts,audAll,audRun,save,render,AUD:()=>AUD};boot();',

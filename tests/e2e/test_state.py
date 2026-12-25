@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from common import TMP_URL
+from common import TMP_URL, classique
 
 ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
 fails = []
@@ -16,8 +16,7 @@ def ok(n, c, i=''):
 
 
 open('.tmp/state.html', 'w').write(
-    open('dist/index.html')
-    .read()
+    classique()
     .replace(
         'selWatch();\nboot();',
         """selWatch();window.__T={S:()=>S,TX:()=>TX,view:()=>view,det:()=>detId,RECAT,recat:id=>recat(BYID.get(id)),aud:()=>AUD,audSheet,audAll,ansSheet,addSheet,closeSheet,openDetail,closeDetail,showList,save,jobs:()=>jobs,aiAll,advOpen,

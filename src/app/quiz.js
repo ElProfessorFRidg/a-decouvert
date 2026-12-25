@@ -719,7 +719,10 @@ function quizDraw() {
   QZ.done = null;
   QZ.sel = [];
   el.className = '';
-  el.style.setProperty('--c', q.col && q.col !== QACC ? q.col : QPAL[(QZ.i + (QZ.at % 6)) % 6]);
+  el.style.setProperty(
+    '--c',
+    q.col && q.col !== QACC ? q.col : (bill() ? QBILL : QPAL)[(QZ.i + (QZ.at % 6)) % 6],
+  );
   const h = q.t
       ? `<div class="qh">${q.ic}<b>${esc(q.t)}</b></div>`
       : `<div class="qh">${qIc('i-cal')}<b>${esc(q.sub)}</b></div>`,
@@ -1115,7 +1118,10 @@ function quizEnd() {
       .catch(() => end(vanEnd(sc)));
   }
   el.className = 'end';
-  el.style.setProperty('--c', w && Math.abs(lg(w)) >= 0.3 ? w.q.col : QACC);
+  el.style.setProperty(
+    '--c',
+    w && Math.abs(lg(w)) >= 0.3 && w.q.col !== QACC ? w.q.col : bill() ? QBILL[0] : QACC,
+  );
   const row = r => {
     const q = r.q,
       g = r.p >= 55,

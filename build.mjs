@@ -1,3 +1,4 @@
+import { Script } from 'node:vm';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 // L'app tient dans un seul fichier HTML : les scripts partagent la même portée, l'ordre compte.
@@ -45,6 +46,18 @@ const scripts = [
   'home',
   'motion',
   'screens',
+  'forecast',
+  'command',
+  'can-i',
+  'challenges',
+  'merchant-page',
+  'what-if',
+  'bill',
+  'bill-month',
+  'bill-pages',
+  'bill-write',
+  'bill-plan',
+  'bill-you',
   'cash',
   'analysis',
   'subscriptions',
@@ -66,9 +79,13 @@ const styles = [
   'details',
   'sheets',
   'screens',
+  'plan',
   'quiz',
   'recap',
   'recap-editions',
+  'bill-paper',
+  'bill',
+  'bill-screens',
 ];
 
 const read = file => readFile(new URL(file, import.meta.url), 'utf8');
@@ -90,6 +107,8 @@ const safe = js => js.replaceAll('</script', '<\\/script');
 
 const css = await inlineAssets(await concat('styles', styles, 'css'));
 const app = `{\n${await concat('app', scripts, 'js')}\n}`;
+// Un nom déclaré dans deux fichiers rendrait la page blanche : mieux vaut ne rien produire.
+new Script(app, { filename: 'src/app' });
 
 const parts = {
   '<!-- styles -->': `<style>\n${css}</style>`,

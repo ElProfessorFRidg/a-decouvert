@@ -368,6 +368,7 @@ function quizStage(q) {
 }
 // Les questions sans thème changent de couleur, sinon la partie est toute bleue
 const QPAL = [QACC, '#0c8599', '#7048e8', '#c2255c', '#2b8a3e', '#d9480f'];
+const QBILL = ['#1f5fb5', '#0f7a4d', '#c2470a', '#b82a3a', '#0c6d7a', '#2f5d3a'];
 /** Le montant est déjà sur la barre : la ligne dessous dit l'écart avec le repère. */
 function quizGap(q) {
   const d = Math.round(q.real / 100) - Math.round(q.ref / 100);

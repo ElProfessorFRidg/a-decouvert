@@ -244,7 +244,7 @@ function renderAna() {
       )
       .join('')}</div>
     ${ns.length ? `<div class="list ngl" role="list">${(nAll ? ns : ns.slice(0, 6)).map(nightHTML).join('')}</div>${ns.length > 6 && !nAll ? `<button class="ghost ngm" data-nall>Voir les ${ns.length - 6} autres</button>` : ''}` : '<p class="mut">Aucune.</p>'}</div></div>
-   <div class="card" style="margin-top:12px" ${demo || TX.some(t => !t.noTime && !t.demo) ? '' : 'hidden'}><h3>Quand tu dépenses (30 jours)</h3><p class="sm mut">${noTime ? `${noTime} sans heure, non comptée${noTime > 1 ? 's' : ''}` : ''}</p>
+   <div class="card" style="margin-top:12px" ${Hm.some(r => r.some(x => x)) ? '' : 'hidden'}><h3>Quand tu dépenses (30 jours)</h3><p class="sm mut">${noTime ? `${noTime} sans heure, non comptée${noTime > 1 ? 's' : ''}` : ''}</p>
     <div class="heat">${'<span></span>' + ['0h', '3h', '6h', '9h', '12h', '15h', '18h', '21h'].map(x => `<span>${x}</span>`).join('') + Hm.map((r, i) => `<span>${['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'][i]}</span>` + r.map(x => `<i title="${esc(fm(x))}" aria-label="${esc(fm(x))}" style="${x ? `background:color-mix(in srgb,var(--acc) ${Math.round(15 + (85 * x) / hm)}%,var(--surf2))` : ''}"></i>`).join('')).join('')}</div></div>`,
   )}${anaPane(
     'projection',

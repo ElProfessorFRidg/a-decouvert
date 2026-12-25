@@ -1,12 +1,11 @@
 # Message en bas (toast) : centré à l'écran, texte centré dans la pastille ; avec un bouton, marges régulières. Données synthétiques.
 import sys
 from playwright.sync_api import sync_playwright
-from common import TMP_URL
+from common import TMP_URL, classique
 
 ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
 html = (
-    open('dist/index.html')
-    .read()
+    classique()
     .replace('selWatch();\nboot();', 'selWatch();window.__T={toast};boot();', 1)
 )
 open('.tmp/tt3.html', 'w').write(html)

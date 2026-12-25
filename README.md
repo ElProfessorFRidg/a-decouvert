@@ -2,16 +2,22 @@
 
 Une app de budget pour téléphone. Tu importes ton relevé bancaire, elle trie tes dépenses et te chambre dessus.
 
-![Accueil, opérations, analyse et jeu](docs/screens.png)
+![Mois, réponse à « Je peux ? », plan et toi](docs/screens.png)
 
 ## Ce qu'elle fait
 
+- Mois : ton argent dessiné à l'échelle, ce qui est parti et ce qu'il te reste. Fais glisser les jours pour voir ton compte dans trois mois
+- Écrire : une barre pour noter une dépense, chercher, régler un budget ou demander « casque 89 »
+- Plan : la date de tes objectifs, et ce qui la rapproche
+- Toi : où part ton argent, tes habitudes, tes défis, et une page par commerçant
 - Import CSV ou ZIP, sans doublon même si les périodes se chevauchent
 - Contrôle au centime avec le solde de chaque jour quand la banque le donne
 - Remboursements liés aux achats, abonnements détectés, budgets, espèces, voyages
 - « Devine tes dépenses », un jeu sur tes propres chiffres
 - Un bilan animé par année
 - Chiffrement AES-256 sur l'appareil quand un code est créé
+
+L'ancienne interface reste disponible dans Réglages, Apparence, « Classique ». Les données sont les mêmes.
 
 Testée surtout avec des relevés BoursoBank. Les autres banques passent par la détection des colonnes.
 
@@ -59,7 +65,7 @@ Le serveur est dans `server/` (Dockerfile, port 3000, volume sur `/data`, HTTPS 
 - `MONTHLY_BUDGET_USD` : plafond par mois, 5 par défaut. Au-delà, le relais refuse. Une réponse déjà en route peut le dépasser un peu.
 - `SEARCH_URL` : adresse interne d'un SearXNG avec le format JSON activé, pour trouver le vrai nom d'un commerçant. Vide, pas de recherche internet. Google, Bing et DuckDuckGo ne voient que des libellés nettoyés, sans numéro ni nom de personne.
 
-Dans l'app : Plus, Réglages, « Connecter Claude », puis l'adresse et le code. Un appareil ajouté par un code de liaison (voir plus bas) reçoit aussi Claude.
+Dans l'app : Toi, Réglages, « Connecter Claude », puis l'adresse et le code. Un appareil ajouté par un code de liaison (voir plus bas) reçoit aussi Claude.
 
 Le relais ne croit rien de ce que dit l'app, puisque son code est public :
 
@@ -74,7 +80,7 @@ Ce que ça ne fait pas : prouver que c'est l'app officielle. Apple ne le permet 
 
 Facultatif. Sans coffre, tout reste dans l'iPhone. Avec, l'app garde une copie sur ton serveur et la partage entre tes appareils. Le coffre est dans `vault/` : une base SQLite, aucune dépendance, à installer à part du relais (Dockerfile, port 3000, volume sur `/data`, HTTPS obligatoire). Une seule variable : `ACCESS_CODE`, au moins 32 caractères au hasard.
 
-Dans l'app : Plus, Réglages, Synchro, « Activer », « Premier appareil », puis l'adresse et le code. L'app crée une clé et l'affiche : note-la hors de l'iPhone. Pour un autre appareil, « Ajouter un appareil » copie un code de liaison à coller là-bas. Il contient la clé, sert une fois et expire en dix minutes.
+Dans l'app : Toi, Réglages, Synchro, « Activer », « Premier appareil », puis l'adresse et le code. L'app crée une clé et l'affiche : note-la hors de l'iPhone. Pour un autre appareil, « Ajouter un appareil » copie un code de liaison à coller là-bas. Il contient la clé, sert une fois et expire en dix minutes.
 
 L'app relit le coffre à l'ouverture, au retour et chaque minute. Si deux appareils écrivent en même temps, le coffre refuse le second, qui relit, fusionne et renvoie. Les réglages listent les appareils inscrits et permettent d'en retirer un ; il garde ce qu'il a déjà reçu, y compris la clé.
 

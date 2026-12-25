@@ -23,7 +23,7 @@ final class JourneyTests: XCTestCase {
         var picked = false
         for _ in 0..<2 where !picked {
             app.launch()
-            tap(button("Importer un relevé"), opens: button("Choisir des fichiers"))
+            tap(button("Importer"), opens: button("Choisir des fichiers"))
             tap(button("Choisir des fichiers"))
             picked = pickFile("riche")
             if !picked { app.terminate() }
@@ -41,14 +41,15 @@ final class JourneyTests: XCTestCase {
         capture("relance")
         closeSheets()
         capture("accueil")
-        XCTAssert(spent.waitForExistence(timeout: 20), "les données ont disparu")
-        let place = spent.frame
+        XCTAssert(balance.waitForExistence(timeout: 20), "la page ne s'ouvre pas")
+        XCTAssertFalse(text("Exemple, rien").exists, "les données ont disparu")
+        let place = balance.frame
         web.pinch(withScale: 3, velocity: 2)
         sleep(1)
-        XCTAssertEqual(spent.frame, place, "la page a zoomé")
+        XCTAssertEqual(balance.frame, place, "la page a zoomé")
         openOperations()
         capture("operations")
-        tap(tab("Plus"))
+        tap(tab("Toi"))
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Devine tes'")).firstMatch)
         let quiz = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS 'Devine tes dépenses, web dialog'")).firstMatch
@@ -62,8 +63,8 @@ final class JourneyTests: XCTestCase {
         closeSheets()
         // Sur l'exemple, l'app n'a rien à protéger et ne demande jamais le code.
         XCTAssertFalse(text("Exemple, rien").exists, "aucun relevé importé")
-        tap(tab("Plus"))
-        tap(button("Réglages"))
+        tap(tab("Toi"))
+        tap(app.links.matching(NSPredicate(format: "label BEGINSWITH 'Réglages'")).firstMatch)
         tap(app.links.matching(NSPredicate(format: "label BEGINSWITH 'Chiffrement'")).firstMatch)
         let enable = button("Activer")
         for _ in 0..<12 where !enable.isHittable { app.swipeUp() }
@@ -80,7 +81,7 @@ final class JourneyTests: XCTestCase {
     func test3CodeStillOpensTheData() {
         app.launch()
         XCTAssert(text("Entre ton code").waitForExistence(timeout: 20))
-        XCTAssertFalse(spent.exists, "des montants se lisent sans le code")
+        XCTAssertFalse(balance.exists, "des montants se lisent sans le code")
         doNotRemember()
         capture("verrou")
         type("111111")
@@ -103,7 +104,7 @@ final class JourneyTests: XCTestCase {
     // MARK: Gestes
 
     private func openOperations() {
-        tap(tab("Opérations"))
+        tap(tab("Relevé"))
         XCTAssert(text("1132").waitForExistence(timeout: 15), app.debugDescription)
     }
 
@@ -205,9 +206,10 @@ final class JourneyTests: XCTestCase {
         query.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
     }
 
-    /// La grande carte de l'accueil est un bouton : ses montants sont dans son nom.
-    private var spent: XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label CONTAINS 'dépensés sur'")).firstMatch
+    /// En haut du mois : « Solde 215 € », ou « Mon solde » tant qu'il n'est pas connu.
+    private var balance: XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Solde' OR label BEGINSWITH 'Mon solde'"))
+            .firstMatch
     }
 
     private func text(_ part: String) -> XCUIElement {

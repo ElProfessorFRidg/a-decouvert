@@ -496,11 +496,7 @@ async function doCommit() {
     b.textContent = 'Enregistrement…';
   }
   try {
-    if (demo) {
-      demo = false;
-      TX = [];
-      reindex();
-    }
+    demoEnd();
     const r = E.commit(TX, IMP.plan, { imports: S.imports });
     if (r.noop) {
       keepBal(IMP.files || []);

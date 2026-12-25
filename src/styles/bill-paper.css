@@ -1,0 +1,416 @@
+/* Habillage « Billet » : papier teinté, encre, guilloches. Tout est sous .bill, l'autre habillage
+   n'en voit rien. */
+:root.bill {
+  --bg: light-dark(#e6eee4, #0c1b16);
+  --surf: light-dark(#f8fbf6, #142720);
+  --surf2: light-dark(#d8e4d6, #1d352c);
+  --surf3: light-dark(#c9d8c7, #2a463b);
+  --ink: light-dark(#10231b, #eaf3ec);
+  --mut: light-dark(#4a6156, #9db5a8);
+  --line: light-dark(#b9cbb7, #36564a);
+  --acc: light-dark(#ab3f08, #ff9552);
+  --acc-ink: light-dark(#ffffff, #25110a);
+  --accsoft: light-dark(#f6e4d6, #3a2415);
+  --act: light-dark(#c2470a, #ff9552);
+  --pos: light-dark(#0f7a4c, #5bd69a);
+  --onpos: light-dark(#ffffff, #052417);
+  --warn: light-dark(#8a6400, #f0c64a);
+  --warnsoft: light-dark(#f3e9c8, #33290f);
+  --dan: light-dark(#b8293a, #ff7d85);
+  --ondan: light-dark(#ffffff, #33060a);
+  --fut: light-dark(#1f62b5, #7db4f5);
+  --onfut: light-dark(#ffffff, #06213f);
+  --hero1: light-dark(#0f7a4c, #5bd69a);
+  --hero2: light-dark(#0f7a4c, #5bd69a);
+  --pri-bg: var(--act);
+  --dan-fill: var(--dan);
+  --ok-ink: var(--onpos);
+  --soft-ink: var(--acc);
+  --r: 6px;
+  --r2: 8px;
+  --sh: none;
+}
+.bill {
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='108' height='108'%3E%3Cpath d='M-6 2.3L0 4.5L6 6.7L12 7.8L18 7.4L24 5.7L30 3.3L36 1.6L42 1.2L48 2.3L54 4.5L60 6.7L66 7.8L72 7.4L78 5.7L84 3.3L90 1.6L96 1.2L102 2.3L108 4.5L114 6.7L120 7.8M-6 12.9L0 15.2L6 16.7L12 16.7L18 15.2L24 12.9L30 10.9L36 10.1L42 10.9L48 12.9L54 15.2L60 16.7L66 16.7L72 15.2L78 12.9L84 10.9L90 10.1L96 10.9L102 12.9L108 15.2L114 16.7L120 16.7M-6 23.7L0 25.4L6 25.8L12 24.7L18 22.5L24 20.3L30 19.2L36 19.6L42 21.3L48 23.7L54 25.4L60 25.8L66 24.7L72 22.5L78 20.3L84 19.2L90 19.6L96 21.3L102 23.7L108 25.4L114 25.8L120 24.7M-6 34.1L0 34.9L6 34.1L12 32.1L18 29.8L24 28.3L30 28.3L36 29.8L42 32.1L48 34.1L54 34.9L60 34.1L66 32.1L72 29.8L78 28.3L84 28.3L90 29.8L96 32.1L102 34.1L108 34.9L114 34.1L120 32.1M-6 43.8L0 43.4L6 41.7L12 39.3L18 37.6L24 37.2L30 38.3L36 40.5L42 42.7L48 43.8L54 43.4L60 41.7L66 39.3L72 37.6L78 37.2L84 38.3L90 40.5L96 42.7L102 43.8L108 43.4L114 41.7L120 39.3M-6 52.7L0 51.2L6 48.9L12 46.9L18 46.1L24 46.9L30 48.9L36 51.2L42 52.7L48 52.7L54 51.2L60 48.9L66 46.9L72 46.1L78 46.9L84 48.9L90 51.2L96 52.7L102 52.7L108 51.2L114 48.9L120 46.9M-6 60.7L0 58.5L6 56.3L12 55.2L18 55.6L24 57.3L30 59.7L36 61.4L42 61.8L48 60.7L54 58.5L60 56.3L66 55.2L72 55.6L78 57.3L84 59.7L90 61.4L96 61.8L102 60.7L108 58.5L114 56.3L120 55.2M-6 68.1L0 65.8L6 64.3L12 64.3L18 65.8L24 68.1L30 70.1L36 70.9L42 70.1L48 68.1L54 65.8L60 64.3L66 64.3L72 65.8L78 68.1L84 70.1L90 70.9L96 70.1L102 68.1L108 65.8L114 64.3L120 64.3M-6 75.3L0 73.6L6 73.2L12 74.3L18 76.5L24 78.7L30 79.8L36 79.4L42 77.7L48 75.3L54 73.6L60 73.2L66 74.3L72 76.5L78 78.7L84 79.8L90 79.4L96 77.7L102 75.3L108 73.6L114 73.2L120 74.3M-6 82.9L0 82.1L6 82.9L12 84.9L18 87.2L24 88.7L30 88.7L36 87.2L42 84.9L48 82.9L54 82.1L60 82.9L66 84.9L72 87.2L78 88.7L84 88.7L90 87.2L96 84.9L102 82.9L108 82.1L114 82.9L120 84.9M-6 91.2L0 91.6L6 93.3L12 95.7L18 97.4L24 97.8L30 96.7L36 94.5L42 92.3L48 91.2L54 91.6L60 93.3L66 95.7L72 97.4L78 97.8L84 96.7L90 94.5L96 92.3L102 91.2L108 91.6L114 93.3L120 95.7M-6 100.3L0 101.8L6 104.1L12 106.1L18 106.9L24 106.1L30 104.1L36 101.8L42 100.3L48 100.3L54 101.8L60 104.1L66 106.1L72 106.9L78 106.1L84 104.1L90 101.8L96 100.3L102 100.3L108 101.8L114 104.1L120 106.1' fill='none' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E");
+  --rose: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M169 100L185 106L195 113L194 120L182 124L164 123L147 121L137 120L135 122L142 131L153 144L161 159L164 171L159 175L148 171L134 159L123 147L116 139L113 140L113 150L112 168L109 185L103 196L97 196L91 185L88 168L87 150L87 140L84 139L77 147L66 159L52 171L41 175L36 171L39 159L47 144L58 131L65 122L63 120L53 121L36 123L18 124L6 120L5 113L15 106L31 100L48 96L59 94L59 91L50 86L36 77L22 65L16 55L19 49L31 50L47 56L63 64L72 69L74 67L71 57L66 41L63 23L64 11L70 9L79 17L88 32L95 48L99 58L101 58L105 48L112 32L121 17L130 9L136 11L137 23L134 41L129 57L126 67L128 69L137 64L153 56L169 50L181 49L184 55L178 65L164 77L150 86L141 91L141 94L152 96L169 100M197 100L191 106L177 111L159 112L144 113L138 114L142 119L153 128L166 141L174 154L174 162L166 164L152 158L137 147L126 138L120 135L120 141L122 155L124 174L122 189L117 196L110 191L103 177L98 160L95 145L93 140L89 144L82 157L71 172L60 182L51 184L49 176L52 161L60 144L67 132L69 126L63 127L49 132L32 136L16 137L9 133L12 125L24 116L41 108L54 103L60 100L55 97L41 92L24 84L12 75L9 67L16 63L32 64L49 68L63 73L69 74L67 68L60 56L52 39L49 24L51 16L60 18L71 28L82 43L89 56L93 60L95 55L98 40L103 23L110 9L117 4L122 11L124 26L122 45L120 59L120 65L125 62L137 53L152 43L166 36L174 38L174 46L166 59L153 72L142 81L138 86L144 87L158 88L177 89L191 94L197 100M169 100L152 104L141 106L141 109L150 114L164 123L178 135L184 145L181 151L169 150L153 144L137 136L128 131L126 133L129 143L134 159L137 177L136 189L130 191L121 183L112 168L105 152L101 142L99 142L95 152L88 168L79 183L70 191L64 189L63 177L66 159L71 143L74 133L72 131L63 136L47 144L31 150L19 151L16 145L22 135L35 123L50 114L59 109L59 106L48 104L31 100L15 94L5 87L6 80L18 76L35 77L53 79L63 80L65 78L58 70L47 56L39 41L36 29L41 25L52 29L66 41L77 53L84 61L87 60L87 50L88 32L91 15L97 4L103 4L109 15L112 32L113 50L113 60L116 61L123 53L134 41L148 29L159 25L164 29L161 41L153 56L142 69L135 78L137 80L147 79L164 77L182 76L194 80L195 87L185 94L169 100M140 100L145 103L159 108L176 116L188 125L191 133L184 137L168 136L151 132L137 127L131 126L133 132L140 144L148 161L151 176L149 184L140 182L129 172L119 157L111 144L107 140L105 145L102 160L97 177L90 191L83 196L78 189L76 174L78 156L80 141L80 135L75 138L63 147L48 157L34 164L26 162L26 154L34 141L47 128L58 119L62 114L56 113L42 112L23 111L9 106L3 100L9 94L23 89L41 88L56 87L62 86L58 81L47 72L34 59L26 46L26 38L34 36L48 42L63 53L74 62L80 65L80 59L78 45L76 26L78 11L83 4L90 9L97 23L102 40L105 55L107 60L111 56L118 43L129 28L140 18L149 16L151 24L148 39L140 55L133 68L131 74L137 73L151 68L168 64L184 63L191 67L188 75L176 84L159 92L146 97L140 100' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+.bill body {
+  background: var(--bg);
+}
+.bill .num {
+  font-family: ui-rounded, Inter, system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.bill .num small {
+  font-size: 0.5em;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  margin-left: 0.08em;
+  color: inherit;
+  display: inline;
+}
+.bill .gui::after,
+.bill .rose::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.16;
+  pointer-events: none;
+  -webkit-mask: var(--wave) 0 0 / 108px 108px;
+  mask: var(--wave) 0 0 / 108px 108px;
+}
+.bill .rose::after {
+  opacity: 0.24;
+  -webkit-mask: var(--rose) right -46px bottom -46px / 210px 210px no-repeat;
+  mask: var(--rose) right -46px bottom -46px / 210px 210px no-repeat;
+}
+
+/* Ce que les deux habillages partagent : feuilles, fiches, réglages, sous-écrans */
+.bill .top {
+  padding: calc(8px + env(safe-area-inset-top, 0)) 16px 4px;
+  align-items: center;
+}
+.bill .top h1 {
+  font-size: 30px;
+  font-weight: 850;
+  letter-spacing: -0.035em;
+}
+.bill .top .hello:empty {
+  display: none;
+}
+.bill .own .top,
+.bill .own .top + .banner:not([hidden]) ~ .x {
+  display: none;
+}
+.bill .card,
+.bill .tile,
+.bill .k,
+.bill .hero,
+.bill .balc,
+.bill .rmd,
+.bill .menu button,
+.bill .menu a.lk button {
+  box-shadow: none;
+}
+.bill .card {
+  border-radius: var(--r2);
+}
+.bill .ic {
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+}
+.bill button.pri,
+.bill .pri {
+  background: var(--act);
+  color: var(--acc-ink);
+  box-shadow: none;
+}
+.bill .cta {
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--act);
+  color: var(--acc-ink);
+  font-weight: 800;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: none;
+}
+.bill .cta:has(.ic) {
+  justify-content: flex-start;
+  text-align: left;
+}
+.bill .cta .ic {
+  color: inherit;
+  flex: none;
+}
+.bill .cta .ic + span,
+.bill .cta .ic + b {
+  flex: 1;
+}
+.bill .cta small {
+  color: inherit;
+}
+.bill .cta::before,
+.bill .cta::after {
+  content: none;
+}
+.bill .cta.alt {
+  background: var(--surf);
+  color: var(--ink);
+}
+.bill .sheet .cta.alt {
+  background: var(--surf2);
+}
+.bill .cta.wide {
+  width: 100%;
+}
+.bill .acts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.bill .lnk {
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--acc);
+  font-weight: 700;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.bill .nb {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 15.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.bill .nb.box {
+  background: var(--surf);
+  border-radius: 12px;
+  padding: 0 13px;
+}
+.bill .nb.ic1 {
+  padding: 0;
+  justify-content: center;
+}
+.bill .nb.hi {
+  color: var(--acc);
+}
+.bill .nb:disabled {
+  opacity: 0.3;
+}
+.bill .neg {
+  color: var(--dan);
+}
+.bill .sheet {
+  border-radius: 20px 20px 0 0;
+}
+.bill .bnav {
+  left: 20px;
+  right: 20px;
+  border-radius: 32px;
+  background: var(--surf);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+}
+.bill .bnav::before {
+  background: none;
+  box-shadow: none;
+}
+.bill .bnav a {
+  gap: 3px;
+  font-size: 11px;
+}
+.bill .bnav .fab {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--mut);
+  box-shadow: none;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.bill .bnav .fab svg {
+  width: 46px;
+  height: 28px;
+  padding: 4px 0;
+  border-radius: 14px;
+  background: var(--act);
+  color: var(--acc-ink);
+  stroke-width: 2.1;
+}
+.bill .bnav a svg {
+  width: 24px;
+  height: 28px;
+  padding: 2px 0;
+}
+.bill button.pri.dan,
+.bill a.pri.dan {
+  color: var(--ondan) !important;
+}
+.bill .wrapb,
+.bill .quizb {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r2);
+  background: var(--fut);
+  color: var(--onfut);
+  box-shadow: none;
+}
+.bill .quizb {
+  background: var(--surf);
+  color: var(--ink);
+}
+.bill .wrapb::before,
+.bill .wrapb::after,
+.bill .quizb::before,
+.bill .quizb::after {
+  content: none;
+}
+
+/* Relevé : une feuille continue, pas une pile de cartes */
+.bill #v-operations .dgrp {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.bill #v-operations .dgrp .tx {
+  padding-left: 0;
+  padding-right: 0;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+}
+.bill #v-operations.sel .dgrp .tx {
+  grid-template-columns: 22px 30px minmax(0, 1fr) auto;
+}
+.bill #v-operations .dgrp .tx .ic {
+  width: 30px;
+  height: 30px;
+}
+.bill #v-operations .dgrp .tx + .tx::before {
+  left: 42px;
+  right: 0;
+}
+.bill #v-operations .dh {
+  margin: 16px 0 0;
+  padding: 6px 0;
+  border-bottom: 2px solid var(--ink);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+.bill .chips button {
+  border-radius: 10px;
+  color: var(--ink);
+}
+.bill .chips button[aria-pressed="true"] {
+  color: var(--bg);
+}
+.bill .srch input,
+.bill .fbtn {
+  border-radius: 12px;
+}
+
+@media (min-width: 1024px) {
+  .bill .view,
+  .bill .top {
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+  }
+  .bill body[data-view="mois"] .main {
+    padding-bottom: 20px;
+  }
+}
+.bill .dh:has(+ .dgrp > .tx:only-child) .tn {
+  visibility: hidden;
+}
+.bill button.pri,
+.bill button.soft,
+.bill a.pri,
+.bill a.soft {
+  border-radius: 12px;
+}
+
+.bill .badge {
+  color: var(--ondan);
+}
+.bill .ib {
+  min-width: 44px;
+  min-height: 44px;
+}
+.bill .pri,
+.bill .soft,
+.bill .ghost,
+.bill .howb {
+  min-height: 44px;
+}
+.bill .wrapb small {
+  opacity: 1;
+}
+.bill .chips button {
+  position: relative;
+}
+.bill .chips button::after {
+  content: "";
+  position: absolute;
+  inset: -5px -3px;
+}
+.bill .rcf .ib.pri,
+.bill .ichips button[aria-pressed="true"],
+.bill #v-abonnements .ichips button[aria-pressed="true"],
+.bill .chs2 button[aria-pressed="true"],
+.bill .bub.me {
+  color: var(--acc-ink);
+}
+.bill .recap {
+  background: var(--pos);
+  color: var(--onpos);
+  border-radius: var(--r2);
+}
+.bill .recap.y,
+.bill .wrapb {
+  background: var(--fut);
+  color: var(--onfut);
+}
+.bill .recap small {
+  opacity: 1;
+}
+.bill .wrapb .i {
+  fill: currentColor;
+}
+.bill .quizb .qi {
+  border-radius: 8px;
+  background: var(--act);
+  color: var(--acc-ink);
+}
+.bill .prop .ok {
+  color: var(--onpos);
+}
+.bill .holdd::after {
+  color: var(--ondan);
+}
+.bill .aigo,
+.bill .aiic,
+.bill .aib {
+  background: var(--act);
+  color: var(--acc-ink);
+  box-shadow: none;
+}
+.bill .ri,
+.bill .kpis .k,
+.bill .kv.fck {
+  border-radius: 8px;
+}

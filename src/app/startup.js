@@ -6,6 +6,10 @@ document.addEventListener('click', e => {
     periodSheet();
     return;
   }
+  if (k === 'write') {
+    writeSheet();
+    return;
+  }
   if (k === 'cash') {
     cashSheet();
     return;
@@ -413,6 +417,8 @@ async function boot() {
   try {
     const th = localStorage.getItem('budget-perso-theme');
     if (th && th !== 'system') document.documentElement.dataset.appTheme = th;
+    if ((localStorage.getItem(UIK) || UI0) === 'billet')
+      document.documentElement.classList.add('bill');
   } catch (e) {}
   const loc = await bootLocal(loadLocal());
   if (loc) {
@@ -424,6 +430,9 @@ async function boot() {
       toast("Données de l'ancienne version migrées, rien n'a été perdu");
     }
   }
+  // Un habillage choisi pendant l'exemple n'est écrit que là : rien d'autre n'est enregistré.
+  if (!S.ui && document.documentElement.classList.contains('bill') !== (UI0 === 'billet'))
+    S.ui = UI0 === 'billet' ? 'classique' : 'billet';
   demo = !TX.length && !S.wiped && !S.imports.length;
   if (demo) loadDemo();
   else if (autoLink() | migDirty) {

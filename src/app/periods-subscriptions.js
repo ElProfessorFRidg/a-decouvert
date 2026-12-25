@@ -281,6 +281,12 @@ function dueFrom(today) {
   const b = bankEnd();
   return addD(E.pYMD(b && b < today ? b : today), 1);
 }
+// Un solde lu par la personne contient déjà tout ce qui est passé avant lui, relevé ou pas.
+function dueFromBal(today) {
+  const d = dueFrom(today),
+    b = S.bal?.src === 'toi' ? addD(E.pYMD(S.bal.at), 1) : d;
+  return b > d ? b : d;
+}
 function occurrences(s, from, to) {
   const r = [];
   let d = new Date(s.next),

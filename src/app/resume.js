@@ -5,7 +5,7 @@ const scrolls = {};
 const hereKey = () => (subView ? view + '/' + subView : view);
 const HERE = 'budget-perso-ecran';
 let hereNext = null;
-// Hors du chiffrement : ni recherche ni montant, qui peuvent citer un commerçant ou une dépense.
+// Hors du chiffrement : ni recherche ni montant, ni page d'un commerçant quand un code est posé.
 function hereSave() {
   if (!window.nativeApp || demo || booting || $('lock')) return;
   const { q, min, max, ...f } = F;
@@ -14,7 +14,7 @@ function hereSave() {
       HERE,
       JSON.stringify({
         at: Date.now(),
-        h: hereKey(),
+        h: (encOn() && { fiche: 'toi', jepeux: 'jepeux' }[view]) || hereKey(),
         y: scrollY,
         tab: anaTab,
         off: homeOff,
@@ -32,14 +32,15 @@ function hereLoad() {
     localStorage.removeItem(HERE);
   } catch (e) {}
   if (!window.nativeApp || demo || !o || location.hash || !(Date.now() - o.at < 30 * 60e3)) return;
-  const [v, part] = String(o.h).split('/');
-  if (!Object.hasOwn(VIEWS, v) || (part && !setName(part))) return;
+  const [v, ...rest] = String(o.h).split('/'),
+    part = rest.join('/');
+  if (!Object.hasOwn(VIEWS, v) || (part && !setName(part) && !ABOUT.includes(v))) return;
   if (ANA_TABS.some(t => t[0] === o.tab)) anaTab = o.tab;
   if (Number.isInteger(o.off) && o.off < 0 && o.off > -60) homeOff = o.off;
   for (const k in o.f || {}) if (Object.hasOwn(F, k) && typeof o.f[k] === 'string') F[k] = o.f[k];
   scrolls[o.h] = +o.y || 0;
   hereNext = { h: o.h, det: o.det };
-  location.hash = '#' + o.h;
+  location.hash = '#' + (part ? pageOf(v, part) : v);
 }
 function hereShow() {
   const o = hereNext;

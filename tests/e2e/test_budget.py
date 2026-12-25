@@ -4,7 +4,7 @@ import json
 import re
 import sys
 from playwright.sync_api import sync_playwright
-from common import TMP_URL
+from common import TMP_URL, classique
 
 ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
 fails = []
@@ -17,8 +17,7 @@ def ok(n, c, i=''):
 
 
 open('.tmp/budget.html', 'w').write(
-    open('dist/index.html')
-    .read()
+    classique()
     .replace(
         'selWatch();\nboot();',
         'selWatch();window.__T={stats,monthlyAvg,budAuto,budPlan,G:()=>expG(),cats:()=>CATS.map(c=>[c[0],c[1]]),budHow,envHow,closeSheet,S:()=>S,start(L,s){demo=false;onbShown=true;adopt({TX:L,S:{...S,...s}});render()}};boot();',

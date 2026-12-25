@@ -1,0 +1,183 @@
+/* calendrier, prévision */
+.fcst .mseg {
+  width: auto;
+  flex: none;
+}
+.fcst .mseg button {
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.fcs {
+  margin: 4px 0 8px;
+  font-weight: 700;
+  font-size: 17px;
+}
+.fcs.bad,
+.upay.bad b {
+  color: var(--dan);
+}
+.lbx {
+  position: relative;
+  touch-action: pan-y;
+  min-height: 150px;
+}
+.lbx svg {
+  display: block;
+}
+.fck {
+  margin: 10px 0 4px;
+}
+.upay small,
+.upay span {
+  display: block;
+  color: var(--mut);
+  font-size: 14px;
+}
+.upay b {
+  display: block;
+  font-size: 30px;
+  line-height: 1.2;
+  margin: 2px 0;
+}
+.calc h2 {
+  text-align: center;
+  margin: 0;
+}
+.calt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin: 6px 0 12px;
+  font-size: 13px;
+  color: var(--mut);
+}
+.calt b {
+  color: var(--ink);
+}
+.calt b.pos {
+  color: var(--pos);
+}
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.cal > span {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mut);
+}
+.cd {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 2px 0 6px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: var(--surf2);
+  color: var(--ink);
+  line-height: 1.15;
+}
+.cd b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.cd small {
+  min-height: 13px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--mut);
+}
+.cd em {
+  font-style: normal;
+}
+.cd em.pos {
+  color: var(--pos);
+}
+.cd.l1 {
+  background: color-mix(in srgb, var(--acc) 14%, var(--surf2));
+}
+.cd.l2 {
+  background: color-mix(in srgb, var(--warn) 20%, var(--surf2));
+}
+.cd.l3 {
+  background: color-mix(in srgb, var(--warn) 34%, var(--surf2));
+}
+.cd.l4 {
+  background: color-mix(in srgb, var(--dan) 34%, var(--surf2));
+}
+.cd.l1 small,
+.cd.l2 small,
+.cd.l3 small,
+.cd.l4 small {
+  color: var(--ink);
+}
+.cd.fut {
+  background: none;
+  border-color: var(--line);
+}
+.cd.now b {
+  color: var(--acc);
+  font-weight: 800;
+}
+.cd[aria-pressed="true"] {
+  border-color: var(--acc);
+}
+.cd > span {
+  position: absolute;
+  bottom: 4px;
+  display: flex;
+  gap: 3px;
+}
+.cd i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.cd i.p {
+  background: var(--pos);
+}
+.cd i.o {
+  background: var(--warn);
+}
+.caldh {
+  margin: 16px 0 6px;
+}
+.caldh h3 {
+  margin: 0;
+}
+.calc .hab {
+  cursor: default;
+}
+.howr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+.howr > span {
+  flex: 1;
+}
+.howr > svg {
+  color: var(--mut);
+}
+#v-calendrier > .card + .card {
+  margin-top: 12px;
+}

@@ -1453,9 +1453,11 @@ const Engine = (() => {
     ),
   );
   const LISTS =
-      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups'.split(' '),
+      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz'.split(
+        ' ',
+      ),
     MAPS =
-      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP revOff recat aud'.split(
+      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP revOff recat aud sim'.split(
         ' ',
       );
   const DAYS = ['bd', 'ud', 'pdate', 'vd', 'dOverride', 'legacyDate'];
@@ -1489,6 +1491,10 @@ const Engine = (() => {
           ? plainObj(x)
           : !(k in def) || k === 'coutMaison' || (typeof x === typeof def[k] && x !== null);
     for (const k in S) if (!right(S[k], k)) delete S[k];
+    if (S.defis)
+      S.defis = S.defis.filter(
+        d => Number.isInteger(d.n) && d.n > 0 && d.n < 400 && /^\d{4}-\d\d-\d\d$/.test(d.a),
+      );
     const ids = new Set();
     for (const t of TX) {
       if (

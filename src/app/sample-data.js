@@ -52,11 +52,26 @@ function loadDemo() {
   TX = out.map(t => classify(t));
   reindex();
   demo = true;
+  demoS = JSON.stringify(Object.fromEntries(DEMO_OUT.map(k => [k, S[k]])));
 }
-$('demoClear').onclick = () => {
+// L'exemple part avec ce qu'on a essayé sur ses chiffres : ni part, ni défi, ni règle tirés de
+// fausses dépenses. Ce que la personne a écrit d'elle-même (solde, objectif, achat prévu) reste.
+const DEMO_OUT =
+  'bud budLock defis sim subs rules mem memP memN notNight same sameP sameSeen recat trash held quiz revOff'.split(
+    ' ',
+  );
+let demoS = '{}';
+function demoEnd() {
+  if (!demo) return;
+  demo = false;
   TX = [];
   reindex();
-  demo = false;
+  const o = JSON.parse(demoS);
+  DEMO_OUT.forEach(k => (k in o ? (S[k] = o[k]) : delete S[k]));
+  _ba = null;
+}
+$('demoClear').onclick = () => {
+  demoEnd();
   S.wiped = true;
   save(true);
   render();

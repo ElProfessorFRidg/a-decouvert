@@ -91,7 +91,9 @@ final class PageTests: XCTestCase {
         page.loadPage()
         try await wait("rechargement") { try await js("return !!window.errors") as? Bool == true }
         try await usable()
-        for tab in ["operations", "analyse", "plus", "reglages", "accueil"] {
+        for tab in [
+            "operations", "plan", "jepeux/3000", "toi", "analyse", "calendrier", "reglages", "mois",
+        ] {
             _ = try await js("location.hash = '#\(tab)'")
             try await Task.sleep(nanoseconds: 600_000_000)
         }
@@ -122,15 +124,15 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(bar.frame.maxY, page.view.bounds.maxY)
         XCTAssertTrue(bar.items?.allSatisfy { $0.image != nil } == true)
         page.native.tabBar(bar, didSelect: try XCTUnwrap(bar.items?[3]))
-        try await wait("analyse") { try await shows("analyse") }
+        try await wait("plan") { try await shows("plan") }
         try await wait("onglet choisi") { bar.selectedItem === bar.items?[3] }
         page.native.tabBar(bar, didSelect: try XCTUnwrap(bar.items?[2]))
         XCTAssertTrue(bar.selectedItem === bar.items?[3], "un bouton ne reste pas choisi")
-        try await wait("cachée sous le menu") { bar.isHidden }
+        try await wait("cachée sous la feuille Écrire") { bar.isHidden }
         _ = try await js("document.querySelector('#sheet [data-close]').click()")
         try await wait("revenue") { !bar.isHidden }
         page.open("accueil")
-        try await wait("accueil") { try await shows("accueil") }
+        try await wait("mois") { try await shows("mois") }
 
         // Une page plus récente ajoute un onglet et en retire deux, sans nouvel IPA.
         _ = try await js(
@@ -283,7 +285,7 @@ final class PageTests: XCTestCase {
         page.webView.perform(NSSelectorFromString("_killWebContentProcess"))
         try await wait("nouvelle page") { try await js("return !window.before") as? Bool == true }
         try await usable()
-        try await check("document.getElementById('dash').textContent.length > 50")
+        try await check("document.getElementById('v-mois').textContent.length > 50")
     }
 
     func testSharedFileWaitsForUnlockThenIsDeleted() async throws {

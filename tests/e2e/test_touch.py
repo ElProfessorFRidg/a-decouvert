@@ -1,7 +1,7 @@
 # Effets au toucher, vibrations et délai des banques après un week-end. App simulée, données synthétiques.
 import sys
 from playwright.sync_api import sync_playwright
-from common import TMP_URL
+from common import TMP_URL, classique
 
 ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
 fails = []
@@ -14,8 +14,7 @@ def ok(n, c, i=''):
 
 
 open('.tmp/touch.html', 'w').write(
-    open('dist/index.html')
-    .read()
+    classique()
     .replace(
         'selWatch();\nboot();',
         'selWatch();window.__T={bankLate,lateText,importReminders,phoneGo,startImport,showReport,closeSheet,S:()=>S,dkey,demo(){demo=false;onbShown=true},view:()=>view};boot();',
