@@ -78,9 +78,9 @@ with sync_playwright() as p:
     ok('mardi ordinaire : rien à dire', g.evaluate(LATE, '2026-03-10') is None)
     rec = "{ id: 'x', at: Date.now(), status: 'validé', files: [{ name: 'a.csv', rows: 3, from: '%s', to: '%s' }], counts: { added: 3 } }"
     g.evaluate('__T.showReport(' + rec % ('2026-02-01', '2026-03-06') + ', true)')
-    ok('rapport : prévenu', 'seront sûrement pas' in g.evaluate("document.getElementById('sheet').textContent"))
+    ok('rapport : prévenu', 'peuvent manquer' in g.evaluate("document.getElementById('sheet').textContent"))
     g.evaluate('__T.showReport(' + rec % ('2025-01-01', '2025-02-01') + ', true)')
-    ok('vieux relevé : rien', 'seront sûrement pas' not in g.evaluate("document.getElementById('sheet').textContent"))
+    ok('vieux relevé : rien', 'peuvent manquer' not in g.evaluate("document.getElementById('sheet').textContent"))
     g.evaluate("__T.S().imports.push({ id: 'x', at: Date.now(), status: 'validé', files: [] })")
     rem = g.evaluate('__T.importReminders().map(r => [r.id, new Date(r.at).getHours(), r.text])')
     ok('rappel le mardi suivant à 18 h, puis chaque semaine', [r[0] for r in rem[:3]] == ['import-2026-03-10', 'import-2026-03-17', 'import-2026-03-24'] and all(r[1] == 18 for r in rem), rem)

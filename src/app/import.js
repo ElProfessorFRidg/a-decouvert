@@ -33,7 +33,7 @@ const dayName = d => d.toLocaleDateString('fr-FR', { weekday: 'long' });
 function lateText({ from, to, ready }) {
   const n = Math.round((to - from) / DAY) + 1,
     L = [...Array(n)].map((_, i) => dayName(addD(from, i)));
-  return `Les opérations de ${n > 3 ? `${L[0]} à ${L[n - 1]}` : `${L.slice(0, -1).join(', ')} et ${L[n - 1]}`} ne seront sûrement pas toutes là : la banque les enregistre les jours ouvrés. Réimporte à partir de ${dayName(ready)}, rien ne sera en double.`;
+  return `Les opérations de ${n > 3 ? `${L[0]} à ${L[n - 1]}` : `${L.slice(0, -1).join(', ')} et ${L[n - 1]}`} peuvent manquer : la banque ne les enregistre que les jours ouvrés. Réimporte à partir de ${dayName(ready)}, rien ne sera en double.`;
 }
 
 function startImport() {
