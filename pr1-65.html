@@ -16686,7 +16686,7 @@ const Engine = (() => {
         ' ',
       ),
     MAPS =
-      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP vIPn revOff recat aud sim pals'.split(
+      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP vIPn vIC vICn revOff recat aud sim pals'.split(
         ' ',
       );
   const DAYS = ['bd', 'ud', 'pdate', 'vd', 'dOverride', 'legacyDate'];
@@ -16740,6 +16740,21 @@ const Engine = (() => {
     if (S.vIP) {
       const L = Array.isArray(S.vIP.L) ? S.vIP.L : [];
       S.vIP.L = L.filter(x => plainObj(x) && ['k', 't'].every(c => typeof x[c] === 'string'));
+    }
+    if (S.vIC) {
+      const str = (x, L) =>
+          plainObj(x) && Number.isFinite(x.at) && L.every(k => typeof x[k] === 'string'),
+        only = (k, f) => (S.vIC[k] = Array.isArray(S.vIC[k]) ? S.vIC[k].filter(f) : []);
+      only(
+        'sms',
+        x =>
+          str(x, ['k']) &&
+          Array.isArray(x.L) &&
+          x.L.every(l => Array.isArray(l) && typeof l[1] === 'string'),
+      );
+      only('unes', x => str(x, ['k', 't', 's']));
+      only('avis', x => str(x, ['k', 'q', 't']) && Number.isInteger(x.n) && x.n > 0 && x.n < 6);
+      only('app', x => str(x, ['k', 't']));
     }
     if (S.nights)
       S.nights = S.nights.filter(
@@ -29377,7 +29392,7 @@ const AIACT = [
   ['subs', "Trouver l'app d'un abonnement", 'quick'],
   ['bilan', 'Bilan du mois', 'quick'],
   ['vanne', 'Vannes et Devine', 'quick'],
-  ['accueil', 'Phrases du haut', 'default'],
+  ['accueil', 'Phrases du haut et cartes', 'default'],
   ['demande', 'Répondre à tes questions', 'default'],
 ];
 // Ce que le relais a compté ce mois-ci, au dernier appel
@@ -29393,6 +29408,7 @@ const AITASK = {
   vannes: 'Vannes',
   devine: 'Devine',
   accueil: "Phrases de l'accueil",
+  cartes: 'Cartes à partager',
   repondre: 'Tes questions',
 };
 function aiSpendHTML() {
@@ -34944,12 +34960,8 @@ function vanData(st, sc) {
   };
 }
 // Chaque nombre cité doit venir des données ; sinon la phrase est jetée
-function vanCheck(t, D) {
-  t = String(t || '')
-    .replace(/\s*[—–]\s*/g, ', ')
-    .replace(/^["«\s]+|["»\s]+$/g, '')
-    .trim();
-  if (t.length < 12 || t.length > 150 || /https?:|[<>{}]/.test(t)) return '';
+/** Tous les nombres d'un texte viennent des données. */
+function vanNums(t, D) {
   const nums = x =>
       (
         String(x)
@@ -34957,16 +34969,25 @@ function vanCheck(t, D) {
           .match(/\d+(?:[.,]\d+)?/g) || []
       ).map(v => v.replace(',', '.')),
     ok = new Set(nums(JSON.stringify(D)));
-  return nums(t).every(n => ok.has(n)) ? t : '';
+  return nums(t).every(n => ok.has(n));
+}
+function vanCheck(t, D) {
+  t = String(t || '')
+    .replace(/\s*[—–]\s*/g, ', ')
+    .replace(/^["«\s]+|["»\s]+$/g, '')
+    .trim();
+  if (t.length < 12 || t.length > 150 || /https?:|[<>{}]/.test(t)) return '';
+  return vanNums(t, D) ? t : '';
 }
 const VAN_TON = {
   cru: 'pote qui le démonte sans aucune pitié, humour noir et sale, gros mots bienvenus (putain, merde, abruti, bordel), toujours pour rire',
   trash: 'pote qui le clashe fort et méchamment, second degré, trash, sans insulte directe',
   gentil: 'pote qui taquine gentiment',
 };
+const vanTon = () => ({ hard: 'cru', trash: 'trash' })[VAN()] || 'gentil';
 async function vanClaude(st, sc) {
   const D = vanData(st, sc),
-    ton = { hard: 'cru', trash: 'trash' }[VAN()] || 'gentil';
+    ton = vanTon();
   const r = await ask(
     `Tu écris les vannes d'une app de budget pour un jeune en France. Il vient de jouer à deviner ses propres dépenses. Ton : ${VAN_TON[ton]}, tutoiement, français parlé.
 Écris UNE vanne sur son résultat : compare ce qu'il croyait et la réalité, avec le détail le plus ridicule. Puis 5 vannes courtes pour l'écran d'accueil, sans aucun chiffre, sur ses postes de dépenses ci-dessous.
@@ -35718,6 +35739,17 @@ const LIFE_LOW = 8,
   LIFE_GAP = 10 * 60e3,
   LIFE_MAX = 4;
 let lifeTry = 0;
+/** Ce que Claude reçoit : des totaux et des faits où chaque commerce est un repère. */
+function lifeData() {
+  const H = vanHab(),
+    F = vanLife(H);
+  if (F.facts.length < 5) return F;
+  // Un tirage différent à chaque fournée : les mêmes faits redonneraient les mêmes vannes
+  const own = tuForAI(vanFacts(), H, F.names);
+  while (own.length && F.facts.length < 36)
+    F.facts.push(own.splice(Math.floor(Math.random() * own.length), 1)[0]);
+  return F;
+}
 /** Une fournée quand il ne reste presque plus de phrases pas encore vues, quatre par jour au plus. */
 async function lifeAsk() {
   const now = Date.now(),
@@ -35727,15 +35759,10 @@ async function lifeAsk() {
   const seen = new Set(S.vq || []),
     used = S.vIPn?.d === td ? S.vIPn.n : 0;
   if (used >= LIFE_MAX || lifePool().filter(x => !seen.has(x[0])).length >= LIFE_LOW) return;
-  const H = vanHab(),
-    F = vanLife(H);
+  const F = lifeData();
   if (F.facts.length < 5) return;
   lifeTry = now;
-  // Un tirage différent à chaque fournée : les mêmes faits redonneraient les mêmes vannes
-  const own = tuForAI(vanFacts(), H, F.names);
-  while (own.length && F.facts.length < 36)
-    F.facts.push(own.splice(Math.floor(Math.random() * own.length), 1)[0]);
-  const ton = { hard: 'cru', trash: 'trash' }[lv] || 'gentil',
+  const ton = vanTon(),
     old = S.vIP?.lv === lv ? S.vIP.L : [];
   const r = await ask(
     `${LIFE_ASK}
@@ -37538,6 +37565,108 @@ Loin devant, et à l'aise.
 #{v} en 30 jours. Joli troupeau, et je suis le mouton.`,
 };
 
+// Les cartes écrites par Claude, à partir des mêmes faits sans nom de commerce que les phrases du haut
+const CDC_GAP = 10 * 60e3,
+  CDC_MAX = 3,
+  CDC_DAYS = 3,
+  CDC_KEYS = ['sms', 'unes', 'avis', 'app'];
+let cdcTry = 0;
+/** Celles qu'on n'a pas encore vues. Passé trois jours, leurs chiffres ne sont plus vrais. */
+const cdFresh = k =>
+  S.vIC?.lv === VAN() && vanAI()
+    ? S.vIC[k].filter(x => !x.u && Date.now() - x.at < CDC_DAYS * DAY)
+    : [];
+/** Une sur sept reste de l'app, pour que les deux se mélangent. */
+const cdAI = k => (Math.random() < 0.15 ? [] : cdFresh(k).sort(() => Math.random() - 0.5));
+function cdClean(t, F, max) {
+  t = String(t ?? '')
+    .replace(/\s*[—–]\s*/g, ', ')
+    .trim();
+  if (!t || t.length > max || /https?:|[<>{}]/.test(t) || !vanNums(t, F.facts)) return '';
+  if ((t.match(/\[[^\]]*\]/g) || []).some(x => !F.names[x.slice(1, -1)])) return '';
+  if (/\b(hier|aujourd.hui|ce soir|ce matin|cette nuit)\b/i.test(t)) return '';
+  return t.replace(/\[([^\]]*)\]/g, (x, k) => F.names[k]);
+}
+function cdcRead(r, F) {
+  const at = Date.now(),
+    of = (L, f) =>
+      (Array.isArray(L) ? L : [])
+        .map(x => (x ? f(x) : null))
+        .filter(Boolean)
+        .map(x => ({ ...x, at }));
+  return {
+    sms: of(r?.sms, x => {
+      const L = (Array.isArray(x.lignes) ? x.lignes : [])
+        .slice(0, 8)
+        .map(l => [l?.moi ? 1 : 0, cdClean(l?.t, F, 90)]);
+      // Une réplique refusée, et la suite ne veut plus rien dire
+      return L.length >= 3 && L.every(l => l[1]) && { k: String(x.lignes[0].t), L };
+    }),
+    unes: of(r?.unes, x => {
+      const t = cdClean(x.titre, F, 80).replace(/\.$/, ''),
+        s = cdClean(x.chapeau, F, 180);
+      return t && s && { k: String(x.titre), t, s };
+    }),
+    avis: of(r?.avis, x => {
+      const q = cdClean(x.qui, F, 30),
+        t = cdClean(x.t, F, 130),
+        n = Math.round(+x.etoiles),
+        own = CD_OWN.test(q);
+      if (!q || !t || !(n >= 1 && n <= 5) || (!own && !/^\[[^\]]+\]$/.test(String(x.qui).trim())))
+        return null;
+      return { k: String(x.t), q, t, n };
+    }),
+    app: of(r?.appreciations, x => {
+      const t = cdClean(x, F, 130);
+      return t && { k: String(x), t };
+    }),
+  };
+}
+/** Une fournée quand il ne reste presque plus de cartes neuves, trois par jour au plus. */
+async function cardsAsk() {
+  const now = Date.now(),
+    lv = VAN(),
+    td = dkey(new Date());
+  if (!vanAI() || document.hidden || now - cdcTry < CDC_GAP) return;
+  const used = S.vICn?.d === td ? S.vICn.n : 0;
+  if (used >= CDC_MAX || (cdFresh('sms').length > 1 && cdFresh('unes').length > 1)) return;
+  const F = lifeData();
+  if (F.facts.length < 8) return;
+  cdcTry = now;
+  const old = S.vIC?.lv === lv ? S.vIC : null,
+    ton = vanTon();
+  const r = await ask(
+    `${CARDS_ASK}
+Ton : ${VAN_TON[ton]}.
+Faits : ${JSON.stringify(F.facts)}
+Relis-toi avant de répondre et réécris ce qui est plat. Réponds UNIQUEMENT en JSON : {"sms":[{"lignes":[{"moi":false,"t":"…"}]}],"unes":[{"titre":"…","chapeau":"…"}],"avis":[{"qui":"…","etoiles":5,"t":"…"}],"appreciations":["…"]}`,
+    { cache: false },
+    'accueil',
+    () => [
+      'cartes',
+      {
+        ton,
+        faits: F.facts,
+        deja: old ? CDC_KEYS.flatMap(k => old[k].slice(-5).map(x => x.k.slice(0, 160))) : [],
+      },
+    ],
+  );
+  S.vICn = { d: td, n: used + 1 };
+  if (VAN() !== lv) return;
+  const L = cdcRead(r, F);
+  if (!CDC_KEYS.some(k => L[k].length)) return;
+  S.vIC = { lv };
+  CDC_KEYS.forEach(k => (S.vIC[k] = [...(old?.[k] || []), ...L[k]].slice(-24)));
+  save();
+}
+const CD_OWN = /^(Mon|Ma|Mes) [a-zà-ÿ' ]+$/;
+const CARDS_ASK = `Écris les textes d'images à poster en story pour le propriétaire d'une app de budget, un jeune en France qui a demandé à se faire démonter sur sa façon de dépenser. Français parlé. Chaque texte part d'un fait précis : un endroit, une heure, une date, un écart. S'il marche pour n'importe qui, il est raté. Un thème absent des faits ne le concerne pas.
+sms : 5 conversations entre son compte en banque et lui (moi = true, en minuscules, de mauvaise foi). 4 à 7 messages de 60 caractères max, une chute courte à la fin. Quatre drôles, une sérieuse.
+unes : 5 unes de journal qui en font une affaire d'État. titre : 45 caractères max. chapeau : une phrase, 110 max.
+avis : 8 avis en ligne où c'est lui qui est noté. qui : 4 fois un repère des faits (« [L1] »), 5 étoiles ; 4 fois une chose à lui (« Mon frigo »), 1 ou 2 étoiles. t : 90 max.
+appreciations : 4 appréciations de bulletin scolaire sur ses dépenses, 90 max.
+Aucun chiffre qui ne soit pas dans les faits. Les repères entre crochets sont des noms propres : garde-les tels quels, sans article ni « au » devant. Jamais « hier », « aujourd'hui » ou « ce soir ». Moque-toi de ses choix, jamais de son physique, sa santé, sa famille, ses origines, sa religion ou sa sexualité. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de morale.`;
+
 // Cartes à partager : de vrais chiffres, dessinés au format story. L'image se voit en entier avant
 // de partir, et les montants comme les noms se cachent d'un geste.
 const CD_W = 1080,
@@ -37574,7 +37703,7 @@ const CD_A = '\uE000',
   cdBare = t => t.replace(/[\uE000\uE001]/g, '');
 const cdGlue = t =>
   String(t)
-    .replace(/ ([?!:;»])/g, '\u00a0$1')
+    .replace(/ ([?!:;»€%])/g, '\u00a0$1')
     .replace(/« /g, '«\u00a0')
     .replace(/(\d) (h|fois|jours)\b/g, '$1\u00a0$2')
     .replace(/\u00a0h (\d\d)\b/g, '\u00a0h\u00a0$1');
@@ -37729,7 +37858,7 @@ function cdData() {
     F,
     H,
     K,
-    names: [...names].filter(n => n.length > 2).sort((a, b) => b.length - a.length),
+    names: [...names].filter(n => n.length > 1).sort((a, b) => b.length - a.length),
     top: Object.values(by).sort((a, b) => b.v - a.v),
     T: Object.fromEntries(
       Object.entries(T).map(([k, L]) => [k, [L.reduce((a, t) => a - t.amt, 0), L.length]]),
@@ -37745,7 +37874,7 @@ function cdHide(t, D) {
   t = String(t);
   if (S.cdV)
     t = t.replace(
-      /\d[\d\u202f\u00a0 ]*(?:,\d+)?[\s\u00a0\u202f]*€/g,
+      /\d[\d\u202f\u00a0 ]*(?:,\d+)?[\s\u00a0\u202f]*(?:€|(?:euros?|balles)\b)/gi,
       x => CD_A + x.replace(/\s/g, '\u00a0') + CD_B,
     );
   if (S.cdN)
@@ -38037,10 +38166,12 @@ const CARDS = {
       if (D.F.s.rav < 0) low.push(['Calcul', 3, 'calcul']);
       if (D.H.on.dehors && D.T.courses[0] < max) low.push(['Courses', 5, 'courses']);
       low.slice(0, 2).forEach(([a, n, k]) => R.push([a, n, cdPick(CD_LOW[k]), 0]));
-      const sage = !D.H.on.claque;
+      const sage = !D.H.on.claque,
+        ai = cdAI('app')[0];
       return {
         R,
-        gen: cdPick(sage ? CD_BULL.sage : CD_BULL.gen),
+        gen: ai ? ai.t : cdPick(sage ? CD_BULL.sage : CD_BULL.gen),
+        ai: ai && [ai],
         stamp: sage ? 'Félicitations' : cdPick(CD_BULL.stamp),
       };
     },
@@ -38140,9 +38271,17 @@ const CARDS = {
     n: 'Avis',
     make(D) {
       const shops = D.top.filter(t => t.n >= 3).sort((a, b) => b.n - a.n),
-        L = shops
-          .slice(0, 2)
-          .map(t => [
+        ai = cdAI('avis').filter((x, i, A) => A.findIndex(y => y.q === x.q) === i),
+        two = own => ai.filter(x => CD_OWN.test(x.q) === own).slice(0, 2),
+        used = [...two(false), ...two(true)],
+        row = x => [x.q, x.n, x.t];
+      if (!shops.length) return null;
+      const L = two(false).map(row);
+      shops
+        .filter(t => !L.some(l => l[0] === t.m))
+        .slice(0, 2 - L.length)
+        .forEach(t =>
+          L.push([
             t.m,
             5,
             cdPick(
@@ -38151,8 +38290,9 @@ const CARDS = {
                 : CD_AVIS.shop.split('\n').filter(x => t.n >= 4 || !/\{n\}/.test(x)),
               t,
             ),
-          ]);
-      if (!L.length) return null;
+          ]),
+        );
+      L.push(...two(true).map(row));
       const more = [
         !D.saves && ['Mon livret', 1, 'livret'],
         D.H.on.dehors && ['Mon frigo', 1, 'frigo'],
@@ -38162,12 +38302,12 @@ const CARDS = {
         D.H.on.nuit && ['Mon réveil', 1, 'reveil'],
         D.H.on.claque && ['Ma carte', 1, 'carte'],
         D.H.on.claque && ['Mon solde', 2, 'solde'],
-      ].filter(Boolean);
+      ].filter(x => x && !L.some(l => l[0] === x[0]));
       while (L.length < 4 && more.length) {
         const [a, n, k] = more.splice(Math.floor(Math.random() * more.length), 1)[0];
         L.push([a, n, cdPick(CD_AVIS[k])]);
       }
-      return { L, avg: L.reduce((a, x) => a + x[1], 0) / L.length };
+      return { L, ai: used, avg: L.reduce((a, x) => a + x[1], 0) / L.length };
     },
     draw(c, x, P, h) {
       c.fillStyle = '#f1f0ec';
@@ -38241,6 +38381,8 @@ const CARDS = {
     make(D) {
       const can = Object.keys(CD_SMS).filter(k => D.K[k]);
       if (!can.length) return null;
+      const ai = cdAI('sms')[0];
+      if (ai) return { L: ai.L, ai: [ai] };
       const all = can.flatMap(k => D.K[k].map(o => [k, o])),
         fresh = all.filter(x => !cdOld.includes('sms' + x[0] + x[1].m)),
         [k, o] = rnd(fresh.length ? fresh : all);
@@ -38313,9 +38455,11 @@ const CARDS = {
         const b = cdPick(CD_PRESSE.bref);
         if (!bref.includes(b)) bref.push(b);
       }
+      const ai = cdAI('unes')[0];
       return {
-        t: tuFill(t, o),
-        s: cdPick(s, o),
+        t: ai ? ai.t : tuFill(t, o),
+        s: ai ? ai.s : cdPick(s, o),
+        ai: ai && [ai],
         nom: cdPick(CD_PRESSE.nom),
         bref: bref.map(b => b.split('|')),
         d: cap(dLong(dkey(new Date()))),
@@ -38629,12 +38773,18 @@ async function cardsSheet(k = 'phrase', first = '') {
     cdSaid = [];
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, CD_W, CD_H);
-    CARDS[k].draw(c, get(k), CD_PAL[pal], t => cdHide(t, D));
+    const x = get(k);
+    CARDS[k].draw(c, x, CD_PAL[pal], t => cdHide(t, D));
+    if (x.ai?.some(a => !a.u)) {
+      x.ai.forEach(a => (a.u = 1));
+      save();
+    }
     cv.setAttribute('aria-label', cdSaid.join(' '));
   };
   const next = () => {
     first = '';
     made[k] = CARDS[k].make(D);
+    cardsAsk().catch(() => {});
     pal = (pal + 1 + Math.floor(Math.random() * (CD_PAL.length - 1))) % CD_PAL.length;
     draw();
   };
@@ -38671,6 +38821,7 @@ async function cardsSheet(k = 'phrase', first = '') {
     );
   $('cdS').onclick = e => imgSave(() => cv, `carte-${k}.png`, e.currentTarget);
   draw();
+  cardsAsk().catch(() => {});
 }
 
 // Devine tes dépenses : parties de 8 questions tirées de tes vraies opérations
@@ -50659,7 +50810,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
