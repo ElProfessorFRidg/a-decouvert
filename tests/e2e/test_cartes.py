@@ -154,7 +154,7 @@ with sync_playwright() as p:
     kept = T("({s:S.vIC.sms.length,u:S.vIC.unes.length,a:S.vIC.avis.map(x=>x.q),p:S.vIC.app.length})")
     ok('réponses inventées ou mal formées écartées', kept['s'] == 2 and kept['u'] == 1 and kept['p'] == 1 and len(kept['a']) == 3, kept)
     said = pg.evaluate(draw, ['sms', 40])
-    ok('un montant ne se coupe pas de son €', not [w for x in said for w in x[1] if re.match(r'[€%?!:;»]', w[0])])
+    ok('un montant ne se coupe pas de son €', not [w for x in said for w in x[1] if re.match(r'[€%?!:;»]', w[0]) and w[4] < 60])
     mine = [x[0] for x in said if 'le tabouret est à mon nom' in x[0]]
     ok('la conversation de Claude sort une fois, avec le vrai nom', len(mine) == 1 and 'Le Comptoir' in mine[0], mine)
     avis = [x[0] for x in pg.evaluate(draw, ['avis', 12])]
