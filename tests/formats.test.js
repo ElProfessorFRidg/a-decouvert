@@ -2,6 +2,8 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const zlib = require('node:zlib');
+const fs = require('node:fs');
+const path = require('node:path');
 const E = require('../src/engine.js');
 require('../src/formats.js');
 
@@ -310,6 +312,205 @@ TRANSFER-100000,12-08-2026,100.00,EUR,Received money from Ami Exemple,CADEAU,100
   ]);
 });
 
+// Colonnes relevées dans de vrais exports, opérations inventées. Fortuneo : beancount-importers,
+// finance-toolkit et otherworld-dev/Budget. bunq : csvparser. Le reste : documentation OpenFlyers.
+const crlf = s => s.replace(/\n/g, '\r\n');
+
+test('Fortuneo : un débit a une colonne de moins, le tout dans un ZIP', async () => {
+  const csv = crlf(`Date opération;Date valeur;libellé;Débit;Crédit;
+23/03/2026;23/03/2026;CARTE 21/03 BOULANGERIE DU PORT;-4,2;
+20/03/2026;20/03/2026;VIR EMPLOYEUR EXEMPLE;;1450,48;
+18/03/2026;18/03/2026;PRLV FOURNISSEUR EXEMPLE;-500;
+`);
+  const f = await one(
+    'HistoriqueOperations_1.zip',
+    zip({ 'HistoriqueOperations_1.csv': Buffer.from(csv, 'latin1') }),
+  );
+  assert.deepEqual(ops(f), [
+    ['2026-03-23', -420, 'CARTE 21/03 BOULANGERIE DU PORT'],
+    ['2026-03-20', 145048, 'VIR EMPLOYEUR EXEMPLE'],
+    ['2026-03-18', -50000, 'PRLV FOURNISSEUR EXEMPLE'],
+  ]);
+  assert.deepEqual(bad(f), []);
+});
+
+test('BNP Paribas sans ligne de titres, même avec une seule opération', async () => {
+  const top = 'Compte à Vue;Personne Exemple;****0042;24/03/2026;;1 025.61\n',
+    un = '23/03/2026;SDD;PRLV SEPA;FOURNISSEUR EXEMPLE ECH/210326;-40.71\n';
+  const f = await one(
+    'E42.csv',
+    top + un + '20/03/2026;ECH;ECHEANCE PRET;02519 6044;-260.15\n',
+    'latin1',
+  );
+  assert.deepEqual(ops(f), [
+    ['2026-03-23', -4071, 'PRLV SEPA FOURNISSEUR EXEMPLE ECH/210326'],
+    ['2026-03-20', -26015, 'ECHEANCE PRET 02519 6044'],
+  ]);
+  assert.deepEqual(f.balance, { acct: null, amt: 102561, at: '2026-03-24' });
+  assert.equal(ops(await one('E42.csv', top + un, 'latin1')).length, 1);
+  const pro = await one('E42.csv', top + un.replace(';-40', ';22/03/2026;-40'), 'latin1');
+  assert.deepEqual(ops(pro)[0].slice(0, 2), ['2026-03-23', -4071]);
+});
+
+test('BNP Paribas : sans libellé, le type d’opération le remplace, et rien n’entre deux fois', async () => {
+  const f = await one(
+    'E42.csv',
+    `Compte de chèques;Compte de chèques;****0042;24/03/2026;;1 245,30
+Date operation;Libelle court;Type operation;Libelle operation;Montant operation en euro
+23/03/2026;PRLV;PRELEVEMENT SEPA;;-40,71
+`,
+    'latin1',
+  );
+  assert.deepEqual(ops(f), [['2026-03-23', -4071, 'PRELEVEMENT SEPA']]);
+  const avant = [{ id: 'a', src: 'import', bd: '2026-03-23', amt: -4071, lbl: '(sans libellé)' }];
+  const s = E.summarize(E.plan(avant, [f]));
+  assert.equal(s.new.n, 0);
+  assert.equal(s.present.n + s.enrich.n, 1);
+});
+
+test('Caisse d’Épargne, ancien fichier : le numéro d’opération n’est pas le libellé', async () => {
+  const f = await one(
+    'ce.csv',
+    `Code de la banque : 10000;Code de l'agence : 00000;Date de début de téléchargement : 01/03/2026;Date de fin de téléchargement : 24/03/2026;
+Numéro de compte : 00000000042;Nom du compte : CPT DEPOT;Devise : EUR;
+
+Solde en fin de période;;;;1250,30
+Date;Numéro d'opération;Libellé;Débit;Crédit;Détail;
+20/03/26;001OP42;VIR SEPA EMPLOYEUR EXEMPLE;;+150,00;;
+19/03/26;001OP41;CB BOULANGERIE FACT 180326;-5,49;;;
+Solde en début de période;;;;1105,79
+`,
+    'latin1',
+  );
+  assert.deepEqual(ops(f), [
+    ['2026-03-20', 15000, 'VIR SEPA EMPLOYEUR EXEMPLE'],
+    ['2026-03-19', -549, 'CB BOULANGERIE FACT 180326'],
+  ]);
+  assert.deepEqual(bad(f), []);
+  const avant = [{ id: 'a', src: 'import', bd: '2026-03-20', amt: 15000, lbl: '001OP42' }];
+  assert.equal(E.summarize(E.plan(avant, [f])).new.n, 1);
+});
+
+test('bunq : le nom et le message, deux façons d’écrire les montants', async () => {
+  for (const [sep, m] of [
+    [';', '-1.234,56'],
+    [',', '-1,234.56'],
+  ]) {
+    const q = L => L.map(x => `"${x}"`).join(sep);
+    const f = await one(
+      'bunq.csv',
+      [
+        q(['Date', 'Interest Date', 'Amount', 'Account', 'Counterparty', 'Name', 'Description']),
+        q([
+          '2026-03-23',
+          '2026-03-23',
+          '-4,20'.replace(',', sep === ';' ? ',' : '.'),
+          'NL00BUNQ0000000000',
+          '',
+          'Boulangerie du Port',
+          'Boulangerie du Port Ville, FR',
+        ]),
+        q([
+          '2026-03-20',
+          '2026-03-20',
+          '1450,00'.replace(',', sep === ';' ? ',' : '.'),
+          'NL00BUNQ0000000000',
+          'FR7600000000000000000000000',
+          'Employeur Exemple',
+          'Salaire mars',
+        ]),
+        q([
+          '2026-03-18',
+          '2026-03-18',
+          m,
+          'NL00BUNQ0000000000',
+          'FR7600000000000000000000001',
+          'Bailleur Exemple',
+          '',
+        ]),
+      ].join('\n'),
+    );
+    assert.deepEqual(ops(f), [
+      ['2026-03-23', -420, 'Boulangerie du Port Ville, FR'],
+      ['2026-03-20', 145000, 'Employeur Exemple Salaire mars'],
+      ['2026-03-18', -123456, 'Bailleur Exemple'],
+    ]);
+    const avant = ['Boulangerie du Port Ville, FR', 'Salaire mars', '(sans libellé)'];
+    const s = E.summarize(
+      E.plan(
+        ok(f).map((l, i) => ({ id: 'x' + i, src: 'import', bd: l.bd, amt: l.amt, lbl: avant[i] })),
+        [f],
+      ),
+    );
+    assert.equal(s.new.n, 0);
+  }
+});
+
+test('N26, ancien fichier français : le compte du bénéficiaire n’est pas le tien', async () => {
+  const f = await one(
+    'n26.csv',
+    `"Date","Bénéficiaire","Numéro de compte","Type de transaction","Référence de paiement","Catégorie","Montant (EUR)","Montant (Devise étrangère)","Sélectionnez la devise étrangère","Taux de conversion"
+"2026-03-20","Employeur Exemple","FR7600000000000000000000000","Revenu","Salaire mars","Revenus","1450.0","","",""
+"2026-03-19","Boulangerie du Port","","Paiement MasterCard","","Alimentation","-4.2","-4.2","EUR","1.0"
+`,
+  );
+  assert.deepEqual(
+    ok(f).map(l => [l.amt, l.acct]),
+    [
+      [145000, null],
+      [-420, null],
+    ],
+  );
+});
+
+test('BNP Paribas, fichier avec catégories : solde au-dessus, dates à tirets, virgule ou point-virgule', async () => {
+  const csv = `Compte de chèques 0000000000000042,Solde au 24/03/2026,1245.30,,,
+,,,,,
+Date operation,Categorie operation,Sous Categorie operation,Libelle operation,Montant operation,Pointage operation
+23-03-2026,Alimentation,Supermarché,FACTURE CARTE DU 210326 BOULANGERIE DU PORT,-4.2,
+20-03-2026,Revenus,Salaires,VIR SEPA RECU /DE EMPLOYEUR EXEMPLE,1450,
+`;
+  for (const s of [csv, csv.replace(/,/g, ';').replace(/(\d)\.(\d)/g, '$1,$2')]) {
+    const f = await one('export.csv', s, 'latin1');
+    assert.deepEqual(ops(f), [
+      ['2026-03-23', -420, 'FACTURE CARTE DU 210326 BOULANGERIE DU PORT'],
+      ['2026-03-20', 145000, 'VIR SEPA RECU /DE EMPLOYEUR EXEMPLE'],
+    ]);
+    assert.deepEqual(f.balance, { acct: null, amt: 124530, at: '2026-03-24' });
+  }
+});
+
+test('comptes pro : le montant payé, pas le hors taxe', async () => {
+  const shine = await one(
+    'shine.csv',
+    `Transaction ID;Date de la valeur;Date d'opération;IBAN;Type de transaction;Transaction personnelle;Category;Débit;Crédit;Solde mouvement;Solde bancaire;Libellé;Nom de la contrepartie;Montant HT;Montant de TVA total;Pièces;Date d'ajout pièces;Commentaire
+a-1;23/03/2026;22/03/2026;FR7600000000000000000000000;Carte;Non;Repas;12,00;;-12,00;1000,00;BOULANGERIE DU PORT;Boulangerie du Port;10,00;2,00;;;
+a-2;20/03/2026;20/03/2026;FR7600000000000000000000000;Virement;Non;Ventes;;1450,00;1450,00;1012,00;FACTURE 12;Client Exemple;1208,33;241,67;;;
+`,
+  );
+  assert.deepEqual(
+    ops(shine).map(x => x[1]),
+    [-1200, 145000],
+  );
+  assert.equal(shine.balance.amt, 100000);
+  // L'IBAN de Qonto est celui du client, vide pour une carte
+  const qonto = await one(
+    'qonto.csv',
+    `Status,Settlement date (UTC),Operation date (UTC),Total amount (incl. VAT),Currency,Counterparty name,Payment method,Transaction ID,IBAN,Reference,Category
+settled,2026-03-23 09:30:00,2026-03-22 18:12:00,-49.90,EUR,Fournisseur Exemple,card,t-1,,Abonnement,software
+settled,2026-03-20 10:00:00,2026-03-20 10:00:00,1200.00,EUR,Client Exemple,transfer,t-2,FR7600000000000000000000000,Facture 1,sales
+declined,2026-03-19 10:00:00,2026-03-19 10:00:00,-15.00,EUR,Taxi,card,t-3,,,transport
+`,
+  );
+  assert.deepEqual(
+    ok(qonto).map(l => [l.amt, l.lbl, l.acct]),
+    [
+      [-4990, 'Fournisseur Exemple', null],
+      [120000, 'Client Exemple', null],
+    ],
+  );
+});
+
 test('les mois d’abord, seulement quand le fichier le prouve', async () => {
   const us = await one(
     'us.csv',
@@ -555,7 +756,7 @@ test('ce qui n’est pas un relevé est refusé avec une phrase utile', async ()
   await no(
     'a.xls',
     Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]),
-    /ancien format Excel/,
+    /ancien format Excel illisible/,
   );
   await no('a.csv', Buffer.from([0xff, 0xd8, 0xff, 0xe0]), /image/);
   await no('a.csv', '', /vide/);
@@ -606,4 +807,64 @@ test('un classeur menteur ne fait rien exploser', async () => {
   );
   await assert.rejects(read('x.xlsx', noStr), /aucun tableau/);
   await assert.rejects(read('x.xlsx', XL([{ name: '../../x', xml: '' }])), /aucun tableau/);
+});
+
+// Écrits par LibreOffice, opérations inventées. « long » a des textes coupés entre deux blocs
+const xls = n => fs.readFileSync(path.join(__dirname, 'fixtures', n + '.xls'));
+
+test('le vrai .xls de BNP Paribas : dates, formule, feuille cachée ignorée', async () => {
+  const f = await one('E42.xls', xls('bnp'));
+  assert.deepEqual(ops(f), [
+    ['2026-03-23', -420, 'FACTURE CARTE DU 210326 BOULANGERIE DU PORT CARTE 4974XXXXXXXX0042'],
+    ['2026-03-20', 145000, 'VIR SEPA RECU /DE EMPLOYEUR EXEMPLE /MOTIF SALAIRE MARS'],
+    ['2026-03-18', -123456, 'PRLV SEPA FOURNISSEUR ÉTÉ & CŒUR ECH/180326'],
+    ['2026-03-17', -1900, 'PRELEVEMENT SEPA'],
+  ]);
+  assert.deepEqual(f.balance, { acct: null, amt: 124530, at: '2026-03-24' });
+  assert.equal(ops(await one('a.zip', zip({ 'E42.xls': xls('bnp') }))).length, 4);
+});
+
+test('un .xls dont les textes débordent d’un bloc à l’autre', async () => {
+  const f = await one('long.xls', xls('long'));
+  assert.deepEqual(
+    ops(f),
+    Array.from({ length: 120 }, (_, i) => [
+      '2026-09-12',
+      -(i + 1) * 25,
+      (
+        `${i} ` +
+        (i % 5 ? 'BOULANGERIE DU PORT ' : 'CAFÉ ЖЖ ŒUVRE ').repeat(1 + ((i * 7) % 11)) +
+        'FIN'
+      ).slice(0, 300),
+    ]),
+  );
+});
+
+test('un .xls abîmé, piégé ou protégé s’arrête net', async () => {
+  const src = xls('bnp'),
+    no = (b, r) => assert.rejects(E.readFile('a.xls', buf(b)), r);
+  await no(src.subarray(0, 1000), /illisible/);
+  // Une table qui renvoie chaque secteur sur lui-même
+  const loop = Buffer.from(src),
+    fat = (loop.readUInt32LE(76) + 1) * 512;
+  for (let i = 0; i < 128; i++) loop.writeUInt32LE(i, fat + i * 4);
+  await no(loop, /illisible/);
+  const at = src.indexOf(Buffer.from([0x09, 0x08, 0x10, 0x00, 0x00, 0x06])),
+    lock = Buffer.from(src),
+    page = lock.indexOf(Buffer.from([0x42, 0x00, 0x02, 0x00]), at);
+  assert.ok(at > 0 && page > 0);
+  lock[page] = 0x2f;
+  await no(lock, /mot de passe/);
+  let g = 7;
+  const rnd = n => (g = (Math.imul(g, 1103515245) + 12345) & 0x7fffffff) % n;
+  for (let i = 0; i < 1500; i++) {
+    const b = Buffer.from(src);
+    for (let k = 1 + rnd(12); k; k--) {
+      const p = 8 + rnd(rnd(2) ? 600 : b.length - 12);
+      b.writeUInt32LE([0xffffffff, 0, 0x7fffffff, rnd(64), 0xfffffffe][rnd(5)], p);
+    }
+    const t = performance.now();
+    await E.readFile('a.xls', buf(b)).catch(e => assert.equal(e.constructor, Error, e.stack));
+    assert.ok(performance.now() - t < 1000);
+  }
 });

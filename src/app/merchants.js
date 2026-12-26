@@ -366,8 +366,22 @@ const PRETTY = recall(s => pretty0(s));
 function pretty(s) {
   return PRETTY(String(s || ''));
 }
+// Quand la banque n'écrit que le type d'opération, il se lit en français
+const KINDS = [
+  [/^(prlv|prelevement)( sepa)?( emis)?$/, 'Prélèvement'],
+  [/^(vir|virement)( sepa)?( inst| instantane)? recu$/, 'Virement reçu'],
+  [/^(vir|virement)( sepa)?( inst| instantane)?( emis)?$/, 'Virement'],
+  [/^(paiement|achat|facture)( par)?( cb| carte)$/, 'Paiement par carte'],
+  [/^retrait( dab| gab)?$/, 'Retrait'],
+  [/^cheque( emis)?$/, 'Chèque'],
+  [/^ech(eance)?( de)? pret$/, 'Échéance de prêt'],
+];
 function pretty0(s) {
   s = debk(s);
+  const kind = E.stripAcc(String(s || ''))
+    .toLowerCase()
+    .trim();
+  if (kind.length < 32) for (const [re, n] of KINDS) if (re.test(kind)) return n;
   if (
     /^\W*((carte|cb|paiement|prlv|sepa)\b[\s\d\/.]*)*hello ?asso(\s*(paris|bordeaux|fr|france|com|cb\*?\d*))*\W*$/i.test(
       s,

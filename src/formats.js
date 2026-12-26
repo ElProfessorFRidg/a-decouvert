@@ -8,10 +8,7 @@
     throw new Error(m);
   };
   const tooMany = n => n > T.ROWS_MAX && fail(`plus de ${T.ROWS_MAX} lignes`);
-  const squash = s =>
-    String(s || '')
-      .replace(/\s+/g, ' ')
-      .trim();
+  const { squash, fullLabel } = E;
 
   // Des opérations déjà lues : les colonnes sont connues d'avance
   function statement(name, enc, profile, ops, text, info) {
@@ -34,15 +31,6 @@
       acct: info.acct,
     };
     return E.stage(f);
-  }
-  // Le nom est coupé à 32 lettres et la suite est dans l'autre champ, ou l'un répète l'autre
-  function fullLabel(a, b) {
-    a = squash(a);
-    b = squash(b);
-    if (!a || !b) return (a || b).slice(0, 300);
-    const x = a.toLowerCase(),
-      y = b.toLowerCase();
-    return (y.includes(x) ? b : x.includes(y) ? a : a + ' ' + b).slice(0, 300);
   }
 
   // Un lecteur de balises qui avance toujours : jamais d'expression rationnelle sur tout le fichier
@@ -200,7 +188,7 @@
 
   // Plusieurs tableaux dans un fichier : un par compte, le plus souvent
   function tables(name, enc, L, opt, seed) {
-    const good = L.filter(t => t.rows.length > 1),
+    const good = L.map(t => ({ ...t, rows: E.withTitles(t.rows) })).filter(t => t.rows.length > 1),
       known = good.filter(t => E.guessMap(t.rows).ok),
       use = known.length ? known : good.sort((a, b) => b.rows.length - a.rows.length).slice(0, 1);
     if (!use.length) fail('aucun tableau dans ce fichier');
@@ -374,6 +362,243 @@
     );
   }
 
+  // L'ancien Excel (.xls), celui de BNP Paribas : un petit disque dans un fichier. Chaque « flux »
+  // est une chaîne de secteurs, et une chaîne qui boucle ou qui sort du fichier s'arrête là.
+  function ole(buf) {
+    const dv = new DataView(buf),
+      N = buf.byteLength,
+      u32 = p => (p + 4 <= N ? dv.getUint32(p, true) : 0xffffffff),
+      bad = () => fail('ancien format Excel illisible ou corrompu');
+    if (N < 1536) bad();
+    const z = 1 << dv.getUint16(30, true),
+      mz = 1 << dv.getUint16(32, true);
+    if ((z !== 512 && z !== 4096) || mz !== 64) bad();
+    const at = s => (s + 1) * z,
+      most = Math.ceil(N / z),
+      fat = [];
+    const chain = (s, next, max) => {
+      const L = [];
+      while (s < max && L.length <= max) {
+        L.push(s);
+        s = next(s);
+      }
+      if (L.length > max) bad();
+      return L;
+    };
+    let dif = [],
+      d = u32(68);
+    for (let i = 0; i < 109; i++) dif.push(u32(76 + i * 4));
+    for (let k = 0; d < most && k < most; k++) {
+      for (let i = 0; i < z / 4 - 1; i++) dif.push(u32(at(d) + i * 4));
+      d = u32(at(d) + z - 4);
+    }
+    dif = dif.filter(s => s < most).slice(0, Math.ceil(most / (z / 4)) + 1);
+    for (const s of dif) for (let i = 0; i < z / 4; i++) fat.push(u32(at(s) + i * 4));
+    const join = (L, size, from) => {
+      const out = new Uint8Array(L.length * size);
+      L.forEach((s, i) => out.set(from(s), i * size));
+      return out;
+    };
+    const big = s =>
+        join(
+          chain(s, x => fat[x] ?? 0xffffffff, most),
+          z,
+          x => {
+            const p = Math.min(N, at(x));
+            return new Uint8Array(buf, p, Math.min(z, N - p));
+          },
+        ),
+      dir = big(u32(48)),
+      D = new DataView(dir.buffer),
+      E1 = {};
+    let root = null;
+    for (let p = 0; p + 128 <= dir.length; p += 128) {
+      const n = Math.min(64, D.getUint16(p + 64, true)),
+        nm = new TextDecoder('utf-16le').decode(dir.subarray(p, p + Math.max(0, n - 2)));
+      const e = { s: D.getUint32(p + 116, true), n: D.getUint32(p + 120, true) };
+      if (dir[p + 66] === 5) root = e;
+      else if (dir[p + 66] === 2) E1[nm.toLowerCase()] = e;
+    }
+    return {
+      has: n => !!E1[n],
+      read(n) {
+        const e = E1[n];
+        if (e.n >= u32(56)) return big(e.s).subarray(0, e.n);
+        const mini = big(root?.s ?? 0xffffffff),
+          mf = big(u32(60)),
+          M = new DataView(mf.buffer),
+          max = Math.floor(mini.length / 64);
+        return join(
+          chain(e.s, x => (x * 4 + 4 <= mf.length ? M.getUint32(x * 4, true) : 0xffffffff), max),
+          64,
+          x => mini.subarray(x * 64, x * 64 + 64),
+        ).subarray(0, e.n);
+      },
+    };
+  }
+  // Un nombre court d'Excel : un entier ou la moitié haute d'un flottant, parfois en centièmes
+  function rk(v) {
+    let x;
+    if (v & 2) x = v >> 2;
+    else {
+      const d = new DataView(new ArrayBuffer(8));
+      d.setUint32(0, v & ~3);
+      x = d.getFloat64(0);
+    }
+    return v & 1 ? x / 100 : x;
+  }
+  function xls(name, buf, opt) {
+    const o = ole(buf),
+      book = ['workbook', 'book'].find(o.has);
+    if (o.has('encryptedpackage')) fail('fichier protégé par un mot de passe');
+    if (!book) fail("ce n'est pas un relevé de compte");
+    const u = o.read(book),
+      dv = new DataView(u.buffer, u.byteOffset, u.byteLength),
+      u16 = p => (p + 2 <= u.length ? dv.getUint16(p, true) : 0),
+      u32 = p => (p + 4 <= u.length ? dv.getUint32(p, true) : 0),
+      latin = new TextDecoder('windows-1252'),
+      wide = new TextDecoder('utf-16le');
+    // Les enregistrements d'une partie du classeur, jusqu'à sa fin
+    function* recs(p) {
+      for (let deep = 0; p + 4 <= u.length;) {
+        const t = u16(p),
+          n = u16(p + 2);
+        if (p + 4 + n > u.length) return;
+        if (t === 0x809) deep++;
+        // Un graphique posé sur la feuille a ses propres cases
+        if (deep < 2) yield [t, p + 4, n];
+        if (t === 0x0a && --deep <= 0) return;
+        p += 4 + n;
+      }
+    }
+    const v8 = u16(4) === 0x600;
+    // Un texte d'une seule pièce. `w` : la taille de sa longueur, un ou deux octets
+    const text = (p, w, end) => {
+      const n = w === 2 ? u16(p) : u[p];
+      p += w;
+      if (!v8) return latin.decode(u.subarray(p, Math.min(end, p + n)));
+      const f = u[p++];
+      if (f & 8) p += 2;
+      if (f & 4) p += 4;
+      return (f & 1 ? wide : latin).decode(u.subarray(p, Math.min(end, p + n * (f & 1 ? 2 : 1))));
+    };
+    // Les textes partagés : trop longs pour un enregistrement, ils débordent sur les suivants, et
+    // un texte coupé en deux redit au début du morceau s'il est sur un ou deux octets
+    function shared(parts) {
+      const out = [];
+      let i = 0,
+        [p, end] = parts[0];
+      const more = () => {
+          if (++i >= parts.length) return false;
+          [p, end] = parts[i];
+          return true;
+        },
+        skip = n => {
+          while (n > end - p) {
+            n -= end - p;
+            if (!more()) return;
+          }
+          p += n;
+        };
+      const all = u32(p + 4);
+      p += 8;
+      while (out.length < all) {
+        if (p >= end && !more()) break;
+        let n = u16(p),
+          f = u[p + 2],
+          s = '';
+        p += 3;
+        const runs = f & 8 ? u16(p) : 0;
+        if (f & 8) p += 2;
+        const ext = f & 4 ? u32(p) : 0;
+        if (f & 4) p += 4;
+        while (n > 0) {
+          if (p >= end) {
+            if (!more()) break;
+            f = u[p++];
+          }
+          const w = f & 1 ? 2 : 1,
+            k = Math.min(n, Math.floor((end - p) / w));
+          if (!k) {
+            p = end;
+            continue;
+          }
+          if (s.length < T.CELL_MAX) s += (w === 2 ? wide : latin).decode(u.subarray(p, p + k * w));
+          p += k * w;
+          n -= k;
+        }
+        skip(runs * 4 + ext);
+        out.push(s.slice(0, T.CELL_MAX));
+        if (out.length > 500000) fail('trop de cases');
+      }
+      return out;
+    }
+    const S = [],
+      fmt = {},
+      xf = [],
+      sst = [];
+    let y1904 = false,
+      last = 0;
+    for (const [t, p, n] of recs(0)) {
+      if (t === 0x2f) fail('fichier protégé par un mot de passe');
+      if (t === 0x22) y1904 = u16(p) === 1;
+      else if (t === 0x85 && !(u[p + 4] & 3) && !u[p + 5]) S.push([text(p + 6, 1, p + n), u32(p)]);
+      else if (t === 0x41e) fmt[u16(p)] = text(p + 2, v8 ? 2 : 1, p + n);
+      else if (t === 0xe0) xf.push(u16(p + 2));
+      else if (t === 0xfc || (t === 0x3c && last === 0xfc)) sst.push([p, p + n]);
+      if (t !== 0x3c) last = t;
+    }
+    const str = sst.length ? shared(sst) : [],
+      day = xf.map(id => (fmt[id] != null ? isDay(fmt[id]) : DAYS.has(id)));
+    let count = 0;
+    const L = S.slice(0, 20).map(([nm, from]) => {
+      const R = new Map();
+      const put = (r, c, v) => {
+        if (c >= T.COLS_MAX) fail('trop de colonnes');
+        if (++count > 2e6) fail('trop de cases');
+        let a = R.get(r);
+        if (!a) {
+          R.set(r, (a = []));
+          tooMany(R.size);
+        }
+        while (a.length < c) a.push('');
+        a[c] = squash(v).slice(0, T.CELL_MAX);
+      };
+      const num = (r, c, x, v) =>
+        Number.isFinite(v) && put(r, c, day[x] ? serial(v, y1904) : String(+v.toFixed(4)));
+      let wait = null;
+      for (const [t, p, n] of recs(from)) {
+        const r = u16(p),
+          c = u16(p + 2),
+          x = u16(p + 4);
+        if (t === 0xfd) put(r, c, str[u32(p + 6)] ?? '');
+        else if (t === 0x203 && n >= 14) num(r, c, x, dv.getFloat64(p + 6, true));
+        else if (t === 0x27e) num(r, c, x, rk(u32(p + 6)));
+        else if (t === 0xbd)
+          for (let i = 0; 4 + i * 6 + 8 <= n; i++)
+            num(r, c + i, u16(p + 4 + i * 6), rk(u32(p + 6 + i * 6)));
+        else if (t === 0x204 || t === 0xd6) put(r, c, text(p + 6, 2, p + n));
+        else if (t === 6 && n >= 14) {
+          // Le résultat d'une formule est un nombre, ou un texte écrit juste après
+          if (u16(p + 12) !== 0xffff) num(r, c, x, dv.getFloat64(p + 6, true));
+          else if (!u[p + 6]) wait = [r, c];
+        } else if (t === 0x207 && wait) {
+          put(...wait, text(p, 2, p + n));
+          wait = null;
+        }
+      }
+      const rows = [...R.keys()].sort((a, b) => a - b).map(k => R.get(k));
+      return { name: nm, rows: rows.filter(r => r.some(Boolean)) };
+    });
+    return tables(
+      name,
+      'Excel',
+      L,
+      opt,
+      L.map(t => t.rows.map(r => r.join('\t')).join('\n')).join(),
+    );
+  }
+
   const magic = (u, ...b) => b.every((x, i) => u[i] === x);
   const PART = /\.(xml|rels)$/i,
     READ = /\.(csv|tsv|txt|ofx|qfx|ofc|qif|xlsx|xls|asc)$/i;
@@ -403,8 +628,7 @@
     }
     if (magic(u, 0x25, 0x50, 0x44, 0x46))
       fail('un PDF ne se lit pas. Sur le site de ta banque, télécharge en CSV, Excel ou OFX');
-    if (magic(u, 0xd0, 0xcf, 0x11, 0xe0))
-      fail('ancien format Excel (.xls) : ouvre-le et enregistre-le en .xlsx, ou exporte en CSV');
+    if (magic(u, 0xd0, 0xcf, 0x11, 0xe0)) return one(xls(name, buf, opt));
     if (magic(u, 0xff, 0xd8) || magic(u, 0x89, 0x50, 0x4e, 0x47) || magic(u, 0, 0, 0))
       fail("c'est une image. Il faut le fichier de la banque : CSV, Excel ou OFX");
     const d = E.readText(buf, true),

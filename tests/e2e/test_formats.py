@@ -1,4 +1,4 @@
-# Import par l'écran : OFX, Excel, faux .xls, ZIP de la banque, fichiers refusés avec une phrase utile. Relevés inventés.
+# Import par l'écran : OFX, Excel, vrai et faux .xls, ZIP de la banque, fichiers refusés avec une phrase utile. Relevés inventés.
 import io
 import sys
 import zipfile
@@ -85,6 +85,18 @@ with sync_playwright() as p:
 
     t = lire(w('export.xls', '<table><tr><th>Date</th><th>Libell&eacute;</th><th>D&eacute;bit</th><th>Cr&eacute;dit</th></tr><tr><td>08/09/2026</td><td>FLEURISTE EXEMPLE</td><td>20,00</td><td></td></tr></table>'))
     ok('un tableau HTML nommé .xls', valider() == 6)
+
+    t = lire(w('E42.xls', open('tests/fixtures/bnp.xls', 'rb').read()))
+    ok('le .xls de BNP Paribas : quatre nouvelles, montant net juste', 'Importer 4 nouvelles' in t and '192,24' in t, t)
+    ok("sans libellé, le type d'opération se lit en français", 'Prélèvement' in t and 'Fournisseur Été & Cœur' in t, t)
+    noms = pg.evaluate("__T(\"['PRLV SEPA','VIR SEPA RECU','VIREMENT SEPA','PAIEMENT CB','ECHEANCE PRET','PRLV SEPA FOURNISSEUR EXEMPLE','CARTE 21/03 BOULANGERIE'].map(pretty)\")")
+    ok("un vrai nom n'est pas pris pour un type", noms == ['Prélèvement', 'Virement reçu', 'Virement', 'Paiement par carte', 'Échéance de prêt', 'Fournisseur Exemple', 'Boulangerie'], noms)
+    pg.screenshot(path='.tmp/fo3.png')
+    ok('le .xls : importé', valider() == 10)
+    t = lire(w('E43.xls', open('tests/fixtures/bnp.xls', 'rb').read()), sel='#sheet .sfoot [data-close]')
+    ok('le même .xls une deuxième fois : rien à ajouter', 'nouvelle' not in t.lower() or '0' in t, t)
+    pg.screenshot(path='.tmp/fo4.png')
+    pg.evaluate("__T('closeSheet(true)')")
 
     t = lire(w('releve.pdf', '%PDF-1.7 ...'), sel='#sheet .sfoot [data-close]')
     ok('PDF : dit quoi faire', 'Rien à importer' in t and 'CSV' in t and 'OFX' in t, t)

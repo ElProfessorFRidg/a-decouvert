@@ -1,5 +1,16 @@
 [
   {
+    "version": "5.8.0",
+    "date": "2026-12-26",
+    "items": [
+      "Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir",
+      "Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris",
+      "Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »",
+      "bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant",
+      "Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"
+    ]
+  },
+  {
     "version": "5.7.0",
     "date": "2026-12-26",
     "items": [

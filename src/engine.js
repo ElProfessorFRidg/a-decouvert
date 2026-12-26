@@ -328,7 +328,7 @@ const Engine = (() => {
     label:
       /libell|description|label|intitul|d[ée]tail|nature|b[ée]n[ée]ficiaire|payee|wording|op[ée]ration$/,
     sug: /libell.*(sugg|simplif)|marchand|commer[çc]ant|merchant/,
-    amt: /^(montant|amount|somme|total amount)|^net$/,
+    amt: /^(montant|amount|somme|total amount)(?!.*\b(ht|tva)\b)|^net$/,
     deb: /d[ée]bit/,
     cre: /cr[ée]dit/,
     cur: /^(?!.*orig).*(devise|currency)/,
@@ -338,15 +338,19 @@ const Engine = (() => {
     bc: /^cat[ée]gor(ie|y)$/,
     bp: /^cat[ée]gorie (parente|principale)$/,
     com: /^(comment|note|memo)/,
-    solde: /^(solde|balance|running balance)/,
+    solde: /^(solde(?! mouvement)|balance|running balance)/,
     st: /^(state|status|statut|[ée]tat)$/,
     dir: /^(sens|direction|(d[ée]bit|d) ?\/ ?(cr[ée]dit|c)|(cr[ée]dit|c) ?\/ ?(d[ée]bit|d))$/,
   };
   // Le libellé complet passe devant le court, et le nom seul ne sert qu'à défaut
   const LABEL2 =
     /^(libelle (de l.)?operation|detail de l.ecriture|libelle (complet|detaille|long))$/;
-  const LABEL0 = /^(partner name|counterparty( name)?|name|nom|payee|tiers|motif)$|^libelle court$/;
-  const labelRank = c => (LABEL2.test(c) ? 3 : LABEL0.test(c) ? 1 : H2.label.test(c) ? 2 : 0);
+  const LABEL0 =
+    /^(partner name|counterparty( name)?|name|nom( de la contrepartie)?|payee|tiers|motif)$|^libelle court$/;
+  // Ancien fichier Caisse d'Épargne : un numéro, pas un libellé
+  const OPNUM = /^numero d.operation$/;
+  const labelRank = c =>
+    OPNUM.test(c) ? 0 : LABEL2.test(c) ? 3 : LABEL0.test(c) ? 1 : H2.label.test(c) ? 2 : 0;
   const H2 = Object.fromEntries(
     Object.entries(H).map(([k, r]) => [k, new RegExp(stripAcc(r.source), r.flags)]),
   );
@@ -397,12 +401,16 @@ const Engine = (() => {
         dir: -1,
         pd: -1,
         fee: -1,
+        who: -1,
+        was: -1,
+        alt: [],
         soldes: [],
         profile: 'générique',
         warn: [],
         ok: false,
       };
     let rank = 0;
+    const texts = [];
     hd.forEach((c, i) => {
       const t = k => H2[k].test(c);
       if (t('st')) {
@@ -469,12 +477,19 @@ const Engine = (() => {
         if (m.com < 0) m.com = i;
         return;
       }
-      if (labelRank(c) > rank) {
-        rank = labelRank(c);
+      const k = labelRank(c);
+      if (k) texts.push([k, i]);
+      if (k > rank) {
+        rank = k;
         m.label = i;
       }
     });
     if (m.label < 0) m.label = m.sug;
+    // Une case libellé vide laisse parler sa voisine : le type d'opération, le nom
+    m.alt = texts
+      .sort((a, b) => b[0] - a[0])
+      .map(x => x[1])
+      .filter(i => i !== m.label);
     if (m.date < 0 && hd.length)
       hd.forEach((c, i) => {
         if (m.date < 0 && /date/.test(c) && i !== m.vd) m.date = i;
@@ -500,8 +515,26 @@ const Engine = (() => {
       m.fee = at(/^(fee|frais)$/);
     }
     // Le montant net ou total compte déjà les frais
-    const net = at(/^(net$|total amount)/);
+    const net = at(/^(net$|total amount|montant net)/);
     if (net >= 0) m.amt = net;
+    // Quand l'autre partie est nommée, le numéro de compte peut être le sien : N26 l'écrit juste
+    // après elle, Qonto seulement pour ses virements. Le tien est le même sur toutes les lignes
+    if (m.acctNum >= 0 && at(/contrepartie$|^counterparty name$|^payee$|^beneficiaire$/) >= 0) {
+      const V = rows
+        .slice(h + 1)
+        .filter(r => r.length > m.acctNum && r.some(Boolean))
+        .map(r => r[m.acctNum].trim());
+      if (
+        /^(payee|beneficiaire)$/.test(hd[m.acctNum - 1]) ||
+        V.length < 2 ||
+        V.some(v => !v || v !== V[0])
+      )
+        m.acctNum = -1;
+    }
+    // bunq met le nom d'un côté et le message du virement de l'autre
+    if (at(/^interest date$/) >= 0 && at(/^counterparty$/) >= 0)
+      Object.assign(m, { who: at(/^name$/), profile: 'bunq' });
+    m.was = at(OPNUM);
     if (!bourso && m.soldes.length && (m.amt >= 0 || m.deb >= 0 || m.cre >= 0)) m.bal = m.soldes[0];
     if (m.ref >= 0 && !goodRef(rows.slice(h + 1), m.ref)) m.ref = -1;
     if (h < 0) m.warn.push('Aucun en-tête reconnu : choisis les colonnes.');
@@ -521,6 +554,35 @@ const Engine = (() => {
     return (
       V.length > 0 && new Set(V).size === V.length && V.every(x => /\d/.test(x) && !/\s/.test(x))
     );
+  }
+  // BNP Paribas livre parfois son CSV sans titres : le compte et son solde, puis les opérations
+  const BNP_ACCT = row => {
+    const r = (row || []).slice((row || []).findIndex(Boolean)),
+      at = r.length >= 6 && /^\*{2,}\d{2,6}$/.test(r[2].trim()) && pDate(r[3]),
+      amt = at ? pNum(r[5]) : NaN;
+    return Number.isFinite(amt) ? { type: r[0], bal: { amt, at: at.date } } : null;
+  };
+  const BNP_HEAD = [
+    'Date operation',
+    'Libelle court',
+    'Type operation',
+    'Libelle operation',
+    'Montant operation en euro',
+  ];
+  function withTitles(rows) {
+    const n = rows[1]?.length;
+    if (!BNP_ACCT(rows[0]) || (n !== 5 && n !== 6)) return rows;
+    const R = rows.slice(1),
+      good = R.filter(r => pDate(r[0]) && Number.isFinite(pNum(r[n - 1])));
+    if (!pDate(rows[1][0]) || good.length < R.length * 0.8) return rows;
+    const H = [...BNP_HEAD];
+    if (n === 6) H.splice(4, 0, 'Date de valeur');
+    // Sans titres, « VIR SEPA RECU » ou « ECHEANCE PRET » n'est écrit que dans la colonne du type
+    const whole = r =>
+      r.length < 4 || /^(facture|paiement|achat|retrait|vir|prlv|cheque)/i.test(stripAcc(r[3]))
+        ? r
+        : r.map((x, i) => (i === 3 ? fullLabel(r[2], x) : x));
+    return [rows[0], H, ...R.map(whole)];
   }
   // Sans en-tête (LCL), le contenu des colonnes dit ce qu'elles sont
   function guessBare(rows, m) {
@@ -615,6 +677,21 @@ const Engine = (() => {
     return x <= b && b - x <= 15 * DAY ? ymd(x) : null;
   }
 
+  const NO_LABEL = '(sans libellé)';
+  const squash = s =>
+    String(s || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  // Le nom est coupé à 32 lettres et la suite est dans l'autre champ, ou l'un répète l'autre
+  function fullLabel(a, b) {
+    a = squash(a);
+    b = squash(b);
+    if (!a || !b) return (a || b).slice(0, 300);
+    const x = a.toLowerCase(),
+      y = b.toLowerCase();
+    return (y.includes(x) ? b : x.includes(y) ? a : a + ' ' + b).slice(0, 300);
+  }
+
   // Une ligne du fichier -> ligne normalisée (ou invalide/exclue avec raison)
   function stageRows(rows, m, opt = {}) {
     const out = [];
@@ -655,6 +732,9 @@ const Engine = (() => {
         prev.lbl = (prev.lbl + ' ' + lbl).replace(/\s+/g, ' ').slice(0, 300);
         return out1('Suite du libellé');
       }
+      // Entre deux tableaux, le Crédit Agricole écrit le porteur, sa carte et l'encours
+      if (!dt && r.length < 3 && money.length && money.every(i => !cell(r, i)))
+        return out1("Ligne d'information");
       if (head && !dt && headOf(r).join('|') === head) return out1('En-tête répété');
       if (WAITING.test(stripAcc(cell(r, m.st)))) return out1('Opération en attente ou annulée');
       if (!dt && !/\d/.test(ds) && /solde|total|report|encours|^$/i.test(lbl)) {
@@ -663,6 +743,13 @@ const Engine = (() => {
         out.push(L);
         return;
       }
+      const raw = lbl;
+      if (!lbl)
+        lbl =
+          (m.alt || [])
+            .map(i => cell(r, i))
+            .find(x => /[a-z]{3}/i.test(x) && !/^[A-Z]{2}\d{2}[A-Z\d ]{8,}$/.test(x)) || '';
+      if (m.who >= 0) lbl = fullLabel(cell(r, m.who), raw);
       if (m.amt >= 0) {
         v = pNum(cell(r, m.amt));
         if (v === undefined) {
@@ -707,7 +794,7 @@ const Engine = (() => {
           bd: dt.date,
           time: dt.time,
           vd: m.vd >= 0 ? pDate(cell(r, m.vd), mdy)?.date || null : null,
-          lbl: lbl || '(sans libellé)',
+          lbl: lbl || NO_LABEL,
           sug: cell(r, m.sug) || null,
           bc: cell(r, m.bc) || null,
           bp: cell(r, m.bp ?? -1) || null,
@@ -720,6 +807,9 @@ const Engine = (() => {
               : opt.acct || null,
           acctName: cell(r, m.acctName) || null,
         });
+        // Le libellé d'avant cette lecture-là : le même relevé réimporté se reconnaît encore
+        const was = m.was >= 0 && m.was !== m.label ? cell(r, m.was) : raw || NO_LABEL;
+        if (was && was !== L.lbl) L.was = was;
         if (m.bal >= 0) {
           const b = pNum(cell(r, m.bal));
           if (typeof b === 'number' && !Number.isNaN(b)) L.bal = b;
@@ -748,6 +838,11 @@ const Engine = (() => {
         ds = /\d{2}\/\d{2}\/\d{4}/.exec(line)?.[0],
         dt = ds && pDate(ds)?.date;
       if (/francs/i.test(line)) continue;
+      const b = BNP_ACCT(r);
+      if (b && /ch.{0,14}ques|courant|vue/i.test(b.type)) {
+        o.bal = b.bal;
+        continue;
+      }
       if (/^date$/i.test(c0) && dt) day = dt;
       const n =
         (/^numero (de )?compte/i.test(c0) && String(r[1] ?? '').replace(/\s/g, '')) ||
@@ -796,7 +891,7 @@ const Engine = (() => {
 
   function parseText(name, text, enc, opt = {}) {
     let sep = detectSep(text),
-      rows = parseCSV(text, sep),
+      rows = withTitles(parseCSV(text, sep)),
       m = guessMap(rows);
     // Des lignes d'adresse au-dessus du tableau trompent le comptage : l'en-tête reconnu tranche
     if (!m.ok && text.length < 2e6) {
@@ -804,7 +899,7 @@ const Engine = (() => {
         .filter(s => s !== sep)
         .flatMap(s => {
           try {
-            const R = parseCSV(text, s);
+            const R = withTitles(parseCSV(text, s));
             return [{ s, R, M: guessMap(R) }];
           } catch (e) {
             return [];
@@ -1203,7 +1298,9 @@ const Engine = (() => {
           }
         }
         // 2. empreinte exacte compte + date bancaire + montant + devise + libellé brut, un pour un
-        const pools = l.acct ? [ckey(l.acct, l), ckey('?', l)] : [ckey('*', l)];
+        const pools = [l, l.was && { ...l, lbl: l.was }]
+          .filter(Boolean)
+          .flatMap(x => (l.acct ? [ckey(l.acct, x), ckey('?', x)] : [ckey('*', x)]));
         for (const k of pools) {
           const pool = idx.key.get(k) || [];
           // Le début déjà pris n'est pas relu : des milliers de lignes identiques restent rapides
@@ -2597,6 +2694,9 @@ const Engine = (() => {
     restage,
     stage,
     fromRows,
+    withTitles,
+    squash,
+    fullLabel,
     goodRef,
     monthFirst,
     zipHas,

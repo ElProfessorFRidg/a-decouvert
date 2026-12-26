@@ -17,7 +17,7 @@ Une app de budget pour téléphone. Tu importes ton relevé bancaire, elle trie 
 
 Une autre interface, « Billet », est au choix dans Réglages, Apparence. Mêmes données, avec en plus le compte prévu jour par jour, « Je peux ? », les heures de travail, les dettes et les sorties.
 
-Testée surtout avec des relevés BoursoBank. Les autres banques passent par la détection des colonnes.
+Testée surtout avec de vrais relevés BoursoBank. Pour les autres banques, les essais reprennent les colonnes publiées de leurs exports, avec des opérations inventées. Monabanq et le CSV de Hello bank! manquent : leurs colonnes ne sont publiées nulle part, l'app essaie de les reconnaître. Nickel et BforBank ne donnent que des PDF, que l'app ne lit pas.
 
 ## Installer sur iPhone
 
