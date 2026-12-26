@@ -1,0 +1,391 @@
+/* Les outils dans l'interface classique : ses cartes, son bleu, ses arrondis. */
+:root:not(.bill) {
+  --fut: var(--acc);
+  --onfut: #ffffff;
+  --onpos: light-dark(#ffffff, #04231a);
+  --ondan: light-dark(#ffffff, #33060a);
+}
+.clh {
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.clh.grn {
+  --hero1: #0a5c40;
+  --hero2: #12805a;
+}
+.clh.yel {
+  --hero1: #7a4a00;
+  --hero2: #9c6200;
+}
+.clh.red {
+  --hero1: #8f1d2c;
+  --hero2: #c0303f;
+}
+.clh.nuit {
+  --hero1: #1f1b4d;
+  --hero2: #4b3bb0;
+}
+.clh:is(.grn, .yel, .red, .nuit) {
+  background: linear-gradient(150deg, var(--hero1), var(--hero2));
+  box-shadow: none;
+}
+.clh .hl,
+.clh .hs {
+  position: relative;
+  z-index: 1;
+  opacity: 1;
+  line-height: 1.35;
+}
+.clh .hv small {
+  font-size: 0.6em;
+}
+.clh .hbar {
+  margin-bottom: 2px;
+}
+.card.cl {
+  margin-bottom: 12px;
+}
+.card.cl h2 {
+  margin: 0 0 8px;
+}
+.card.cl > .lrow:last-child,
+.card.cl > .jbq:last-child {
+  border-bottom: 0;
+}
+.card.cl > .lrow:only-child {
+  margin-block: -6px;
+}
+button.wide {
+  width: 100%;
+}
+:root:not(.bill) .acts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+:root:not(.bill) .acts .cta {
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: var(--pri-bg);
+  color: var(--acc-ink);
+  font-weight: 600;
+  text-align: center;
+}
+:root:not(.bill) .acts .cta.alt {
+  background: var(--accsoft);
+  color: var(--soft-ink);
+}
+:root:not(.bill) .card > .acts:last-child {
+  margin-bottom: 0;
+}
+.clt {
+  margin: 12px 0;
+}
+.clt .tile {
+  color: inherit;
+  text-decoration: none;
+}
+.clt .tile small {
+  padding-right: 34px;
+}
+.clt .tile b {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.clt .tile:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+:root:not(.bill) :is(#v-jepeux, #v-dettes, #v-boulot, #v-sortie, #v-demande) .balc {
+  margin-bottom: 12px;
+}
+
+.card.cnf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  gap: 8px;
+}
+.cnf .cni {
+  position: relative;
+}
+:root:not(.bill) .cnp input {
+  padding-right: 34px;
+  font-weight: 700;
+  text-align: right;
+}
+:root:not(.bill) .cnp b {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  color: var(--mut);
+}
+
+:root:not(.bill) .ntp {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  margin-top: 14px;
+}
+:root:not(.bill) .ntp i {
+  flex: 1;
+  max-width: 44px;
+  border-radius: 4px 4px 0 0;
+  background: var(--acc);
+  transition: background 0.15s;
+}
+:root:not(.bill) .ntp i.o {
+  background: var(--warn);
+}
+:root:not(.bill) .ntp u {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 2px solid var(--ink);
+  transition: bottom 0.12s;
+}
+:root:not(.bill) .ntc {
+  margin: 8px 0 0;
+  color: var(--mut);
+}
+:root:not(.bill) .ntg {
+  height: 44px;
+  margin: 8px 0;
+}
+:root:not(.bill) .nta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.nta .tile small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nta .tile b {
+  font-size: 18px;
+}
+:root:not(.bill) .ntr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+:root:not(.bill) .ntr:last-child {
+  border-bottom: 0;
+}
+:root:not(.bill) .ntr > span:first-child {
+  color: var(--mut);
+}
+
+:root:not(.bill) .dub {
+  margin: 0 0 12px;
+}
+:root:not(.bill) .dub::before {
+  top: 34px;
+}
+:root:not(.bill) .duh {
+  background: var(--surf);
+}
+:root:not(.bill) .duh > .num {
+  font-size: 17px;
+}
+:root:not(.bill) .duq {
+  margin: 0 0 12px;
+  border-radius: 20px;
+}
+
+:root:not(.bill) .jbw1 {
+  margin: 0 -8px 6px;
+}
+:root:not(.bill) .jbw1 .nb {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  color: var(--acc);
+}
+:root:not(.bill) .jbw1 .num {
+  font-size: 15px;
+}
+:root:not(.bill) .jbp {
+  margin: 12px -4px 0;
+  background: var(--surf2);
+}
+:root:not(.bill) .jbp :is(input, .jbk button:not([aria-pressed="true"]), .cta.alt) {
+  background: var(--surf);
+}
+.clh .jbl {
+  background: rgb(255 255 255 / 0.22);
+}
+.clh .jbl i {
+  background: #ffffff;
+}
+:root:not(.bill) #v-boulot .bt {
+  font-size: 20px;
+}
+:root:not(.bill) .jb0 {
+  border-bottom-width: 2px;
+}
+:root:not(.bill) .jb0 input {
+  font-size: 56px;
+  font-weight: 800;
+}
+:root:not(.bill) .jb0 > span {
+  font-size: 32px;
+  font-weight: 800;
+}
+:root:not(.bill) .jbw {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+:root:not(.bill) .aki {
+  position: relative;
+}
+:root:not(.bill) .aki input {
+  padding-right: 56px;
+  border-radius: 24px;
+}
+:root:not(.bill) .aki .ib {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+}
+:root:not(.bill) .aksu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+:root:not(.bill) .aksu button {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-weight: 500;
+  text-align: left;
+}
+:root:not(.bill) .aks1 {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+}
+:root:not(.bill) .aks1 > svg {
+  flex: none;
+}
+:root:not(.bill) .aks1 :is(b, small) {
+  display: block;
+}
+:root:not(.bill) .aks1.on i {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgb(255 255 255 / 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: akspin 0.9s linear infinite;
+}
+:root:not(.bill) .akd > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+:root:not(.bill) .akd > summary::-webkit-details-marker {
+  display: none;
+}
+:root:not(.bill) .akd > summary > svg {
+  transition: transform 0.2s;
+}
+:root:not(.bill) .akd[open] > summary > svg {
+  transform: rotate(90deg);
+}
+:root:not(.bill) .akd > div {
+  margin-bottom: 12px;
+}
+:root:not(.bill) .akd ul {
+  margin: 4px 0 0;
+  padding: 0;
+  color: var(--mut);
+  font-size: 14px;
+  line-height: 1.5;
+  list-style: none;
+}
+:root:not(.bill) .akp > summary b {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root:not(.bill) .akc {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 3px;
+  align-items: end;
+  text-align: center;
+}
+:root:not(.bill) .akc :is(b, small, i) {
+  display: block;
+}
+:root:not(.bill) .akc :is(b, small) {
+  margin-top: 4px;
+  color: var(--mut);
+  font-size: 11px;
+  font-weight: 600;
+}
+:root:not(.bill) .akc i {
+  border-radius: 4px 4px 0 0;
+  background: var(--acc);
+}
+:root:not(.bill) .akc i.z {
+  background: var(--line);
+}
+:root:not(.bill) .akr > * {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 4px;
+  padding: 0 12px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+}
+:root:not(.bill) .akr i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 12px;
+  background: var(--accsoft);
+}
+:root:not(.bill) .akr i.ko {
+  background: color-mix(in srgb, var(--dan) 22%, transparent);
+}
+:root:not(.bill) .akr :is(span, b) {
+  position: relative;
+  z-index: 1;
+}
+:root:not(.bill) .akr span {
+  flex: 1;
+}
+/* Seul dans sa carte, le pli n'a rien à séparer. */
+.card > details.adv:only-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}

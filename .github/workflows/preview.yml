@@ -1,0 +1,120 @@
+name: preview
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: read
+
+# La fermeture arrête une compilation en cours, puis retire tout.
+concurrency:
+  group: preview-${{ github.event.number }}
+  cancel-in-progress: true
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  PR: ${{ github.event.number }}
+  VERSION: 0.${{ github.event.number }}.${{ github.run_number }}
+  TAG: pr-${{ github.event.number }}-${{ github.run_number }}
+  BRANCH: ${{ github.event.repository.default_branch }}
+
+# Une PR venue d'un fork est ignorée : n'importe qui pourrait sinon mettre son app dans la source.
+jobs:
+  # Un IPA seulement si le Swift a changé depuis le dernier : le reste arrive par mise à jour.
+  page:
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      ipa: ${{ steps.route.outputs.ipa }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run build
+      - id: route
+        run: |
+          last=$(gh release list --limit 200 --json tagName --jq '.[].tagName' |
+            { grep -E "^pr-$PR-[0-9]+$" || true; } | sort -t- -k3 -n | tail -1)
+          ipa=true
+          if [ -n "$last" ]; then
+            git fetch --quiet --depth 1 origin "refs/tags/$last"
+            if git diff --quiet FETCH_HEAD HEAD -- 'ios/Sources/*.swift' ios/Shared ios/Widgets ios/Assets.xcassets \
+              ios/project.yml ios/package.sh ios/ota.pem; then ipa=false; fi
+          fi
+          echo "ipa=$ipa" | tee -a "$GITHUB_OUTPUT"
+      - run: |
+          ios/push.sh ota "pr$PR $VERSION" \
+            node ios/ota.mjs {} add "pr$PR" "$GITHUB_RUN_NUMBER" "$VERSION"
+
+  build:
+    needs: page
+    if: needs.page.outputs.ipa == 'true'
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm run build
+      - run: brew install --quiet xcodegen
+      - run: ios/package.sh "$VERSION" "$GITHUB_RUN_NUMBER" "$PR"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: preview
+          path: ios/build/*.ipa
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: preview
+          path: ipa
+      - run: |
+          ipa=BudgetPerso-$VERSION.ipa
+          { node ios/notes.mjs; printf '\nPR %s, commit %s\n' "$PR" "${SHA:0:7}"; } > notes.md
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" "ipa/$ipa" --target "$SHA" --prerelease \
+              --title "Essai de la PR $PR ($VERSION)" --notes-file notes.md
+          url=https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ipa
+          curl -fsSL --retry 5 --retry-all-errors -o published.ipa "$url"
+          ios/push.sh "$BRANCH" "Source AltStore : PR $PR, $VERSION" \
+            node ios/altstore.mjs {}/altstore.json add published.ipa "$url" notes.md "$GITHUB_REPOSITORY" "$TAG"
+          ios/drop-previews.sh "$PR" "$TAG"
+
+  remove:
+    if: >-
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          ios/push.sh "$BRANCH" "Source AltStore : PR $PR fermée" \
+            node ios/altstore.mjs {}/altstore.json remove "$PR"
+          ios/push.sh ota "pr$PR fermée" node ios/ota.mjs {} remove "pr$PR"
+          ios/drop-previews.sh "$PR"

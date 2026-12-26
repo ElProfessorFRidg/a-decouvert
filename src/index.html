@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e14">
+<meta name="description" content="Ton budget perso : importe tes relevés, tout se trie tout seul, et tu vois où part ton argent. Les données restent chez toi.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%232f5bff'/%3E%3Cpath d='M15.5 44V30M26.5 44V20M37.5 44V34M48.5 44V26' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<title>Budget perso</title>
+<meta name="claude:search" content="Application de budget personnel façon appli bancaire : accueil en tableau de bord avec ce qu'il reste à dépenser ce mois, graphique des dépenses par jour et catégories, puis la liste des transactions. Écran À trier pour classer les opérations d'un tap, propositions automatiques par Claude et validation en un geste. Import de relevés CSV ou ZIP (BoursoBank et autres) sans doublons, analyse, abonnements, budgets et objectifs. Interface arrondie, sombre ou claire, pensée pour le téléphone.">
+<!-- styles -->
+</head><body>
+<!-- icons -->
+
+<div class="app" id="app">
+ <nav class="side" aria-label="Navigation">
+  <div class="brand">Budget perso</div>
+  <a href="#accueil"><svg class="i"><use href="#i-home"/></svg>Accueil</a>
+  <a href="#operations"><svg class="i"><use href="#i-list"/></svg>Opérations</a>
+  <a href="#trier"><svg class="i"><use href="#i-sort"/></svg>À trier<span class="badge" data-badge hidden></span></a>
+  <a href="#analyse"><svg class="i"><use href="#i-chart"/></svg>Analyse</a>
+  <a href="#budgets"><svg class="i"><use href="#i-target"/></svg>Budgets et objectifs</a>
+  <a href="#abonnements"><svg class="i"><use href="#i-repeat"/></svg>Abonnements</a>
+  <a href="#imports"><svg class="i"><use href="#i-in"/></svg>Imports</a>
+  <a href="#reglages"><svg class="i"><use href="#i-gear"/></svg>Réglages</a>
+  <div class="act"><button class="pri" data-act="import"><svg class="i" style="vertical-align:-4px"><use href="#i-up"/></svg> Importer un relevé</button><button data-act="add"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>
+  <div class="foot"><span class="save" id="save1"><i></i><span>…</span></span></div>
+ </nav>
+ <div class="main" id="main">
+  <header class="top"><button class="ib ghost" id="back" aria-label="Retour" hidden><svg class="i"><use href="#i-l"/></svg></button><div class="sp"><div class="hello" id="hello"></div><h1 id="title">Accueil</h1></div>
+   <button class="ib" data-act="import" aria-label="Importer un relevé" title="Importer un relevé"><svg class="i"><use href="#i-up"/></svg></button>
+  </header>
+  <div class="banner" id="demoBar" hidden><span class="sp">Exemple, rien n'est enregistré.</span><button class="soft" id="demoClear">Vider</button><button class="pri" data-act="import">Importer</button></div>
+  <div class="banner" id="errBar" hidden></div>
+
+<div id="boot" aria-hidden="true"><div class="bk-w"><i class="bk" style="width:120px;height:14px;margin-top:8px"></i><i class="bk" style="width:150px;height:30px;margin:8px 0 18px"></i><i class="bk" style="height:44px;border-radius:14px"></i><i class="bk bk-h"></i><div class="bk-g"><i class="bk bk-t"></i><i class="bk bk-t"></i><i class="bk bk-t"></i><i class="bk bk-t"></i></div><i class="bk" style="height:72px;margin-top:12px;border-radius:26px"></i></div></div>
+  <main class="view" id="v-mois" hidden></main>
+  <main class="view" id="v-accueil">
+   <section class="dash" id="dash"></section>
+  </main>
+  <main class="view" id="v-operations" hidden>
+   <div id="opsTop"></div>
+   <section class="txsec" id="txsec">
+    <div class="txhead"><div class="row">
+     <label class="srch"><svg class="i"><use href="#i-search"/></svg><span class="sr">Chercher</span><input id="q" type="search" placeholder="Chercher (kebab, 12,50…)" autocomplete="off"></label>
+     <button class="ib fbtn" id="fBtn" aria-label="Filtres et tri"><svg class="i"><use href="#i-filter"/></svg><span class="badge" id="fCount" hidden></span></button>
+    </div><div class="chips" id="chips"></div></div>
+    <div class="tot" id="tot"></div>
+    <div id="list" class="list" role="list"></div>
+    <div id="more" style="height:1px"></div>
+    <div class="bulk" id="bulk" hidden></div>
+   </section>
+  </main>
+
+  <main class="view" id="v-trier" hidden></main>
+  <main class="view" id="v-analyse" hidden></main>
+  <main class="view" id="v-calendrier" hidden></main>
+  <main class="view" id="v-abonnements" hidden></main>
+  <main class="view" id="v-budgets" hidden></main>
+  <main class="view" id="v-imports" hidden></main>
+  <main class="view" id="v-reglages" hidden></main>
+  <main class="view" id="v-plus" hidden></main>
+  <main class="view" id="v-plan" hidden></main>
+  <main class="view" id="v-toi" hidden></main>
+  <main class="view" id="v-part" hidden></main>
+  <main class="view" id="v-fiche" hidden></main>
+  <main class="view" id="v-jepeux" hidden></main>
+  <main class="view" id="v-demande" hidden></main>
+  <main class="view" id="v-sortie" hidden></main>
+  <main class="view" id="v-boulot" hidden></main>
+  <main class="view" id="v-dettes" hidden></main>
+ </div>
+
+ <div class="dscrim" id="dscrim" hidden></div>
+ <aside class="det" id="det" role="dialog" aria-modal="false" aria-label="Détail de l'opération">
+  <div class="dbar"><span class="grab"></span>
+   <button class="ib" id="dPrev" aria-label="Opération précédente"><svg class="i"><use href="#i-l"/></svg></button>
+   <button class="ib" id="dNext" aria-label="Opération suivante"><svg class="i"><use href="#i-r"/></svg></button>
+   <span class="sm mut sp" id="dPos" style="text-align:center"></span>
+   <button class="ib" id="dFull" aria-label="Plein écran"><svg class="i"><use href="#i-max"/></svg></button>
+   <button class="ib" id="dClose" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="dbody" id="dBody"></div>
+ </aside>
+</div>
+
+<nav class="bnav" aria-label="Navigation">
+ <a href="#accueil"><svg class="i"><use href="#i-home"/></svg>Accueil</a>
+ <a href="#operations"><svg class="i"><use href="#i-list"/></svg>Opérations<span class="badge" data-badge hidden></span></a>
+ <button class="fab" data-act="menu" aria-label="Ajouter ou importer"><svg class="i"><use href="#i-plus"/></svg></button>
+ <a href="#analyse"><svg class="i"><use href="#i-chart"/></svg>Analyse</a>
+ <a href="#plus"><svg class="i"><use href="#i-more"/></svg>Plus</a>
+</nav>
+
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<input type="file" id="fileIn" multiple accept=".csv,.tsv,.txt,.zip,.ofx,.qfx,.qif,.xlsx,.xls,text/csv,application/zip,application/octet-stream" hidden>
+
+<script>
+{{engine}}
+</script>
+<script>
+{{app}}
+</script>
+</body></html>

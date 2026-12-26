@@ -1,0 +1,221 @@
+/* écrans coupés en parties */
+.top #back {
+  align-self: flex-end;
+  margin-inline: -12px -8px;
+}
+@media (min-width: 1024px) {
+  .top #back:not(.deep) {
+    display: none;
+  }
+}
+.setm {
+  display: grid;
+  gap: 14px;
+}
+.card.setg {
+  padding: 4px 16px;
+}
+.setg:empty {
+  display: none;
+}
+.setg a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.setg a:last-child {
+  border-bottom: 0;
+}
+.setg a:active {
+  opacity: 0.6;
+}
+.setg b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.setg small {
+  color: var(--mut);
+  font-size: 14px;
+}
+.setg a > .i {
+  width: 18px;
+  height: 18px;
+  color: var(--mut);
+}
+.setp > .card:first-child,
+[data-pane] > :first-child {
+  margin-top: 0 !important;
+}
+.anat {
+  margin-bottom: 12px;
+}
+.anat button {
+  padding-inline: 2px;
+  font-size: 13.5px;
+}
+.homef,
+.subr {
+  min-width: 0;
+}
+.homef {
+  grid-column: 1/-1;
+}
+.homef > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--surf2);
+  color: var(--acc);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.homef > summary::after {
+  content: "›";
+  transform: rotate(90deg);
+  transition: transform 0.2s;
+}
+.homef[open] > summary::after {
+  transform: rotate(-90deg);
+}
+.homef > summary::-webkit-details-marker,
+.subr > summary::-webkit-details-marker {
+  display: none;
+}
+.homef > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.sub {
+  border-bottom: 1px solid var(--line);
+}
+.sub:last-child {
+  border-bottom: 0;
+}
+.subr > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.subr > summary .sp {
+  min-width: 0;
+}
+.subr > summary .sp b,
+.subr > summary .sp small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.subr > summary small {
+  color: var(--mut);
+  font-size: 12.5px;
+}
+.subr > summary small.up {
+  color: var(--dan);
+  font-weight: 600;
+}
+.subr > summary > .i {
+  width: 18px;
+  height: 18px;
+  color: var(--mut);
+  transform: rotate(90deg);
+  transition: transform 0.2s;
+}
+.subr[open] > summary > .i {
+  transform: rotate(-90deg);
+}
+.subr > .in {
+  padding: 0 0 12px;
+}
+.sub > .ask {
+  display: flex;
+  gap: 8px;
+  padding: 0 0 12px;
+}
+.sub > .ask button {
+  flex: 1;
+}
+/* une seule carte : la dernière ligne reste loin au-dessus de la barre du bas */
+#v-plus .menu {
+  gap: 0;
+  margin-bottom: 12px;
+  padding: 4px 16px;
+  border-radius: 22px;
+  background: var(--surf);
+}
+#v-plus .menu button {
+  min-height: 52px;
+  padding: 6px 0;
+  border-radius: 0;
+  background: none;
+}
+#v-plus .menu > :not(:last-child) {
+  border-bottom: 1px solid var(--line);
+}
+#v-plus .menu .ic {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+
+.foisr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 0;
+  background: none;
+  text-align: left;
+}
+.foisr .sp {
+  min-width: 0;
+}
+.foisr b {
+  overflow-wrap: anywhere;
+}
+.foisr small {
+  display: block;
+  color: var(--mut);
+  font-size: 13px;
+  font-weight: 500;
+}
+.fbar {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 3px;
+  max-width: 220px;
+  margin-top: 7px;
+}
+.fbar i {
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.fbar i.on {
+  background: var(--acc);
+}
+
+.tred {
+  padding: 0;
+  background: none;
+  text-align: left;
+}
+.acr {
+  min-height: 52px;
+}

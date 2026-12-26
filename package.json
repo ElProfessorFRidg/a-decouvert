@@ -1,0 +1,15 @@
+{
+  "name": "budget-perso",
+  "version": "5.8.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/engine.test.js && node --test tests/formats.test.js && node tests/merge.test.js && node tests/subscriptions.test.js && node tests/hostile.test.js && node tests/notes.test.js",
+    "test:e2e": "npm run build && node tests/e2e/run.mjs",
+    "format": "prettier --write src tests/*.js build.mjs"
+  },
+  "devDependencies": {
+    "prettier": "^3.0.0"
+  }
+}
