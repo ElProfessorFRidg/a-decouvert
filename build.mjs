@@ -121,9 +121,35 @@ async function inlineAssets(css) {
   return css;
 }
 
+// light-dark() date d'iOS 17.5 et le flou sans préfixe d'iOS 18. Sans ces règles de secours, un
+// iPhone plus ancien n'aurait ni fond ni couleur de texte.
+const DUO = /light-dark\(((?:[^(),]|\([^()]*\))+),((?:[^(),]|\([^()]*\))+)\)/g;
+function olderSafari(css) {
+  const under = (sel, where) => {
+    const all = sel.split(',').map(one => one.trim().replace(/(?=::|$)/, `:where(${where})`));
+    // Le jeu reste sombre même quand l'app est claire
+    if (/^:root\S*$/.test(sel)) all.push(`:where(${sel}) #qz`);
+    return all.join(',');
+  };
+  return css
+    .replace(/\/\*[^]*?\*\//g, '')
+    .replace(/^(\s*)(backdrop-filter:.*;)$/gm, '$1-webkit-$2 $2')
+    .replace(/([^{};]+)\{([^{}]*light-dark\([^{}]*)\}/g, (rule, before, body) => {
+      const sel = before.trim(),
+        pairs = body.split(';').filter(d => d.includes('light-dark(')),
+        side = i => pairs.map(d => d.replace(DUO, (x, ...duo) => duo[i].trim()).trim()).join(';');
+      return `${rule}
+@supports not (color: light-dark(red, red)) {
+${sel}{${side(0)}}
+${under(sel, '[data-app-theme="dark"],[data-app-theme="dark"] *,[data-tone="nuit"],[data-tone="nuit"] *')}{${side(1)}}
+@media (prefers-color-scheme: dark) {${under(sel, ':root:not([data-app-theme="light"]),:root:not([data-app-theme="light"]) *')}{${side(1)}}}
+}`;
+    });
+}
+
 const safe = js => js.replaceAll('</script', '<\\/script');
 
-const css = await inlineAssets(await concat('styles', styles, 'css'));
+const css = await inlineAssets(olderSafari(await concat('styles', styles, 'css')));
 const app = `{\n${await concat('app', scripts, 'js')}\n}`;
 // Un nom déclaré dans deux fichiers rendrait la page blanche : mieux vaut ne rien produire.
 new Script(app, { filename: 'src/app' });

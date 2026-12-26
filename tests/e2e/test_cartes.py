@@ -65,7 +65,7 @@ with sync_playwright() as p:
         for k in have:
             R = pg.evaluate(draw, [k, 25])
             for label, w in R:
-                if re.search(r'undefined|NaN|\[object|[{}|]|\bnull\b|[\ue000\ue001]|(^|\s)[!#]\w', label):
+                if re.search(r'(^|[^.])\.\.($|[^.])|undefined|NaN|\[object|[{}|]|\bnull\b|[\ue000\ue001]|(^|\s)[!#]\w', label):
                     bad.append((k, label))
                 out += [(k, x) for x in w if x[1] < 40 or x[2] > 1040 or x[3] < 200 or x[3] > 1660]
                 small += [(k, x) for x in w if x[4] < 24]

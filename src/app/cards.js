@@ -210,11 +210,14 @@ function cdHide(t, D) {
     );
   if (S.cdN)
     for (const n of D.names)
-      t = t.replace(new RegExp(`(?<![\\p{L}\\d\uE000])${cdReEsc(n)}(?![\\p{L}\\d])`, 'giu'), x =>
-        x
-          .split(' ')
-          .map(w => CD_A + w + CD_B)
-          .join(' '),
+      t = t.replace(
+        new RegExp(`(^|[^\\p{L}\\d\uE000])(${cdReEsc(n)})(?![\\p{L}\\d])`, 'giu'),
+        (x, a, m) =>
+          a +
+          m
+            .split(' ')
+            .map(w => CD_A + w + CD_B)
+            .join(' '),
       );
   return t;
 }

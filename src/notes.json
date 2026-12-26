@@ -1,5 +1,13 @@
 [
   {
+    "version": "5.6.1",
+    "date": "2026-12-26",
+    "items": [
+      "Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs",
+      "Dans les cartes SMS, « ... » s'affiche en entier"
+    ]
+  },
+  {
     "version": "5.6.0",
     "date": "2026-12-26",
     "items": [

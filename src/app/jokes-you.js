@@ -485,7 +485,8 @@ function tuFacts(F, H, ia = false) {
   return L;
 }
 // « le 16 déc. » en fin de phrase apporte déjà son point
-const tuFill = (t, o) => t.replace(/\{(\w)\}/g, (x, c) => o[c] ?? x).replace(/\.\.(?!\.)/g, '.');
+const tuFill = (t, o) =>
+  t.replace(/\{(\w)\}/g, (x, c) => o[c] ?? x).replace(/\.{2,}/g, x => (x.length > 2 ? x : '.'));
 // Les mêmes faits pour Claude. Un endroit devient [L1], [L2]… avec son genre : son nom reste ici.
 const TU_IA = {
   der: 'Achat récent : {m}, {v}, {q}',

@@ -641,6 +641,14 @@ function rebuildCats() {
 CATS0.forEach(c => (CAT[c[0]] = { id: c[0], g: c[1], n: c[2] }));
 // D'abord ce qui piège les règles générales : une enseigne dont le nom en contient une autre
 // (Nespresso, Discord, Boulanger…), un rayon d'une grande enseigne (station, voyages)
+// Avant iOS 16.4, Safari refuse (?<!…) et la page resterait blanche : on s'en passe
+const behind = src => {
+  try {
+    return new RegExp(src);
+  } catch {
+    return new RegExp(src.replace(/\(\?<!.*?\)/g, ''));
+  }
+};
 const DICT = [
   // Rayons précis : les sous-catégories passent avant leur famille
   [
@@ -834,7 +842,9 @@ const DICT = [
   [/antai|amende/, 'amendes'],
   [/\bants\b|prefecture|timbre fiscal/, 'admin_autre'],
   [
-    /tabac|maison de la presse|(?<!mondial )\brelay\b|vapostore|cigusto|\bvape\b|cigarette/,
+    behind(
+      String.raw`tabac|maison de la presse|(?<!mondial )\brelay\b|vapostore|cigusto|\bvape\b|cigarette`,
+    ),
     'tabac',
   ],
   [/cultura|furet du nord|librairie|gibert|\bmangas?\b/, 'livres'],
@@ -848,11 +858,15 @@ const DICT = [
     'fastfood',
   ],
   [
-    /lidl|aldi|carrefour|auchan|leclerc|intermarche|franprix|monoprix|super u|\bcasino\b|picard|(?<!laser )\bmatch\b(?! point)|netto|grand frais|\bmonop\b|\bcora\b|\bspar\b|\bproxi\b|\bvival\b|g ?20\b|petit casino|costco|\bmetro cash|naturalia|la vie claire|biocoop|superette|mini market|\bepicerie\b/,
+    behind(
+      String.raw`lidl|aldi|carrefour|auchan|leclerc|intermarche|franprix|monoprix|super u|\bcasino\b|picard|(?<!laser )\bmatch\b(?! point)|netto|grand frais|\bmonop\b|\bcora\b|\bspar\b|\bproxi\b|\bvival\b|g ?20\b|petit casino|costco|\bmetro cash|naturalia|la vie claire|biocoop|superette|mini market|\bepicerie\b`,
+    ),
     'courses',
   ],
   [
-    /boulangerie|\bboulang?\b|\bfournil\b|patisserie|(?<!saint |st |jean |rue )\bpaul\b(?! (bert|et|traiteur))|merveilleux|\bmeert\b|krispy|dunkin|la croissanterie|marie blachere|brioche doree|la mie/,
+    behind(
+      String.raw`boulangerie|\bboulang?\b|\bfournil\b|patisserie|(?<!saint |st |jean |rue )\bpaul\b(?! (bert|et|traiteur))|merveilleux|\bmeert\b|krispy|dunkin|la croissanterie|marie blachere|brioche doree|la mie`,
+    ),
     'boulangerie',
   ],
   [/cantine|\bself\b(?! stock)|crous|restau u/, 'cantine'],
@@ -863,7 +877,9 @@ const DICT = [
     'bar',
   ],
   [
-    /(?<!book |fan |mini |le )\bclub\b(?! (med|enfants|livre))|\b(le|night) ?club\b|\bdisco(theque)?s?\b|\bduplex\b/,
+    behind(
+      String.raw`(?<!book |fan |mini |le )\bclub\b(?! (med|enfants|livre))|\b(le|night) ?club\b|\bdisco(theque)?s?\b|\bduplex\b`,
+    ),
     'boite',
   ],
   [/keolis|ilevia|ratp|transpole|navigo|\btcl\b|tisseo/, 'tc'],
