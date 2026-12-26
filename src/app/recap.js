@@ -900,7 +900,8 @@ function wrapClose() {
 
 const wBlob = cv =>
   new Promise((r, j) => cv.toBlob(b => (b ? r(b) : j(new Error('image'))), 'image/png'));
-async function wSave(ED, P, b) {
+/** Partage une image, ou l'enregistre là où le partage n'existe pas. */
+async function imgSave(make, name, b) {
   if (b.disabled) return;
   const t = b.textContent;
   b.disabled = true;
@@ -908,8 +909,7 @@ async function wSave(ED, P, b) {
   let ok = false,
     why = '';
   try {
-    const blob = await wBlob(await ED.png(P[P.length - 1], P)),
-      name = `mon-recap-${P.file}.png`;
+    const blob = await wBlob(await make());
     if (downloads) {
       try {
         await downloads.save({ filename: name, data: blob });
@@ -952,6 +952,7 @@ async function wSave(ED, P, b) {
     }
   }, 2200);
 }
+const wSave = (ED, P, b) => imgSave(() => ED.png(P[P.length - 1], P), `mon-recap-${P.file}.png`, b);
 // La même année dans l'édition de son choix
 function wAgain(el, ED, D, again) {
   const L = Object.values(EDS).sort((a, b) => b.y - a.y);

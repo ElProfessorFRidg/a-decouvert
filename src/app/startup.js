@@ -42,6 +42,10 @@ document.addEventListener('click', e => {
     advOpen();
     return;
   }
+  if (k === 'cards') {
+    cardsSheet();
+    return;
+  }
   if (k === 'accts') {
     acctsSheet();
     return;

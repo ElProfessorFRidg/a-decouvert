@@ -44,6 +44,8 @@ const scripts = [
   'jokes-habits',
   'jokes-mix',
   'jokes-you',
+  'cards-text',
+  'cards',
   'quiz',
   'quiz-more',
   'home',

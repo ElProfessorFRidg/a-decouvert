@@ -64,6 +64,7 @@ function renderPlus() {
       'Imports' + (S.held.length ? ' · ' + S.held.length + ' à vérifier' : ''),
       'Historique, annulation, doublons possibles',
     ],
+    ['@cards', 'i-share', 'Cartes à partager', ''],
     ['#reglages', 'i-gear', 'Réglages', 'Revenu, thème, sauvegarde, Claude'],
   ]
     .map(x =>

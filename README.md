@@ -10,6 +10,7 @@ Une app de budget pour téléphone. Tu importes ton relevé bancaire, elle trie 
 - Contrôle au centime avec le solde de chaque jour quand la banque le donne
 - Remboursements liés aux achats, abonnements détectés, essais gratuits, paiements en plusieurs fois, budgets, comptes, espèces, voyages
 - « Devine tes dépenses », un jeu sur tes propres chiffres
+- Cartes à partager au format story, faites avec tes chiffres, montants et noms masquables
 - Un bilan animé par année
 - Paiements en direct : un paiement Apple Pay arrive dans l'app à la seconde, et la ligne du relevé le rejoint plus tard
 - Chiffrement AES-256 sur l'appareil quand un code est créé

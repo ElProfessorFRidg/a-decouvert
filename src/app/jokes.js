@@ -402,8 +402,10 @@ function vanBar(d) {
   if (!_van) return;
   d.insertAdjacentHTML(
     'afterbegin',
-    `<button class="vanne" aria-label="${esc(_van)} Une autre">${esc(_van)}</button>`,
+    `<div class="vanw"><button class="vanne" aria-label="${esc(_van)} Une autre">${esc(_van)}</button>${bill() ? '' : `<button class="vansh" aria-label="Partager cette phrase">${svgI('i-share', 20)}</button>`}</div>`,
   );
+  const sh = d.querySelector('.vansh');
+  if (sh) sh.onclick = () => cardsSheet('phrase', _van);
   festDay();
   setTimeout(() => lifeAsk().catch(() => {}), 2500);
   // Les chiffres ne changent pas entre deux touches : les recompter à chaque fois se sentirait
