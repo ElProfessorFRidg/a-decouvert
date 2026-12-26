@@ -436,6 +436,32 @@ test('accueil : des faits en mots, ton fermé, phrases relues', async t => {
     );
 });
 
+test('cartes : formes imposées, faits fermés, relues une fois', async t => {
+  const carte = fin => ({
+    sms: [
+      {
+        lignes: [
+          { moi: false, t: 'Deux fois.' },
+          { moi: true, t: fin },
+        ],
+      },
+    ],
+    unes: [{ titre: 'Un titre', chapeau: 'Un chapeau.' }],
+    avis: [{ qui: '[L1]', etoiles: 5, t: 'Revient toujours.' }],
+    appreciations: ['Peut mieux faire.'],
+  });
+  const { ask, sent } = await start(t, [carte('mou'), carte('net')]);
+  const data = { ton: 'trash', faits: ['[L1] : 5 fois en 30 jours'], deja: [] };
+  const r = await ask({ task: 'cartes', modelTier: 'default', data });
+  assert.deepEqual(r.value, carte('net'));
+  assert.equal(sent.length, 2);
+  for (const faux of [{ ton: 'libre' }, { faits: Array(41).fill('Un fait') }, { deja: 'non' }])
+    assert.equal(
+      (await ask({ task: 'cartes', modelTier: 'default', data: { ...data, ...faux } })).status,
+      400,
+    );
+});
+
 test('une connexion coupée ne perd pas la réponse, et ne la paie pas deux fois', async t => {
   const { ask, sent } = await start(t);
   const job = 'a'.repeat(64);

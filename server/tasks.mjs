@@ -428,6 +428,44 @@ Exemples du niveau attendu, à ne pas reprendre. Vanne : « Ton frigo a deux sau
     output: object({ phrases: list(text(160), 20, { loose: true }) }),
   },
 
+  cartes: {
+    input: object({
+      ton: oneOf(() => Object.keys(TON_VANNES)),
+      faits: list(text(120), 40),
+      deja: list(text(160), 20),
+    }),
+    rules: (web, { ton }) =>
+      `Écris les textes d'images à poster en story. Le propriétaire d'une app de budget, un jeune en France, a demandé à se faire démonter sur sa façon de dépenser, et il poste le résultat pour faire rire ses potes. Ton : ${TON_VANNES[ton]}. Français parlé.
+faits : sa vraie vie sur 30 jours, et rien d'autre. Chaque texte part d'un fait précis : cet endroit, cette heure, cette date, cet écart entre deux chiffres. S'il marche pour n'importe qui, il est raté. Un thème absent de faits (livreur, fast-food, bar, VTC, vêtements…) ne le concerne pas.
+sms : 5 conversations entre son compte en banque et lui, chacune sur un fait différent. moi vaut true pour ses messages à lui : minuscules, pas de point, mauvaise foi totale. Son compte est calme, précis, épuisé, et il a toujours le dernier mot. 4 à 7 messages de 60 caractères max. Chaque réponse découle de celle d'avant, et la dernière est une chute en quelques mots, pas une explication. Quatre font rire ; une est sérieuse et fait taire.
+unes : 5 unes de journal qui traitent ses achats comme une affaire d'État. titre : 45 caractères max, sec, sans point, un vrai titre de presse. chapeau : une phrase de 110 caractères max, avec un témoin, un expert ou une autorité qui prend ça très au sérieux.
+avis : 8 avis en ligne où c'est lui, le client, qui est noté. qui : 4 fois un repère de faits recopié seul (« [L1] »), qui lui met 5 étoiles parce qu'il se fait plumer ; 4 fois une chose à lui (« Mon frigo », « Mon réveil », « Mes baskets »), 1 ou 2 étoiles. t : 90 caractères max, écrit par celui qui note, à la troisième personne quand c'est un commerce.
+appreciations : 4 appréciations générales de bulletin scolaire, 90 caractères max, par un prof fatigué, sur sa façon de dépenser.
+Aucun chiffre qui ne soit pas dans faits : n'en calcule aucun. Les repères entre crochets ([L1], [BAR], [GRAS]) sont des noms propres que l'app remplit : garde-les tels quels, seulement ceux de faits, sans article ni « au » devant. N'invente ni lieu, ni objet acheté, ni prénom. Jamais « hier », « aujourd'hui », « ce soir » : dis le jour. Rien qui ressemble à deja, et jamais deux fois la même chute.
+Moque-toi de ses choix, de son train de vie et de sa mauvaise foi, jamais de son physique, sa santé, sa famille, ses origines, sa religion ou sa sexualité. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de morale.
+Exemples du niveau attendu, à ne pas reprendre.
+sms : compte « Fast-food : 25 % de plus qu'avant. » moi « c'est l'inflation » compte « Non. » moi « un peu quand même » compte « C'est toi, l'inflation. »
+sms sérieuse : compte « 12 jours à zéro sur les 30 derniers. » moi « t'as remarqué ? » compte « Je remarque tout. » moi « alors ? » compte « Alors merci. »
+une : « 2 h 54 : une carte repérée seule » / « Elle était avec quelqu'un, mais il se souvient de rien. La police le croit sur parole. »
+avis : « Mon frigo », 1 : « Il m'ouvre, il soupire, il me referme. Trois fois par soir. »
+appréciation : « Excellent dans toutes les matières qui coûtent. »`,
+    review: `Relis tout comme un humoriste qui jette les trois quarts de ses textes. Chaque conversation : est-ce que ça s'enchaîne comme de vrais messages, est-ce que la chute surprend, est-ce qu'on la comprend en une lecture ? Chaque titre : on dirait un vrai journal ? Chaque avis : on entend qui parle ? Chaque texte parle de lui, avec un fait à lui ? Réécris ce qui est mou, bancal, expliqué, répété ou proche des exemples. Vérifie les chiffres, les repères entre crochets, les longueurs. Rends tout, sous la même forme.`,
+    output: object({
+      sms: list(
+        object({ lignes: list(object({ moi: bool, t: text(90) }), 8, { loose: true }) }),
+        5,
+        {
+          loose: true,
+        },
+      ),
+      unes: list(object({ titre: text(70), chapeau: text(150) }), 5, { loose: true }),
+      avis: list(object({ qui: text(30), etoiles: number(1, 5), t: text(120) }), 8, {
+        loose: true,
+      }),
+      appreciations: list(text(120), 4, { loose: true }),
+    }),
+  },
+
   devine: {
     input: object({
       ton: oneOf(() => Object.keys(TON_VANNES)),
