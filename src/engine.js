@@ -1825,7 +1825,7 @@ const Engine = (() => {
         ' ',
       ),
     MAPS =
-      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP vIPn revOff recat aud sim pals'.split(
+      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP vIPn vIC vICn revOff recat aud sim pals'.split(
         ' ',
       );
   const DAYS = ['bd', 'ud', 'pdate', 'vd', 'dOverride', 'legacyDate'];
@@ -1879,6 +1879,21 @@ const Engine = (() => {
     if (S.vIP) {
       const L = Array.isArray(S.vIP.L) ? S.vIP.L : [];
       S.vIP.L = L.filter(x => plainObj(x) && ['k', 't'].every(c => typeof x[c] === 'string'));
+    }
+    if (S.vIC) {
+      const str = (x, L) =>
+          plainObj(x) && Number.isFinite(x.at) && L.every(k => typeof x[k] === 'string'),
+        only = (k, f) => (S.vIC[k] = Array.isArray(S.vIC[k]) ? S.vIC[k].filter(f) : []);
+      only(
+        'sms',
+        x =>
+          str(x, ['k']) &&
+          Array.isArray(x.L) &&
+          x.L.every(l => Array.isArray(l) && typeof l[1] === 'string'),
+      );
+      only('unes', x => str(x, ['k', 't', 's']));
+      only('avis', x => str(x, ['k', 'q', 't']) && Number.isInteger(x.n) && x.n > 0 && x.n < 6);
+      only('app', x => str(x, ['k', 't']));
     }
     if (S.nights)
       S.nights = S.nights.filter(

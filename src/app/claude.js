@@ -40,7 +40,7 @@ const AIACT = [
   ['subs', "Trouver l'app d'un abonnement", 'quick'],
   ['bilan', 'Bilan du mois', 'quick'],
   ['vanne', 'Vannes et Devine', 'quick'],
-  ['accueil', 'Phrases du haut', 'default'],
+  ['accueil', 'Phrases du haut et cartes', 'default'],
   ['demande', 'Répondre à tes questions', 'default'],
 ];
 // Ce que le relais a compté ce mois-ci, au dernier appel
@@ -56,6 +56,7 @@ const AITASK = {
   vannes: 'Vannes',
   devine: 'Devine',
   accueil: "Phrases de l'accueil",
+  cartes: 'Cartes à partager',
   repondre: 'Tes questions',
 };
 function aiSpendHTML() {

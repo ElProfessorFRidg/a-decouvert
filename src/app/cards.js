@@ -34,7 +34,7 @@ const CD_A = '\uE000',
   cdBare = t => t.replace(/[\uE000\uE001]/g, '');
 const cdGlue = t =>
   String(t)
-    .replace(/ ([?!:;»])/g, '\u00a0$1')
+    .replace(/ ([?!:;»€%])/g, '\u00a0$1')
     .replace(/« /g, '«\u00a0')
     .replace(/(\d) (h|fois|jours)\b/g, '$1\u00a0$2')
     .replace(/\u00a0h (\d\d)\b/g, '\u00a0h\u00a0$1');
@@ -189,7 +189,7 @@ function cdData() {
     F,
     H,
     K,
-    names: [...names].filter(n => n.length > 2).sort((a, b) => b.length - a.length),
+    names: [...names].filter(n => n.length > 1).sort((a, b) => b.length - a.length),
     top: Object.values(by).sort((a, b) => b.v - a.v),
     T: Object.fromEntries(
       Object.entries(T).map(([k, L]) => [k, [L.reduce((a, t) => a - t.amt, 0), L.length]]),
@@ -205,7 +205,7 @@ function cdHide(t, D) {
   t = String(t);
   if (S.cdV)
     t = t.replace(
-      /\d[\d\u202f\u00a0 ]*(?:,\d+)?[\s\u00a0\u202f]*€/g,
+      /\d[\d\u202f\u00a0 ]*(?:,\d+)?[\s\u00a0\u202f]*(?:€|(?:euros?|balles)\b)/gi,
       x => CD_A + x.replace(/\s/g, '\u00a0') + CD_B,
     );
   if (S.cdN)
@@ -497,10 +497,12 @@ const CARDS = {
       if (D.F.s.rav < 0) low.push(['Calcul', 3, 'calcul']);
       if (D.H.on.dehors && D.T.courses[0] < max) low.push(['Courses', 5, 'courses']);
       low.slice(0, 2).forEach(([a, n, k]) => R.push([a, n, cdPick(CD_LOW[k]), 0]));
-      const sage = !D.H.on.claque;
+      const sage = !D.H.on.claque,
+        ai = cdAI('app')[0];
       return {
         R,
-        gen: cdPick(sage ? CD_BULL.sage : CD_BULL.gen),
+        gen: ai ? ai.t : cdPick(sage ? CD_BULL.sage : CD_BULL.gen),
+        ai: ai && [ai],
         stamp: sage ? 'Félicitations' : cdPick(CD_BULL.stamp),
       };
     },
@@ -600,9 +602,17 @@ const CARDS = {
     n: 'Avis',
     make(D) {
       const shops = D.top.filter(t => t.n >= 3).sort((a, b) => b.n - a.n),
-        L = shops
-          .slice(0, 2)
-          .map(t => [
+        ai = cdAI('avis').filter((x, i, A) => A.findIndex(y => y.q === x.q) === i),
+        two = own => ai.filter(x => CD_OWN.test(x.q) === own).slice(0, 2),
+        used = [...two(false), ...two(true)],
+        row = x => [x.q, x.n, x.t];
+      if (!shops.length) return null;
+      const L = two(false).map(row);
+      shops
+        .filter(t => !L.some(l => l[0] === t.m))
+        .slice(0, 2 - L.length)
+        .forEach(t =>
+          L.push([
             t.m,
             5,
             cdPick(
@@ -611,8 +621,9 @@ const CARDS = {
                 : CD_AVIS.shop.split('\n').filter(x => t.n >= 4 || !/\{n\}/.test(x)),
               t,
             ),
-          ]);
-      if (!L.length) return null;
+          ]),
+        );
+      L.push(...two(true).map(row));
       const more = [
         !D.saves && ['Mon livret', 1, 'livret'],
         D.H.on.dehors && ['Mon frigo', 1, 'frigo'],
@@ -622,12 +633,12 @@ const CARDS = {
         D.H.on.nuit && ['Mon réveil', 1, 'reveil'],
         D.H.on.claque && ['Ma carte', 1, 'carte'],
         D.H.on.claque && ['Mon solde', 2, 'solde'],
-      ].filter(Boolean);
+      ].filter(x => x && !L.some(l => l[0] === x[0]));
       while (L.length < 4 && more.length) {
         const [a, n, k] = more.splice(Math.floor(Math.random() * more.length), 1)[0];
         L.push([a, n, cdPick(CD_AVIS[k])]);
       }
-      return { L, avg: L.reduce((a, x) => a + x[1], 0) / L.length };
+      return { L, ai: used, avg: L.reduce((a, x) => a + x[1], 0) / L.length };
     },
     draw(c, x, P, h) {
       c.fillStyle = '#f1f0ec';
@@ -701,6 +712,8 @@ const CARDS = {
     make(D) {
       const can = Object.keys(CD_SMS).filter(k => D.K[k]);
       if (!can.length) return null;
+      const ai = cdAI('sms')[0];
+      if (ai) return { L: ai.L, ai: [ai] };
       const all = can.flatMap(k => D.K[k].map(o => [k, o])),
         fresh = all.filter(x => !cdOld.includes('sms' + x[0] + x[1].m)),
         [k, o] = rnd(fresh.length ? fresh : all);
@@ -773,9 +786,11 @@ const CARDS = {
         const b = cdPick(CD_PRESSE.bref);
         if (!bref.includes(b)) bref.push(b);
       }
+      const ai = cdAI('unes')[0];
       return {
-        t: tuFill(t, o),
-        s: cdPick(s, o),
+        t: ai ? ai.t : tuFill(t, o),
+        s: ai ? ai.s : cdPick(s, o),
+        ai: ai && [ai],
         nom: cdPick(CD_PRESSE.nom),
         bref: bref.map(b => b.split('|')),
         d: cap(dLong(dkey(new Date()))),
@@ -1089,12 +1104,18 @@ async function cardsSheet(k = 'phrase', first = '') {
     cdSaid = [];
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, CD_W, CD_H);
-    CARDS[k].draw(c, get(k), CD_PAL[pal], t => cdHide(t, D));
+    const x = get(k);
+    CARDS[k].draw(c, x, CD_PAL[pal], t => cdHide(t, D));
+    if (x.ai?.some(a => !a.u)) {
+      x.ai.forEach(a => (a.u = 1));
+      save();
+    }
     cv.setAttribute('aria-label', cdSaid.join(' '));
   };
   const next = () => {
     first = '';
     made[k] = CARDS[k].make(D);
+    cardsAsk().catch(() => {});
     pal = (pal + 1 + Math.floor(Math.random() * (CD_PAL.length - 1))) % CD_PAL.length;
     draw();
   };
@@ -1131,4 +1152,5 @@ async function cardsSheet(k = 'phrase', first = '') {
     );
   $('cdS').onclick = e => imgSave(() => cv, `carte-${k}.png`, e.currentTarget);
   draw();
+  cardsAsk().catch(() => {});
 }

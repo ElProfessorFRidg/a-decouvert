@@ -25,6 +25,11 @@ window.__L=L;T('demo=false;onbShown=true;S.wiped=true;S.vannes="trash";S.taux=11
 SPY = r"""()=>{window.__W=[];const P=CanvasRenderingContext2D.prototype,f=P.fillText;P.fillText=function(t,x,y){
  if(this.canvas.id==='cdV'){const m=this.getTransform(),w=this.measureText(t).width,a=m.transformPoint({x,y}),b=m.transformPoint({x:x+w,y});__W.push([t,Math.round(a.x),Math.round(b.x),Math.round(Math.min(a.y,b.y)),parseFloat(this.font.match(/(\d+(?:\.\d+)?)px/)[1])])}
  return f.apply(this,arguments)}}"""
+MOCK = r"""window.__C=[];const sample=async(p,o)=>({text:JSON.stringify(await sample.json(p,o))});sample.json=async p=>{if(!/images à poster en story/.test(p))return{};__C.push(p);const v=(p.match(/\[BAR\] \(bar[^)]*\) : \d+ fois en 30 jours, (\d+) €/)||[])[1];return{
+sms:[{lignes:[{moi:false,t:'[BAR], encore.'},{moi:true,t:'le tabouret est à mon nom'},{moi:false,t:v+' euros le tabouret. Oui, '+v+' €.'}]},{lignes:[{moi:false,t:'On est dans le rouge.'},{moi:true,t:'c’est ma couleur'},{moi:false,t:'Non.'}]},{lignes:[{moi:false,t:'98765 € de frites.'},{moi:true,t:'ah'},{moi:false,t:'Oui.'}]},{lignes:[{moi:false,t:'[MAMAN] a appelé.'},{moi:true,t:'ah'},{moi:false,t:'Oui.'}]},{lignes:'non'}],
+unes:[{titre:'Le frigo porte plainte.',chapeau:'« On ne se voit plus », confie le bac à légumes.'},{titre:'Hier, le drame',chapeau:'Un témoin parle.'}],
+avis:[{qui:'[BAR]',etoiles:5,t:'Il a sa chaise, son verre et notre loyer.'},{qui:'Mon frigo',etoiles:1,t:'Je refroidis de la lumière.'},{qui:'Mes baskets',etoiles:2,t:'On attend. Toujours.'},{qui:'Kevin',etoiles:5,t:'Un ami en or.'},{qui:'Mon lit',etoiles:9,t:'Vide.'}],
+appreciations:['Travaille peu, dépense en heures sup.',null]}};window.claude={use:async n=>n==='sample'?sample:null};"""
 MODELS = ['phrase', 'chiffre', 'top', 'ticket', 'bulletin', 'avis', 'sms', 'une', 'recherche', 'deces']
 
 with sync_playwright() as p:
@@ -127,6 +132,38 @@ with sync_playwright() as p:
     W(500)
     ok('sans opération, depuis Plus', len(said()) > 30, said())
     ok('aucune erreur', not errs, errs[:3])
+
+    # Les textes de Claude : sans nom de commerce à l'aller, contrôlés au retour, montrés une fois
+    pg = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, locale='fr-FR').new_page()
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.add_init_script(MOCK)
+    pg.goto(TMP_URL + '/cartes.html')
+    pg.wait_for_function("window.__T&&!document.getElementById('boot')")
+    pg.wait_for_timeout(400)
+    pg.evaluate(SEED)
+    pg.wait_for_timeout(700)
+    pg.evaluate(SPY)
+    T = lambda x: pg.evaluate('x=>__T(x)', x)
+    T("closeSheet(true);cardsSheet('sms')")
+    pg.wait_for_timeout(900)
+    ok('Claude : une seule demande', pg.evaluate('(window.__C||[]).length') == 1 and T('S.vICn.n') == 1, pg.evaluate('(window.__C||[]).length'))
+    ask = pg.evaluate('(window.__C||[""])[0]')
+    names = [n for n in T('cdData().names')]
+    ok('Claude ne reçoit pas les commerces', '[BAR]' in ask and not any(re.search(r'(?<!\w)' + re.escape(n) + r'(?!\w)', ask, re.I) for n in names), [n for n in names if n.lower() in ask.lower()])
+    kept = T("({s:S.vIC.sms.length,u:S.vIC.unes.length,a:S.vIC.avis.map(x=>x.q),p:S.vIC.app.length})")
+    ok('réponses inventées ou mal formées écartées', kept['s'] == 2 and kept['u'] == 1 and kept['p'] == 1 and len(kept['a']) == 3, kept)
+    said = pg.evaluate(draw, ['sms', 40])
+    ok('un montant ne se coupe pas de son €', not [w for x in said for w in x[1] if re.match(r'[€%?!:;»]', w[0])])
+    mine = [x[0] for x in said if 'le tabouret est à mon nom' in x[0]]
+    ok('la conversation de Claude sort une fois, avec le vrai nom', len(mine) == 1 and 'Le Comptoir' in mine[0], mine)
+    avis = [x[0] for x in pg.evaluate(draw, ['avis', 12])]
+    ok('les avis de Claude se mêlent à ceux de l’app, sans doublon', any('Je refroidis de la lumière' in x for x in avis) and all(x.count('Mon frigo') < 2 for x in avis), avis[:2])
+    T('S.cdV=true;S.cdN=true;S.vIC.sms.concat(S.vIC.unes).forEach(x=>x.u=0)')
+    hid = [norm(x[0]) for x in pg.evaluate(draw, ['sms', 20]) if 'le tabouret' in x[0]]
+    ok('cachés dans les textes de Claude aussi', hid and not re.search(r'Comptoir|\d ?(€|euros)', hid[0]), hid)
+    ok('pas de nouvelle demande dans la foulée', pg.evaluate('__C.length') == 1)
+    ok('aucune erreur avec Claude', not errs, errs[:3])
     b.close()
 print('ÉCHECS :', fails if fails else 'aucun')
 sys.exit(1 if fails else 0)

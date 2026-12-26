@@ -606,12 +606,8 @@ function vanData(st, sc) {
   };
 }
 // Chaque nombre cité doit venir des données ; sinon la phrase est jetée
-function vanCheck(t, D) {
-  t = String(t || '')
-    .replace(/\s*[—–]\s*/g, ', ')
-    .replace(/^["«\s]+|["»\s]+$/g, '')
-    .trim();
-  if (t.length < 12 || t.length > 150 || /https?:|[<>{}]/.test(t)) return '';
+/** Tous les nombres d'un texte viennent des données. */
+function vanNums(t, D) {
   const nums = x =>
       (
         String(x)
@@ -619,16 +615,25 @@ function vanCheck(t, D) {
           .match(/\d+(?:[.,]\d+)?/g) || []
       ).map(v => v.replace(',', '.')),
     ok = new Set(nums(JSON.stringify(D)));
-  return nums(t).every(n => ok.has(n)) ? t : '';
+  return nums(t).every(n => ok.has(n));
+}
+function vanCheck(t, D) {
+  t = String(t || '')
+    .replace(/\s*[—–]\s*/g, ', ')
+    .replace(/^["«\s]+|["»\s]+$/g, '')
+    .trim();
+  if (t.length < 12 || t.length > 150 || /https?:|[<>{}]/.test(t)) return '';
+  return vanNums(t, D) ? t : '';
 }
 const VAN_TON = {
   cru: 'pote qui le démonte sans aucune pitié, humour noir et sale, gros mots bienvenus (putain, merde, abruti, bordel), toujours pour rire',
   trash: 'pote qui le clashe fort et méchamment, second degré, trash, sans insulte directe',
   gentil: 'pote qui taquine gentiment',
 };
+const vanTon = () => ({ hard: 'cru', trash: 'trash' })[VAN()] || 'gentil';
 async function vanClaude(st, sc) {
   const D = vanData(st, sc),
-    ton = { hard: 'cru', trash: 'trash' }[VAN()] || 'gentil';
+    ton = vanTon();
   const r = await ask(
     `Tu écris les vannes d'une app de budget pour un jeune en France. Il vient de jouer à deviner ses propres dépenses. Ton : ${VAN_TON[ton]}, tutoiement, français parlé.
 Écris UNE vanne sur son résultat : compare ce qu'il croyait et la réalité, avec le détail le plus ridicule. Puis 5 vannes courtes pour l'écran d'accueil, sans aucun chiffre, sur ses postes de dépenses ci-dessous.

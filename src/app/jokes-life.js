@@ -148,6 +148,17 @@ const LIFE_LOW = 8,
   LIFE_GAP = 10 * 60e3,
   LIFE_MAX = 4;
 let lifeTry = 0;
+/** Ce que Claude reçoit : des totaux et des faits où chaque commerce est un repère. */
+function lifeData() {
+  const H = vanHab(),
+    F = vanLife(H);
+  if (F.facts.length < 5) return F;
+  // Un tirage différent à chaque fournée : les mêmes faits redonneraient les mêmes vannes
+  const own = tuForAI(vanFacts(), H, F.names);
+  while (own.length && F.facts.length < 36)
+    F.facts.push(own.splice(Math.floor(Math.random() * own.length), 1)[0]);
+  return F;
+}
 /** Une fournée quand il ne reste presque plus de phrases pas encore vues, quatre par jour au plus. */
 async function lifeAsk() {
   const now = Date.now(),
@@ -157,15 +168,10 @@ async function lifeAsk() {
   const seen = new Set(S.vq || []),
     used = S.vIPn?.d === td ? S.vIPn.n : 0;
   if (used >= LIFE_MAX || lifePool().filter(x => !seen.has(x[0])).length >= LIFE_LOW) return;
-  const H = vanHab(),
-    F = vanLife(H);
+  const F = lifeData();
   if (F.facts.length < 5) return;
   lifeTry = now;
-  // Un tirage différent à chaque fournée : les mêmes faits redonneraient les mêmes vannes
-  const own = tuForAI(vanFacts(), H, F.names);
-  while (own.length && F.facts.length < 36)
-    F.facts.push(own.splice(Math.floor(Math.random() * own.length), 1)[0]);
-  const ton = { hard: 'cru', trash: 'trash' }[lv] || 'gentil',
+  const ton = vanTon(),
     old = S.vIP?.lv === lv ? S.vIP.L : [];
   const r = await ask(
     `${LIFE_ASK}
