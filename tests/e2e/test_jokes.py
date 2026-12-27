@@ -17,7 +17,7 @@ open('.tmp/tva.html', 'w').write(
     classique()
     .replace(
         'selWatch();\nboot();',
-        "selWatch();window.__T={vanPool,vanHab,vanFits,HAB_TALK,HAB_LINES,habLines,vanLife,lifeText,lifePool,lifeFacts,lifeAsk,lifeRev,HARD_ANY,HARD_FEST,HARD_QUIZ,festOf,jokesFest,jokesAny,JOKES_FEST,TX:()=>TX,S:()=>S,VAN,vanHome,vanFacts,tuFacts,tuForAI,mixLines,mixAny,TU,vanQuiz,vanEnd,vanAdd,vanCheck,vanData,vanBias,quizOpen,quizAnswer,quizStep,qz:()=>QZ,render,save,E,f0,stats,disp,quizDraw,setQ:q=>{QZ.q=q}};boot();",
+        "selWatch();window.__T={GABARITS,vanPool,vanHab,vanFits,HAB_TALK,HAB_LINES,habLines,vanLife,lifeText,lifePool,lifeFacts,lifeAsk,lifeRev,HARD_ANY,HARD_FEST,HARD_QUIZ,festOf,jokesFest,jokesAny,JOKES_FEST,TX:()=>TX,S:()=>S,VAN,vanHome,vanFacts,tuFacts,tuForAI,mixLines,mixAny,TU,vanQuiz,vanEnd,vanAdd,vanCheck,vanData,vanBias,quizOpen,quizAnswer,quizStep,qz:()=>QZ,render,save,E,f0,stats,disp,quizDraw,setQ:q=>{QZ.q=q}};boot();",
         1,
     )
 )
@@ -137,6 +137,11 @@ with sync_playwright() as p:
         "()=>{const T=__T,S=T.S(),O=S.vannes,out={};for(const lv of['trash','hard']){S.vannes=lv;S.vq=[];S.vqc=[];const N=new Map(Object.values(T.vanPool()).flat().map(x=>[x[0],x[2]]));out[lv]=[];for(let i=0;i<80;i++){const t=T.vanHome();if(N.get(S.vq.at(-1))===0)out[lv].push(t)}}S.vannes=O;S.vq=[];S.vqc=[];return out}"
     )
     ok('80 touches en mode clash : aucune phrase gentille', not doux['trash'] and not doux['hard'], doux)
+    # Tirées au hasard, les combinaisons trop longues n'échoueraient qu'un essai de temps en temps
+    longues = pg.evaluate(
+        "()=>__T.GABARITS.flatMap(([,t,...l])=>l.reduce((a,x)=>a.flatMap(w=>x.split('\\n').map(y=>[...w,y])),[[]]).map(w=>t.replace(/\\{(\\w)\\}/g,(x,c)=>w['abc'.indexOf(c)]))).filter(x=>x.length>130)"
+    )
+    ok('phrases à trous : toutes les combinaisons tiennent', not longues, longues)
     ok('faits précis : vrais montants, vrai nombre de fois', r['n'] >= 5 and not r['faux'] and not r['vides'], [r['n'], r['faux'], r['vides']])
 
     # Claude n'écrit le bilan que si la partie a eu une estimation en euros : on rejoue sinon

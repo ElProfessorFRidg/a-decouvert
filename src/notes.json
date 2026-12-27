@@ -1,5 +1,10 @@
 [
   {
+    "version": "5.9.1",
+    "date": "2026-12-27",
+    "items": ["Une phrase du haut un peu trop longue a été raccourcie"]
+  },
+  {
     "version": "5.9.0",
     "date": "2026-12-27",
     "items": [
