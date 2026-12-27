@@ -61,12 +61,10 @@ Joyeuses Pâques. Bouffe ton lapin et touche plus à ta carte, bordel.`,
   halloween: `Halloween. Le truc le plus flippant ici, c'est toi avec une carte, putain.`,
   black: `Black Friday. Vas-y, achète une merde dont t'as pas besoin, mais à moins 30.`,
 };
-function hardAny() {
+const hardAny = () => jokeLines('X', HARD_ANY, 1).map(hardUp);
+function hardFest() {
   const f = festOf();
-  return [
-    ...jokeLines('X', HARD_ANY, 1).map(hardUp),
-    ...(HARD_FEST[f] ? jokeLines('Y' + f, HARD_FEST[f], 6).map(hardUp) : []),
-  ];
+  return HARD_FEST[f] ? jokeLines('Y' + f, HARD_FEST[f], 6).map(hardUp) : [];
 }
 const hardUp = x => [x[0], x[1], 2, x[3]];
 function hardFacts(F, H) {

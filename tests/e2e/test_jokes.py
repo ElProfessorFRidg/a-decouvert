@@ -132,6 +132,11 @@ with sync_playwright() as p:
     print('\n'.join('     · ' + x for x in r['trash']['fin']))
     ok('80 touches : ça parle encore de la personne', all(r[k]['perso'] >= 60 for k in ('trash', 'hard')) and r['soft']['perso'] >= 50, r)
     ok('80 touches : jamais deux fois la même, rien de cassé', all(r[k]['dup'] <= 2 and not r[k]['bad'] for k in ('trash', 'hard', 'soft')), r)
+    # En trash et en hard, une phrase gentille au milieu casse le ton choisi
+    doux = pg.evaluate(
+        "()=>{const T=__T,S=T.S(),O=S.vannes,out={};for(const lv of['trash','hard']){S.vannes=lv;S.vq=[];S.vqc=[];const N=new Map(Object.values(T.vanPool()).flat().map(x=>[x[0],x[2]]));out[lv]=[];for(let i=0;i<80;i++){const t=T.vanHome();if(N.get(S.vq.at(-1))===0)out[lv].push(t)}}S.vannes=O;S.vq=[];S.vqc=[];return out}"
+    )
+    ok('80 touches en mode clash : aucune phrase gentille', not doux['trash'] and not doux['hard'], doux)
     ok('faits précis : vrais montants, vrai nombre de fois', r['n'] >= 5 and not r['faux'] and not r['vides'], [r['n'], r['faux'], r['vides']])
 
     # Claude n'écrit le bilan que si la partie a eu une estimation en euros : on rejoue sinon

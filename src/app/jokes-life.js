@@ -144,7 +144,9 @@ function lifeText(t, F) {
   t = t.replace(/\[([^\]]*)\]/g, (x, k) => F.names[k]);
   return t.length <= 140 ? t : '';
 }
-const LIFE_LOW = 8,
+// À augmenter quand la consigne change de ton : les phrases gardées ne ressortent plus
+const LIFE_V = 2,
+  LIFE_LOW = 8,
   LIFE_GAP = 10 * 60e3,
   LIFE_MAX = 4;
 let lifeTry = 0;
@@ -172,7 +174,7 @@ async function lifeAsk() {
   if (F.facts.length < 5) return;
   lifeTry = now;
   const ton = vanTon(),
-    old = S.vIP?.lv === lv ? S.vIP.L : [];
+    old = S.vIP?.lv === lv && S.vIP.v === LIFE_V ? S.vIP.L : [];
   const r = await ask(
     `${LIFE_ASK}
 Ton : ${VAN_TON[ton]}.
@@ -188,15 +190,15 @@ Relis-toi avant de répondre et réécris ce qui est plat. Réponds UNIQUEMENT e
     .map(k => ({ k: String(k), t: lifeText(k, F), at: now }))
     .filter(x => x.t);
   if (!L.length) return;
-  S.vIP = { lv, L: [...old, ...L].slice(-80) };
+  S.vIP = { lv, v: LIFE_V, L: [...old, ...L].slice(-80) };
   save();
 }
 const LIFE_ASK = `Écris 20 phrases d'accueil pour le propriétaire d'une app de budget, un jeune en France qui a demandé à se faire démonter sur sa façon de dépenser. Il touche la phrase pour voir la suivante et envoie les meilleures à ses potes. Tutoiement, français parlé.
-Chaque phrase part d'un fait précis : un endroit, une heure, une date, un écart. Une phrase qu'on pourrait dire à n'importe qui est ratée. Un thème absent des faits ne le concerne pas. Mélange les registres : 10 vannes, 5 constats sérieux et courts qui tapent juste sans blaguer, 5 clashs.
+Chaque phrase part d'un fait précis : un endroit, une heure, une date, un écart. Une phrase qu'on pourrait dire à n'importe qui est ratée. Un thème absent des faits ne le concerne pas. Mélange 10 vannes et 10 clashs. Toutes doivent faire rire : une image absurde et concrète, le mot drôle à la fin. Un constat sans blague est raté.
 120 caractères max. Aucun chiffre qui ne soit pas dans les faits. Les repères entre crochets ([L1], [BAR]…) sont des noms propres : garde-les tels quels, sans article ni « au » devant. Jamais « hier », « aujourd'hui » ou « ce soir ». Moque-toi de ses choix et de son train de vie, jamais de son physique, sa santé, sa famille, ses origines ou sa sexualité. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de conseil.`;
 /** Une phrase qui cite un chiffre ou un jour vieillit vite : elle ne sert que trois jours. */
 const lifePool = () =>
-  S.vIP?.lv === VAN()
+  S.vIP?.lv === VAN() && S.vIP.v === LIFE_V
     ? S.vIP.L.filter(
         x => Date.now() - x.at < (/\d|\b\w+di\b|dimanche/i.test(x.t) ? 3 : 14) * DAY,
       ).map(x => ['ip' + x.t.slice(0, 40), x.t])
