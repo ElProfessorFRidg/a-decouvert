@@ -131,7 +131,7 @@ async function tripRedo(x) {
       n ? { label: 'Voir', fn: () => (location.hash = '#trier') } : undefined,
     );
   } catch (e) {
-    toast("Claude n'a pas pu répondre");
+    aiFail(e, () => tripRedo(x));
   } finally {
     tripBusy = false;
   }
@@ -177,19 +177,22 @@ function tripSheet(x, o = {}) {
   $('tpOk').onclick = () => {
     const p = $('tpP').value.trim().replace(/[<>|]/g, '').slice(0, 60),
       r = rd();
-    if (!p) {
-      toast('Indique le lieu');
-      $('tpP').focus();
+    if (
+      wrong(
+        ['tpP', !p, 'Écris une ville ou un pays'],
+        ['tpA', !r.from, 'Choisis le jour du départ'],
+        [
+          'tpB',
+          !r.to || r.to < r.from || E.dayDiff(r.to, r.from) > 120,
+          !r.to
+            ? 'Choisis le jour du retour'
+            : r.to < r.from
+              ? 'Le retour est avant le départ'
+              : 'Un voyage dure 120 jours au plus',
+        ],
+      )
+    )
       return;
-    }
-    if (!r.from || !r.to || r.to < r.from) {
-      toast('Dates invalides');
-      return;
-    }
-    if (E.dayDiff(r.to, r.from) > 120) {
-      toast('120 jours maximum');
-      return;
-    }
     const same =
         p === tripName(x) ? { place: x.place, country: x.country, places: x.places } : { place: p },
       n = {

@@ -178,7 +178,7 @@ function renderJob0(v) {
     last = s && BYID.get(s.ids.at(-1));
   v.innerHTML = `${headB(backB('Fermer'))}${bill() ? '' : '<section class="card cl">'}<h1 class="bt">Combien tu gagnes de l'heure ?</h1>
     <div class="jb0"><input id="j0R" class="num" inputmode="decimal" enterkeyhint="done" placeholder="9,40" aria-label="Montant de l'heure en euros" value="${S.taux > 0 && S.taux !== DEF.taux ? esc(eur2(S.taux)) : ''}"><span class="num">€</span></div>
-    <div class="jbk" role="group" aria-label="Net ou brut"><button data-j0n="1" aria-pressed="true">Net</button><button data-j0n="0" aria-pressed="false">Brut</button></div>
+    <div class="jbk duo" role="group" aria-label="Net ou brut"><button data-j0n="1" aria-pressed="true">Net</button><button data-j0n="0" aria-pressed="false">Brut</button></div>
     <label class="f" for="j0N">Où ça</label><input id="j0N" maxlength="40" value="${last ? esc(iname(last)) : ''}" placeholder="Boulangerie">
     <label class="f" for="j0D">Jour de paie</label><select id="j0D">${[...Array(31)].map((_, i) => `<option ${i + 1 === (s?.dom || 5) ? 'selected' : ''}>${i + 1}</option>`).join('')}</select>
     <div class="acts"><button class="cta" data-j0ok>Poser mes heures</button></div>${bill() ? '' : '</section>'}`;
@@ -200,7 +200,7 @@ function jobSheet(id) {
   $('joOk').onclick = () => {
     const name = $('joN').value.trim(),
       r = cents($('joR').value);
-    if (!name || !r || r <= 0) return toast("Nom et prix de l'heure");
+    if (wrong(['joN', !name, 'Donne un nom au boulot'], ['joR', !(r > 0), NOAMT])) return;
     const o = {
       n: name,
       cut: +$('joC').value,
@@ -315,7 +315,8 @@ async function planRead(file, who = S.pren || '') {
   try {
     r = await aiPlan(file, who);
   } catch (e) {
-    toast('Planning illisible');
+    if (e?.code || !navigator.onLine) aiFail(e);
+    else toast('Aucune heure lue : prends la feuille entière, bien à plat');
   }
   jbBusy = false;
   if (view === 'boulot') render();
@@ -543,7 +544,14 @@ $('v-boulot').addEventListener('click', e => {
   else if (q('[data-j0ok]')) {
     const c = cents($('j0R').value),
       net = $('v-boulot').querySelector('[data-j0n="1"]').getAttribute('aria-pressed') === 'true';
-    if (!c || c <= 0 || c > 100000) return toast("Il manque le prix de l'heure");
+    if (
+      wrong([
+        'j0R',
+        !(c > 0) || c > 100000,
+        'Écris ce que tu gagnes en une heure, par exemple 11,50',
+      ])
+    )
+      return;
     const r = Math.round(net ? c : c * NETOF);
     ownStart();
     S.jobs = [

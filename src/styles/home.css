@@ -4,6 +4,14 @@
   gap: 12px;
   grid-template-columns: minmax(0, 1fr);
 }
+.dash > .balc,
+.dash > .capc,
+.dash > .minis,
+.dash > .recap,
+.dash > .alrt,
+.dash > .rmd {
+  margin-top: 0;
+}
 @media (min-width: 900px) {
   .dash {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -50,7 +58,7 @@
   justify-content: space-between;
   width: 100%;
   padding: 16px 18px;
-  border-radius: 22px;
+  border-radius: var(--r2);
   border: 0;
   color: #fff;
   text-align: left;
@@ -99,7 +107,7 @@
 .aiv {
   margin-top: 8px;
   padding: 8px 10px;
-  border-radius: 12px;
+  border-radius: var(--r);
   background: var(--surf2);
   font-size: 13.5px;
 }
@@ -232,7 +240,7 @@
   width: 100%;
   margin-top: 12px;
   padding: 14px;
-  border-radius: 20px;
+  border-radius: var(--r2);
   background: var(--surf);
   box-shadow: var(--sh);
   text-align: left;
@@ -267,7 +275,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border-radius: 14px;
+  border-radius: var(--r);
   background: var(--surf2);
   text-align: left;
   font-size: 14px;
@@ -310,24 +318,34 @@ details.adv > summary {
   justify-content: space-between;
 }
 details.adv > summary::after {
-  content: "›";
-  transform: rotate(90deg);
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--chev) center/contain no-repeat;
+  mask: var(--chev) center/contain no-repeat;
   transition: transform 0.2s;
 }
 details.adv[open] > summary::after {
-  transform: rotate(-90deg);
+  transform: rotate(180deg);
 }
 details.adv > summary::-webkit-details-marker {
   display: none;
 }
 details.addf > summary {
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  background: var(--accsoft);
+  color: var(--soft-ink, var(--acc));
+  font-weight: 600;
   list-style: none;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  margin-top: 4px;
+  margin-top: 8px;
 }
 details.addf > summary::-webkit-details-marker {
   display: none;
@@ -352,7 +370,7 @@ details.addf[open] > summary {
   gap: 10px;
   width: 100%;
   padding: 12px 14px;
-  border-radius: 16px;
+  border-radius: var(--r2);
   background: color-mix(in srgb, var(--warn) 14%, var(--surf2));
   text-align: left;
 }
@@ -376,7 +394,7 @@ details.addf[open] > summary {
   flex-direction: column;
   gap: 2px;
   padding: 12px 14px;
-  border-radius: 18px;
+  border-radius: var(--r2);
   background: var(--surf);
   box-shadow: var(--sh);
   text-align: left;
@@ -418,9 +436,9 @@ details.addf[open] > summary {
   align-items: center;
   gap: 12px;
   width: 100%;
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 12px 14px;
-  border-radius: 18px;
+  border-radius: var(--r2);
   background: var(--surf);
   box-shadow: var(--sh);
   text-align: left;
@@ -435,9 +453,9 @@ details.addf[open] > summary {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 14px 16px;
-  border-radius: 20px;
+  border-radius: var(--r2);
   border: 0;
   color: #fff;
   text-align: left;
@@ -472,8 +490,8 @@ details.addf[open] > summary {
 }
 .recent .list {
   background: var(--surf);
-  border-radius: 20px;
-  padding: 2px 14px;
+  border-radius: var(--r2);
+  padding: 2px 0;
   box-shadow: var(--sh);
 }
 .ggrid {
@@ -487,7 +505,7 @@ details.addf[open] > summary {
   align-items: center;
   gap: 6px;
   padding: 12px 6px;
-  border-radius: 16px;
+  border-radius: var(--r);
   background: var(--surf2);
   font-size: 12.5px;
   font-weight: 600;
@@ -514,7 +532,7 @@ details.addf[open] > summary {
 .abt {
   flex: 1;
   padding: 10px;
-  border-radius: 14px;
+  border-radius: var(--r);
   background: var(--surf2);
   text-align: center;
 }
@@ -620,9 +638,9 @@ details.addf[open] > summary {
   align-items: center;
   gap: 12px;
   width: 100%;
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 12px 14px;
-  border-radius: 20px;
+  border-radius: var(--r2);
   background: var(--surf);
   box-shadow: var(--sh);
   text-align: left;
@@ -644,29 +662,6 @@ details.addf[open] > summary {
   color: #fff;
   background: linear-gradient(135deg, #f59e0b, #ef4444);
 }
-@keyframes qpop {
-  from {
-    transform: scale(0.9);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-@keyframes qslide {
-  from {
-    left: 0;
-  }
-  to {
-    left: var(--x);
-  }
-}
-@keyframes qring {
-  to {
-    stroke-dashoffset: calc(327 - 327 * var(--p) / 100);
-  }
-}
 .pchip {
   display: flex;
   align-items: center;
@@ -674,7 +669,7 @@ details.addf[open] > summary {
   width: 100%;
   margin: 0 0 10px;
   padding: 10px 14px;
-  border-radius: 16px;
+  border-radius: 999px;
   background: var(--surf);
   box-shadow: var(--sh);
   color: var(--ink);
@@ -704,7 +699,7 @@ details.addf[open] > summary {
   gap: 12px;
   width: 100%;
   padding: 14px;
-  border-radius: 16px;
+  border-radius: var(--r);
   background: var(--surf2);
   margin-bottom: 8px;
   text-align: left;
@@ -722,7 +717,7 @@ details.addf[open] > summary {
 .hero {
   position: relative;
   overflow: hidden;
-  border-radius: 26px;
+  border-radius: var(--r2);
   padding: 20px;
   color: #fff;
   background:
@@ -804,11 +799,11 @@ details.addf[open] > summary {
 .tiles {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 12px;
 }
 .tile {
   background: var(--surf);
-  border-radius: 20px;
+  border-radius: var(--r2);
   padding: 14px;
   text-align: left;
   font-weight: 400;
@@ -835,6 +830,15 @@ details.addf[open] > summary {
 .tile span {
   font-size: 12px;
   color: var(--mut);
+}
+.tile > .tic + small {
+  padding-right: 30px;
+}
+.tile .tv {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
 }
 .tile .t2 i {
   font-style: normal;
@@ -899,25 +903,6 @@ details.addf[open] > summary {
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
-.chartc .fig.pre .b {
-  transform: scaleY(0);
-}
-.chartc .fig.anim .b {
-  animation: bgrow 0.6s var(--e-kf) backwards;
-}
-.chartc .fig.anim .idl {
-  animation: cfade 0.5s 0.45s backwards;
-}
-@keyframes bgrow {
-  from {
-    transform: scaleY(0);
-  }
-}
-@keyframes cfade {
-  from {
-    opacity: 0;
-  }
-}
 .chartc .fig.hov .b:not(.on) {
   opacity: 0.32;
 }
@@ -971,15 +956,6 @@ details.addf[open] > summary {
 .ctip .w {
   color: var(--warn);
 }
-@media (prefers-reduced-motion: reduce) {
-  .chartc .fig.anim .b,
-  .chartc .fig.anim .idl {
-    animation: none;
-  }
-  .chartc .fig.pre .b {
-    transform: none;
-  }
-}
 .cats {
   display: flex;
   gap: 8px;
@@ -996,7 +972,7 @@ details.addf[open] > summary {
   align-items: center;
   gap: 10px;
   background: var(--surf);
-  border-radius: 18px;
+  border-radius: var(--r2);
   padding: 10px 14px 10px 10px;
   box-shadow: var(--sh);
   font-weight: 400;
@@ -1019,7 +995,7 @@ details.addf[open] > summary {
   gap: 12px;
   width: 100%;
   text-align: left;
-  border-radius: 20px;
+  border-radius: var(--r2);
   padding: 14px;
   background: var(--warnsoft);
   font-weight: 400;
@@ -1140,7 +1116,7 @@ details.addf[open] > summary {
 }
 .dgrp {
   background: var(--surf);
-  border-radius: 20px;
+  border-radius: var(--r2);
   overflow: hidden;
   box-shadow: var(--sh);
 }
@@ -1332,7 +1308,7 @@ details.addf[open] > summary {
   margin-top: 12px;
   background: var(--ink);
   color: var(--bg);
-  border-radius: 22px;
+  border-radius: var(--r2);
   padding: 8px 10px;
   display: flex;
   gap: 8px;

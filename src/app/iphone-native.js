@@ -244,7 +244,7 @@ function extrasCard() {
       ? row(
           'exR',
           'Prélèvements et paie',
-          'La veille à 18 h, ta paie le matin',
+          'La veille à 18:00, ta paie le matin',
           phoneSet.reminders,
         ) +
         row(

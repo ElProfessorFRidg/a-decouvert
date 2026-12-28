@@ -75,17 +75,17 @@ function newCatSheet(cb, g0) {
     );
     $('ncOk').onclick = () => {
       const n = $('ncN').value.trim();
-      if (!n) {
-        toast('Donne un nom');
+      const gn = ($('ngN')?.value || '').trim(),
+        same = CATS.some(c => !newG && c[1] === g && E.normSearch(c[2]) === E.normSearch(n));
+      if (
+        wrong(
+          ['ncN', !n || same, same ? 'Cette catégorie existe déjà' : 'Donne un nom'],
+          ['ngN', newG && !gn, 'Donne un nom au groupe'],
+        )
+      )
         return;
-      }
       let gg = g;
       if (newG) {
-        const gn = ($('ngN')?.value || '').trim();
-        if (!gn) {
-          toast('Nom du groupe');
-          return;
-        }
         gg = 'ug_' + Date.now().toString(36);
         (S.ugroups || (S.ugroups = [])).push({
           id: gg,
@@ -93,16 +93,11 @@ function newCatSheet(cb, g0) {
           c: GCOL[S.ugroups.length % GCOL.length],
         });
       }
-      if (CATS.some(c => c[1] === gg && E.normSearch(c[2]) === E.normSearch(n))) {
-        toast('Existe déjà');
-        return;
-      }
       const id = 'u_' + Date.now().toString(36);
       (S.ucats || (S.ucats = [])).push({ id, g: gg, n: n.slice(0, 40) });
       rebuildCats();
       save();
       closeSheet(true);
-      toast(n + ' créée');
       cb && cb(id);
     };
   };
@@ -496,10 +491,7 @@ function autoBind(v) {
   );
   $('abV')?.addEventListener('change', e => {
     const c = cents(e.target.value || '');
-    if (c == null) {
-      toast('Montant invalide');
-      return;
-    }
+    if (wrong(['abV', c == null, NOAMT])) return;
     S.autoBud.v = Math.abs(c);
     re();
   });

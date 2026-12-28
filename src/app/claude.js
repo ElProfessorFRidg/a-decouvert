@@ -160,12 +160,7 @@ async function checkModels(manual) {
     }
     modelMsg = found.length ? 'Nouveau : ' + found.join(', ') : 'À jour';
   } catch (e) {
-    modelMsg =
-      e?.code === 'not_granted'
-        ? 'Accès à Claude refusé'
-        : e?.code === 'rate_limited'
-          ? 'Claude est occupé, réessaie plus tard'
-          : 'Vérification interrompue';
+    modelMsg = aiWhy(e);
   } finally {
     S.modelsAt = Date.now();
     modelBusy = false;
@@ -543,13 +538,10 @@ function linkReview() {
         });
       save();
     } catch (e) {
-      toast(
-        e?.code === 'not_granted'
-          ? 'Accès à Claude refusé'
-          : e?.code === 'rate_limited'
-            ? 'Claude est occupé, réessaie plus tard'
-            : "Claude n'a pas pu répondre, rien n'a changé",
-      );
+      aiFail(e, () => {
+        linkReview();
+        $('lkAI')?.click();
+      });
     } finally {
       linkBusy = false;
       render();

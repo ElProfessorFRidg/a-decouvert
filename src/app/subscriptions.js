@@ -37,7 +37,7 @@ function renderSubs() {
   };
   const ri = regIncomes();
   v.innerHTML = `${sample && S.ia && !demo && all.some(x => !x.stop) ? `<button class="aigo" data-act="adv" style="margin:0 0 12px"><svg class="i"><use href="#i-spark"/></svg><span class="sp">Faire le tri avec Claude</span></button>` : ''}<div class="kg"><div class="k"><small>Confirmés par mois</small><b>${esc(fm(mon))}</b><small>${conf.length} abonnement${conf.length > 1 ? 's' : ''}</small></div><div class="k"><small>Par an</small><b>${esc(fm(mon * 12))}</b><small>${S.taux ? Math.round((mon * 12) / S.taux) + ' h de travail' : ''}</small></div><div class="k"><small>Part du revenu prévu</small><b>${pct(mon, S.rev)} %</b><small></small></div></div>
-   <div class="g2c" style="margin-top:12px"><div class="card">${trials.length ? `<h3>Essais gratuits</h3>${trials.map(trialRow).join('')}` : ''}<div class="row"${trials.length ? ' style="margin-top:16px"' : ''}><h3 class="sp">Confirmés</h3><button data-sadd>Ajouter</button></div>${conf.map(card).join('') || '<p class="mut">Aucun.</p>'}<h3 style="margin-top:14px">Possibles</h3>${pot.map(card).join('') || '<p class="mut">Rien de détecté.</p>'}${
+   <div class="g2c" style="margin-top:12px"><div class="card">${trials.length ? `<h3>Essais gratuits</h3>${trials.map(trialRow).join('')}` : ''}<div class="row"${trials.length ? ' style="margin-top:16px"' : ''}><h3 class="sp">Confirmés</h3><button class="soft" data-sadd><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>${conf.map(card).join('') || '<p class="mut">Aucun.</p>'}<h3 style="margin-top:14px">Possibles</h3>${pot.map(card).join('') || '<p class="mut">Rien de détecté.</p>'}${
      stopL.length
        ? `<h3 style="margin-top:14px">Arrêtés</h3><div class="stpl">${stopL
            .map(s => {
@@ -142,14 +142,13 @@ $('v-abonnements').addEventListener('click', e => {
           closeSheet(true);
           save();
           renderSubs();
-          toast(n);
         };
         sh.querySelectorAll('[data-gname]').forEach(x => (x.onclick = () => setN(x.dataset.gname)));
         $('gnOk').onclick = () => setN($('gnOwn').value.trim());
       })
-      .catch(() => {
-        toast("Claude n'a pas pu répondre");
+      .catch(e => {
         b.disabled = false;
+        aiFail(e, () => b.isConnected && b.click());
       });
     return;
   }
@@ -202,10 +201,14 @@ $('v-abonnements').addEventListener('click', e => {
     $('sOk').onclick = () => {
       const a = cents($('sA').value),
         u = $('sU').value.trim();
-      if (a == null || a <= 0) {
-        toast('Prix invalide');
+      if (
+        wrong(
+          ['sN', !s && !$('sN').value.trim(), "Donne un nom à l'abonnement"],
+          ['sA', !(a > 0), NOAMT],
+          ['sD', !s && !$('sD').value, 'Choisis la date du prochain paiement'],
+        )
+      )
         return;
-      }
       const upd = {
         name: $('sN').value.trim() || undefined,
         amt: a,
@@ -215,13 +218,8 @@ $('v-abonnements').addEventListener('click', e => {
         note: $('sNo').value.trim() || undefined,
         ...($('sT') ? { trial: $('sT').checked || undefined } : {}),
       };
-      if (!s) {
-        if (!upd.name || !upd.next) {
-          toast('Nom et échéance');
-          return;
-        }
-        S.manualSubs = (S.manualSubs || []).concat({ id: Date.now().toString(36), ...upd });
-      } else if (s.manual) {
+      if (!s) S.manualSubs = (S.manualSubs || []).concat({ id: Date.now().toString(36), ...upd });
+      else if (s.manual) {
         S.manualSubs = S.manualSubs.map(m => ('m:' + m.id === s.k ? { ...m, ...upd } : m));
       } else S.subs[s.k] = { ...o, ...upd, status: o.status || 'confirmé' };
       closeSheet(true);

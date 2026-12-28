@@ -72,7 +72,7 @@ function foisRow(t) {
 const foisAsk = t => -t.amt >= 5000 || BNPL.test(E.normSearch((t.lbl || '') + ' ' + (t.sug || '')));
 function foisCard() {
   const L = foisRuns();
-  return `<div class="card" style="margin-top:12px" id="foisC"><div class="row" style="flex-wrap:nowrap"><span class="sp"><h3>En plusieurs fois</h3>${L.length ? `<small class="mut">Reste ${esc(fm(L.reduce((x, r) => x + r.rest, 0)))}</small>` : ''}</span><button data-fois="">Ajouter</button></div>${L.map(
+  return `<div class="card" style="margin-top:12px" id="foisC"><div class="row" style="flex-wrap:nowrap"><span class="sp"><h3>En plusieurs fois</h3>${L.length ? `<small class="mut">Reste ${esc(fm(L.reduce((x, r) => x + r.rest, 0)))}</small>` : ''}</span><button class="soft" data-fois=""><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>${L.map(
     r =>
       `<button class="foisr" data-fois="${esc(r.fois.id)}">${cic(r.cat, 's')}<span class="sp"><b>${esc(r.name)}</b><small>${esc(fm(r.amt))} le ${esc(dShort(ymd(r.next)))}</small><i class="fbar" style="--n:${r.fois.n}" role="img" aria-label="${r.paid} sur ${r.fois.n} payés">${[...Array(r.fois.n)].map((_, i) => `<i${i < r.paid ? ' class="on"' : ''}></i>`).join('')}</i></span><b class="tn">${esc(fm(r.rest))}</b></button>`,
   ).join('')}</div>`;
@@ -145,13 +145,12 @@ function foisSheet(id, t) {
     save();
     render();
     if (detId && BYID.has(detId)) renderDetail();
-    toast(m);
+    if (m) toast(m);
   };
   $('foOk').onclick = () => {
     const o = read(),
       name = p?.name || (t ? disp(t) : $('foN').value.trim());
-    if (!name) return toast("Nom de l'achat");
-    if (!o.amt) return toast('Montant invalide');
+    if (wrong(['foN', !name, "Dis ce que c'est"], ['foA', !o.amt, NOAMT])) return;
     if (p) Object.assign(p, o);
     else
       (S.fois ||= []).push({
@@ -162,7 +161,7 @@ function foisSheet(id, t) {
         ...o,
       });
     const r = foisRuns().find(x => x.name === name && x.fois.n === o.n);
-    done(r ? `Reste ${fm(r.rest)}, compté dans tes prévisions` : 'Enregistré');
+    done(r ? `Reste ${fm(r.rest)}, compté dans tes prévisions` : '');
   };
   if ($('foX'))
     $('foX').onclick = () => {

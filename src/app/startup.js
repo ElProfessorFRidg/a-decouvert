@@ -459,7 +459,6 @@ function bootDone() {
   if (!booting || lockPending) return;
   booting = false;
   dashIn = true;
-  heroCounted = false;
   render();
   const b = $('boot');
   if (b) {
@@ -491,10 +490,7 @@ async function boot() {
     if (syncSeen() && (loc.S?.updatedAt || 0) === syncSeen())
       bootBase = JSON.parse(JSON.stringify({ S: loc.S, TX: loc.TX || [] }));
     adopt(loc);
-    if (loc.migrated) {
-      save(true);
-      toast("Données de l'ancienne version migrées, rien n'a été perdu");
-    }
+    if (loc.migrated) save(true);
   }
   // Un habillage choisi pendant l'exemple n'est écrit que là : rien d'autre n'est enregistré.
   if (!S.ui && document.documentElement.classList.contains('bill') !== bill())

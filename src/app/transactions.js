@@ -269,13 +269,6 @@ let listSig = '';
 function renderTx(keep) {
   const box = $('list');
   let was = 0;
-  if (!keep && !RM()) {
-    box.classList.remove('lin');
-    void box.offsetWidth;
-    box.classList.add('lin');
-    clearTimeout(box._lt);
-    box._lt = setTimeout(() => box.classList.remove('lin'), 900);
-  }
   if (!keep) {
     FL = filtered();
     DL = (F.sort === 'dd' || F.sort === 'da') && !selMode ? refGroups(FL) : FL;
@@ -547,7 +540,6 @@ $('bulk').addEventListener('click', e => {
       }
     });
     save();
-    toast(`${ids.length} validée${ids.length > 1 ? 's' : ''}`);
     renderTx();
     badges();
   }

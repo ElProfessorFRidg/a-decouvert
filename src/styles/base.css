@@ -276,8 +276,10 @@
   --dan: light-dark(#d12f2f, #ff6b6b);
   --hero1: #1b2f7a;
   --hero2: #3159f0;
-  --r: 14px;
-  --r2: 22px;
+  /* blocs posés sur la page, puis ce qui est dedans : 26 moins 16 de marge */
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  --r: 10px;
+  --r2: 26px;
   --sh:
     0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -6px rgba(0, 0, 0, 0.07),
     inset 0 0 0 1px light-dark(transparent, rgba(255, 255, 255, 0.055));
@@ -450,6 +452,17 @@ textarea {
   outline: 2px solid var(--acc);
   outline-offset: 2px;
 }
+[aria-invalid="true"] {
+  border-color: var(--dan) !important;
+  box-shadow: inset 0 0 0 1px var(--dan) !important;
+}
+.ferr {
+  margin: 6px 2px 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--dan);
+}
 label.f {
   display: block;
   font-size: 13px;
@@ -614,17 +627,6 @@ input[type="checkbox"]:not(.sw > input):disabled {
   opacity: 0.45;
   cursor: default;
 }
-@keyframes ckpop {
-  0% {
-    transform: scale(0.8);
-  }
-  60% {
-    transform: scale(1.1);
-  }
-  100% {
-    transform: none;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -729,7 +731,7 @@ select.msh {
   display: flex;
   gap: 3px;
   padding: 3px;
-  border-radius: calc(var(--r) + 2px);
+  border-radius: calc(var(--r) + 3px);
   background: var(--surf2);
   width: 100%;
 }
@@ -874,7 +876,7 @@ select.msh {
   gap: 8px;
   margin: 8px 8px 4px;
   padding: 0 12px;
-  border-radius: 12px;
+  border-radius: var(--r);
   background: var(--surf2);
   flex: none;
 }
@@ -906,7 +908,7 @@ select.msh {
   min-height: 44px;
   padding: 8px 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--r);
   background: none;
   color: inherit;
   font: inherit;
@@ -966,7 +968,7 @@ select.msh {
   gap: 0;
   justify-self: end;
   width: 100%;
-  border-radius: 12px;
+  border-radius: var(--r);
   background: var(--surf2);
   border: 1px solid transparent;
   padding: 0 8px 0 4px;
@@ -1053,9 +1055,9 @@ select.msh {
 .capc {
   display: block;
   width: 100%;
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 14px;
-  border-radius: 26px;
+  border-radius: var(--r2);
   background: var(--surf);
   box-shadow: var(--sh);
   text-align: left;
@@ -1181,9 +1183,9 @@ select.msh {
   align-items: center;
   gap: 12px;
   width: 100%;
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 10px 14px 10px 10px;
-  border-radius: 18px;
+  border-radius: var(--r2);
   background: var(--surf);
   box-shadow: var(--sh);
   text-align: left;
@@ -1305,7 +1307,7 @@ select.msh {
   gap: 10px;
   margin-top: 12px;
   padding: 10px 10px 10px 12px;
-  border-radius: 16px;
+  border-radius: var(--r);
   background: var(--surf);
 }
 .rct > .i {
@@ -1469,7 +1471,7 @@ select.msh {
   width: 100%;
   margin-top: 6px;
   padding: 9px 12px;
-  border-radius: 12px;
+  border-radius: var(--r);
   background: var(--surf2);
   border: 1px solid transparent;
   text-align: left;
@@ -1484,19 +1486,6 @@ select.msh {
 }
 
 /* micro-interactions */
-.view.vin {
-  animation: vin 0.26s var(--e-kf);
-}
-@keyframes vin {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 .mseg {
   position: relative;
   isolation: isolate;
@@ -1559,14 +1548,6 @@ select.msh {
 .bnav .fab:active {
   transform: scale(0.9) rotate(90deg);
 }
-.hero.hfirst .hbar i {
-  animation: hbar 0.9s var(--e-kf);
-}
-@keyframes hbar {
-  from {
-    width: 0;
-  }
-}
 .list .tx {
   transition:
     background 0.15s,
@@ -1616,8 +1597,6 @@ textarea {
     background 0.15s;
 }
 @media (prefers-reduced-motion: reduce) {
-  .view.vin,
-  .hero.hfirst .hbar i,
   #toast:not([hidden]) {
     animation: none !important;
   }
@@ -1661,7 +1640,7 @@ textarea {
   gap: 10px;
   align-items: flex-start;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: var(--r);
   background: var(--surf2);
 }
 .cmpab i {
@@ -1697,7 +1676,7 @@ textarea {
   gap: 10px;
   flex: 1 1 200px;
   padding: 8px 12px 8px 8px;
-  border-radius: 16px;
+  border-radius: var(--r);
   text-align: left;
   font-weight: 500;
   font-size: 12.5px;
@@ -1738,7 +1717,7 @@ textarea {
   align-items: flex-start;
   gap: 2px;
   padding: 12px 14px;
-  border-radius: 16px;
+  border-radius: var(--r);
   background: var(--surf2);
 }
 .cmpk small {
@@ -1829,16 +1808,9 @@ textarea {
   background: var(--c);
   width: max(3px, var(--w));
   transform-origin: 0 50%;
-  animation: cmpg 0.7s var(--e-kf) backwards;
 }
 .cmpr .tk i.b {
   background: color-mix(in srgb, var(--c) 30%, transparent);
-  animation-delay: 0.08s;
-}
-@keyframes cmpg {
-  from {
-    transform: scaleX(0);
-  }
 }
 .cmps {
   display: flex;
@@ -1861,7 +1833,6 @@ textarea {
   width: 100%;
   height: 100%;
   overflow: visible;
-  animation: cmpw 0.9s var(--e-kf) backwards;
 }
 .cmpc .a {
   fill: none;
@@ -1889,18 +1860,12 @@ textarea {
   border-radius: 50%;
   background: var(--c);
   box-shadow: 0 0 0 3px var(--surf);
-  animation: cfade 0.4s 0.75s backwards;
 }
 .cmpc .dot.b {
   width: 9px;
   height: 9px;
   margin: -4.5px 0 0 -4.5px;
   background: color-mix(in srgb, var(--ink) 35%, var(--surf));
-}
-@keyframes cmpw {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
 }
 .cmpx {
   display: flex;
@@ -1929,11 +1894,9 @@ textarea {
   border-radius: 7px;
   overflow: hidden;
   transform-origin: 0 50%;
-  animation: cmpg 0.8s var(--e-kf) backwards;
 }
 .cmpst.b > div {
   opacity: 0.45;
-  animation-delay: 0.08s;
 }
 .cmpst i {
   display: block;
@@ -1978,8 +1941,17 @@ textarea {
   border-radius: 12px;
 }
 @media (max-width: 600px) {
-  .bars .br:not(.bud) {
+  /* une grille commune aux lignes : les barres partent toutes du même endroit */
+  .bars:not(:has(.bud)) {
+    display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(44px, 0.85fr) auto;
+    column-gap: 10px;
+  }
+  .bars:not(:has(.bud)) > * {
+    grid-column: 1/-1;
+  }
+  .bars .br:not(.bud) {
+    grid-template-columns: subgrid;
   }
 }
 a[href="#operations"].ghost,
@@ -1993,7 +1965,7 @@ a[href="#operations"].ghost,
   gap: 2px;
   flex: none;
   min-height: 38px;
-  padding: 0 8px 0 14px;
+  padding: 0 16px;
   margin: 0;
   border-radius: 99px;
   background: var(--accsoft);
@@ -2869,7 +2841,7 @@ a[href="#operations"].ghost,
   grid-template-columns: 44px minmax(0, 1fr) 44px;
   gap: 6px;
   align-items: center;
-  margin: 0 0 10px;
+  margin: 0;
   grid-column: 1/-1;
 }
 .mnav.solo {
@@ -2887,7 +2859,7 @@ a[href="#operations"].ghost,
 .mnav .ib {
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: 50%;
   background: transparent;
   color: var(--ink);
   display: grid;
@@ -2944,7 +2916,7 @@ a[href="#operations"].ghost,
 .reck span {
   padding: 14px 0;
   text-align: center;
-  border-radius: 14px;
+  border-radius: var(--r);
   background: var(--surf2);
   font-size: 20px;
   font-weight: 650;

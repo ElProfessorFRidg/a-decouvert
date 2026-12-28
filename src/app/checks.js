@@ -391,14 +391,7 @@ async function audRun(again) {
   } catch (e) {
     if (!AUD.extra.length && !Object.keys(AUD.res).length)
       AUD = { ...AUD, extra: old.extra, res: old.res, done: old.done };
-    if (!(e?.code === 'cancelled' || e?.name === 'AbortError'))
-      toast(
-        e?.code === 'not_granted'
-          ? 'Accès à Claude refusé'
-          : e?.code === 'rate_limited'
-            ? 'Claude est occupé, réessaie dans un moment'
-            : "Claude n'a pas pu répondre",
-      );
+    aiFail(e, () => audRun(true));
   } finally {
     AUD.busy = false;
     AUD.pct = 0;
@@ -595,16 +588,7 @@ async function aiAll(force, again) {
       }
     });
   };
-  const err = e =>
-    toast(
-      e?.code === 'cancelled' || e?.name === 'AbortError'
-        ? 'Analyse arrêtée'
-        : e?.code === 'not_granted'
-          ? 'Accès à Claude refusé'
-          : e?.code === 'rate_limited'
-            ? 'Claude est occupé, réessaie dans un moment'
-            : "Claude n'a pas pu répondre",
-    );
+  const err = e => aiFail(e, () => aiAll(force, true));
   try {
     const chunks = [];
     for (let i = 0; i < n; i += 50) chunks.push(reps.slice(i, i + 50));

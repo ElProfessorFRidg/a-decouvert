@@ -645,19 +645,6 @@ document.addEventListener(
   },
   { passive: true },
 );
-function dashEnter(d) {
-  if (!dashIn || booting) return;
-  dashIn = false;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  [...d.children].forEach((c, i) => {
-    c.style.setProperty('--i', Math.min(i, 10));
-    c.classList.add('dzin');
-  });
-  setTimeout(() => d.querySelectorAll('.dzin').forEach(c => c.classList.remove('dzin')), 1400);
-  d.querySelectorAll('.hero .hv,.tile b,.balc b.tn,.capc .sp b,.cashc b').forEach((b, i) =>
-    setTimeout(() => odo(b), i ? 120 + i * 60 : 0),
-  );
-}
 // Rien d'importé, rien de réglé : les chiffres de départ ne sont ceux de personne, on ne les montre pas
 const fresh = () =>
   !demo && !TX.length && !onbDone().length && !S.bal && !S.revSet && S.budget == null;
@@ -688,7 +675,9 @@ function renderDash() {
     return;
   }
   renderDash0();
-  requestAnimationFrame(heroCount);
+  // Un chiffre ne roule que s'il vient de changer sous les yeux, jamais en arrivant sur l'écran
+  const ent = dashIn;
+  dashIn = booting;
   const d = $('dash');
   if (!d || (demo && !TX.length)) return;
   if (!homeOff)
@@ -701,11 +690,7 @@ function renderDash() {
     }
   if (homeOff < 0) {
     d.insertAdjacentHTML('beforeend', dashCards(stats(homeOff)));
-    const en = dashIn;
-    requestAnimationFrame(() => {
-      dashEnter(d);
-      odoTrack(d, en);
-    });
+    requestAnimationFrame(() => odoTrack(d, ent));
     return;
   }
   try {
@@ -723,15 +708,11 @@ function renderDash() {
       .slice()
       .sort((a, b) => b.d.localeCompare(a.d) || b.id.localeCompare(a.id)),
   ).slice(0, 5);
-  const ent = dashIn;
-  requestAnimationFrame(() => {
-    dashEnter(d);
-    odoTrack(d, ent);
-  });
+  requestAnimationFrame(() => odoTrack(d, ent));
   if (L.length)
     d.insertAdjacentHTML(
       'beforeend',
-      `<div class="recent"><div class="row" style="flex-wrap:nowrap;margin:18px 4px 8px"><h2 class="sp" style="margin:0">Dernières opérations</h2><a class="soft seeall" href="#operations">Tout voir<svg class="i"><use href="#i-r"/></svg></a></div><div class="list">${L.map(t => rowHTML(t, lastImpId())).join('')}</div></div>`,
+      `<div class="recent"><div class="row" style="flex-wrap:nowrap;margin:8px 0"><h2 class="sp" style="margin:0">Dernières opérations</h2><a class="soft seeall" href="#operations">Tout voir</a></div><div class="list">${L.map(t => rowHTML(t, lastImpId())).join('')}</div></div>`,
     );
   homeFold(d);
 }

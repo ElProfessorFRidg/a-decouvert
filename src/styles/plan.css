@@ -151,6 +151,13 @@
 .caldh {
   margin: 16px 0 6px;
 }
+.calc .tx {
+  padding-inline: 0;
+}
+.calc .tx + .tx::before {
+  left: 54px;
+  right: 0;
+}
 .caldh h3 {
   margin: 0;
 }

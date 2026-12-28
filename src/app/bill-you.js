@@ -53,7 +53,7 @@ function defiStart(o) {
   (S.defis || (S.defis = [])).push(d);
   save();
   buzz([6, 30, 10]);
-  toast(`C'est parti : ${defiName(d)}${late ? ', dès demain' : ''}`);
+  if (late) toast(`${defiName(d)} commence demain`);
   if (view === 'toi') render();
   else goTo('toi');
 }

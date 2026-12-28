@@ -56,7 +56,7 @@ function cashAdjust() {
   const w = wallet();
   openSheet(
     `${HEAD('Ajuster les espèces')}<label class="f" for="cjV">Ce que tu as vraiment (€)</label><input id="cjV" inputmode="decimal" value="" placeholder="${eur2(Math.max(0, w.bal))}" data-def="${eur2(Math.max(0, w.bal))}">
-   <div id="cjD"></div><p class="sm" id="cjE" style="color:var(--dan)" role="alert"></p><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="cjOk">Enregistrer</button></div>`,
+   <div id="cjD"></div><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="cjOk">Enregistrer</button></div>`,
     'Ajuster',
   );
   const upd = () => {
@@ -73,10 +73,7 @@ function cashAdjust() {
   upd();
   $('cjOk').onclick = () => {
     const v = cents(fval('cjV'));
-    if (v == null || v < 0) {
-      $('cjE').textContent = 'Montant invalide';
-      return;
-    }
+    if (wrong(['cjV', v == null || v < 0, NOAMT])) return;
     const d = v - w.bal;
     if (!d) {
       closeSheet(true);
@@ -105,7 +102,6 @@ function cashAdjust() {
     closeSheet(true);
     save();
     render();
-    toast('Espèces à jour');
   };
 }
 function dashExtras(d) {
@@ -200,7 +196,10 @@ function renderDash0() {
             ? s.roll || s.a.getDate() !== 1
               ? "comme la période d'avant"
               : `comme en ${pm}`
-            : `${pctS(dv, s.psp.tot)} vs ${s.roll || s.a.getDate() !== 1 ? 'avant' : pm}`;
+            : `vs ${s.roll || s.a.getDate() !== 1 ? 'avant' : pm}`,
+    delta = /^vs /.test(cmp)
+      ? `<span class="dlt ${dv > 0 ? 'bad' : 'good'}">${esc(pctS(dv, s.psp.tot))}</span>`
+      : '';
   d.innerHTML = `<div class="mnav${s.roll ? ' solo' : ''}">${s.roll ? '' : `<button class="ib" data-mo="-1" aria-label="Mois précédent" ${homeCan(-1) ? '' : 'disabled'}><svg class="i"><use href="#i-l"/></svg></button>`}<button class="pchip" data-act="period"><svg class="i"><use href="#i-cal"/></svg><b>${esc(s.roll || s.a.getDate() === 1 ? periodName(s) : dShort(s.as) + ' → ' + dShort(dkey(addD(s.b, -1))))}</b>${s.roll ? `<span>${esc(dShort(s.as))} → ${esc(dShort(dkey(addD(s.b, -1))))}</span>` : ''}<svg class="i" style="width:14px;height:14px;opacity:.6"><use href="#i-down"/></svg></button>${s.roll ? '' : `<button class="ib" data-mo="1" aria-label="Mois suivant" ${past ? '' : 'disabled'}><svg class="i"><use href="#i-r"/></svg></button>`}</div><button class="hero${past ? ' past' : ''}" data-kpi="rav"><span class="orb"></span><div class="hl">${over ? 'Dépassement' : past ? "Il t'est resté" : 'Il te reste'}<svg class="i"><use href="#i-r"/></svg></div>
      <div class="hv">${esc(f0(Math.abs(s.rav)))}</div><div class="hs">${over ? 'au-dessus de ton budget' : past ? 'sur ton budget du mois' : s.roll ? 'sur ton dernier mois' : `soit <b>${esc(f0(s.perDay))} par jour</b> · ${s.dl} jour${s.dl > 1 ? 's' : ''} restant${s.dl > 1 ? 's' : ''}`}</div>${low}
      <div class="hbar"><i class="${s.sp.tot > (lim * dayPct) / 100 ? 'over' : ''}" style="width:${spentPct}%"></i><b style="left:calc(${dayPct}% - 1px)"></b></div>
@@ -212,6 +211,7 @@ function renderDash0() {
        f0(s.sp.tot),
        cmp,
        s.rb ? `${esc(f0(s.gross))} payés<br><i class="pos">+${esc(f0(s.rb))} remboursés</i>` : '',
+       delta,
      ],
      [
        'inc',
@@ -242,14 +242,14 @@ function renderDash0() {
              : [
                  'proj',
                  'Fin de période',
-                 s.proj != null ? f0(s.proj) : '—',
+                 s.proj != null ? f0(s.proj) : 'Trop tôt',
                  s.proj != null ? 'dépenses estimées' : 'pas assez de données',
                ],
          ]),
    ]
      .map(
        k =>
-         `<button class="tile" data-kpi="${{ avg: 'spent', ops: 'spent' }[k[0]] || k[0]}"><span class="tic t-${{ avg: 'proj', ops: 'up' }[k[0]] || k[0]}"><svg class="i"><use href="#i-${{ spent: 'up', inc: 'up', up: 'repeat', proj: 'chart', ops: 'list' }[k[0]] || 'chart'}"/></svg></span><small>${k[1]}</small><b>${esc(k[2])}</b><span>${esc(k[3])}</span>${k[4] ? `<span class="t2">${k[4]}</span>` : ''}</button>`,
+         `<button class="tile" data-kpi="${{ avg: 'spent', ops: 'spent' }[k[0]] || k[0]}"><span class="tic t-${{ avg: 'proj', ops: 'up' }[k[0]] || k[0]}"><svg class="i"><use href="#i-${{ spent: 'up', inc: 'up', up: 'repeat', proj: 'chart', ops: 'list' }[k[0]] || 'chart'}"/></svg></span><small>${k[1]}</small><b>${esc(k[2])}</b><span class="tv">${k[5] || ''}${esc(k[3])}</span>${k[4] ? `<span class="t2">${k[4]}</span>` : ''}</button>`,
      )
      .join('')}</div>${
      past
@@ -267,8 +267,6 @@ function renderDash0() {
    ${ent.length ? `<div class="cats wide" role="list">${ent.map(([g, x]) => `<button class="cat" role="listitem" data-go="g:${g}">${icon(g)}<span><b>${esc(f0(x))}<em>${pct(x, s.sp.tot)} %</em></b><small>${esc(GROUPS[g][0])}</small></span></button>`).join('')}</div>` : ''}`;
   drawDaily(s);
 }
-let dailySig = '',
-  dailyAt = 0;
 function drawDaily(s) {
   const box = $('daily');
   if (!box) return;
@@ -298,9 +296,6 @@ function drawDaily(s) {
     pw = 10 ** Math.floor(Math.log10(raw)),
     st = [1, 2, 5, 10].map(m => m * pw).find(m => m >= raw),
     top = Math.ceil(top0 / st) * st;
-  const sig = s.as + '|' + by.join(',');
-  let anim = sig !== dailySig;
-  dailySig = sig;
   const dayOf = i => dkey(addD(s.a, i));
   const draw = () => {
     const W = box.clientWidth,
@@ -349,17 +344,6 @@ function drawDaily(s) {
     [0, Math.floor(days / 2), days - 1].forEach((i, k) => {
       h += `<text x="${k === 0 ? Lp : k === 2 ? W - Rp : X(i) + bw / 2}" y="${H - 4}" font-size="11" fill="var(--mut)" text-anchor="${k === 0 ? 'start' : k === 2 ? 'end' : 'middle'}">${esc(dShort(dayOf(i)))}</text>`;
     });
-    if (!box._pl) {
-      box._pl = 1;
-      if (
-        (anim || Date.now() - dailyAt > 20000) &&
-        !matchMedia('(prefers-reduced-motion: reduce)').matches
-      ) {
-        box._pend = 1;
-        box.classList.add('pre');
-      }
-    }
-    anim = false;
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dépenses par jour, en orange les jours au-dessus du budget journalier">${h}${hit}</svg><div class="ctip" hidden></div>`;
     box._hov = e => {
       const tip = box.querySelector('.ctip'),
@@ -398,22 +382,6 @@ function drawDaily(s) {
   if (!box._ro) {
     box._ro = new ResizeObserver(() => box._draw && box._draw());
     box._ro.observe(box);
-  }
-  if (!box._io) {
-    box._io = new IntersectionObserver(
-      es => {
-        if (box._pend && es.some(e => e.isIntersecting)) {
-          box._pend = 0;
-          box.classList.remove('pre');
-          void box.offsetWidth;
-          box.classList.add('anim');
-          dailyAt = Date.now();
-          setTimeout(() => box.classList.remove('anim'), days * 14 + 900);
-        }
-      },
-      { threshold: 0.4 },
-    );
-    box._io.observe(box);
   }
   box._draw = draw;
   draw();

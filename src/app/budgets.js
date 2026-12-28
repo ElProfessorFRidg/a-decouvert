@@ -79,7 +79,7 @@ function respectCard() {
   }${P.env.map(line).join('')}${det(
     'free',
     `<span class="rst"><b class="sp">${P.fix.length || P.env.length ? 'Tout le reste' : 'Toutes tes dépenses'}</b><b class="tn${P.left < 0 ? ' bad' : ''}">${P.left < 0 ? `${esc(f0(-P.left))} de trop` : `reste ${esc(f0(P.left))}`}</b><svg class="i"><use href="#i-r"/></svg></span>${bar(P.free - P.left, P.free, P.left < 0 ? 'var(--dan)' : 'var(--acc)')}<small>${esc(f0(P.free - P.left))} sur ${esc(f0(Math.max(0, P.free)))}</small>`,
-    `${small}${eaten}${showAllBud ? rest.map(g => howRow(esc(GROUPS[g][0]), '—', '', `data-why="${g}"`)).join('') : ''}<button class="ghost" id="bAll">${showAllBud ? 'Moins de catégories' : 'Toutes les catégories'}</button>`,
+    `${small}${eaten}${showAllBud ? rest.map(g => howRow(esc(GROUPS[g][0]), '', '', `data-why="${g}"`)).join('') : ''}<button class="ghost" id="bAll">${showAllBud ? 'Moins de catégories' : 'Toutes les catégories'}</button>`,
   )}${P.free < 0 ? `<p class="rsm bad">Tes enveloppes font ${esc(f0(P.sum))}, plus que ton budget</p>` : ''}</div>`;
 }
 function renderBud() {
@@ -148,7 +148,7 @@ function renderBud() {
         Object.entries(prop)
           .map(
             ([g, x]) =>
-              `<tr><td><input type="checkbox" id="pg-${g}" data-pg="${g}" ${S.bud[g] ? '' : 'checked'} aria-label="${esc(GROUPS[g][0])}"></td><td><label for="pg-${g}">${esc(GROUPS[g][0])}</label></td><td class="n">${S.bud[g] ? esc(fm(S.bud[g])) : '—'}</td><td class="n">${esc(fm(x))}</td></tr>`,
+              `<tr><td><input type="checkbox" id="pg-${g}" data-pg="${g}" ${S.bud[g] ? '' : 'checked'} aria-label="${esc(GROUPS[g][0])}"></td><td><label for="pg-${g}">${esc(GROUPS[g][0])}</label></td><td class="n">${S.bud[g] ? esc(fm(S.bud[g])) : 'aucun'}</td><td class="n">${esc(fm(x))}</td></tr>`,
           )
           .join('') || '<tr><td colspan="4">Pas assez d\'historique.</td></tr>'
       }</table><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="pOk">Appliquer</button></div>`,
@@ -171,10 +171,14 @@ function goalBind(v) {
       t = cents($('gT').value),
       sv = cents($('gS').value || '0') || 0,
       d = $('gD').value;
-    if (!n || !t || t <= 0 || !d) {
-      toast('Nom, montant et échéance');
+    if (
+      wrong(
+        ['gN', !n, "Donne un nom à l'objectif"],
+        ['gT', !(t > 0), NOAMT],
+        ['gD', !d, 'Choisis une date'],
+      )
+    )
       return;
-    }
     S.goals.push({ n, t, s: sv, s0: sv, d, h: sv ? [{ d: dkey(new Date()), v: sv }] : [] });
     save();
     renderBud();
@@ -199,11 +203,9 @@ function goalBind(v) {
     b =>
       (b.onclick = () => {
         const i = +b.dataset.gadd,
-          x = cents(v.querySelector(`[data-gv="${i}"]`).value);
-        if (!x) {
-          toast('Montant invalide');
-          return;
-        }
+          f = v.querySelector(`[data-gv="${i}"]`),
+          x = cents(f.value);
+        if (wrong([f, !x, NOAMT])) return;
         const g = S.goals[i];
         g.s += x;
         (g.h = g.h || []).push({ d: dkey(new Date()), v: x });

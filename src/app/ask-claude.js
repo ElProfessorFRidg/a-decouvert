@@ -622,12 +622,7 @@ async function qDo(th, x, ctl) {
     }
   } catch (e) {
     if (ctl.signal.aborted) return;
-    x.err =
-      e?.code === 'rate_limited'
-        ? 'Claude est occupé. Réessaie dans une minute.'
-        : e?.code === 'sampling_disabled'
-          ? "Claude n'est plus disponible ce mois-ci."
-          : "Claude n'a pas pu répondre.";
+    x.err = aiWhy(e) + '.';
   } finally {
     if (qBusy?.x === x) qBusy = null;
     save();

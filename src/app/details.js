@@ -201,7 +201,7 @@ function renderDetail() {
   const pdateTxt = t.ud
     ? 'saisie par toi'
     : t.pdate
-      ? 'lue dans le libellé'
+      ? 'lue dans le nom'
       : t.legacyDate && !t.bd
         ? 'ancien import'
         : 'date bancaire';
@@ -254,7 +254,7 @@ function renderDetail() {
        ['Heure', t.noTime ? 'non fournie' : t.d.slice(11, 16)],
        t.src === 'import' || t.linked
          ? [
-             'Libellé de la banque',
+             'Nom sur le relevé',
              `<span style="font-family:ui-monospace,monospace;font-size:12.5px">${esc(t.lbl)}</span> <button class="ghost" data-copy="lbl" style="min-height:26px;padding:0 4px" aria-label="Copier"><svg class="i" style="width:15px;height:15px"><use href="#i-copy"/></svg></button>`,
              1,
            ]
@@ -634,7 +634,7 @@ function quickCat(c) {
 }
 function ruleNew() {
   openSheet(
-    `${HEAD('Nouvelle règle')}<label class="f" for="rnM">Le libellé contient</label><input id="rnM" maxlength="60" autocomplete="off" placeholder="Carrefour" autofocus><label class="f" for="rnC">Catégorie</label><select id="rnC">${catOptions('courses')}</select><div class="sm mut" id="rnN" aria-live="polite" style="margin-top:12px;min-height:1.5em"></div><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="rnOk" disabled>Créer</button></div>`,
+    `${HEAD('Nouvelle règle')}<label class="f" for="rnM">Le nom contient</label><input id="rnM" maxlength="60" autocomplete="off" placeholder="Carrefour" autofocus><label class="f" for="rnC">Catégorie</label><select id="rnC">${catOptions('courses')}</select><div class="sm mut" id="rnN" aria-live="polite" style="margin-top:12px;min-height:1.5em"></div><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="rnOk" disabled>Créer</button></div>`,
     'Nouvelle règle',
   );
   const rule = () => {
@@ -787,7 +787,7 @@ function renderEdit(t) {
    <div><div class="dlab"><label class="f" for="eD">Date</label>${!man && t.dOverride ? '<button type="button" class="ghost" data-dreset>Date de la banque</button>' : ''}</div><input id="eD" type="${dType}" value="${esc(dVal)}"${man ? '' : ` data-dflt="${esc(dOrig)}"`}></div>
    <div><label class="f" for="eC">Catégorie</label><select id="eC">${catOptions(t.cat)}</select></div>
    <div><label class="f" for="eP">Ma part (€)</label><input id="eP" inputmode="decimal" value="${t.part != null ? esc(eur(t.part)) : ''}" placeholder="${esc(eur(Math.abs(t.amt)))}" autocomplete="off"></div></div>
-   <label class="f">Ventilation</label><div id="splits">${(t.splits || []).map(splRow).join('')}</div><button class="soft addspl" data-addspl><svg class="i"><use href="#i-plus"/></svg>Ajouter une part</button>
+   <label class="f">Partage entre catégories</label><div id="splits">${(t.splits || []).map(splRow).join('')}</div><button class="soft addspl" data-addspl><svg class="i"><use href="#i-plus"/></svg>Ajouter une part</button>
    <label class="f" for="eN">Note</label><textarea id="eN" placeholder="Avec qui, pourquoi…">${esc(t.note || '')}</textarea>
    <p class="sm" id="eErr" style="color:var(--dan)" role="alert"></p>
    <div class="sfoot"><button data-cancel>Annuler</button><button class="pri" data-save>Enregistrer</button></div>`;
@@ -806,13 +806,19 @@ function saveEdit(t) {
   if (man) {
     const raw = $('eA').value;
     amt = cents(raw);
-    if (amt == null || amt === 0) return err('Montant invalide');
+    if (wrong(['eA', !amt, NOAMT])) return;
     if (t.amt < 0 && amt > 0 && !/^\s*\+/.test(raw)) amt = -amt;
   }
   const pv = $('eP').value.trim(),
     part = pv === '' ? null : cents(pv);
-  if (pv !== '' && (part == null || part < 0 || part > Math.abs(amt)))
-    return err('Ma part doit être entre 0 et ' + fm(Math.abs(amt)));
+  if (
+    wrong([
+      'eP',
+      pv !== '' && (part == null || part < 0 || part > Math.abs(amt)),
+      `Ta part va de 0 à ${fm(Math.abs(amt))}`,
+    ])
+  )
+    return;
   const sp = [...$('dBody').querySelectorAll('.spl')].map(r => ({
     c: r.querySelector('.sc').value,
     v: cents(r.querySelector('.sv').value),
@@ -821,7 +827,7 @@ function saveEdit(t) {
     return err('Chaque part doit avoir un montant positif');
   if (sp.reduce((s, x) => s + x.v, 0) > Math.abs(amt)) return err('Les parts dépassent le montant');
   let dv = $('eD').value;
-  if (dv && !/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?/.test(dv)) return err('Date invalide');
+  if (wrong(['eD', dv && !/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?/.test(dv), 'Choisis un jour'])) return;
   const before = JSON.stringify(t);
   const c = $('eC').value;
   const cat0 = t.cat;

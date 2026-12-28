@@ -16,7 +16,7 @@
   display: flex;
   align-items: flex-end;
   gap: 10px;
-  padding: calc(14px + env(safe-area-inset-top, 0)) 18px 6px;
+  padding: calc(14px + env(safe-area-inset-top, 0)) 16px 6px;
 }
 .top .hello {
   font-size: 13px;

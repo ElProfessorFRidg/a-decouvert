@@ -74,7 +74,7 @@ function renderDues() {
           : `<h1 class="bt">Personne ne te doit rien</h1>${out ? '' : '<p class="jbs1">Et tu ne dois rien à personne.</p>'}`
     }
     ${A.map(a => `<div class="duq"><span class="sp"><b>${esc(fms(a.t.amt))}, ${esc(disp(a.t))}</b><small>${esc(a.said ? `${a.p.who} ${a.t.amt > 0 ? 'te doit' : 'attend'} ${fx(Math.abs(a.p.net))}. C'est pour ça ?` : `C'est ${a.p.who} ?`)}</small></span><button data-duy="${esc(a.t.id)}|${esc(a.p.k)}">Oui</button><button data-dux="${esc(a.t.id)}">Non</button></div>`).join('')}
-    ${bill() ? bars : sect(B.length ? 'Qui et combien' : '', `${B.length ? bars : ''}<button class="soft wide" data-dun>Ajouter une dette</button>`)}
+    ${bill() ? bars : sect(B.length ? 'Qui et combien' : '', `${B.length ? bars : ''}<button class="soft" data-dun><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter une dette</button>`)}
     ${L.length ? sect('Partager une dépense', L.map(t => `<button class="lrow" data-dus="${esc(t.id)}">${catI(t.cat, 22)}<span class="sp"><b>${esc(disp(t))}</b><small>${esc(dNear(t.d))}</small></span><b class="num">${esc(fm(-t.amt))}</b></button>`).join('')) : ''}
     ${old.length ? sect('Réglé', old.map(d => `<button class="lrow" data-duo="${esc(d.id)}"><span class="sp"><b>${esc(d.who)}</b><small>${esc([dueName(d), dNear(d.at)].filter(Boolean).join(', '))}</small></span><b class="num mut">${esc(fm(Math.abs(d.v)))}</b></button>`).join('')) : ''}`;
   shrink(v.querySelector('.jbn'));
@@ -170,7 +170,7 @@ function dueSheet(id, o = {}) {
     t = d && dueTx(d);
   let me = (x.v || 1) > 0;
   openSheet(
-    `${HEAD(d ? esc(d.who) : 'Une dette')}<div class="jbk" role="group" aria-label="Sens"><button data-dum="1" aria-pressed="${me}">On me doit</button><button data-dum="0" aria-pressed="${!me}">Je dois</button></div>
+    `${HEAD(d ? esc(d.who) : 'Une dette')}<div class="jbk duo" role="group" aria-label="Sens"><button data-dum="1" aria-pressed="${me}">On me doit</button><button data-dum="0" aria-pressed="${!me}">Je dois</button></div>
     <label class="f" for="duW">Qui</label><input id="duW" maxlength="30" autocomplete="off" value="${esc(x.who || '')}" placeholder="Lucas, Emma…">
     ${
       !d && pals().length
@@ -198,7 +198,7 @@ function dueSheet(id, o = {}) {
     const who = $('duW').value.trim(),
       a = cents($('duA').value),
       why = $('duY').value.trim();
-    if (!whoK(who) || !a || a <= 0) return toast('Qui et combien');
+    if (wrong(['duW', !whoK(who), 'Écris un prénom'], ['duA', !(a > 0), NOAMT])) return;
     const v = me ? a : -a;
     if (d) Object.assign(d, { who: cap(who), v, why });
     else dueAdd(who, v, why ? { why } : {});
@@ -392,7 +392,7 @@ function shareSheet(id, add = []) {
   $('shOk').onclick = () => {
     if ($('shW').value.trim()) put($('shW').value);
     const L = P.filter(p => p.v > 0);
-    if (!L.length && !was.length) return toast('Avec qui ?');
+    if (wrong(['shW', !L.length && !was.length, 'Écris au moins un prénom'])) return;
     L.forEach(p => {
       if (p.d) p.d.v = p.v;
       else dueAdd(p.who, p.v, { tx: id, at: t.d.slice(0, 10) });

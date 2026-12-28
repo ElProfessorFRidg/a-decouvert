@@ -273,15 +273,15 @@ function goalSheet(i, pre = {}) {
   $('goOk').onclick = () => {
     const n = $('goN').value.trim(),
       t = cents($('goT').value);
-    if (!n || !t || t <= 0) return toast('Nom et montant');
+    if (wrong(['goN', !n, "Donne un nom à l'objectif"], ['goT', !(t > 0), NOAMT])) return;
     if (g) Object.assign(g, { n, t, d: $('goD').value || g.d });
     else S.goals.push({ n, t, s: 0, s0: 0, d: $('goD').value || ymd(addM(new Date(), 6)), h: [] });
-    done(g ? '' : `${n} ajouté`);
+    done();
   };
   if (!g) return;
   $('goA').onclick = () => {
     const x = cents($('goV').value);
-    if (!x) return toast('Montant invalide');
+    if (wrong(['goV', !x, NOAMT])) return;
     g.s = Math.max(0, g.s + x);
     (g.h = g.h || []).push({ d: mToday(), v: x });
     buzz([6, 30, 10]);
@@ -315,7 +315,7 @@ function buySheet(id) {
     const name = $('byN').value.trim(),
       a = cents($('byA').value),
       w = $('byW').value;
-    if (!name || !a || a <= 0) return toast('Nom et prix');
+    if (wrong(['byN', !name, 'Dis ce que tu veux acheter'], ['byA', !(a > 0), NOAMT])) return;
     const same = p?.day && p.when.slice(0, 7) === w.slice(0, 7),
       o = { name, amt: Math.abs(a), when: same ? p.when : w ? w.slice(0, 7) + '-01' : null };
     if (p) {
@@ -332,7 +332,14 @@ function buySheet(id) {
   $('byD').onclick = () => {
     p.done = mToday();
     done();
-    toast(`${p.name} acheté`);
+    toast(`${p.name} acheté`, {
+      label: 'Annuler',
+      fn: () => {
+        delete p.done;
+        save();
+        render();
+      },
+    });
   };
   $('byX').onclick = () => {
     S.plans = S.plans.filter(y => y !== p);

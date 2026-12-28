@@ -92,7 +92,7 @@ body.on-trier .toast {
 }
 .drop {
   border: 2px dashed var(--surf3);
-  border-radius: 22px;
+  border-radius: var(--r2);
   padding: 28px 16px;
   text-align: center;
 }
@@ -136,7 +136,7 @@ body.on-trier .toast {
 }
 .cmp > div {
   background: var(--surf2);
-  border-radius: 14px;
+  border-radius: var(--r);
   padding: 10px;
   font-size: 13px;
 }
@@ -150,14 +150,12 @@ body.on-trier .toast {
 }
 .cmp h4 {
   margin: 0 0 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--mut);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 .ri {
   background: var(--surf2);
-  border-radius: 16px;
+  border-radius: var(--r);
   padding: 12px 14px;
   margin: 8px 0;
 }
@@ -215,7 +213,7 @@ body.on-trier .toast {
   align-items: center;
   gap: 14px;
   text-align: left;
-  border-radius: 20px;
+  border-radius: var(--r);
   padding: 14px;
   background: var(--surf2);
   font-weight: 400;
@@ -238,7 +236,7 @@ body.on-trier .toast {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  border-radius: 18px;
+  border-radius: var(--r);
   padding: 12px 6px;
   background: var(--surf2);
   font-size: 12.5px;
@@ -250,23 +248,24 @@ body.on-trier .toast {
   outline: 2px solid var(--acc);
 }
 .pg {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--mut);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   margin: 10px 2px 0;
 }
 /* écrans secondaires */
+.view > .kg {
+  margin: 0 0 12px;
+}
 .kg {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
-  gap: 10px;
+  gap: 12px;
   margin: 8px 0;
 }
 .k {
   background: var(--surf2);
-  border-radius: 18px;
+  border-radius: var(--r2);
   padding: 12px 14px;
   text-align: left;
   display: flex;
@@ -298,6 +297,31 @@ body.on-trier .toast {
 .card h3 {
   margin-bottom: 8px;
 }
+/* le titre d'une carte a la même taille sur tous les écrans */
+.card h2,
+.recent h2,
+.card > h3:first-child,
+.card > .row:first-child h3 {
+  font-size: 17px;
+}
+.card .k,
+.sheet .k {
+  border-radius: var(--r);
+}
+.card > :first-child {
+  margin-top: 0 !important;
+}
+.card > :last-child {
+  margin-bottom: 0;
+}
+/* titre et bouton sur la même ligne : centrés l'un sur l'autre */
+.card .row h2,
+.card .row h3 {
+  margin-bottom: 0;
+}
+.card > .row:first-child:not(:last-child):has(h2, h3) {
+  margin-bottom: 8px;
+}
 .bars .br {
   display: grid;
   grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) minmax(0, 8.5em);
@@ -316,6 +340,13 @@ body.on-trier .toast {
 .bars .br[role="button"] {
   min-height: 44px;
   cursor: pointer;
+}
+.br > .bl {
+  display: flex;
+  align-items: baseline;
+}
+.br > .bl > .dot {
+  flex: none;
 }
 .bl {
   overflow-wrap: break-word;
@@ -392,7 +423,7 @@ a.rl {
   background: var(--warnsoft);
   margin: 4px 0;
   font-weight: 500;
-  border-radius: 16px;
+  border-radius: var(--r);
 }
 .pos {
   color: var(--pos);
@@ -559,16 +590,6 @@ input[type="checkbox"] {
   }
 }
 
-#dash > .dzin {
-  animation: dzin 0.6s var(--e-kf) both;
-  animation-delay: calc(var(--i, 0) * 55ms);
-}
-@keyframes dzin {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.985);
-  }
-}
 .tiles > .tile {
   position: relative;
   overflow: hidden;
@@ -576,19 +597,6 @@ input[type="checkbox"] {
     transform var(--d-soft) var(--e-soft),
     box-shadow 0.22s,
     background 0.2s;
-}
-#dash .tiles.dzin .tile,
-#dash > .tiles.dzin > .tile {
-  animation: dzin 0.55s var(--e-kf) both;
-}
-#dash > .tiles.dzin > .tile:nth-child(2) {
-  animation-delay: calc(var(--i, 0) * 55ms + 60ms);
-}
-#dash > .tiles.dzin > .tile:nth-child(3) {
-  animation-delay: calc(var(--i, 0) * 55ms + 120ms);
-}
-#dash > .tiles.dzin > .tile:nth-child(4) {
-  animation-delay: calc(var(--i, 0) * 55ms + 180ms);
 }
 .tile .tic {
   position: absolute;
@@ -882,7 +890,6 @@ button:active {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #dash > .dzin,
   .hero .orb,
   .hero::after,
   .hero .hbar b,
@@ -998,12 +1005,8 @@ button:active {
 /* réglages : boutons de sauvegarde en grille régulière */
 .bkg {
   display: grid;
-  grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 8px;
-}
-.bkg > button:first-child {
-  grid-column: 1/-1;
 }
 
 input[type="checkbox"]:not(.sw > input)::after {
@@ -1040,27 +1043,6 @@ input[type="checkbox"]:not(.sw > input):checked {
 }
 input[type="checkbox"]:not(.sw > input):checked:focus {
   background-color: var(--acc);
-}
-@keyframes ckpop2 {
-  0% {
-    transform: scale(0.82);
-    background-size: 0 0;
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 45%, transparent);
-  }
-  35% {
-    background-size: 0 0;
-  }
-  45% {
-    transform: scale(1.12);
-  }
-  70% {
-    background-size: 18px 18px;
-  }
-  100% {
-    transform: none;
-    background-size: 15px 15px;
-    box-shadow: 0 0 0 9px color-mix(in srgb, var(--acc) 0%, transparent);
-  }
 }
 :root[data-app-theme="light"] input[type="checkbox"]:not(.sw > input):not(:checked),
 :root:not([data-app-theme="dark"]) input[type="checkbox"]:not(.sw > input):not(:checked) {
@@ -1857,61 +1839,12 @@ button.okf {
     transform: translateY(-1px);
   }
 }
-#list.lin > * {
-  animation: dzin 0.42s var(--e-kf) both;
-}
-#list.lin > :nth-child(1) {
-  animation-delay: 0ms;
-}
-#list.lin > :nth-child(2) {
-  animation-delay: 28ms;
-}
-#list.lin > :nth-child(3) {
-  animation-delay: 56ms;
-}
-#list.lin > :nth-child(4) {
-  animation-delay: 84ms;
-}
-#list.lin > :nth-child(5) {
-  animation-delay: 112ms;
-}
-#list.lin > :nth-child(6) {
-  animation-delay: 140ms;
-}
-#list.lin > :nth-child(7) {
-  animation-delay: 168ms;
-}
-#list.lin > :nth-child(8) {
-  animation-delay: 196ms;
-}
-#list.lin > :nth-child(9) {
-  animation-delay: 224ms;
-}
-#list.lin > :nth-child(10) {
-  animation-delay: 252ms;
-}
-#list.lin > :nth-child(11) {
-  animation-delay: 280ms;
-}
-#list.lin > :nth-child(12) {
-  animation-delay: 308ms;
-}
-#list.lin > :nth-child(13) {
-  animation-delay: 336ms;
-}
-#list.lin > :nth-child(14) {
-  animation-delay: 364ms;
-}
-#list.lin > :nth-child(n + 15) {
-  animation: none;
-}
 @media (prefers-reduced-motion: reduce) {
   svg.ani,
   button.tapd,
   .ov,
   .ov.out,
   .ov.out .sheet,
-  #list.lin > *,
   [data-badge].bump {
     animation: none !important;
   }
@@ -1920,14 +1853,6 @@ button.okf {
   }
 }
 
-:root {
-  --r-card: 24px;
-  --r-sheet: 26px;
-  --r-panel: 18px;
-  --r-tile: 14px;
-  --r-row: 12px;
-  --r-sm: 8px;
-}
 @keyframes ckpop3 {
   0% {
     transform: scale(0.82);
@@ -2145,24 +2070,6 @@ input[type="range"]:active::-webkit-slider-thumb {
 .ic:not(.s) {
   border-radius: 12px;
 }
-.balc,
-.cta,
-.quizb,
-.menu button,
-.tc {
-  border-radius: 26px;
-}
-.dgrp,
-.recent .list,
-.tile {
-  border-radius: 24px;
-}
-.cat {
-  border-radius: 22px;
-}
-.card {
-  border-radius: 24px;
-}
 .qcs button .ic.s {
   border-radius: 50%;
 }
@@ -2193,7 +2100,7 @@ input[type="range"]:active::-webkit-slider-thumb {
 }
 .bk-h {
   height: 190px;
-  border-radius: 26px;
+  border-radius: var(--r2);
   margin-top: 14px;
 }
 .bk-g {
@@ -2204,7 +2111,7 @@ input[type="range"]:active::-webkit-slider-thumb {
 }
 .bk-t {
   height: 112px;
-  border-radius: 24px;
+  border-radius: var(--r2);
 }
 @keyframes bksh {
   from {
@@ -2433,7 +2340,7 @@ input::-webkit-datetime-edit {
   justify-content: center;
   gap: 6px;
   padding: 0 12px;
-  border-radius: 14px;
+  border-radius: 999px;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.2;
@@ -2726,7 +2633,7 @@ div.audh {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  margin: 0 0 14px 2px;
+  margin: 0;
 }
 .vanw .vanne {
   flex: 1;

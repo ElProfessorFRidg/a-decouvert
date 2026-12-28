@@ -20,7 +20,6 @@ function homeGo(d, x0 = 0) {
   buzz(6);
   const swap = () => {
     homeOff += d;
-    heroCounted = true;
     renderDash();
   };
   if (RM() || !el.animate) {
@@ -311,10 +310,7 @@ function onboard(step = 0) {
     }
     if (step === 2) {
       const c = cents($('obRev').value || '');
-      if (c == null) {
-        toast('Montant invalide');
-        return false;
-      }
+      if (wrong(['obRev', c == null, NOAMT])) return false;
       const v = Math.abs(c);
       if (ri.length && Math.abs(v - auto) <= 100 && !S.revSet) {
         S.revSet = false;
@@ -325,17 +321,11 @@ function onboard(step = 0) {
     }
     if (step === 3) {
       const e = cents($('obEp').value || '0');
-      if (e == null) {
-        toast('Montant invalide');
-        return false;
-      }
+      if (wrong(['obEp', e == null, NOAMT])) return false;
       S.epargne = Math.abs(e);
       if (bm === 'fix') {
         const b = cents($('obBud').value || '');
-        if (b == null) {
-          toast('Montant invalide');
-          return false;
-        }
+        if (wrong(['obBud', b == null, NOAMT])) return false;
         S.budget = Math.abs(b);
       } else S.budget = null;
     }
@@ -398,17 +388,3 @@ function periodSheet() {
   );
 }
 let onbShown = false;
-let heroCounted = false;
-// Au premier affichage de l'accueil : le montant principal défile jusqu'à sa valeur et la
-// barre se remplit
-function heroCount() {
-  if (heroCounted || booting) return;
-  const el = document.querySelector('#dash .hero .hv');
-  if (!el) return;
-  heroCounted = true;
-  if (RM()) return;
-  el.closest('.hero').classList.add('hfirst');
-  odo(el);
-}
-// Entrée du tableau de bord : cartes en cascade + chiffres qui comptent, une fois par arrivée
-// sur l'écran (pas à chaque enregistrement)

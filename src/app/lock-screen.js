@@ -334,7 +334,7 @@ function codePad0(host, o, prev) {
     try {
       r = await o.submit(val, kind, api);
     } catch (e) {
-      r = 'Erreur, réessaie';
+      r = "Le code n'a pas pu être vérifié, réessaie";
     }
     if (!body.isConnected || root.classList.contains('cp-leaving')) return;
     api.busy(false);
@@ -563,7 +563,6 @@ function lockShow(meta, onKey) {
       await save(true);
       bootDone();
       render();
-      toast('Tout a été effacé');
       if (remC)
         lockSetup(() => {
           col = remC;
@@ -631,7 +630,7 @@ function lockSetup(done, again) {
         const rm = $('lsR').checked,
           was = CMETA,
           kept = await ckEnable(v, rm, k);
-        if (CMETA === was || (!kept && again)) return 'Enregistrement impossible, réessaie';
+        if (CMETA === was || (!kept && again)) return "Ton code n'a pas été enregistré, réessaie";
         pinLenSet(CMETA.salt, v, k);
         el.querySelector('.cp').mark?.(false);
         await api.ok(520);

@@ -56,12 +56,6 @@ function route() {
   }
   lastView = v;
   view = v;
-  if (changed) {
-    const el = $('v-' + v);
-    el.classList.remove('vin');
-    void el.offsetWidth;
-    if (!bill()) el.classList.add('vin');
-  }
   Object.keys(VIEWS).forEach(k => ($('v-' + k).hidden = k !== v));
   $('title').textContent = setName(subView) || (bill() && v === 'operations' ? 'Relevé' : VIEWS[v]);
   $('hello').textContent =

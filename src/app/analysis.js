@@ -62,7 +62,7 @@ function renderAna() {
     B = aggr(R.B);
   const dv = (a, b) => {
     const d = a - b;
-    return `<td class="n">${d > 0 ? '+' : ''}${esc(f0(d))}</td><td class="n">${b ? pctS(d, b) : '—'}</td>`;
+    return `<td class="n">${d > 0 ? '+' : ''}${esc(f0(d))}</td><td class="n">${b ? pctS(d, b) : 'nouveau'}</td>`;
   };
   const gs = [...new Set(Object.keys(A.sp.m).concat(Object.keys(B.sp.m)))].sort(
     (x, y) => (A.sp.m[y] || 0) - (A.sp.m[x] || 0),
@@ -191,16 +191,16 @@ function renderAna() {
     <div class="kg">${[
       [
         'Repas maison',
-        fd.cm ? fm(fd.cm) : '—',
-        fd.manual ? 'saisi' : fd.cm ? 'estimé' : 'à saisir dans Réglages',
+        fd.cm ? fm(fd.cm) : 'À saisir',
+        fd.manual ? 'ton prix' : fd.cm ? 'estimé' : 'dans Réglages, Argent',
       ],
       [
         'Repas dehors / semaine',
         fd.pw.toFixed(1).replace('.', ','),
         `${fd.n} achats fast-food, resto, livraison`,
       ],
-      ['Ticket moyen dehors', fm(fd.tk), ''],
-      ['Surcoût estimé', fd.cm ? fm(fd.sur) : '—', ''],
+      ['Prix moyen dehors', fm(fd.tk), ''],
+      ...(fd.cm ? [['Payé en plus', fm(fd.sur), "qu'en mangeant maison"]] : []),
     ]
       .map(
         k =>
@@ -325,7 +325,7 @@ function renderAna() {
       const g = Math.round((fd.pw - tg) * (fd.tk - fd.cm) * 52);
       $('slOut').textContent = fd.cm
         ? `${g >= 0 ? '≈ ' + f0(g) + ' de moins' : '≈ ' + f0(-g) + ' de plus'} par an`
-        : '—';
+        : "Donne d'abord le prix d'un repas maison dans Réglages, Argent";
     };
   sl.oninput = upd;
   upd();

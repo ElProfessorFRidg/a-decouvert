@@ -340,10 +340,7 @@ function floorSheet() {
   );
   $('flOk').onclick = () => {
     const c = cents(fval('flV'));
-    if (c == null || c < 0) {
-      toast('Montant invalide');
-      return;
-    }
+    if (wrong(['flV', c == null || c < 0, NOAMT])) return;
     S.floor = c;
     save();
     closeSheet(true);

@@ -504,10 +504,7 @@ async function connectRemote0() {
           autoSv = false;
         } else writeLocal().catch(() => {});
       }
-      if (rs.v < 2) {
-        toast('Données migrées vers la nouvelle version');
-        save(true);
-      }
+      if (rs.v < 2) save(true);
     } else if (got) syncMark(remoteAt);
     if (window.nativeVault) syncDone();
     setSave(demo ? 'demo' : 'ok');
@@ -534,5 +531,9 @@ function vaultFailed(e) {
   const said = syncWhy === why;
   syncWhy = why;
   syncPaint();
-  if (!said) toast('Synchro impossible : ' + why);
+  if (!said)
+    toast(`Synchro arrêtée : ${vaultWhy(why)}`, {
+      label: 'Réglages',
+      fn: () => (location.hash = '#reglages/synchro'),
+    });
 }

@@ -10,7 +10,7 @@
 }
 .setm {
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
 .card.setg {
   padding: 4px 16px;
@@ -71,7 +71,7 @@
   justify-content: center;
   gap: 6px;
   min-height: 48px;
-  border-radius: 14px;
+  border-radius: 999px;
   background: var(--surf2);
   color: var(--acc);
   font-weight: 700;
@@ -79,12 +79,17 @@
   list-style: none;
 }
 .homef > summary::after {
-  content: "›";
-  transform: rotate(90deg);
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--chev) center/contain no-repeat;
+  mask: var(--chev) center/contain no-repeat;
   transition: transform 0.2s;
 }
 .homef[open] > summary::after {
-  transform: rotate(-90deg);
+  transform: rotate(180deg);
 }
 .homef > summary::-webkit-details-marker,
 .subr > summary::-webkit-details-marker {
@@ -153,7 +158,7 @@
   gap: 0;
   margin-bottom: 12px;
   padding: 4px 16px;
-  border-radius: 22px;
+  border-radius: var(--r2);
   background: var(--surf);
 }
 #v-plus .menu button {

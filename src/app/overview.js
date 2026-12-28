@@ -219,11 +219,7 @@ function capSheet() {
   $('cpOk').onclick = () => {
     const v = $('cpV').value.trim(),
       c = v ? cents(v) : null;
-    if (v && !(c > 0)) {
-      toast('Montant invalide');
-      $('cpV').focus();
-      return;
-    }
+    if (wrong(['cpV', v && !(c > 0), NOAMT])) return;
     S.cardCap = c;
     if ($('cpA')) S.cardAcct = $('cpA').value || null;
     _cpK = '';
@@ -375,10 +371,7 @@ function balSheet() {
     };
   $('balOk').onclick = () => {
     const c = cents(fval('balIn'));
-    if (c == null) {
-      toast('Montant invalide');
-      return;
-    }
+    if (wrong(['balIn', c == null, NOAMT])) return;
     S.bal = {
       amt: c,
       at: dkey(new Date()),

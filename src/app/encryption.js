@@ -81,7 +81,7 @@ async function recShow(code) {
   try {
     r = await recMake(code);
   } catch (e) {
-    toast('Clé de secours impossible à créer');
+    toast('Clé de secours pas créée. Ton code marche toujours, réessaie');
     return;
   }
   const g = r.rec.match(/.{4}/g);

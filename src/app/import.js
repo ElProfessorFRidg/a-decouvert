@@ -337,7 +337,16 @@ sh.addEventListener('click', e => {
     const f = IMP.files[IMP.mapI];
     E.restage(f);
     if (!f.map.ok) {
-      toast('Choisis au moins la date, le libellé et un montant');
+      const m = f.map,
+        no = k => !(m[k] >= 0);
+      if (
+        !wrong(
+          ['mp-date', no('date'), 'Choisis la colonne des dates'],
+          ['mp-label', no('label'), 'Choisis la colonne des noms'],
+          ['mp-amt', no('amt') && no('deb') && no('cre'), 'Choisis ce montant, ou débit et crédit'],
+        )
+      )
+        toast('Aucune ligne lisible avec ces colonnes');
       return;
     }
     if ($('mapSave')?.checked && f.sig)
@@ -431,9 +440,9 @@ function renderMapping() {
     bad = f.lines.filter(l => l.status === 'invalid');
   openSheet(
     `${HEAD('Colonnes de ' + esc(f.name))}${m.warn?.length ? `<p class="ri" style="color:var(--warn)">${esc(m.warn.join(' '))}</p>` : ''}
-   <div class="g2">${sel('date', "Date de l'opération *")}${sel('label', 'Libellé *')}${sel('amt', 'Montant signé')}${sel('deb', 'Débit')}${sel('cre', 'Crédit')}${sel('vd', 'Date de valeur')}${sel('sug', 'Libellé du commerçant')}${sel('bc', 'Catégorie de la banque')}${sel('ref', "Référence de l'opération")}${sel('cur', 'Devise')}${sel('acctNum', 'Numéro de compte')}</div>
+   <div class="g2">${sel('date', "Date de l'opération *")}${sel('label', 'Nom *')}${sel('amt', 'Montant (avec + ou −)')}${sel('deb', 'Débit')}${sel('cre', 'Crédit')}${sel('vd', 'Date de valeur')}${sel('sug', 'Nom du commerçant')}${sel('bc', 'Catégorie de la banque')}${sel('ref', "Référence de l'opération")}${sel('cur', 'Devise')}${sel('acctNum', 'Numéro de compte')}</div>
    <label class="row" style="margin-top:12px"><input type="checkbox" id="mapFlip" style="width:20px;min-height:20px" ${f.flip ? 'checked' : ''}> Inverser le signe (les dépenses sont en positif dans ce fichier)</label>
-   <div class="scroll" style="margin-top:12px"><table class="stbl"><tr><th>Ligne</th><th>Date</th><th>Libellé</th><th class="n">Montant lu</th></tr>${f.lines
+   <div class="scroll" style="margin-top:12px"><table class="stbl"><tr><th>Ligne</th><th>Date</th><th>Nom</th><th class="n">Montant lu</th></tr>${f.lines
      .slice(0, 8)
      .map(
        l =>
@@ -551,7 +560,11 @@ async function doCommit() {
   } catch (e) {
     console.error(e);
     buzz([30, 40, 30]);
-    toast("Import interrompu, rien n'a été modifié : " + e.message);
+    noteError(e, 'import');
+    toast(
+      "L'import s'est arrêté, rien n'a été ajouté",
+      IMP ? { label: 'Réessayer', fn: doCommit } : undefined,
+    );
   } finally {
     committing = false;
   }
@@ -573,7 +586,7 @@ function showReport(rec, fresh) {
      ['Déjà présentes', (c.attached || 0) + (c.enriched || 0)],
      ['Saisies rattachées', c.linked || 0],
      ['Mises à jour', c.updated || 0],
-     ['En attente de revue', c.held || 0],
+     ['À vérifier', c.held || 0],
      ['Ignorées ou invalides', (c.ignored || 0) + (c.skipped || 0)],
    ]
      .filter((k, i) => !i || k[1])
@@ -601,7 +614,7 @@ function showReport(rec, fresh) {
           b.disabled = true;
           if (await phoneSwitch('imports', true)) {
             b.remove();
-            toast(`Rappel ${dayName(late.ready)} à 18 h`);
+            toast(`Rappel ${dayName(late.ready)} à 18:00`);
           } else {
             b.disabled = false;
             toast(NO_REMIND);

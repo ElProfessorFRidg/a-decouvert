@@ -206,7 +206,7 @@ button.wide {
 }
 :root:not(.bill) .duq {
   margin: 0 0 12px;
-  border-radius: 20px;
+  border-radius: var(--r);
 }
 
 :root:not(.bill) .jbw1 {
@@ -224,6 +224,34 @@ button.wide {
 :root:not(.bill) .jbp {
   margin: 12px -4px 0;
   background: var(--surf2);
+}
+:root:not(.bill) .jbk button {
+  border-radius: 999px;
+  font-weight: 600;
+}
+:root:not(.bill) .jbk button[aria-pressed="true"] {
+  background: var(--acc);
+  color: #ffffff;
+}
+:root:not(.bill) .jbk.duo {
+  flex-wrap: nowrap;
+  gap: 3px;
+  padding: 3px;
+  border-radius: calc(var(--r) + 3px);
+  background: var(--surf2);
+}
+:root:not(.bill) .jbk.duo button {
+  flex: 1 1 0;
+  border-radius: var(--r);
+  background: none;
+  color: var(--mut);
+}
+:root:not(.bill) .jbk.duo button[aria-pressed="true"] {
+  background: var(--surf);
+  color: var(--ink);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.12),
+    0 0 0 1px var(--line);
 }
 :root:not(.bill) .jbp :is(input, .jbk button:not([aria-pressed="true"]), .cta.alt) {
   background: var(--surf);

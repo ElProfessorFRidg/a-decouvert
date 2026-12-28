@@ -194,7 +194,6 @@ async function nameFind(t, b) {
             city: x === t ? String(o.city || '').slice(0, 30) : x.ai?.city || '',
           };
       });
-      toast(nm);
     } else
       toast('Nom introuvable', {
         label: 'Chercher',
@@ -205,9 +204,9 @@ async function nameFind(t, b) {
     TX.forEach(x => x.ai?.name && refreshRow(x));
     if (detId === t.id) detRefresh();
   } catch (e) {
-    toast("Claude n'a pas pu répondre");
     b.disabled = false;
     b.classList.remove('busy');
+    aiFail(e, () => b.isConnected && b.click());
   }
 }
 // Bouton du détail « Redemander à Claude » : une opération, nouvelle réponse (jamais en
@@ -376,14 +375,7 @@ async function recat(t, again) {
   } catch (e) {
     // La réponse d'avant, s'il y en a une, reste lisible.
     if (RECAT.busy.get(id) === st) RECAT.busy.delete(id);
-    if (e?.code !== 'cancelled' && e?.name !== 'AbortError')
-      toast(
-        e?.code === 'not_granted'
-          ? 'Accès à Claude refusé'
-          : e?.code === 'rate_limited'
-            ? 'Claude est occupé, réessaie dans un moment'
-            : "Claude n'a pas pu répondre",
-      );
+    aiFail(e, () => BYID.has(id) && recat(BYID.get(id)));
   }
   if (jobs['r:' + id] === job) jobEnd('r:' + id);
   paint();

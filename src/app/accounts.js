@@ -81,8 +81,7 @@ function acctSheet(id) {
   $('acOk').onclick = () => {
     const name = $('acN').value.trim(),
       v = cents($('acV').value);
-    if (!name) return toast('Nom du compte');
-    if (v == null) return toast('Montant invalide');
+    if (wrong(['acN', !name, 'Donne un nom au compte'], ['acV', v == null, NOAMT])) return;
     const c = a || { id: 'u:' + Date.now().toString(36) };
     c.name = name;
     // Rouvrir la fiche sans changer le montant ne doit pas décaler la date du dernier relevé

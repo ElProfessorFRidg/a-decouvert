@@ -124,7 +124,7 @@ async function copyReport() {
     await (window.nativeApp ? nativeApp.copy(txt, false) : navigator.clipboard.writeText(txt));
     toast('Copié');
   } catch (e) {
-    toast('Copie impossible');
+    toast('Copie refusée, touche encore une fois le bouton');
   }
 }
 function toast(msg, action) {
@@ -152,6 +152,64 @@ function toast(msg, action) {
   t.hidden = false;
   clearTimeout(toast.t);
   toast.t = setTimeout(() => (t.hidden = true), action ? 7000 : 3500);
+}
+// Une saisie refusée se dit sous le champ fautif, pas dans une notification loin des yeux.
+// Chaque ligne : [champ, refusé ?, quoi écrire] ; renvoie vrai s'il y en a une.
+const NOAMT = 'Écris un montant, par exemple 12,50';
+let badN = 0;
+function wrong(...rows) {
+  const L = rows.map(([el, no, say]) => [typeof el === 'string' ? $(el) : el, no, say]);
+  L.forEach(([el]) => el?._ok?.());
+  const bad = L.filter(([el, no]) => el && no);
+  bad.forEach(([el, , say]) => {
+    const p = document.createElement('p'),
+      seen = el.nextElementSibling?.matches('.msel') ? el.nextElementSibling : el;
+    p.className = 'ferr';
+    p.id = 'ferr' + badN++;
+    p.setAttribute('role', 'alert');
+    p.textContent = say;
+    (el.closest('.row,.pmo') || seen).after(p);
+    seen.setAttribute('aria-invalid', 'true');
+    seen.setAttribute('aria-describedby', p.id);
+    el._ok = () => {
+      p.remove();
+      seen.removeAttribute('aria-invalid');
+      seen.removeAttribute('aria-describedby');
+      ['input', 'change'].forEach(k => el.removeEventListener(k, el._ok));
+      delete el._ok;
+    };
+    ['input', 'change'].forEach(k => el.addEventListener(k, el._ok));
+  });
+  if (!bad.length) return false;
+  const [el] = bad[0];
+  (el.nextElementSibling?.matches('.msel') ? el.nextElementSibling : el).focus();
+  buzz([20, 40, 20]);
+  return true;
+}
+// Pourquoi Claude n'a pas répondu, et quoi faire. Rien si c'est la personne qui a arrêté.
+const aiStop = e => e?.code === 'cancelled' || e?.name === 'AbortError';
+const aiWhy = e =>
+  !navigator.onLine
+    ? 'Pas de réseau : reconnecte-toi, puis réessaie'
+    : e?.code === 'not_granted'
+      ? window.nativeClaude
+        ? "Claude refuse ton code d'accès"
+        : "Claude n'a pas ton autorisation"
+      : e?.code === 'rate_limited'
+        ? 'Trop de demandes à la suite : attends une minute'
+        : e?.code === 'sampling_disabled'
+          ? 'Claude est coupé : plafond du mois atteint ou clé refusée'
+          : "Claude n'a pas répondu, rien n'a changé";
+function aiFail(e, again) {
+  if (aiStop(e)) return;
+  toast(
+    aiWhy(e),
+    navigator.onLine && e?.code === 'not_granted' && window.nativeClaude
+      ? { label: 'Réglages', fn: () => (location.hash = '#reglages/claude') }
+      : again && e?.code !== 'sampling_disabled'
+        ? { label: 'Réessayer', fn: again }
+        : undefined,
+  );
 }
 const ov = $('ov'),
   sh = $('sheet');

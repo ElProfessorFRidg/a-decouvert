@@ -128,10 +128,7 @@ function plansBind(v) {
     const n = $('plN').value.trim(),
       a = cents($('plA').value),
       w = $('plW').value;
-    if (!n || !a || a <= 0) {
-      toast('Nom et prix');
-      return;
-    }
+    if (wrong(['plN', !n, 'Dis ce que tu veux acheter'], ['plA', !(a > 0), NOAMT])) return;
     (S.plans || (S.plans = [])).push({
       id: 'p' + Date.now().toString(36),
       name: n.slice(0, 60),
@@ -212,7 +209,7 @@ function plansBind(v) {
       });
       save();
     } catch (e) {
-      toast(e?.code === 'not_granted' ? 'Accès à Claude refusé' : "Claude n'a pas pu répondre");
+      aiFail(e, () => $('plAI')?.click());
     } finally {
       plBusy = false;
       re();
@@ -305,10 +302,7 @@ function habitSheet(k) {
   $('alOk').onclick = () => {
     const n = $('alN').value.trim(),
       p = cents($('alP').value || '');
-    if (!n || p == null || p <= 0) {
-      toast('Endroit et prix');
-      return;
-    }
+    if (wrong(['alN', !n, "Écris l'autre endroit"], ['alP', !(p > 0), NOAMT])) return;
     (S.alts || (S.alts = {}))[k] = { name: n.slice(0, 40), price: Math.abs(p) };
     save();
     closeSheet(true);
@@ -389,9 +383,7 @@ async function advStep() {
     advT.push({ role: 'assistant', content: JSON.stringify(r) });
     advRes = r;
   } catch (e) {
-    advRes = {
-      err: e?.code === 'not_granted' ? 'Accès à Claude refusé' : "Claude n'a pas pu répondre",
-    };
+    advRes = { err: aiWhy(e) + '.' };
   }
   advBusy = false;
   advKeep();
@@ -477,5 +469,4 @@ function setIncomeCat(k, c) {
   holdOthers(L);
   save();
   render();
-  toast(CAT[c].n);
 }

@@ -75,7 +75,7 @@ function addSheet(o = {}) {
   );
   const splShow = () =>
     ($('aSpl').innerHTML = splits.length
-      ? `<p class="sm">Ventilation du ticket : ${splits.map(s => esc(CAT[s.c].n) + ' ' + esc(fm(s.v))).join(', ')}</p>`
+      ? `<p class="sm">Partage du ticket : ${splits.map(s => esc(CAT[s.c].n) + ' ' + esc(fm(s.v))).join(', ')}</p>`
       : '');
   sh.querySelectorAll('[data-kind]').forEach(
     b =>
@@ -172,7 +172,7 @@ function addSheet(o = {}) {
         ticket = true;
         kind = 'out';
         fill(r);
-        $('nlInfo').textContent = 'Ticket lu : vérifie le montant et la ventilation.';
+        $('nlInfo').textContent = 'Ticket lu : vérifie le montant et le partage.';
       } catch (err) {
         if (mine()) $('nlInfo').textContent = 'Ticket illisible, remplis à la main.';
       }
@@ -183,14 +183,24 @@ function addSheet(o = {}) {
       m = $('aM').value.trim(),
       dv = $('aD').value,
       err = x => ($('aErr').textContent = x);
-    if (a == null || a === 0) return err('Montant invalide');
-    if (!m) return err('Indique un commerçant ou une description');
-    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(dv)) return err('Date invalide');
+    err('');
     const pv = $('aP').value.trim(),
       part = pv ? cents(pv) : null;
-    if (pv && (part == null || part < 0 || part > Math.abs(a))) return err('Ma part invalide');
+    if (
+      wrong(
+        ['aA', !a, NOAMT],
+        ['aM', !m, kind === 'out' ? 'Dis où tu as payé' : "Dis d'où ça vient"],
+        ['aD', !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(dv), 'Choisis un jour et une heure'],
+        [
+          'aP',
+          pv && a && (part == null || part < 0 || part > Math.abs(a)),
+          a && `Ta part va de 0 à ${fm(Math.abs(a))}`,
+        ],
+      )
+    )
+      return;
     if (splits.reduce((s, x) => s + x.v, 0) > Math.abs(a))
-      return err('La ventilation dépasse le montant');
+      return err('Le partage dépasse le montant');
     const amt = kind === 'in' ? Math.abs(a) : kind === 'tr' ? -Math.abs(a) : -Math.abs(a);
     demoEnd();
     const t = {

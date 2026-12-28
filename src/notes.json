@@ -1,5 +1,18 @@
 [
   {
+    "version": "5.13.0",
+    "date": "2026-12-28",
+    "items": [
+      "Une erreur s'affiche sous le champ à corriger, en rouge, et dit quoi écrire",
+      "Claude, la synchro et l'import disent ce qui a coincé, avec le bouton pour réessayer ou régler",
+      "Moins de messages en bas : l'app ne t'annonce plus ce que tu viens de faire",
+      "Les écrans s'affichent d'un coup, sans fondu",
+      "Mêmes titres, arrondis, espaces et boutons Ajouter partout",
+      "Barres et montants bien alignés, et l'écart avec le mois d'avant dans une pastille",
+      "Des mots plus simples : « Tout sauvegarder », « Exporter pour Excel », « Vérifier les calculs »"
+    ]
+  },
+  {
     "version": "5.12.0",
     "date": "2026-12-28",
     "items": [

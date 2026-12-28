@@ -137,14 +137,33 @@ async function addDevice(button) {
       toast('Code copié');
     };
   } catch (e) {
-    toast('Impossible : ' + (e?.message || 'erreur'));
+    toast(`Code pas créé : ${vaultWhy(e?.message)}`);
   }
   button.disabled = false;
 }
 
+// Le coffre répond en mots d'ingénieur : ici, ce qui se passe et quoi en faire
+const VWHY = {
+  'coffre non relié': "aucun serveur n'est relié",
+  'action inconnue': "l'app installée est trop ancienne",
+  refusé: "tu n'as pas confirmé",
+  "cet appareil n'est plus inscrit": 'cet appareil a été retiré, relie-le à nouveau',
+  'le coffre a rendu une ancienne version':
+    'le serveur a renvoyé une vieille copie, rien de repris',
+  'coffre altéré': 'les données du serveur sont abîmées',
+  'coffre altéré ou mauvaise clé': "la clé n'ouvre pas ces données",
+};
+const vaultWhy = m =>
+  VWHY[m] ||
+  (/injoignable|délai/.test(m || '')
+    ? 'serveur injoignable, réessaie plus tard'
+    : /^erreur \d/.test(m || '')
+      ? `le serveur a un souci (${m.slice(7)}), réessaie plus tard`
+      : m || 'raison inconnue');
+
 function syncStatus() {
   if (!CKEY && !lockPending) return ['var(--mut)', 'En attente', 'Crée un code pour commencer'];
-  if (syncWhy) return ['var(--dan)', 'Arrêtée', syncWhy];
+  if (syncWhy) return ['var(--dan)', 'Arrêtée', cap(vaultWhy(syncWhy))];
   if (!col)
     return ['var(--mut)', 'Hors ligne', 'Tout est gardé ici et partira au retour du réseau'];
   return ['var(--pos)', 'À jour', syncAt ? agoM(syncAt) : 'Reliée'];
@@ -191,7 +210,7 @@ async function loadDevices() {
             await nativeVault.revoke(b.dataset.devx);
             loadDevices();
           } catch (e) {
-            toast('Impossible : ' + (e?.message || 'erreur'));
+            toast(`Appareil pas retiré : ${vaultWhy(e?.message)}`);
           }
         },
         true,
@@ -220,11 +239,11 @@ function appCard() {
   if (!window.nativeApp) return '';
   const a = appState || {},
     ready = a.pending ? 'Mise à jour prête' : a.needsIPA ? 'Nouvelle version à installer' : '';
-  return `<div class="card" style="margin-top:12px" id="appC"><h2>App</h2><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>Version ${esc(NOTES[0].version)}</b><small class="mut" style="display:block">${ready || (nativeApp.updated ? 'Mise à jour sans réinstaller' : "Celle de l'installation")} · ${esc(nativeApp.version)}</small></span></div>${
+  return `<div class="card" style="margin-top:12px" id="appC"><h2>App</h2><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>Version ${esc(NOTES[0].version)}</b><small class="mut" style="display:block">${ready ? ready + ' · ' : ''}App installée : ${esc(nativeApp.version)}</small></span></div>${
     a.needsIPA
       ? '<p class="sm mut" style="margin:8px 0 0">Celle-ci passe par AltStore ou KSign. Tes données restent.</p>'
       : ''
-  }<button class="${a.pending ? 'pri' : 'soft'}" style="margin-top:12px" id="upGo">${a.pending ? 'Redémarrer' : 'Rechercher une mise à jour'}</button><button class="soft" style="margin-top:8px" id="upNew">Nouveautés</button></div>`;
+  }<div class="bkg"><button class="${a.pending ? 'pri' : 'soft'}" id="upGo">${a.pending ? 'Redémarrer' : 'Rechercher une mise à jour'}</button><button class="soft" id="upNew">Nouveautés</button></div></div>`;
 }
 async function findUpdate(manual) {
   appState = await nativeApp.check(manual);
