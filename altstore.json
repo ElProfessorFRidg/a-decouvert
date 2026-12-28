@@ -41,43 +41,6 @@
           "NSPhotoLibraryAddUsageDescription": "Pour enregistrer ton récap dans Photos."
         }
       }
-    },
-    {
-      "name": "Budget PR 2",
-      "bundleIdentifier": "com.elprofessorfridg.budgetperso.pr2",
-      "developerName": "ElProfessorFRidg",
-      "subtitle": "Importe tes relevés, vois où part ton argent",
-      "localizedDescription": "Tu importes ton relevé bancaire, elle trie tes dépenses et te chambre dessus.\n\nImport CSV ou ZIP sans doublon, abonnements détectés, budgets, espèces, voyages, un jeu sur tes propres chiffres et un bilan par année.\n\nTout reste sur ton iPhone, chiffré si tu crées un code. L'app marche sans réseau.",
-      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-2-67/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
-      "tintColor": "#2f5bff",
-      "category": "utilities",
-      "screenshots": [
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-2-67/docs/iphone/accueil.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-2-67/docs/iphone/operations.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-2-67/docs/iphone/devine.jpg"
-      ],
-      "versions": [
-        {
-          "version": "0.2.67",
-          "buildVersion": "67",
-          "date": "2026-12-27T23:00:24Z",
-          "localizedDescription": "Version 5.9.0\n\n- Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites\n- En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles\n- Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes\n- Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées\n\nPR 2, commit 1106df2",
-          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-2-67/BudgetPerso-0.2.67.ipa",
-          "size": 1328343,
-          "sha256": "8ed676ea4ef4669d91c4834ea71e6e11e1a0c2c6e08527a28194cf0720c5f22b",
-          "minOSVersion": "16.0"
-        }
-      ],
-      "appPermissions": {
-        "entitlements": [
-          "com.apple.security.application-groups"
-        ],
-        "privacy": {
-          "NSCameraUsageDescription": "Pour lire un ticket de caisse en photo.",
-          "NSFaceIDUsageDescription": "Pour montrer la clé de tes données.",
-          "NSPhotoLibraryAddUsageDescription": "Pour enregistrer ton récap dans Photos."
-        }
-      }
     }
   ]
 }
