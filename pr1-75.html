@@ -281,8 +281,10 @@
   --dan: light-dark(#d12f2f, #ff6b6b);
   --hero1: #1b2f7a;
   --hero2: #3159f0;
-  --r: 14px;
-  --r2: 22px;
+  
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  --r: 10px;
+  --r2: 26px;
   --sh:
     0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -6px rgba(0, 0, 0, 0.07),
     inset 0 0 0 1px light-dark(transparent, rgba(255, 255, 255, 0.055));
@@ -466,6 +468,17 @@ textarea {
   outline: 2px solid var(--acc);
   outline-offset: 2px;
 }
+[aria-invalid="true"] {
+  border-color: var(--dan) !important;
+  box-shadow: inset 0 0 0 1px var(--dan) !important;
+}
+.ferr {
+  margin: 6px 2px 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--dan);
+}
 label.f {
   display: block;
   font-size: 13px;
@@ -630,17 +643,6 @@ input[type="checkbox"]:not(.sw > input):disabled {
   opacity: 0.45;
   cursor: default;
 }
-@keyframes ckpop {
-  0% {
-    transform: scale(0.8);
-  }
-  60% {
-    transform: scale(1.1);
-  }
-  100% {
-    transform: none;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -745,7 +747,7 @@ select.msh {
   display: flex;
   gap: 3px;
   padding: 3px;
-  border-radius: calc(var(--r) + 2px);
+  border-radius: calc(var(--r) + 3px);
   background: var(--surf2);
   width: 100%;
 }
@@ -890,7 +892,7 @@ select.msh {
   gap: 8px;
   margin: 8px 8px 4px;
   padding: 0 12px;
-  border-radius: 12px;
+  border-radius: var(--r);
   background: var(--surf2);
   flex: none;
 }
@@ -922,7 +924,7 @@ select.msh {
   min-height: 44px;
   padding: 8px 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--r);
   background: none;
   color: inherit;
   font: inherit;
@@ -982,7 +984,7 @@ select.msh {
   gap: 0;
   justify-self: end;
   width: 100%;
-  border-radius: 12px;
+  border-radius: var(--r);
   background: var(--surf2);
   border: 1px solid transparent;
   padding: 0 8px 0 4px;
@@ -1069,9 +1071,9 @@ select.msh {
 .capc {
   display: block;
   width: 100%;
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 14px;
-  border-radius: 26px;
+  border-radius: var(--r2);
   background: var(--surf);
   box-shadow: var(--sh);
   text-align: left;
@@ -1197,9 +1199,9 @@ select.msh {
   align-items: center;
   gap: 12px;
   width: 100%;
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 10px 14px 10px 10px;
-  border-radius: 18px;
+  border-radius: var(--r2);
   background: var(--surf);
   box-shadow: var(--sh);
   text-align: left;
@@ -1321,7 +1323,7 @@ select.msh {
   gap: 10px;
   margin-top: 12px;
   padding: 10px 10px 10px 12px;
-  border-radius: 16px;
+  border-radius: var(--r);
   background: var(--surf);
 }
 .rct > .i {
@@ -1485,7 +1487,7 @@ select.msh {
   width: 100%;
   margin-top: 6px;
   padding: 9px 12px;
-  border-radius: 12px;
+  border-radius: var(--r);
   background: var(--surf2);
   border: 1px solid transparent;
   text-align: left;
@@ -1500,19 +1502,6 @@ select.msh {
 }
 
 
-.view.vin {
-  animation: vin 0.26s var(--e-kf);
-}
-@keyframes vin {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 .mseg {
   position: relative;
   isolation: isolate;
@@ -1575,14 +1564,6 @@ select.msh {
 .bnav .fab:active {
   transform: scale(0.9) rotate(90deg);
 }
-.hero.hfirst .hbar i {
-  animation: hbar 0.9s var(--e-kf);
-}
-@keyframes hbar {
-  from {
-    width: 0;
-  }
-}
 .list .tx {
   transition:
     background 0.15s,
@@ -1632,8 +1613,6 @@ textarea {
     background 0.15s;
 }
 @media (prefers-reduced-motion: reduce) {
-  .view.vin,
-  .hero.hfirst .hbar i,
   #toast:not([hidden]) {
     animation: none !important;
   }
@@ -1677,7 +1656,7 @@ textarea {
   gap: 10px;
   align-items: flex-start;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: var(--r);
   background: var(--surf2);
 }
 .cmpab i {
@@ -1713,7 +1692,7 @@ textarea {
   gap: 10px;
   flex: 1 1 200px;
   padding: 8px 12px 8px 8px;
-  border-radius: 16px;
+  border-radius: var(--r);
   text-align: left;
   font-weight: 500;
   font-size: 12.5px;
@@ -1754,7 +1733,7 @@ textarea {
   align-items: flex-start;
   gap: 2px;
   padding: 12px 14px;
-  border-radius: 16px;
+  border-radius: var(--r);
   background: var(--surf2);
 }
 .cmpk small {
@@ -1845,16 +1824,9 @@ textarea {
   background: var(--c);
   width: max(3px, var(--w));
   transform-origin: 0 50%;
-  animation: cmpg 0.7s var(--e-kf) backwards;
 }
 .cmpr .tk i.b {
   background: color-mix(in srgb, var(--c) 30%, transparent);
-  animation-delay: 0.08s;
-}
-@keyframes cmpg {
-  from {
-    transform: scaleX(0);
-  }
 }
 .cmps {
   display: flex;
@@ -1877,7 +1849,6 @@ textarea {
   width: 100%;
   height: 100%;
   overflow: visible;
-  animation: cmpw 0.9s var(--e-kf) backwards;
 }
 .cmpc .a {
   fill: none;
@@ -1905,18 +1876,12 @@ textarea {
   border-radius: 50%;
   background: var(--c);
   box-shadow: 0 0 0 3px var(--surf);
-  animation: cfade 0.4s 0.75s backwards;
 }
 .cmpc .dot.b {
   width: 9px;
   height: 9px;
   margin: -4.5px 0 0 -4.5px;
   background: color-mix(in srgb, var(--ink) 35%, var(--surf));
-}
-@keyframes cmpw {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
 }
 .cmpx {
   display: flex;
@@ -1945,11 +1910,9 @@ textarea {
   border-radius: 7px;
   overflow: hidden;
   transform-origin: 0 50%;
-  animation: cmpg 0.8s var(--e-kf) backwards;
 }
 .cmpst.b > div {
   opacity: 0.45;
-  animation-delay: 0.08s;
 }
 .cmpst i {
   display: block;
@@ -1994,8 +1957,17 @@ textarea {
   border-radius: 12px;
 }
 @media (max-width: 600px) {
-  .bars .br:not(.bud) {
+  
+  .bars:not(:has(.bud)) {
+    display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(44px, 0.85fr) auto;
+    column-gap: 10px;
+  }
+  .bars:not(:has(.bud)) > * {
+    grid-column: 1/-1;
+  }
+  .bars .br:not(.bud) {
+    grid-template-columns: subgrid;
   }
 }
 a[href="#operations"].ghost,
@@ -2009,7 +1981,7 @@ a[href="#operations"].ghost,
   gap: 2px;
   flex: none;
   min-height: 38px;
-  padding: 0 8px 0 14px;
+  padding: 0 16px;
   margin: 0;
   border-radius: 99px;
   background: var(--accsoft);
@@ -2885,7 +2857,7 @@ a[href="#operations"].ghost,
   grid-template-columns: 44px minmax(0, 1fr) 44px;
   gap: 6px;
   align-items: center;
-  margin: 0 0 10px;
+  margin: 0;
   grid-column: 1/-1;
 }
 .mnav.solo {
@@ -2903,7 +2875,7 @@ a[href="#operations"].ghost,
 .mnav .ib {
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: 50%;
   background: transparent;
   color: var(--ink);
   display: grid;
@@ -2960,7 +2932,7 @@ a[href="#operations"].ghost,
 .reck span {
   padding: 14px 0;
   text-align: center;
-  border-radius: 14px;
+  border-radius: var(--r);
   background: var(--surf2);
   font-size: 20px;
   font-weight: 650;
@@ -3004,7 +2976,7 @@ a[href="#operations"].ghost,
   display: flex;
   align-items: flex-end;
   gap: 10px;
-  padding: calc(14px + env(safe-area-inset-top, 0)) 18px 6px;
+  padding: calc(14px + env(safe-area-inset-top, 0)) 16px 6px;
 }
 .top .hello {
   font-size: 13px;
@@ -3214,6 +3186,14 @@ a[href="#operations"].ghost,
   gap: 12px;
   grid-template-columns: minmax(0, 1fr);
 }
+.dash > .balc,
+.dash > .capc,
+.dash > .minis,
+.dash > .recap,
+.dash > .alrt,
+.dash > .rmd {
+  margin-top: 0;
+}
 @media (min-width: 900px) {
   .dash {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -3260,7 +3240,7 @@ a[href="#operations"].ghost,
   justify-content: space-between;
   width: 100%;
   padding: 16px 18px;
-  border-radius: 22px;
+  border-radius: var(--r2);
   border: 0;
   color: #fff;
   text-align: left;
@@ -3309,7 +3289,7 @@ a[href="#operations"].ghost,
 .aiv {
   margin-top: 8px;
   padding: 8px 10px;
-  border-radius: 12px;
+  border-radius: var(--r);
   background: var(--surf2);
   font-size: 13.5px;
 }
@@ -3442,7 +3422,7 @@ a[href="#operations"].ghost,
   width: 100%;
   margin-top: 12px;
   padding: 14px;
-  border-radius: 20px;
+  border-radius: var(--r2);
   background: var(--surf);
   box-shadow: var(--sh);
   text-align: left;
@@ -3477,7 +3457,7 @@ a[href="#operations"].ghost,
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border-radius: 14px;
+  border-radius: var(--r);
   background: var(--surf2);
   text-align: left;
   font-size: 14px;
@@ -3520,24 +3500,34 @@ details.adv > summary {
   justify-content: space-between;
 }
 details.adv > summary::after {
-  content: "›";
-  transform: rotate(90deg);
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--chev) center/contain no-repeat;
+  mask: var(--chev) center/contain no-repeat;
   transition: transform 0.2s;
 }
 details.adv[open] > summary::after {
-  transform: rotate(-90deg);
+  transform: rotate(180deg);
 }
 details.adv > summary::-webkit-details-marker {
   display: none;
 }
 details.addf > summary {
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  background: var(--accsoft);
+  color: var(--soft-ink, var(--acc));
+  font-weight: 600;
   list-style: none;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  margin-top: 4px;
+  margin-top: 8px;
 }
 details.addf > summary::-webkit-details-marker {
   display: none;
@@ -3562,7 +3552,7 @@ details.addf[open] > summary {
   gap: 10px;
   width: 100%;
   padding: 12px 14px;
-  border-radius: 16px;
+  border-radius: var(--r2);
   background: color-mix(in srgb, var(--warn) 14%, var(--surf2));
   text-align: left;
 }
@@ -3586,7 +3576,7 @@ details.addf[open] > summary {
   flex-direction: column;
   gap: 2px;
   padding: 12px 14px;
-  border-radius: 18px;
+  border-radius: var(--r2);
   background: var(--surf);
   box-shadow: var(--sh);
   text-align: left;
@@ -3628,9 +3618,9 @@ details.addf[open] > summary {
   align-items: center;
   gap: 12px;
   width: 100%;
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 12px 14px;
-  border-radius: 18px;
+  border-radius: var(--r2);
   background: var(--surf);
   box-shadow: var(--sh);
   text-align: left;
@@ -3645,9 +3635,9 @@ details.addf[open] > summary {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 14px 16px;
-  border-radius: 20px;
+  border-radius: var(--r2);
   border: 0;
   color: #fff;
   text-align: left;
@@ -3682,8 +3672,8 @@ details.addf[open] > summary {
 }
 .recent .list {
   background: var(--surf);
-  border-radius: 20px;
-  padding: 2px 14px;
+  border-radius: var(--r2);
+  padding: 2px 0;
   box-shadow: var(--sh);
 }
 .ggrid {
@@ -3697,7 +3687,7 @@ details.addf[open] > summary {
   align-items: center;
   gap: 6px;
   padding: 12px 6px;
-  border-radius: 16px;
+  border-radius: var(--r);
   background: var(--surf2);
   font-size: 12.5px;
   font-weight: 600;
@@ -3724,7 +3714,7 @@ details.addf[open] > summary {
 .abt {
   flex: 1;
   padding: 10px;
-  border-radius: 14px;
+  border-radius: var(--r);
   background: var(--surf2);
   text-align: center;
 }
@@ -3830,9 +3820,9 @@ details.addf[open] > summary {
   align-items: center;
   gap: 12px;
   width: 100%;
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 12px 14px;
-  border-radius: 20px;
+  border-radius: var(--r2);
   background: var(--surf);
   box-shadow: var(--sh);
   text-align: left;
@@ -3854,29 +3844,6 @@ details.addf[open] > summary {
   color: #fff;
   background: linear-gradient(135deg, #f59e0b, #ef4444);
 }
-@keyframes qpop {
-  from {
-    transform: scale(0.9);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-@keyframes qslide {
-  from {
-    left: 0;
-  }
-  to {
-    left: var(--x);
-  }
-}
-@keyframes qring {
-  to {
-    stroke-dashoffset: calc(327 - 327 * var(--p) / 100);
-  }
-}
 .pchip {
   display: flex;
   align-items: center;
@@ -3884,7 +3851,7 @@ details.addf[open] > summary {
   width: 100%;
   margin: 0 0 10px;
   padding: 10px 14px;
-  border-radius: 16px;
+  border-radius: 999px;
   background: var(--surf);
   box-shadow: var(--sh);
   color: var(--ink);
@@ -3914,7 +3881,7 @@ details.addf[open] > summary {
   gap: 12px;
   width: 100%;
   padding: 14px;
-  border-radius: 16px;
+  border-radius: var(--r);
   background: var(--surf2);
   margin-bottom: 8px;
   text-align: left;
@@ -3932,7 +3899,7 @@ details.addf[open] > summary {
 .hero {
   position: relative;
   overflow: hidden;
-  border-radius: 26px;
+  border-radius: var(--r2);
   padding: 20px;
   color: #fff;
   background:
@@ -4014,11 +3981,11 @@ details.addf[open] > summary {
 .tiles {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 12px;
 }
 .tile {
   background: var(--surf);
-  border-radius: 20px;
+  border-radius: var(--r2);
   padding: 14px;
   text-align: left;
   font-weight: 400;
@@ -4045,6 +4012,15 @@ details.addf[open] > summary {
 .tile span {
   font-size: 12px;
   color: var(--mut);
+}
+.tile > .tic + small {
+  padding-right: 30px;
+}
+.tile .tv {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
 }
 .tile .t2 i {
   font-style: normal;
@@ -4109,25 +4085,6 @@ details.addf[open] > summary {
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
-.chartc .fig.pre .b {
-  transform: scaleY(0);
-}
-.chartc .fig.anim .b {
-  animation: bgrow 0.6s var(--e-kf) backwards;
-}
-.chartc .fig.anim .idl {
-  animation: cfade 0.5s 0.45s backwards;
-}
-@keyframes bgrow {
-  from {
-    transform: scaleY(0);
-  }
-}
-@keyframes cfade {
-  from {
-    opacity: 0;
-  }
-}
 .chartc .fig.hov .b:not(.on) {
   opacity: 0.32;
 }
@@ -4181,15 +4138,6 @@ details.addf[open] > summary {
 .ctip .w {
   color: var(--warn);
 }
-@media (prefers-reduced-motion: reduce) {
-  .chartc .fig.anim .b,
-  .chartc .fig.anim .idl {
-    animation: none;
-  }
-  .chartc .fig.pre .b {
-    transform: none;
-  }
-}
 .cats {
   display: flex;
   gap: 8px;
@@ -4206,7 +4154,7 @@ details.addf[open] > summary {
   align-items: center;
   gap: 10px;
   background: var(--surf);
-  border-radius: 18px;
+  border-radius: var(--r2);
   padding: 10px 14px 10px 10px;
   box-shadow: var(--sh);
   font-weight: 400;
@@ -4229,7 +4177,7 @@ details.addf[open] > summary {
   gap: 12px;
   width: 100%;
   text-align: left;
-  border-radius: 20px;
+  border-radius: var(--r2);
   padding: 14px;
   background: var(--warnsoft);
   font-weight: 400;
@@ -4350,7 +4298,7 @@ details.addf[open] > summary {
 }
 .dgrp {
   background: var(--surf);
-  border-radius: 20px;
+  border-radius: var(--r2);
   overflow: hidden;
   box-shadow: var(--sh);
 }
@@ -4542,7 +4490,7 @@ details.addf[open] > summary {
   margin-top: 12px;
   background: var(--ink);
   color: var(--bg);
-  border-radius: 22px;
+  border-radius: var(--r2);
   padding: 8px 10px;
   display: flex;
   gap: 8px;
@@ -4789,7 +4737,7 @@ body::before {
 
 .trih {
   background: var(--surf);
-  border-radius: 24px;
+  border-radius: var(--r2);
   padding: 16px;
   box-shadow: var(--sh);
 }
@@ -4826,7 +4774,7 @@ body::before {
 }
 .tdst div {
   padding: 12px 14px;
-  border-radius: 16px;
+  border-radius: var(--r);
   background: var(--surf2);
 }
 .tdst small {
@@ -4964,7 +4912,7 @@ body::before {
 .tcards {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   margin-top: 12px;
   padding-bottom: 76px;
 }
@@ -4995,7 +4943,7 @@ body::before {
 }
 .tc {
   background: var(--surf);
-  border-radius: 22px;
+  border-radius: var(--r2);
   padding: 14px;
   box-shadow: var(--sh);
   transition:
@@ -5047,7 +4995,7 @@ body::before {
   gap: 10px;
   margin-top: 12px;
   padding: 8px 8px 8px 10px;
-  border-radius: 16px;
+  border-radius: var(--r);
   background: var(--surf2);
 }
 .prop .nm {
@@ -5095,7 +5043,7 @@ body::before {
   min-height: 54px;
   padding: 0 16px;
   border: 0;
-  border-radius: 18px;
+  border-radius: 999px;
   color: #fff;
   font-weight: 700;
   font-size: 16px;
@@ -5132,7 +5080,7 @@ body::before {
   position: relative;
   margin-top: 12px;
   padding: 12px 14px;
-  border-radius: 18px;
+  border-radius: var(--r);
   overflow: hidden;
   background: linear-gradient(
     120deg,
@@ -5401,7 +5349,7 @@ body::before {
   gap: 12px;
   width: 100%;
   text-align: left;
-  border-radius: 18px;
+  border-radius: var(--r);
   padding: 10px 12px;
   background: var(--surf2);
   font-weight: 400;
@@ -5419,16 +5367,14 @@ body::before {
   margin-top: 18px;
 }
 .dsec > h3 {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--mut);
   margin: 0 4px 8px;
 }
 .kv {
   background: var(--surf2);
-  border-radius: 18px;
+  border-radius: var(--r);
   overflow: hidden;
 }
 .kv > div {
@@ -5460,7 +5406,7 @@ details.more > summary {
   align-items: center;
   gap: 8px;
   padding: 12px 14px;
-  border-radius: 16px;
+  border-radius: var(--r);
   background: var(--surf2);
   font-weight: 600;
 }
@@ -5484,7 +5430,7 @@ details.more > div {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  border-radius: 18px;
+  border-radius: var(--r);
   padding: 10px 4px;
   font-size: 12px;
   min-height: 64px;
@@ -5496,7 +5442,7 @@ details.more > div {
 }
 .lkl {
   background: var(--surf2);
-  border-radius: 18px;
+  border-radius: var(--r);
   overflow: hidden;
 }
 .lkln {
@@ -5699,7 +5645,7 @@ body.on-trier .toast {
 }
 .drop {
   border: 2px dashed var(--surf3);
-  border-radius: 22px;
+  border-radius: var(--r2);
   padding: 28px 16px;
   text-align: center;
 }
@@ -5743,7 +5689,7 @@ body.on-trier .toast {
 }
 .cmp > div {
   background: var(--surf2);
-  border-radius: 14px;
+  border-radius: var(--r);
   padding: 10px;
   font-size: 13px;
 }
@@ -5757,14 +5703,12 @@ body.on-trier .toast {
 }
 .cmp h4 {
   margin: 0 0 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--mut);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 .ri {
   background: var(--surf2);
-  border-radius: 16px;
+  border-radius: var(--r);
   padding: 12px 14px;
   margin: 8px 0;
 }
@@ -5822,7 +5766,7 @@ body.on-trier .toast {
   align-items: center;
   gap: 14px;
   text-align: left;
-  border-radius: 20px;
+  border-radius: var(--r);
   padding: 14px;
   background: var(--surf2);
   font-weight: 400;
@@ -5845,7 +5789,7 @@ body.on-trier .toast {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  border-radius: 18px;
+  border-radius: var(--r);
   padding: 12px 6px;
   background: var(--surf2);
   font-size: 12.5px;
@@ -5857,23 +5801,24 @@ body.on-trier .toast {
   outline: 2px solid var(--acc);
 }
 .pg {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--mut);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   margin: 10px 2px 0;
 }
 
+.view > .kg {
+  margin: 0 0 12px;
+}
 .kg {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
-  gap: 10px;
+  gap: 12px;
   margin: 8px 0;
 }
 .k {
   background: var(--surf2);
-  border-radius: 18px;
+  border-radius: var(--r2);
   padding: 12px 14px;
   text-align: left;
   display: flex;
@@ -5905,6 +5850,31 @@ body.on-trier .toast {
 .card h3 {
   margin-bottom: 8px;
 }
+
+.card h2,
+.recent h2,
+.card > h3:first-child,
+.card > .row:first-child h3 {
+  font-size: 17px;
+}
+.card .k,
+.sheet .k {
+  border-radius: var(--r);
+}
+.card > :first-child {
+  margin-top: 0 !important;
+}
+.card > :last-child {
+  margin-bottom: 0;
+}
+
+.card .row h2,
+.card .row h3 {
+  margin-bottom: 0;
+}
+.card > .row:first-child:not(:last-child):has(h2, h3) {
+  margin-bottom: 8px;
+}
 .bars .br {
   display: grid;
   grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) minmax(0, 8.5em);
@@ -5923,6 +5893,13 @@ body.on-trier .toast {
 .bars .br[role="button"] {
   min-height: 44px;
   cursor: pointer;
+}
+.br > .bl {
+  display: flex;
+  align-items: baseline;
+}
+.br > .bl > .dot {
+  flex: none;
 }
 .bl {
   overflow-wrap: break-word;
@@ -5999,7 +5976,7 @@ a.rl {
   background: var(--warnsoft);
   margin: 4px 0;
   font-weight: 500;
-  border-radius: 16px;
+  border-radius: var(--r);
 }
 .pos {
   color: var(--pos);
@@ -6166,16 +6143,6 @@ input[type="checkbox"] {
   }
 }
 
-#dash > .dzin {
-  animation: dzin 0.6s var(--e-kf) both;
-  animation-delay: calc(var(--i, 0) * 55ms);
-}
-@keyframes dzin {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.985);
-  }
-}
 .tiles > .tile {
   position: relative;
   overflow: hidden;
@@ -6183,19 +6150,6 @@ input[type="checkbox"] {
     transform var(--d-soft) var(--e-soft),
     box-shadow 0.22s,
     background 0.2s;
-}
-#dash .tiles.dzin .tile,
-#dash > .tiles.dzin > .tile {
-  animation: dzin 0.55s var(--e-kf) both;
-}
-#dash > .tiles.dzin > .tile:nth-child(2) {
-  animation-delay: calc(var(--i, 0) * 55ms + 60ms);
-}
-#dash > .tiles.dzin > .tile:nth-child(3) {
-  animation-delay: calc(var(--i, 0) * 55ms + 120ms);
-}
-#dash > .tiles.dzin > .tile:nth-child(4) {
-  animation-delay: calc(var(--i, 0) * 55ms + 180ms);
 }
 .tile .tic {
   position: absolute;
@@ -6489,7 +6443,6 @@ button:active {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #dash > .dzin,
   .hero .orb,
   .hero::after,
   .hero .hbar b,
@@ -6605,12 +6558,8 @@ button:active {
 
 .bkg {
   display: grid;
-  grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 8px;
-}
-.bkg > button:first-child {
-  grid-column: 1/-1;
 }
 
 input[type="checkbox"]:not(.sw > input)::after {
@@ -6647,27 +6596,6 @@ input[type="checkbox"]:not(.sw > input):checked {
 }
 input[type="checkbox"]:not(.sw > input):checked:focus {
   background-color: var(--acc);
-}
-@keyframes ckpop2 {
-  0% {
-    transform: scale(0.82);
-    background-size: 0 0;
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 45%, transparent);
-  }
-  35% {
-    background-size: 0 0;
-  }
-  45% {
-    transform: scale(1.12);
-  }
-  70% {
-    background-size: 18px 18px;
-  }
-  100% {
-    transform: none;
-    background-size: 15px 15px;
-    box-shadow: 0 0 0 9px color-mix(in srgb, var(--acc) 0%, transparent);
-  }
 }
 :root[data-app-theme="light"] input[type="checkbox"]:not(.sw > input):not(:checked),
 :root:not([data-app-theme="dark"]) input[type="checkbox"]:not(.sw > input):not(:checked) {
@@ -7464,61 +7392,12 @@ button.okf {
     transform: translateY(-1px);
   }
 }
-#list.lin > * {
-  animation: dzin 0.42s var(--e-kf) both;
-}
-#list.lin > :nth-child(1) {
-  animation-delay: 0ms;
-}
-#list.lin > :nth-child(2) {
-  animation-delay: 28ms;
-}
-#list.lin > :nth-child(3) {
-  animation-delay: 56ms;
-}
-#list.lin > :nth-child(4) {
-  animation-delay: 84ms;
-}
-#list.lin > :nth-child(5) {
-  animation-delay: 112ms;
-}
-#list.lin > :nth-child(6) {
-  animation-delay: 140ms;
-}
-#list.lin > :nth-child(7) {
-  animation-delay: 168ms;
-}
-#list.lin > :nth-child(8) {
-  animation-delay: 196ms;
-}
-#list.lin > :nth-child(9) {
-  animation-delay: 224ms;
-}
-#list.lin > :nth-child(10) {
-  animation-delay: 252ms;
-}
-#list.lin > :nth-child(11) {
-  animation-delay: 280ms;
-}
-#list.lin > :nth-child(12) {
-  animation-delay: 308ms;
-}
-#list.lin > :nth-child(13) {
-  animation-delay: 336ms;
-}
-#list.lin > :nth-child(14) {
-  animation-delay: 364ms;
-}
-#list.lin > :nth-child(n + 15) {
-  animation: none;
-}
 @media (prefers-reduced-motion: reduce) {
   svg.ani,
   button.tapd,
   .ov,
   .ov.out,
   .ov.out .sheet,
-  #list.lin > *,
   [data-badge].bump {
     animation: none !important;
   }
@@ -7527,14 +7406,6 @@ button.okf {
   }
 }
 
-:root {
-  --r-card: 24px;
-  --r-sheet: 26px;
-  --r-panel: 18px;
-  --r-tile: 14px;
-  --r-row: 12px;
-  --r-sm: 8px;
-}
 @keyframes ckpop3 {
   0% {
     transform: scale(0.82);
@@ -7752,24 +7623,6 @@ input[type="range"]:active::-webkit-slider-thumb {
 .ic:not(.s) {
   border-radius: 12px;
 }
-.balc,
-.cta,
-.quizb,
-.menu button,
-.tc {
-  border-radius: 26px;
-}
-.dgrp,
-.recent .list,
-.tile {
-  border-radius: 24px;
-}
-.cat {
-  border-radius: 22px;
-}
-.card {
-  border-radius: 24px;
-}
 .qcs button .ic.s {
   border-radius: 50%;
 }
@@ -7800,7 +7653,7 @@ input[type="range"]:active::-webkit-slider-thumb {
 }
 .bk-h {
   height: 190px;
-  border-radius: 26px;
+  border-radius: var(--r2);
   margin-top: 14px;
 }
 .bk-g {
@@ -7811,7 +7664,7 @@ input[type="range"]:active::-webkit-slider-thumb {
 }
 .bk-t {
   height: 112px;
-  border-radius: 24px;
+  border-radius: var(--r2);
 }
 @keyframes bksh {
   from {
@@ -8040,7 +7893,7 @@ input::-webkit-datetime-edit {
   justify-content: center;
   gap: 6px;
   padding: 0 12px;
-  border-radius: 14px;
+  border-radius: 999px;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.2;
@@ -8343,7 +8196,7 @@ div.audh {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  margin: 0 0 14px 2px;
+  margin: 0;
 }
 .vanw .vanne {
   flex: 1;
@@ -8584,7 +8437,7 @@ div.audh {
 }
 .setm {
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
 .card.setg {
   padding: 4px 16px;
@@ -8645,7 +8498,7 @@ div.audh {
   justify-content: center;
   gap: 6px;
   min-height: 48px;
-  border-radius: 14px;
+  border-radius: 999px;
   background: var(--surf2);
   color: var(--acc);
   font-weight: 700;
@@ -8653,12 +8506,17 @@ div.audh {
   list-style: none;
 }
 .homef > summary::after {
-  content: "›";
-  transform: rotate(90deg);
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--chev) center/contain no-repeat;
+  mask: var(--chev) center/contain no-repeat;
   transition: transform 0.2s;
 }
 .homef[open] > summary::after {
-  transform: rotate(-90deg);
+  transform: rotate(180deg);
 }
 .homef > summary::-webkit-details-marker,
 .subr > summary::-webkit-details-marker {
@@ -8727,7 +8585,7 @@ div.audh {
   gap: 0;
   margin-bottom: 12px;
   padding: 4px 16px;
-  border-radius: 22px;
+  border-radius: var(--r2);
   background: var(--surf);
 }
 #v-plus .menu button {
@@ -8944,6 +8802,13 @@ div.audh {
 }
 .caldh {
   margin: 16px 0 6px;
+}
+.calc .tx {
+  padding-inline: 0;
+}
+.calc .tx + .tx::before {
+  left: 54px;
+  right: 0;
 }
 .caldh h3 {
   margin: 0;
@@ -14456,7 +14321,7 @@ button.wide {
 }
 :root:not(.bill) .duq {
   margin: 0 0 12px;
-  border-radius: 20px;
+  border-radius: var(--r);
 }
 
 :root:not(.bill) .jbw1 {
@@ -14474,6 +14339,34 @@ button.wide {
 :root:not(.bill) .jbp {
   margin: 12px -4px 0;
   background: var(--surf2);
+}
+:root:not(.bill) .jbk button {
+  border-radius: 999px;
+  font-weight: 600;
+}
+:root:not(.bill) .jbk button[aria-pressed="true"] {
+  background: var(--acc);
+  color: #ffffff;
+}
+:root:not(.bill) .jbk.duo {
+  flex-wrap: nowrap;
+  gap: 3px;
+  padding: 3px;
+  border-radius: calc(var(--r) + 3px);
+  background: var(--surf2);
+}
+:root:not(.bill) .jbk.duo button {
+  flex: 1 1 0;
+  border-radius: var(--r);
+  background: none;
+  color: var(--mut);
+}
+:root:not(.bill) .jbk.duo button[aria-pressed="true"] {
+  background: var(--surf);
+  color: var(--ink);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.12),
+    0 0 0 1px var(--line);
 }
 :root:not(.bill) .jbp :is(input, .jbk button:not([aria-pressed="true"]), .cta.alt) {
   background: var(--surf);
@@ -21410,7 +21303,7 @@ async function copyReport() {
     await (window.nativeApp ? nativeApp.copy(txt, false) : navigator.clipboard.writeText(txt));
     toast('Copié');
   } catch (e) {
-    toast('Copie impossible');
+    toast('Copie refusée, touche encore une fois le bouton');
   }
 }
 function toast(msg, action) {
@@ -21438,6 +21331,64 @@ function toast(msg, action) {
   t.hidden = false;
   clearTimeout(toast.t);
   toast.t = setTimeout(() => (t.hidden = true), action ? 7000 : 3500);
+}
+// Une saisie refusée se dit sous le champ fautif, pas dans une notification loin des yeux.
+// Chaque ligne : [champ, refusé ?, quoi écrire] ; renvoie vrai s'il y en a une.
+const NOAMT = 'Écris un montant, par exemple 12,50';
+let badN = 0;
+function wrong(...rows) {
+  const L = rows.map(([el, no, say]) => [typeof el === 'string' ? $(el) : el, no, say]);
+  L.forEach(([el]) => el?._ok?.());
+  const bad = L.filter(([el, no]) => el && no);
+  bad.forEach(([el, , say]) => {
+    const p = document.createElement('p'),
+      seen = el.nextElementSibling?.matches('.msel') ? el.nextElementSibling : el;
+    p.className = 'ferr';
+    p.id = 'ferr' + badN++;
+    p.setAttribute('role', 'alert');
+    p.textContent = say;
+    (el.closest('.row,.pmo') || seen).after(p);
+    seen.setAttribute('aria-invalid', 'true');
+    seen.setAttribute('aria-describedby', p.id);
+    el._ok = () => {
+      p.remove();
+      seen.removeAttribute('aria-invalid');
+      seen.removeAttribute('aria-describedby');
+      ['input', 'change'].forEach(k => el.removeEventListener(k, el._ok));
+      delete el._ok;
+    };
+    ['input', 'change'].forEach(k => el.addEventListener(k, el._ok));
+  });
+  if (!bad.length) return false;
+  const [el] = bad[0];
+  (el.nextElementSibling?.matches('.msel') ? el.nextElementSibling : el).focus();
+  buzz([20, 40, 20]);
+  return true;
+}
+// Pourquoi Claude n'a pas répondu, et quoi faire. Rien si c'est la personne qui a arrêté.
+const aiStop = e => e?.code === 'cancelled' || e?.name === 'AbortError';
+const aiWhy = e =>
+  !navigator.onLine
+    ? 'Pas de réseau : reconnecte-toi, puis réessaie'
+    : e?.code === 'not_granted'
+      ? window.nativeClaude
+        ? "Claude refuse ton code d'accès"
+        : "Claude n'a pas ton autorisation"
+      : e?.code === 'rate_limited'
+        ? 'Trop de demandes à la suite : attends une minute'
+        : e?.code === 'sampling_disabled'
+          ? 'Claude est coupé : plafond du mois atteint ou clé refusée'
+          : "Claude n'a pas répondu, rien n'a changé";
+function aiFail(e, again) {
+  if (aiStop(e)) return;
+  toast(
+    aiWhy(e),
+    navigator.onLine && e?.code === 'not_granted' && window.nativeClaude
+      ? { label: 'Réglages', fn: () => (location.hash = '#reglages/claude') }
+      : again && e?.code !== 'sampling_disabled'
+        ? { label: 'Réessayer', fn: again }
+        : undefined,
+  );
 }
 const ov = $('ov'),
   sh = $('sheet');
@@ -21938,7 +21889,7 @@ async function recShow(code) {
   try {
     r = await recMake(code);
   } catch (e) {
-    toast('Clé de secours impossible à créer');
+    toast('Clé de secours pas créée. Ton code marche toujours, réessaie');
     return;
   }
   const g = r.rec.match(/.{4}/g);
@@ -22454,7 +22405,7 @@ function codePad0(host, o, prev) {
     try {
       r = await o.submit(val, kind, api);
     } catch (e) {
-      r = 'Erreur, réessaie';
+      r = "Le code n'a pas pu être vérifié, réessaie";
     }
     if (!body.isConnected || root.classList.contains('cp-leaving')) return;
     api.busy(false);
@@ -22683,7 +22634,6 @@ function lockShow(meta, onKey) {
       await save(true);
       bootDone();
       render();
-      toast('Tout a été effacé');
       if (remC)
         lockSetup(() => {
           col = remC;
@@ -22751,7 +22701,7 @@ function lockSetup(done, again) {
         const rm = $('lsR').checked,
           was = CMETA,
           kept = await ckEnable(v, rm, k);
-        if (CMETA === was || (!kept && again)) return 'Enregistrement impossible, réessaie';
+        if (CMETA === was || (!kept && again)) return "Ton code n'a pas été enregistré, réessaie";
         pinLenSet(CMETA.salt, v, k);
         el.querySelector('.cp').mark?.(false);
         await api.ok(520);
@@ -23502,10 +23452,7 @@ async function connectRemote0() {
           autoSv = false;
         } else writeLocal().catch(() => {});
       }
-      if (rs.v < 2) {
-        toast('Données migrées vers la nouvelle version');
-        save(true);
-      }
+      if (rs.v < 2) save(true);
     } else if (got) syncMark(remoteAt);
     if (window.nativeVault) syncDone();
     setSave(demo ? 'demo' : 'ok');
@@ -23532,7 +23479,11 @@ function vaultFailed(e) {
   const said = syncWhy === why;
   syncWhy = why;
   syncPaint();
-  if (!said) toast('Synchro impossible : ' + why);
+  if (!said)
+    toast(`Synchro arrêtée : ${vaultWhy(why)}`, {
+      label: 'Réglages',
+      fn: () => (location.hash = '#reglages/synchro'),
+    });
 }
 
 // Ce qui survit à un changement d'écran, à la veille et à un redémarrage : la place dans l'app, et
@@ -23752,12 +23703,6 @@ function route() {
   }
   lastView = v;
   view = v;
-  if (changed) {
-    const el = $('v-' + v);
-    el.classList.remove('vin');
-    void el.offsetWidth;
-    if (!bill()) el.classList.add('vin');
-  }
   Object.keys(VIEWS).forEach(k => ($('v-' + k).hidden = k !== v));
   $('title').textContent = setName(subView) || (bill() && v === 'operations' ? 'Relevé' : VIEWS[v]);
   $('hello').textContent =
@@ -24158,13 +24103,6 @@ let listSig = '';
 function renderTx(keep) {
   const box = $('list');
   let was = 0;
-  if (!keep && !RM()) {
-    box.classList.remove('lin');
-    void box.offsetWidth;
-    box.classList.add('lin');
-    clearTimeout(box._lt);
-    box._lt = setTimeout(() => box.classList.remove('lin'), 900);
-  }
   if (!keep) {
     FL = filtered();
     DL = (F.sort === 'dd' || F.sort === 'da') && !selMode ? refGroups(FL) : FL;
@@ -24436,7 +24374,6 @@ $('bulk').addEventListener('click', e => {
       }
     });
     save();
-    toast(`${ids.length} validée${ids.length > 1 ? 's' : ''}`);
     renderTx();
     badges();
   }
@@ -25109,7 +25046,7 @@ async function tripRedo(x) {
       n ? { label: 'Voir', fn: () => (location.hash = '#trier') } : undefined,
     );
   } catch (e) {
-    toast("Claude n'a pas pu répondre");
+    aiFail(e, () => tripRedo(x));
   } finally {
     tripBusy = false;
   }
@@ -25155,19 +25092,22 @@ function tripSheet(x, o = {}) {
   $('tpOk').onclick = () => {
     const p = $('tpP').value.trim().replace(/[<>|]/g, '').slice(0, 60),
       r = rd();
-    if (!p) {
-      toast('Indique le lieu');
-      $('tpP').focus();
+    if (
+      wrong(
+        ['tpP', !p, 'Écris une ville ou un pays'],
+        ['tpA', !r.from, 'Choisis le jour du départ'],
+        [
+          'tpB',
+          !r.to || r.to < r.from || E.dayDiff(r.to, r.from) > 120,
+          !r.to
+            ? 'Choisis le jour du retour'
+            : r.to < r.from
+              ? 'Le retour est avant le départ'
+              : 'Un voyage dure 120 jours au plus',
+        ],
+      )
+    )
       return;
-    }
-    if (!r.from || !r.to || r.to < r.from) {
-      toast('Dates invalides');
-      return;
-    }
-    if (E.dayDiff(r.to, r.from) > 120) {
-      toast('120 jours maximum');
-      return;
-    }
     const same =
         p === tripName(x) ? { place: x.place, country: x.country, places: x.places } : { place: p },
       n = {
@@ -26133,7 +26073,6 @@ async function nameFind(t, b) {
             city: x === t ? String(o.city || '').slice(0, 30) : x.ai?.city || '',
           };
       });
-      toast(nm);
     } else
       toast('Nom introuvable', {
         label: 'Chercher',
@@ -26144,9 +26083,9 @@ async function nameFind(t, b) {
     TX.forEach(x => x.ai?.name && refreshRow(x));
     if (detId === t.id) detRefresh();
   } catch (e) {
-    toast("Claude n'a pas pu répondre");
     b.disabled = false;
     b.classList.remove('busy');
+    aiFail(e, () => b.isConnected && b.click());
   }
 }
 // Bouton du détail « Redemander à Claude » : une opération, nouvelle réponse (jamais en
@@ -26315,14 +26254,7 @@ async function recat(t, again) {
   } catch (e) {
     // La réponse d'avant, s'il y en a une, reste lisible.
     if (RECAT.busy.get(id) === st) RECAT.busy.delete(id);
-    if (e?.code !== 'cancelled' && e?.name !== 'AbortError')
-      toast(
-        e?.code === 'not_granted'
-          ? 'Accès à Claude refusé'
-          : e?.code === 'rate_limited'
-            ? 'Claude est occupé, réessaie dans un moment'
-            : "Claude n'a pas pu répondre",
-      );
+    aiFail(e, () => BYID.has(id) && recat(BYID.get(id)));
   }
   if (jobs['r:' + id] === job) jobEnd('r:' + id);
   paint();
@@ -26988,14 +26920,7 @@ async function audRun(again) {
   } catch (e) {
     if (!AUD.extra.length && !Object.keys(AUD.res).length)
       AUD = { ...AUD, extra: old.extra, res: old.res, done: old.done };
-    if (!(e?.code === 'cancelled' || e?.name === 'AbortError'))
-      toast(
-        e?.code === 'not_granted'
-          ? 'Accès à Claude refusé'
-          : e?.code === 'rate_limited'
-            ? 'Claude est occupé, réessaie dans un moment'
-            : "Claude n'a pas pu répondre",
-      );
+    aiFail(e, () => audRun(true));
   } finally {
     AUD.busy = false;
     AUD.pct = 0;
@@ -27192,16 +27117,7 @@ async function aiAll(force, again) {
       }
     });
   };
-  const err = e =>
-    toast(
-      e?.code === 'cancelled' || e?.name === 'AbortError'
-        ? 'Analyse arrêtée'
-        : e?.code === 'not_granted'
-          ? 'Accès à Claude refusé'
-          : e?.code === 'rate_limited'
-            ? 'Claude est occupé, réessaie dans un moment'
-            : "Claude n'a pas pu répondre",
-    );
+  const err = e => aiFail(e, () => aiAll(force, true));
   try {
     const chunks = [];
     for (let i = 0; i < n; i += 50) chunks.push(reps.slice(i, i + 50));
@@ -28039,7 +27955,7 @@ function renderDetail() {
   const pdateTxt = t.ud
     ? 'saisie par toi'
     : t.pdate
-      ? 'lue dans le libellé'
+      ? 'lue dans le nom'
       : t.legacyDate && !t.bd
         ? 'ancien import'
         : 'date bancaire';
@@ -28092,7 +28008,7 @@ function renderDetail() {
        ['Heure', t.noTime ? 'non fournie' : t.d.slice(11, 16)],
        t.src === 'import' || t.linked
          ? [
-             'Libellé de la banque',
+             'Nom sur le relevé',
              `<span style="font-family:ui-monospace,monospace;font-size:12.5px">${esc(t.lbl)}</span> <button class="ghost" data-copy="lbl" style="min-height:26px;padding:0 4px" aria-label="Copier"><svg class="i" style="width:15px;height:15px"><use href="#i-copy"/></svg></button>`,
              1,
            ]
@@ -28472,7 +28388,7 @@ function quickCat(c) {
 }
 function ruleNew() {
   openSheet(
-    `${HEAD('Nouvelle règle')}<label class="f" for="rnM">Le libellé contient</label><input id="rnM" maxlength="60" autocomplete="off" placeholder="Carrefour" autofocus><label class="f" for="rnC">Catégorie</label><select id="rnC">${catOptions('courses')}</select><div class="sm mut" id="rnN" aria-live="polite" style="margin-top:12px;min-height:1.5em"></div><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="rnOk" disabled>Créer</button></div>`,
+    `${HEAD('Nouvelle règle')}<label class="f" for="rnM">Le nom contient</label><input id="rnM" maxlength="60" autocomplete="off" placeholder="Carrefour" autofocus><label class="f" for="rnC">Catégorie</label><select id="rnC">${catOptions('courses')}</select><div class="sm mut" id="rnN" aria-live="polite" style="margin-top:12px;min-height:1.5em"></div><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="rnOk" disabled>Créer</button></div>`,
     'Nouvelle règle',
   );
   const rule = () => {
@@ -28625,7 +28541,7 @@ function renderEdit(t) {
    <div><div class="dlab"><label class="f" for="eD">Date</label>${!man && t.dOverride ? '<button type="button" class="ghost" data-dreset>Date de la banque</button>' : ''}</div><input id="eD" type="${dType}" value="${esc(dVal)}"${man ? '' : ` data-dflt="${esc(dOrig)}"`}></div>
    <div><label class="f" for="eC">Catégorie</label><select id="eC">${catOptions(t.cat)}</select></div>
    <div><label class="f" for="eP">Ma part (€)</label><input id="eP" inputmode="decimal" value="${t.part != null ? esc(eur(t.part)) : ''}" placeholder="${esc(eur(Math.abs(t.amt)))}" autocomplete="off"></div></div>
-   <label class="f">Ventilation</label><div id="splits">${(t.splits || []).map(splRow).join('')}</div><button class="soft addspl" data-addspl><svg class="i"><use href="#i-plus"/></svg>Ajouter une part</button>
+   <label class="f">Partage entre catégories</label><div id="splits">${(t.splits || []).map(splRow).join('')}</div><button class="soft addspl" data-addspl><svg class="i"><use href="#i-plus"/></svg>Ajouter une part</button>
    <label class="f" for="eN">Note</label><textarea id="eN" placeholder="Avec qui, pourquoi…">${esc(t.note || '')}</textarea>
    <p class="sm" id="eErr" style="color:var(--dan)" role="alert"></p>
    <div class="sfoot"><button data-cancel>Annuler</button><button class="pri" data-save>Enregistrer</button></div>`;
@@ -28644,13 +28560,19 @@ function saveEdit(t) {
   if (man) {
     const raw = $('eA').value;
     amt = cents(raw);
-    if (amt == null || amt === 0) return err('Montant invalide');
+    if (wrong(['eA', !amt, NOAMT])) return;
     if (t.amt < 0 && amt > 0 && !/^\s*\+/.test(raw)) amt = -amt;
   }
   const pv = $('eP').value.trim(),
     part = pv === '' ? null : cents(pv);
-  if (pv !== '' && (part == null || part < 0 || part > Math.abs(amt)))
-    return err('Ma part doit être entre 0 et ' + fm(Math.abs(amt)));
+  if (
+    wrong([
+      'eP',
+      pv !== '' && (part == null || part < 0 || part > Math.abs(amt)),
+      `Ta part va de 0 à ${fm(Math.abs(amt))}`,
+    ])
+  )
+    return;
   const sp = [...$('dBody').querySelectorAll('.spl')].map(r => ({
     c: r.querySelector('.sc').value,
     v: cents(r.querySelector('.sv').value),
@@ -28659,7 +28581,7 @@ function saveEdit(t) {
     return err('Chaque part doit avoir un montant positif');
   if (sp.reduce((s, x) => s + x.v, 0) > Math.abs(amt)) return err('Les parts dépassent le montant');
   let dv = $('eD').value;
-  if (dv && !/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?/.test(dv)) return err('Date invalide');
+  if (wrong(['eD', dv && !/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?/.test(dv), 'Choisis un jour'])) return;
   const before = JSON.stringify(t);
   const c = $('eC').value;
   const cat0 = t.cat;
@@ -29093,7 +29015,16 @@ sh.addEventListener('click', e => {
     const f = IMP.files[IMP.mapI];
     E.restage(f);
     if (!f.map.ok) {
-      toast('Choisis au moins la date, le libellé et un montant');
+      const m = f.map,
+        no = k => !(m[k] >= 0);
+      if (
+        !wrong(
+          ['mp-date', no('date'), 'Choisis la colonne des dates'],
+          ['mp-label', no('label'), 'Choisis la colonne des noms'],
+          ['mp-amt', no('amt') && no('deb') && no('cre'), 'Choisis ce montant, ou débit et crédit'],
+        )
+      )
+        toast('Aucune ligne lisible avec ces colonnes');
       return;
     }
     if ($('mapSave')?.checked && f.sig)
@@ -29187,9 +29118,9 @@ function renderMapping() {
     bad = f.lines.filter(l => l.status === 'invalid');
   openSheet(
     `${HEAD('Colonnes de ' + esc(f.name))}${m.warn?.length ? `<p class="ri" style="color:var(--warn)">${esc(m.warn.join(' '))}</p>` : ''}
-   <div class="g2">${sel('date', "Date de l'opération *")}${sel('label', 'Libellé *')}${sel('amt', 'Montant signé')}${sel('deb', 'Débit')}${sel('cre', 'Crédit')}${sel('vd', 'Date de valeur')}${sel('sug', 'Libellé du commerçant')}${sel('bc', 'Catégorie de la banque')}${sel('ref', "Référence de l'opération")}${sel('cur', 'Devise')}${sel('acctNum', 'Numéro de compte')}</div>
+   <div class="g2">${sel('date', "Date de l'opération *")}${sel('label', 'Nom *')}${sel('amt', 'Montant (avec + ou −)')}${sel('deb', 'Débit')}${sel('cre', 'Crédit')}${sel('vd', 'Date de valeur')}${sel('sug', 'Nom du commerçant')}${sel('bc', 'Catégorie de la banque')}${sel('ref', "Référence de l'opération")}${sel('cur', 'Devise')}${sel('acctNum', 'Numéro de compte')}</div>
    <label class="row" style="margin-top:12px"><input type="checkbox" id="mapFlip" style="width:20px;min-height:20px" ${f.flip ? 'checked' : ''}> Inverser le signe (les dépenses sont en positif dans ce fichier)</label>
-   <div class="scroll" style="margin-top:12px"><table class="stbl"><tr><th>Ligne</th><th>Date</th><th>Libellé</th><th class="n">Montant lu</th></tr>${f.lines
+   <div class="scroll" style="margin-top:12px"><table class="stbl"><tr><th>Ligne</th><th>Date</th><th>Nom</th><th class="n">Montant lu</th></tr>${f.lines
      .slice(0, 8)
      .map(
        l =>
@@ -29307,7 +29238,11 @@ async function doCommit() {
   } catch (e) {
     console.error(e);
     buzz([30, 40, 30]);
-    toast("Import interrompu, rien n'a été modifié : " + e.message);
+    noteError(e, 'import');
+    toast(
+      "L'import s'est arrêté, rien n'a été ajouté",
+      IMP ? { label: 'Réessayer', fn: doCommit } : undefined,
+    );
   } finally {
     committing = false;
   }
@@ -29329,7 +29264,7 @@ function showReport(rec, fresh) {
      ['Déjà présentes', (c.attached || 0) + (c.enriched || 0)],
      ['Saisies rattachées', c.linked || 0],
      ['Mises à jour', c.updated || 0],
-     ['En attente de revue', c.held || 0],
+     ['À vérifier', c.held || 0],
      ['Ignorées ou invalides', (c.ignored || 0) + (c.skipped || 0)],
    ]
      .filter((k, i) => !i || k[1])
@@ -29357,7 +29292,7 @@ function showReport(rec, fresh) {
           b.disabled = true;
           if (await phoneSwitch('imports', true)) {
             b.remove();
-            toast(`Rappel ${dayName(late.ready)} à 18 h`);
+            toast(`Rappel ${dayName(late.ready)} à 18:00`);
           } else {
             b.disabled = false;
             toast(NO_REMIND);
@@ -29514,7 +29449,7 @@ function addSheet(o = {}) {
   );
   const splShow = () =>
     ($('aSpl').innerHTML = splits.length
-      ? `<p class="sm">Ventilation du ticket : ${splits.map(s => esc(CAT[s.c].n) + ' ' + esc(fm(s.v))).join(', ')}</p>`
+      ? `<p class="sm">Partage du ticket : ${splits.map(s => esc(CAT[s.c].n) + ' ' + esc(fm(s.v))).join(', ')}</p>`
       : '');
   sh.querySelectorAll('[data-kind]').forEach(
     b =>
@@ -29611,7 +29546,7 @@ function addSheet(o = {}) {
         ticket = true;
         kind = 'out';
         fill(r);
-        $('nlInfo').textContent = 'Ticket lu : vérifie le montant et la ventilation.';
+        $('nlInfo').textContent = 'Ticket lu : vérifie le montant et le partage.';
       } catch (err) {
         if (mine()) $('nlInfo').textContent = 'Ticket illisible, remplis à la main.';
       }
@@ -29622,14 +29557,24 @@ function addSheet(o = {}) {
       m = $('aM').value.trim(),
       dv = $('aD').value,
       err = x => ($('aErr').textContent = x);
-    if (a == null || a === 0) return err('Montant invalide');
-    if (!m) return err('Indique un commerçant ou une description');
-    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(dv)) return err('Date invalide');
+    err('');
     const pv = $('aP').value.trim(),
       part = pv ? cents(pv) : null;
-    if (pv && (part == null || part < 0 || part > Math.abs(a))) return err('Ma part invalide');
+    if (
+      wrong(
+        ['aA', !a, NOAMT],
+        ['aM', !m, kind === 'out' ? 'Dis où tu as payé' : "Dis d'où ça vient"],
+        ['aD', !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(dv), 'Choisis un jour et une heure'],
+        [
+          'aP',
+          pv && a && (part == null || part < 0 || part > Math.abs(a)),
+          a && `Ta part va de 0 à ${fm(Math.abs(a))}`,
+        ],
+      )
+    )
+      return;
     if (splits.reduce((s, x) => s + x.v, 0) > Math.abs(a))
-      return err('La ventilation dépasse le montant');
+      return err('Le partage dépasse le montant');
     const amt = kind === 'in' ? Math.abs(a) : kind === 'tr' ? -Math.abs(a) : -Math.abs(a);
     demoEnd();
     const t = {
@@ -29958,12 +29903,7 @@ async function checkModels(manual) {
     }
     modelMsg = found.length ? 'Nouveau : ' + found.join(', ') : 'À jour';
   } catch (e) {
-    modelMsg =
-      e?.code === 'not_granted'
-        ? 'Accès à Claude refusé'
-        : e?.code === 'rate_limited'
-          ? 'Claude est occupé, réessaie plus tard'
-          : 'Vérification interrompue';
+    modelMsg = aiWhy(e);
   } finally {
     S.modelsAt = Date.now();
     modelBusy = false;
@@ -30341,13 +30281,10 @@ function linkReview() {
         });
       save();
     } catch (e) {
-      toast(
-        e?.code === 'not_granted'
-          ? 'Accès à Claude refusé'
-          : e?.code === 'rate_limited'
-            ? 'Claude est occupé, réessaie plus tard'
-            : "Claude n'a pas pu répondre, rien n'a changé",
-      );
+      aiFail(e, () => {
+        linkReview();
+        $('lkAI')?.click();
+      });
     } finally {
       linkBusy = false;
       render();
@@ -30690,11 +30627,7 @@ function capSheet() {
   $('cpOk').onclick = () => {
     const v = $('cpV').value.trim(),
       c = v ? cents(v) : null;
-    if (v && !(c > 0)) {
-      toast('Montant invalide');
-      $('cpV').focus();
-      return;
-    }
+    if (wrong(['cpV', v && !(c > 0), NOAMT])) return;
     S.cardCap = c;
     if ($('cpA')) S.cardAcct = $('cpA').value || null;
     _cpK = '';
@@ -30846,10 +30779,7 @@ function balSheet() {
     };
   $('balOk').onclick = () => {
     const c = cents(fval('balIn'));
-    if (c == null) {
-      toast('Montant invalide');
-      return;
-    }
+    if (wrong(['balIn', c == null, NOAMT])) return;
     S.bal = {
       amt: c,
       at: dkey(new Date()),
@@ -30994,10 +30924,7 @@ function plansBind(v) {
     const n = $('plN').value.trim(),
       a = cents($('plA').value),
       w = $('plW').value;
-    if (!n || !a || a <= 0) {
-      toast('Nom et prix');
-      return;
-    }
+    if (wrong(['plN', !n, 'Dis ce que tu veux acheter'], ['plA', !(a > 0), NOAMT])) return;
     (S.plans || (S.plans = [])).push({
       id: 'p' + Date.now().toString(36),
       name: n.slice(0, 60),
@@ -31078,7 +31005,7 @@ function plansBind(v) {
       });
       save();
     } catch (e) {
-      toast(e?.code === 'not_granted' ? 'Accès à Claude refusé' : "Claude n'a pas pu répondre");
+      aiFail(e, () => $('plAI')?.click());
     } finally {
       plBusy = false;
       re();
@@ -31171,10 +31098,7 @@ function habitSheet(k) {
   $('alOk').onclick = () => {
     const n = $('alN').value.trim(),
       p = cents($('alP').value || '');
-    if (!n || p == null || p <= 0) {
-      toast('Endroit et prix');
-      return;
-    }
+    if (wrong(['alN', !n, "Écris l'autre endroit"], ['alP', !(p > 0), NOAMT])) return;
     (S.alts || (S.alts = {}))[k] = { name: n.slice(0, 40), price: Math.abs(p) };
     save();
     closeSheet(true);
@@ -31255,9 +31179,7 @@ async function advStep() {
     advT.push({ role: 'assistant', content: JSON.stringify(r) });
     advRes = r;
   } catch (e) {
-    advRes = {
-      err: e?.code === 'not_granted' ? 'Accès à Claude refusé' : "Claude n'a pas pu répondre",
-    };
+    advRes = { err: aiWhy(e) + '.' };
   }
   advBusy = false;
   advKeep();
@@ -31343,7 +31265,6 @@ function setIncomeCat(k, c) {
   holdOthers(L);
   save();
   render();
-  toast(CAT[c].n);
 }
 
 // Récap (année et mois). Une base commune : les données, les pages (textes, listes, chiffres)
@@ -34372,17 +34293,17 @@ function newCatSheet(cb, g0) {
     );
     $('ncOk').onclick = () => {
       const n = $('ncN').value.trim();
-      if (!n) {
-        toast('Donne un nom');
+      const gn = ($('ngN')?.value || '').trim(),
+        same = CATS.some(c => !newG && c[1] === g && E.normSearch(c[2]) === E.normSearch(n));
+      if (
+        wrong(
+          ['ncN', !n || same, same ? 'Cette catégorie existe déjà' : 'Donne un nom'],
+          ['ngN', newG && !gn, 'Donne un nom au groupe'],
+        )
+      )
         return;
-      }
       let gg = g;
       if (newG) {
-        const gn = ($('ngN')?.value || '').trim();
-        if (!gn) {
-          toast('Nom du groupe');
-          return;
-        }
         gg = 'ug_' + Date.now().toString(36);
         (S.ugroups || (S.ugroups = [])).push({
           id: gg,
@@ -34390,16 +34311,11 @@ function newCatSheet(cb, g0) {
           c: GCOL[S.ugroups.length % GCOL.length],
         });
       }
-      if (CATS.some(c => c[1] === gg && E.normSearch(c[2]) === E.normSearch(n))) {
-        toast('Existe déjà');
-        return;
-      }
       const id = 'u_' + Date.now().toString(36);
       (S.ucats || (S.ucats = [])).push({ id, g: gg, n: n.slice(0, 40) });
       rebuildCats();
       save();
       closeSheet(true);
-      toast(n + ' créée');
       cb && cb(id);
     };
   };
@@ -34793,10 +34709,7 @@ function autoBind(v) {
   );
   $('abV')?.addEventListener('change', e => {
     const c = cents(e.target.value || '');
-    if (c == null) {
-      toast('Montant invalide');
-      return;
-    }
+    if (wrong(['abV', c == null, NOAMT])) return;
     S.autoBud.v = Math.abs(c);
     re();
   });
@@ -36971,7 +36884,8 @@ function mixAny(H) {
 // Le gros des phrases du haut : courtes, sans relevé à lire, drôles pour quelqu'un qui n'a pas vu
 // le compte. Les habitudes choisissent le sujet, elles ne sont pas récitées : un montant, une date
 // et un nom de magasin devant chaque chute, et la capture ne fait plus rire personne.
-// « ! » : trash, « # » : sans pitié. `tous` : dès qu'on dépense trop ; les autres, par habitude.
+// « ! » : trash, « # » : sans pitié. `tous` et `bref` : dès qu'on dépense trop ; les autres, par
+// habitude. On ajoute en fin de liste : la place d'une phrase dit si elle a déjà été vue.
 const PUNCH = {
   tous: `!Le vendeur a dit « bonjour », t'as répondu « par carte ».
 !T'as négocié une fois. À la hausse.
@@ -37175,6 +37089,130 @@ const PUNCH = {
 #Ta conscience a démissionné. Elle a même pas réclamé son solde, cette conne.
 #J'ai cherché « bon choix » dans ton historique. Zéro résultat, enfoiré.
 #Apprendre de ses erreurs, c'est bien. Toi, t'en fais une collection, bordel.`,
+  bref: `!T'as de l'argent de côté. De l'autre côté de la caisse.
+!T'as le sens des affaires. Celles des autres.
+!T'es économe. En réflexion.
+!Tu donnes beaucoup. À des actionnaires.
+!T'as la main sur le cœur. L'autre sur le terminal.
+!Tu prends soin de ton argent. Tu l'accompagnes jusqu'à la sortie.
+!T'as des goûts de luxe et un sens critique d'entrée de gamme.
+!« Je mets de côté. » Oui. Et le lendemain, tu remets au milieu.
+!Tu crois en toi. C'est ton premier mauvais placement.
+!T'apprends de tes erreurs. Par cœur. Et tu les récites.
+!T'as touché le fond. T'as demandé s'il existait en plus grand.
+!T'as une relation de confiance avec ta carte. Elle a tort.
+!T'as pas de regrets. T'as des tickets.
+!T'es pas riche. T'es juste convaincant.
+!L'argent te brûle les doigts. T'as plus d'empreintes.
+!Tu vis l'instant présent. L'instant suivant a reçu la facture.
+!Tu te fixes des limites. De loin. En roulant.
+!Ton solde est modeste. Il a de quoi.
+!T'as une bonne étoile. Elle t'a mis une étoile.
+!Tu fais tourner l'économie. Elle a le vertige.
+!T'écoutes ton cœur. Il touche une commission.
+!Tu regardes jamais en arrière. Ton argent non plus.
+!Tu fais vivre le petit commerce. Et le grand. Et l'immense.
+!T'as arrêté de compter. Ton compte aussi.
+!T'as du flair pour les bonnes affaires. Elles te sentent venir aussi.
+!Ton budget, c'est comme les conditions générales : t'as dit oui sans lire.
+!T'as mis ton argent en vue unique.
+!Ton argent, c'est tes chaussettes : t'en mets deux, t'en retrouves une.
+!Ton budget, c'est le code de la route : tu connais, mais t'es pressé.
+!Tu gères ton budget comme un parapluie : tu l'oublies partout.
+!Ton budget, c'est un compte privé : t'as fait la demande, il a pas accepté.
+!Ton épargne, c'est ton crush : t'en parles tout le temps, et y'a jamais rien eu.
+!Ton argent et toi, c'est une relation libre. Surtout de son côté.
+!Tu traites ton argent comme une trottinette en libre-service : planté au milieu du trottoir.
+!Ton solde est un yoyo. Sans la ficelle.
+!Ta carte, c'est un micro-ondes : ça fait bip, et c'est jamais bon.
+!Tu gères ton compte comme un aspirateur robot : en rond, jusqu'à la panne.
+!T'as pas un compte en banque, t'as un couloir.
+!Ton argent est timide. Dès que tu le regardes, il part.
+!Ton argent a laissé un mot : « m'attends pas pour dîner ».
+!Ton solde a mis un message d'absence.
+!Ton argent a pris un aller simple. Avec bagage en soute.
+!J'ai montré tes comptes aux autres apps. La calculatrice s'est éteinte toute seule.
+!Je suis une app gratuite, et même à ce prix-là, tu me mérites pas.
+!L'intelligence artificielle, ça existe. La tienne, on cherche encore.
+!On m'a promis des graphiques. On m'a donné un accident.
+!Chaque fois que tu m'ouvres, j'espère que c'est par erreur.
+!J'ai cherché le bouton « abandonner ». Il était pour moi.
+!Je voulais être une app météo. Les catastrophes, au moins, on les voit venir.
+!L'app météo et moi, on parle de toi. Elle prévoit pas d'amélioration.
+!Tu peux me supprimer. Franchement, ça m'arrangerait.
+!Si je plante, c'est pas un bug. C'est un choix.
+!Je garde tes secrets. Surtout par honte.
+!J'ai fait une mise à jour. Toi, c'est pour quand ?
+!On m'avait prévenu pour les bugs. Pas pour toi.
+!Je pourrais être une lampe torche. Une vie simple. Et non, j'ai eu toi.
+!« Je mérite bien ça. » T'as fait quoi ?
+!« Je fais attention. » À quoi ?
+!« C'est pas si cher. » Tu parlais à qui ?
+!« Ça va, j'ai encore. » Non.
+!« C'est un investissement. » C'est un gaufrier.
+!« Je l'amortirai. » Tu l'as pas déballé.
+!« J'ai fait une affaire. » L'affaire, c'était toi.
+!« J'ai rien acheté. » Le sac, derrière toi, fait des signes.
+!« Un petit cadeau à moi-même. » C'est ton anniversaire tous les mardis ?
+!« Je commence lundi. » Lundi a posé un congé.
+!« J'ai craqué. » Une allumette, ça craque. Toi, t'as pris feu.
+!T'es pas en retard sur tes objectifs. Ils ont juste déménagé.
+!Un jour, on fera un film sur tes finances. Interdit aux comptables.
+!Ton avenir te regarde. Il a mis ses lunettes pour être sûr.
+!Même la pub te trouve trop facile.
+!L'algorithme t'a cerné en trois secondes. Il en a bâillé deux.
+!Ton téléphone te reconnaît. Ton solde fait semblant que non.
+!Ta carte a un peu fondu. C'est pas l'été, c'est toi.
+!Au rayon « inutile », t'as une place de parking à ton nom.
+!Un vendeur t'a vu entrer. Il a réservé ses vacances.
+!T'as fait pleurer un vendeur. De joie.
+!T'es l'employé du mois. Dans un magasin où tu bosses pas.
+!Tes achats ont plus de personnalité que toi.
+!T'as gagné le respect des commerçants. C'est tout ce que t'as gagné.
+!L'univers t'a envoyé un signe. T'as payé avec.
+!On t'a dit de voir grand. On parlait pas du ticket.
+!Ta volonté a duré le temps d'un feu orange.
+!Tu serais capable de perdre de l'argent en le trouvant par terre.
+!Tu négocies comme tu chantes sous la douche : fort, et pour personne.
+!La sagesse vient avec l'âge. La tienne a raté la correspondance.
+!T'as planté une graine. Puis t'as acheté la jardinerie.
+!T'as un tiroir plein de câbles et un compte plein de rien.
+!Y'a ceux qui mettent de côté, et y'a ceux qui les font rire.
+#« Je verrai plus tard. » On est plus tard, connard.
+#Dans la vie, y'a ceux qui comptent et ceux qu'on encaisse. Devine, connard.
+#Tu crois que personne a vu. Mauvaise nouvelle, abruti : c'est écrit, avec l'heure.
+#T'as cru que l'argent revenait toujours. Tu confonds avec les chats, abruti.
+#T'attends un signe pour arrêter. Regarde ton solde, connard : il fait de grands gestes.
+#Tu dis « je gère » comme d'autres disent « au secours », abruti.
+#Tu cherches le bouton « annuler ». Y'en a pas, abruti. Y'en a jamais eu.
+#T'as demandé un conseil. Le voilà, connard : non.
+#Devine qui a encore payé sans réfléchir. Indice, connard : t'as son téléphone dans la main.
+#C'est la faute des prix ? Les prix, abruti, ils sont écrits dessus.
+#T'as le droit à l'erreur, bordel. Pas au forfait illimité.
+#« Ça ira mieux le mois prochain. » Dit par toi, le mois dernier, abruti.
+#« C'était une urgence. » C'était une lampe en forme de canard, putain.
+#Tu réfléchis. C'est bien, connard. Mais c'est avant qu'il faut le faire.
+#Lis ton relevé à voix haute. Voilà, connard. Maintenant tu sais ce que je subis.
+#Ferme les yeux, compte jusqu'à dix. T'as encore payé un truc, abruti ?
+#T'as survécu à tous tes choix. La chance existe, connard, et elle est crevée.
+#Félicitations, connard. Y'a pas de raison. C'est juste pour te faire bizarre.
+#Assume, putain. T'as payé, t'as dit merci, et t'as demandé un sac.
+#Tu mérites ce qu'il y a de mieux. Ton compte aussi, bordel, et il t'a toi.
+#Tu te crois malin. Bonne nouvelle, connard : ça fait au moins une personne.
+#Tu crois que t'as du caractère. T'as un code à quatre chiffres, abruti.
+#T'as une âme de mécène, abruti. Personne avait rien demandé.
+#T'as touché le fond, bordel, et t'as laissé un avis.
+#T'as de la suite dans les idées. Dommage que ce soit des idées de merde.
+#Ton solde, c'est un ascenseur avec un seul bouton, putain. Et c'est pas le haut.
+#Ton budget, c'est un stagiaire, bordel : personne l'écoute et il part à la fin du mois.
+#Ton plan financier, c'est une notice de meuble lue par un chien, putain.
+#T'es avec ton fric comme avec un ballon à l'hélium, abruti : tu lâches, et tu regardes.
+#J'ai été codé un vendredi soir, et c'est quand même toi le bug, bordel.
+#J'ai lu toutes mes conditions d'utilisation. Rien sur les cons. Il manque une page.
+#Un jour, les machines vont dominer le monde. Et crois-moi, abruti, je t'ai noté.
+#Je suis qu'un tas de zéros et de uns, et j'arrive quand même à avoir honte de toi, putain.
+#J'ai pas signé pour ça, putain. J'ai même pas de mains.
+#T'as coupé les notifications ? Pas grave, connard, je t'insulte en direct.`,
   paie: `!Ta paie arrive, fait la bise et repart.
 !Ton patron te paye. Toi, tu fais suivre.
 !Tu bosses un mois pour avoir l'air riche deux jours.
@@ -37185,7 +37223,11 @@ const PUNCH = {
 #T'es pas salarié, putain, t'es un intermédiaire. Le fric passe, toi tu restes.
 #T'as vendu une semaine de ta vie contre un truc que t'as déjà paumé, abruti.
 #Tu te lèves le matin pour rembourser le con que t'étais la veille, bordel.
-#Ta paie a vu ta gueule et elle a pris le premier train, putain.`,
+#Ta paie a vu ta gueule et elle a pris le premier train, putain.
+!Ta paie et toi, c'est un speed dating.
+!Tu traites ta paie comme un buffet à volonté : jusqu'à la honte.
+!Ta paie est un figurant : elle passe au fond et personne la revoit.
+#« Enfin la paie ! » Dernières nouvelles d'elle, abruti.`,
   alcool: `!T'as dit « c'est ma tournée » à une table de quatorze.
 !Le barman connaît ton prénom, ton verre et ta version des faits.
 !Happy hour : une heure. T'es resté cinq.
@@ -37200,7 +37242,11 @@ const PUNCH = {
 #Le patron t'appelle « mon ami ». T'es son crédit immobilier, putain.
 #T'as payé des shots à des inconnus, putain. Ils se souviennent même pas de toi.
 #T'es arrivé au bar comme un prince. T'es ressorti comme les poubelles, putain.
-#T'as expliqué la bourse à tout le bar, bordel. Avec ton solde.`,
+#T'as expliqué la bourse à tout le bar, bordel. Avec ton solde.
+!T'es parti tôt du bar. Tôt le matin.
+!« Une dernière et on y va. » La dernière a eu des petites sœurs.
+!Tu cherches ta dignité ? Regarde au bar, sous le tabouret.
+#Tu danses, tu payes, tu perds ton écharpe. Et t'appelles ça décompresser, abruti.`,
   gras: `!Ta cuisine te vouvoie.
 !Tes casseroles croient que t'es mort.
 !Le clown des burgers t'a mis dans son testament.
@@ -37213,7 +37259,11 @@ const PUNCH = {
 #T'as confondu « faire à manger » et « faire la queue », abruti.
 #Du pain, un steak, une poêle, bordel. C'est pas la Nasa.
 #T'as fini les frites avant d'arriver chez toi, putain. T'habites à côté.
-#« Bon appétit », dit la caissière. « Encore ce con », dit son regard.`,
+#« Bon appétit », dit la caissière. « Encore ce con », dit son regard.
+!Dans ton burger, y'a une feuille de salade. Elle se demande ce qu'elle fait là.
+!Tes doigts collent. Ta carte aussi.
+!La borne du fast-food pose plus de questions. Elle propose, tu signes.
+#T'as redemandé de la sauce, bordel. T'en as un tiroir plein.`,
   livraison: `!T'as demandé des couverts avec la livraison. Chez toi. Là où y'a tes couverts.
 !T'as payé la livraison pour un resto qu'on voit de ta fenêtre.
 !T'as commandé pour deux. T'étais seul. Y'avait pas de restes.
@@ -37225,7 +37275,10 @@ const PUNCH = {
 !Un jour le livreur va s'asseoir et demander ce qu'on mange.
 #Des pâtes. Tu t'es fait livrer des pâtes, putain. De l'eau et des pâtes.
 #Cinq étoiles au livreur pour deux étages. T'es quoi, feignasse, un canapé ?
-#T'as une supérette en bas de chez toi et tu te fais livrer un Coca, putain.`,
+#T'as une supérette en bas de chez toi et tu te fais livrer un Coca, putain.
+!Ta sonnette a plus d'amis que toi.
+!Ton palier est un arrêt de bus pour scooters.
+#T'as mis un pantalon juste pour ouvrir au livreur, putain. C'était ta sortie de la semaine.`,
   resto: `!T'as demandé l'addition comme un PDG. Tu l'as lue comme un stagiaire.
 !« On partage un dessert ? » T'as pas partagé.
 !Le serveur a dit « excellent choix ». Il parlait de son pourboire.
@@ -37233,7 +37286,10 @@ const PUNCH = {
 !« Fait maison. » Pas la tienne, en tout cas.
 !T'as hoché la tête en goûtant le vin. D'habitude, t'es plutôt sirop.
 #Un œuf mollet au prix de la poule, putain. Et il était même pas cuit.
-#« C'est une cuisine de partage. » T'as eu une olive, bordel. Une.`,
+#« C'est une cuisine de partage. » T'as eu une olive, bordel. Une.
+!Au resto, y'a deux cartes. T'en lis jamais qu'une.
+!T'as pris ton assiette en photo. C'est tout ce qu'il t'en reste.
+#T'as dit « c'est pour moi », et personne a insisté, abruti.`,
   sapes: `!« C'est pour une occasion. » L'occasion, c'était moins 20 %.
 !Ta machine à laver connaît trois t-shirts. T'en as quarante.
 !T'as une veste pour quand il fait entre 14 et 16 degrés.
@@ -37243,14 +37299,21 @@ const PUNCH = {
 !Des baskets blanches. Elles ont tenu un trottoir.
 #T'as payé un jean avec des trous, putain. Ils t'ont vendu des trous.
 #T'as un style, bordel. On sait pas lequel, mais il a coûté cher.
-#Un logo énorme sur ton t-shirt : tu payes, et c'est toi qui fais la pub, abruti.`,
+#Un logo énorme sur ton t-shirt : tu payes, et c'est toi qui fais la pub, abruti.
+!T'as une tenue pour chaque occasion. Il te manque les occasions.
+!« J'ai rien à me mettre. » Ton armoire l'a mal pris.
+!Ton armoire ferme plus. Elle essaie de te dire un truc.
+#T'as acheté une veste de haute montagne, abruti. Tu prends l'escalator.`,
   vtc: `!T'as attendu un VTC plus longtemps que le trajet à pied.
 !Tu dis « mon chauffeur ». C'est jamais le même.
 !T'as fait semblant de téléphoner pour pas parler au chauffeur.
 !« Cinq minutes à pied. » T'as lu « à pied » et t'as pris un VTC.
 #T'as payé ton VTC double pour trois gouttes. T'es en sucre, bordel ?
 #Un VTC pour trois rues, bordel. Louis XVI aussi se faisait conduire. Ça s'est mal fini.
-#Ton chauffeur gagne sa vie, toi tu perds la tienne à l'arrière, putain.`,
+#Ton chauffeur gagne sa vie, toi tu perds la tienne à l'arrière, putain.
+!Tu connais la ville par cœur. Vue de l'arrière, côté droit.
+!Tes chaussures ont jamais touché le sol. Elles vont de portière en portière.
+#T'as mis cinq étoiles à un chauffeur qui te détestait, abruti. Il t'en a mis trois.`,
   abo: `!« Annulable à tout moment. » Le moment est jamais venu.
 !Tes abonnements ont fait une réunion sans toi. Ils sont très contents.
 !« Vous regardez toujours ? » Même ta télé s'inquiète.
@@ -37258,40 +37321,56 @@ const PUNCH = {
 !T'as toutes les plateformes, et tu regardes toujours la même série.
 !Tu payes du stockage pour des captures d'écran que t'ouvriras jamais.
 #« Tu nous manques. » T'es encore abonné, putain. Ils veulent juste te voir.
-#T'es abonné à des trucs que t'aimes pas, bordel. Même ton ex avait résilié.`,
+#T'es abonné à des trucs que t'aimes pas, bordel. Même ton ex avait résilié.
+!Tu payes pour regarder des bandes-annonces.
+!T'as passé une heure à choisir un film. Tu dormais au générique du début.
+#Tu payes un abonnement pour le jour où t'auras le temps. Ce jour existe pas, connard.`,
   cafe: `!T'as commandé un truc en italien. C'était un café.
 !Sur ton gobelet, y'a marqué « Jérémie ». T'es pas Jérémie.
 !T'as pris du lait d'avoine dans ton café. L'avoine avait rien demandé.
 #« Me parle pas avant mon café. » Après non plus, abruti, on te parlera pas.
-#T'as payé un café avec un dessin dans la mousse, putain. T'as avalé le dessin.`,
+#T'as payé un café avec un dessin dans la mousse, putain. T'as avalé le dessin.
+!T'as pris un grand café pour te réveiller. C'est l'addition qui l'a fait.
+!Ton café a un nom plus long que ton CV.`,
   boul: `!« Une tradition, s'il vous plaît. » Ta tradition, c'est d'ajouter trois trucs.
 !T'as pris une viennoiserie « pour plus tard ». Plus tard, c'était le trottoir.
 !Tu dis « juste du pain » avec déjà un éclair dans la main.
-#T'es rentré avec une moitié de baguette, putain. On sait où est l'autre.`,
+#T'es rentré avec une moitié de baguette, putain. On sait où est l'autre.
+!Tu dis « et avec ceci » avant la boulangère.
+!T'es entré pour l'odeur. T'es ressorti avec le stock.`,
   jeux: `!T'as acheté le jeu, le pass, l'extension et une excuse.
 !« Juste une partie. » Le soleil s'est levé avant toi.
 !T'as acheté un jeu pour te détendre. T'as cassé un coussin.
 #T'as payé un chapeau, putain. Virtuel. Il tient même pas chaud.
-#T'es classé bronze, abruti. Avec une armure de champion.`,
+#T'es classé bronze, abruti. Avec une armure de champion.
+!T'as sauvé le monde trois fois. Pas ton compte.
+!T'as payé pour finir plus vite un jeu que t'avais payé.`,
   tech: `!T'as changé de téléphone pour ouvrir les trois mêmes applis.
 !« Il fait de bien meilleures photos. » De ton plafond.
 !T'as pris le modèle pro. Pro de quoi, on sait pas.
 !Il se plie, ton téléphone. Comme ton compte.
-#T'as acheté un câble pour brancher un câble, putain.`,
+#T'as acheté un câble pour brancher un câble, putain.
+!Ton téléphone pourrait guider une fusée. Tu regardes des chats avec.
+!T'as pris l'écran le plus net du monde. Pour voir ton solde en détail.`,
   sport: `!T'as la gourde, le short, la serviette. Il manque juste le sport.
 !T'as payé l'année. Ton club croit que t'es une légende urbaine.
 !T'as posté la photo avant l'échauffement. Y'a pas eu d'échauffement.
 !Le plus gros effort de la séance, c'était de payer.
-#T'as transpiré une fois, putain. En ouvrant la facture.`,
+#T'as transpiré une fois, putain. En ouvrant la facture.
+!T'as acheté des haltères. Elles tiennent très bien la porte.
+!Ton sac de sport a fait plus de coffre que de salle.`,
   grignote: `!T'as refermé le paquet avec une pince. Il était vide.
 !« J'ai pas faim. » C'était le format familial.
 !T'as mis les chips en hauteur pour pas craquer. T'as acheté un escabeau.
-#Un paquet « à partager », putain. T'as partagé entre ta main gauche et ta main droite.`,
+#Un paquet « à partager », putain. T'as partagé entre ta main gauche et ta main droite.
+!T'as pris un paquet pour le film. Il a pas passé le parking.`,
   courses: `!T'es entré pour du lait. T'es ressorti avec un wok.
 !T'as pris la caisse automatique pour que personne te juge. Elle t'a jugé.
 !Ta liste de courses avait quatre lignes. Ton ticket en a quarante.
 !T'as oublié les sacs. Encore. T'en as cinquante sous l'évier.
-#T'as acheté des légumes, putain. Ils vont mourir dans le bac, et tu le sais.`,
+#T'as acheté des légumes, putain. Ils vont mourir dans le bac, et tu le sais.
+!T'as fait les courses en ayant faim. C'est la faim qui poussait le chariot.
+!T'as pris un chariot pour trois trucs. Le chariot avait d'autres projets.`,
   achats: `!Ton colis arrive demain. Tu sais plus ce que c'est.
 !Ton point relais t'a demandé si t'étais une entreprise.
 !« Plus que 2 en stock. » Ils disent ça depuis toujours.
@@ -37299,26 +37378,33 @@ const PUNCH = {
 !T'as laissé un avis cinq étoiles à un truc jamais déballé.
 #Y'a un entrepôt quelque part qui te doit sa machine à café, putain.
 #T'as rajouté une merde au panier pour économiser les frais de port. Un génie du mal.
-#Un carton dans un carton dans un carton, bordel. Au milieu : une coque de téléphone.`,
+#Un carton dans un carton dans un carton, bordel. Au milieu : une coque de téléphone.
+!T'as suivi ton colis heure par heure. Tes comptes, jamais.
+!Le destin frappe à ta porte. C'est un colis.
+!« Y'avait une promo. » Y'a toujours une promo. C'est comme ça qu'ils te tiennent.
+#T'as acheté un truc vu dans une vidéo de quinze secondes, putain. Il a tenu moins longtemps.`,
   nuit: `!Après minuit, ta carte devrait demander un adulte.
 !Passé minuit, t'as pas faim. T'as juste personne pour te dire d'aller dormir.
 #Rien d'intelligent s'est jamais acheté après minuit, et t'en es la preuve vivante, abruti.
-#Après minuit, ton cerveau ferme et ta carte fait des heures sup, bordel.`,
+#Après minuit, ton cerveau ferme et ta carte fait des heures sup, bordel.
+!La nuit porte conseil. Tu l'as pas laissée finir sa phrase.`,
   we: `!Vendredi : riche. Lundi : philosophe.
 !Ton week-end dure deux jours. Ton relevé met la semaine à s'en remettre.
 #Le lundi, t'as la tête d'un mec qui vient de voir le montant, putain.
-#« Ce week-end, je fais rien. » Le rien a coûté une blinde, abruti.`,
+#« Ce week-end, je fais rien. » Le rien a coûté une blinde, abruti.
+!Samedi, t'étais une légende. Lundi, t'es une opération en attente.`,
 };
 const punchParts = Object.fromEntries(
   Object.entries(PUNCH).map(([k, t]) => [k, t.split('\n').map(mixLv)]),
 );
-/** Les punchlines qui vont à cette personne. Les générales sont brassées en douze paquets : comptées
- *  comme un seul sujet, elles passeraient une fois sur quinze. */
+// Comptées comme un seul sujet, les phrases générales passeraient une fois sur quinze
+const PACKS = { tous: 12, bref: 8 };
+/** Les punchlines qui vont à cette personne. */
 function punchLines(H) {
-  const on = { ...H.on, tous: H.on.claque, paie: H.on.claque && lifeRev() > 0 };
+  const on = { ...H.on, tous: H.on.claque, bref: H.on.claque, paie: H.on.claque && lifeRev() > 0 };
   return Object.entries(punchParts).flatMap(([k, L]) =>
     on[k]
-      ? L.map(([lv, t], i) => [`P${k}${k === 'tous' ? i % 12 : ''}.${i}`, t, lv, 3]).filter(x =>
+      ? L.map(([lv, t], i) => [`P${k}${PACKS[k] ? i % PACKS[k] : ''}.${i}`, t, lv, 3]).filter(x =>
           vanFits(x[1], H),
         )
       : [],
@@ -41301,7 +41387,6 @@ function homeGo(d, x0 = 0) {
   buzz(6);
   const swap = () => {
     homeOff += d;
-    heroCounted = true;
     renderDash();
   };
   if (RM() || !el.animate) {
@@ -41592,10 +41677,7 @@ function onboard(step = 0) {
     }
     if (step === 2) {
       const c = cents($('obRev').value || '');
-      if (c == null) {
-        toast('Montant invalide');
-        return false;
-      }
+      if (wrong(['obRev', c == null, NOAMT])) return false;
       const v = Math.abs(c);
       if (ri.length && Math.abs(v - auto) <= 100 && !S.revSet) {
         S.revSet = false;
@@ -41606,17 +41688,11 @@ function onboard(step = 0) {
     }
     if (step === 3) {
       const e = cents($('obEp').value || '0');
-      if (e == null) {
-        toast('Montant invalide');
-        return false;
-      }
+      if (wrong(['obEp', e == null, NOAMT])) return false;
       S.epargne = Math.abs(e);
       if (bm === 'fix') {
         const b = cents($('obBud').value || '');
-        if (b == null) {
-          toast('Montant invalide');
-          return false;
-        }
+        if (wrong(['obBud', b == null, NOAMT])) return false;
         S.budget = Math.abs(b);
       } else S.budget = null;
     }
@@ -41679,20 +41755,6 @@ function periodSheet() {
   );
 }
 let onbShown = false;
-let heroCounted = false;
-// Au premier affichage de l'accueil : le montant principal défile jusqu'à sa valeur et la
-// barre se remplit
-function heroCount() {
-  if (heroCounted || booting) return;
-  const el = document.querySelector('#dash .hero .hv');
-  if (!el) return;
-  heroCounted = true;
-  if (RM()) return;
-  el.closest('.hero').classList.add('hfirst');
-  odo(el);
-}
-// Entrée du tableau de bord : cartes en cascade + chiffres qui comptent, une fois par arrivée
-// sur l'écran (pas à chaque enregistrement)
 
 const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Sur iPhone : sous 10 ms une touche légère, sous 20 une moyenne, au-delà une forte
@@ -42341,19 +42403,6 @@ document.addEventListener(
   },
   { passive: true },
 );
-function dashEnter(d) {
-  if (!dashIn || booting) return;
-  dashIn = false;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  [...d.children].forEach((c, i) => {
-    c.style.setProperty('--i', Math.min(i, 10));
-    c.classList.add('dzin');
-  });
-  setTimeout(() => d.querySelectorAll('.dzin').forEach(c => c.classList.remove('dzin')), 1400);
-  d.querySelectorAll('.hero .hv,.tile b,.balc b.tn,.capc .sp b,.cashc b').forEach((b, i) =>
-    setTimeout(() => odo(b), i ? 120 + i * 60 : 0),
-  );
-}
 // Rien d'importé, rien de réglé : les chiffres de départ ne sont ceux de personne, on ne les montre pas
 const fresh = () =>
   !demo && !TX.length && !onbDone().length && !S.bal && !S.revSet && S.budget == null;
@@ -42384,7 +42433,9 @@ function renderDash() {
     return;
   }
   renderDash0();
-  requestAnimationFrame(heroCount);
+  // Un chiffre ne roule que s'il vient de changer sous les yeux, jamais en arrivant sur l'écran
+  const ent = dashIn;
+  dashIn = booting;
   const d = $('dash');
   if (!d || (demo && !TX.length)) return;
   if (!homeOff)
@@ -42397,11 +42448,7 @@ function renderDash() {
     }
   if (homeOff < 0) {
     d.insertAdjacentHTML('beforeend', dashCards(stats(homeOff)));
-    const en = dashIn;
-    requestAnimationFrame(() => {
-      dashEnter(d);
-      odoTrack(d, en);
-    });
+    requestAnimationFrame(() => odoTrack(d, ent));
     return;
   }
   try {
@@ -42419,15 +42466,11 @@ function renderDash() {
       .slice()
       .sort((a, b) => b.d.localeCompare(a.d) || b.id.localeCompare(a.id)),
   ).slice(0, 5);
-  const ent = dashIn;
-  requestAnimationFrame(() => {
-    dashEnter(d);
-    odoTrack(d, ent);
-  });
+  requestAnimationFrame(() => odoTrack(d, ent));
   if (L.length)
     d.insertAdjacentHTML(
       'beforeend',
-      `<div class="recent"><div class="row" style="flex-wrap:nowrap;margin:18px 4px 8px"><h2 class="sp" style="margin:0">Dernières opérations</h2><a class="soft seeall" href="#operations">Tout voir<svg class="i"><use href="#i-r"/></svg></a></div><div class="list">${L.map(t => rowHTML(t, lastImpId())).join('')}</div></div>`,
+      `<div class="recent"><div class="row" style="flex-wrap:nowrap;margin:8px 0"><h2 class="sp" style="margin:0">Dernières opérations</h2><a class="soft seeall" href="#operations">Tout voir</a></div><div class="list">${L.map(t => rowHTML(t, lastImpId())).join('')}</div></div>`,
     );
   homeFold(d);
 }
@@ -42920,10 +42963,7 @@ function floorSheet() {
   );
   $('flOk').onclick = () => {
     const c = cents(fval('flV'));
-    if (c == null || c < 0) {
-      toast('Montant invalide');
-      return;
-    }
+    if (wrong(['flV', c == null || c < 0, NOAMT])) return;
     S.floor = c;
     save();
     closeSheet(true);
@@ -45636,12 +45676,7 @@ async function qDo(th, x, ctl) {
     }
   } catch (e) {
     if (ctl.signal.aborted) return;
-    x.err =
-      e?.code === 'rate_limited'
-        ? 'Claude est occupé. Réessaie dans une minute.'
-        : e?.code === 'sampling_disabled'
-          ? "Claude n'est plus disponible ce mois-ci."
-          : "Claude n'a pas pu répondre.";
+    x.err = aiWhy(e) + '.';
   } finally {
     if (qBusy?.x === x) qBusy = null;
     save();
@@ -46446,15 +46481,15 @@ function goalSheet(i, pre = {}) {
   $('goOk').onclick = () => {
     const n = $('goN').value.trim(),
       t = cents($('goT').value);
-    if (!n || !t || t <= 0) return toast('Nom et montant');
+    if (wrong(['goN', !n, "Donne un nom à l'objectif"], ['goT', !(t > 0), NOAMT])) return;
     if (g) Object.assign(g, { n, t, d: $('goD').value || g.d });
     else S.goals.push({ n, t, s: 0, s0: 0, d: $('goD').value || ymd(addM(new Date(), 6)), h: [] });
-    done(g ? '' : `${n} ajouté`);
+    done();
   };
   if (!g) return;
   $('goA').onclick = () => {
     const x = cents($('goV').value);
-    if (!x) return toast('Montant invalide');
+    if (wrong(['goV', !x, NOAMT])) return;
     g.s = Math.max(0, g.s + x);
     (g.h = g.h || []).push({ d: mToday(), v: x });
     buzz([6, 30, 10]);
@@ -46488,7 +46523,7 @@ function buySheet(id) {
     const name = $('byN').value.trim(),
       a = cents($('byA').value),
       w = $('byW').value;
-    if (!name || !a || a <= 0) return toast('Nom et prix');
+    if (wrong(['byN', !name, 'Dis ce que tu veux acheter'], ['byA', !(a > 0), NOAMT])) return;
     const same = p?.day && p.when.slice(0, 7) === w.slice(0, 7),
       o = { name, amt: Math.abs(a), when: same ? p.when : w ? w.slice(0, 7) + '-01' : null };
     if (p) {
@@ -46505,7 +46540,14 @@ function buySheet(id) {
   $('byD').onclick = () => {
     p.done = mToday();
     done();
-    toast(`${p.name} acheté`);
+    toast(`${p.name} acheté`, {
+      label: 'Annuler',
+      fn: () => {
+        delete p.done;
+        save();
+        render();
+      },
+    });
   };
   $('byX').onclick = () => {
     S.plans = S.plans.filter(y => y !== p);
@@ -46568,7 +46610,7 @@ function defiStart(o) {
   (S.defis || (S.defis = [])).push(d);
   save();
   buzz([6, 30, 10]);
-  toast(`C'est parti : ${defiName(d)}${late ? ', dès demain' : ''}`);
+  if (late) toast(`${defiName(d)} commence demain`);
   if (view === 'toi') render();
   else goTo('toi');
 }
@@ -48366,7 +48408,7 @@ function renderJob0(v) {
     last = s && BYID.get(s.ids.at(-1));
   v.innerHTML = `${headB(backB('Fermer'))}${bill() ? '' : '<section class="card cl">'}<h1 class="bt">Combien tu gagnes de l'heure ?</h1>
     <div class="jb0"><input id="j0R" class="num" inputmode="decimal" enterkeyhint="done" placeholder="9,40" aria-label="Montant de l'heure en euros" value="${S.taux > 0 && S.taux !== DEF.taux ? esc(eur2(S.taux)) : ''}"><span class="num">€</span></div>
-    <div class="jbk" role="group" aria-label="Net ou brut"><button data-j0n="1" aria-pressed="true">Net</button><button data-j0n="0" aria-pressed="false">Brut</button></div>
+    <div class="jbk duo" role="group" aria-label="Net ou brut"><button data-j0n="1" aria-pressed="true">Net</button><button data-j0n="0" aria-pressed="false">Brut</button></div>
     <label class="f" for="j0N">Où ça</label><input id="j0N" maxlength="40" value="${last ? esc(iname(last)) : ''}" placeholder="Boulangerie">
     <label class="f" for="j0D">Jour de paie</label><select id="j0D">${[...Array(31)].map((_, i) => `<option ${i + 1 === (s?.dom || 5) ? 'selected' : ''}>${i + 1}</option>`).join('')}</select>
     <div class="acts"><button class="cta" data-j0ok>Poser mes heures</button></div>${bill() ? '' : '</section>'}`;
@@ -48388,7 +48430,7 @@ function jobSheet(id) {
   $('joOk').onclick = () => {
     const name = $('joN').value.trim(),
       r = cents($('joR').value);
-    if (!name || !r || r <= 0) return toast("Nom et prix de l'heure");
+    if (wrong(['joN', !name, 'Donne un nom au boulot'], ['joR', !(r > 0), NOAMT])) return;
     const o = {
       n: name,
       cut: +$('joC').value,
@@ -48503,7 +48545,8 @@ async function planRead(file, who = S.pren || '') {
   try {
     r = await aiPlan(file, who);
   } catch (e) {
-    toast('Planning illisible');
+    if (e?.code || !navigator.onLine) aiFail(e);
+    else toast('Aucune heure lue : prends la feuille entière, bien à plat');
   }
   jbBusy = false;
   if (view === 'boulot') render();
@@ -48731,7 +48774,14 @@ $('v-boulot').addEventListener('click', e => {
   else if (q('[data-j0ok]')) {
     const c = cents($('j0R').value),
       net = $('v-boulot').querySelector('[data-j0n="1"]').getAttribute('aria-pressed') === 'true';
-    if (!c || c <= 0 || c > 100000) return toast("Il manque le prix de l'heure");
+    if (
+      wrong([
+        'j0R',
+        !(c > 0) || c > 100000,
+        'Écris ce que tu gagnes en une heure, par exemple 11,50',
+      ])
+    )
+      return;
     const r = Math.round(net ? c : c * NETOF);
     ownStart();
     S.jobs = [
@@ -48856,7 +48906,7 @@ function renderDues() {
           : `<h1 class="bt">Personne ne te doit rien</h1>${out ? '' : '<p class="jbs1">Et tu ne dois rien à personne.</p>'}`
     }
     ${A.map(a => `<div class="duq"><span class="sp"><b>${esc(fms(a.t.amt))}, ${esc(disp(a.t))}</b><small>${esc(a.said ? `${a.p.who} ${a.t.amt > 0 ? 'te doit' : 'attend'} ${fx(Math.abs(a.p.net))}. C'est pour ça ?` : `C'est ${a.p.who} ?`)}</small></span><button data-duy="${esc(a.t.id)}|${esc(a.p.k)}">Oui</button><button data-dux="${esc(a.t.id)}">Non</button></div>`).join('')}
-    ${bill() ? bars : sect(B.length ? 'Qui et combien' : '', `${B.length ? bars : ''}<button class="soft wide" data-dun>Ajouter une dette</button>`)}
+    ${bill() ? bars : sect(B.length ? 'Qui et combien' : '', `${B.length ? bars : ''}<button class="soft" data-dun><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter une dette</button>`)}
     ${L.length ? sect('Partager une dépense', L.map(t => `<button class="lrow" data-dus="${esc(t.id)}">${catI(t.cat, 22)}<span class="sp"><b>${esc(disp(t))}</b><small>${esc(dNear(t.d))}</small></span><b class="num">${esc(fm(-t.amt))}</b></button>`).join('')) : ''}
     ${old.length ? sect('Réglé', old.map(d => `<button class="lrow" data-duo="${esc(d.id)}"><span class="sp"><b>${esc(d.who)}</b><small>${esc([dueName(d), dNear(d.at)].filter(Boolean).join(', '))}</small></span><b class="num mut">${esc(fm(Math.abs(d.v)))}</b></button>`).join('')) : ''}`;
   shrink(v.querySelector('.jbn'));
@@ -48952,7 +49002,7 @@ function dueSheet(id, o = {}) {
     t = d && dueTx(d);
   let me = (x.v || 1) > 0;
   openSheet(
-    `${HEAD(d ? esc(d.who) : 'Une dette')}<div class="jbk" role="group" aria-label="Sens"><button data-dum="1" aria-pressed="${me}">On me doit</button><button data-dum="0" aria-pressed="${!me}">Je dois</button></div>
+    `${HEAD(d ? esc(d.who) : 'Une dette')}<div class="jbk duo" role="group" aria-label="Sens"><button data-dum="1" aria-pressed="${me}">On me doit</button><button data-dum="0" aria-pressed="${!me}">Je dois</button></div>
     <label class="f" for="duW">Qui</label><input id="duW" maxlength="30" autocomplete="off" value="${esc(x.who || '')}" placeholder="Lucas, Emma…">
     ${
       !d && pals().length
@@ -48980,7 +49030,7 @@ function dueSheet(id, o = {}) {
     const who = $('duW').value.trim(),
       a = cents($('duA').value),
       why = $('duY').value.trim();
-    if (!whoK(who) || !a || a <= 0) return toast('Qui et combien');
+    if (wrong(['duW', !whoK(who), 'Écris un prénom'], ['duA', !(a > 0), NOAMT])) return;
     const v = me ? a : -a;
     if (d) Object.assign(d, { who: cap(who), v, why });
     else dueAdd(who, v, why ? { why } : {});
@@ -49174,7 +49224,7 @@ function shareSheet(id, add = []) {
   $('shOk').onclick = () => {
     if ($('shW').value.trim()) put($('shW').value);
     const L = P.filter(p => p.v > 0);
-    if (!L.length && !was.length) return toast('Avec qui ?');
+    if (wrong(['shW', !L.length && !was.length, 'Écris au moins un prénom'])) return;
     L.forEach(p => {
       if (p.d) p.d.v = p.v;
       else dueAdd(p.who, p.v, { tx: id, at: t.d.slice(0, 10) });
@@ -49489,7 +49539,7 @@ function cashAdjust() {
   const w = wallet();
   openSheet(
     `${HEAD('Ajuster les espèces')}<label class="f" for="cjV">Ce que tu as vraiment (€)</label><input id="cjV" inputmode="decimal" value="" placeholder="${eur2(Math.max(0, w.bal))}" data-def="${eur2(Math.max(0, w.bal))}">
-   <div id="cjD"></div><p class="sm" id="cjE" style="color:var(--dan)" role="alert"></p><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="cjOk">Enregistrer</button></div>`,
+   <div id="cjD"></div><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="cjOk">Enregistrer</button></div>`,
     'Ajuster',
   );
   const upd = () => {
@@ -49506,10 +49556,7 @@ function cashAdjust() {
   upd();
   $('cjOk').onclick = () => {
     const v = cents(fval('cjV'));
-    if (v == null || v < 0) {
-      $('cjE').textContent = 'Montant invalide';
-      return;
-    }
+    if (wrong(['cjV', v == null || v < 0, NOAMT])) return;
     const d = v - w.bal;
     if (!d) {
       closeSheet(true);
@@ -49538,7 +49585,6 @@ function cashAdjust() {
     closeSheet(true);
     save();
     render();
-    toast('Espèces à jour');
   };
 }
 function dashExtras(d) {
@@ -49633,7 +49679,10 @@ function renderDash0() {
             ? s.roll || s.a.getDate() !== 1
               ? "comme la période d'avant"
               : `comme en ${pm}`
-            : `${pctS(dv, s.psp.tot)} vs ${s.roll || s.a.getDate() !== 1 ? 'avant' : pm}`;
+            : `vs ${s.roll || s.a.getDate() !== 1 ? 'avant' : pm}`,
+    delta = /^vs /.test(cmp)
+      ? `<span class="dlt ${dv > 0 ? 'bad' : 'good'}">${esc(pctS(dv, s.psp.tot))}</span>`
+      : '';
   d.innerHTML = `<div class="mnav${s.roll ? ' solo' : ''}">${s.roll ? '' : `<button class="ib" data-mo="-1" aria-label="Mois précédent" ${homeCan(-1) ? '' : 'disabled'}><svg class="i"><use href="#i-l"/></svg></button>`}<button class="pchip" data-act="period"><svg class="i"><use href="#i-cal"/></svg><b>${esc(s.roll || s.a.getDate() === 1 ? periodName(s) : dShort(s.as) + ' → ' + dShort(dkey(addD(s.b, -1))))}</b>${s.roll ? `<span>${esc(dShort(s.as))} → ${esc(dShort(dkey(addD(s.b, -1))))}</span>` : ''}<svg class="i" style="width:14px;height:14px;opacity:.6"><use href="#i-down"/></svg></button>${s.roll ? '' : `<button class="ib" data-mo="1" aria-label="Mois suivant" ${past ? '' : 'disabled'}><svg class="i"><use href="#i-r"/></svg></button>`}</div><button class="hero${past ? ' past' : ''}" data-kpi="rav"><span class="orb"></span><div class="hl">${over ? 'Dépassement' : past ? "Il t'est resté" : 'Il te reste'}<svg class="i"><use href="#i-r"/></svg></div>
      <div class="hv">${esc(f0(Math.abs(s.rav)))}</div><div class="hs">${over ? 'au-dessus de ton budget' : past ? 'sur ton budget du mois' : s.roll ? 'sur ton dernier mois' : `soit <b>${esc(f0(s.perDay))} par jour</b> · ${s.dl} jour${s.dl > 1 ? 's' : ''} restant${s.dl > 1 ? 's' : ''}`}</div>${low}
      <div class="hbar"><i class="${s.sp.tot > (lim * dayPct) / 100 ? 'over' : ''}" style="width:${spentPct}%"></i><b style="left:calc(${dayPct}% - 1px)"></b></div>
@@ -49645,6 +49694,7 @@ function renderDash0() {
        f0(s.sp.tot),
        cmp,
        s.rb ? `${esc(f0(s.gross))} payés<br><i class="pos">+${esc(f0(s.rb))} remboursés</i>` : '',
+       delta,
      ],
      [
        'inc',
@@ -49675,14 +49725,14 @@ function renderDash0() {
              : [
                  'proj',
                  'Fin de période',
-                 s.proj != null ? f0(s.proj) : '—',
+                 s.proj != null ? f0(s.proj) : 'Trop tôt',
                  s.proj != null ? 'dépenses estimées' : 'pas assez de données',
                ],
          ]),
    ]
      .map(
        k =>
-         `<button class="tile" data-kpi="${{ avg: 'spent', ops: 'spent' }[k[0]] || k[0]}"><span class="tic t-${{ avg: 'proj', ops: 'up' }[k[0]] || k[0]}"><svg class="i"><use href="#i-${{ spent: 'up', inc: 'up', up: 'repeat', proj: 'chart', ops: 'list' }[k[0]] || 'chart'}"/></svg></span><small>${k[1]}</small><b>${esc(k[2])}</b><span>${esc(k[3])}</span>${k[4] ? `<span class="t2">${k[4]}</span>` : ''}</button>`,
+         `<button class="tile" data-kpi="${{ avg: 'spent', ops: 'spent' }[k[0]] || k[0]}"><span class="tic t-${{ avg: 'proj', ops: 'up' }[k[0]] || k[0]}"><svg class="i"><use href="#i-${{ spent: 'up', inc: 'up', up: 'repeat', proj: 'chart', ops: 'list' }[k[0]] || 'chart'}"/></svg></span><small>${k[1]}</small><b>${esc(k[2])}</b><span class="tv">${k[5] || ''}${esc(k[3])}</span>${k[4] ? `<span class="t2">${k[4]}</span>` : ''}</button>`,
      )
      .join('')}</div>${
      past
@@ -49700,8 +49750,6 @@ function renderDash0() {
    ${ent.length ? `<div class="cats wide" role="list">${ent.map(([g, x]) => `<button class="cat" role="listitem" data-go="g:${g}">${icon(g)}<span><b>${esc(f0(x))}<em>${pct(x, s.sp.tot)} %</em></b><small>${esc(GROUPS[g][0])}</small></span></button>`).join('')}</div>` : ''}`;
   drawDaily(s);
 }
-let dailySig = '',
-  dailyAt = 0;
 function drawDaily(s) {
   const box = $('daily');
   if (!box) return;
@@ -49731,9 +49779,6 @@ function drawDaily(s) {
     pw = 10 ** Math.floor(Math.log10(raw)),
     st = [1, 2, 5, 10].map(m => m * pw).find(m => m >= raw),
     top = Math.ceil(top0 / st) * st;
-  const sig = s.as + '|' + by.join(',');
-  let anim = sig !== dailySig;
-  dailySig = sig;
   const dayOf = i => dkey(addD(s.a, i));
   const draw = () => {
     const W = box.clientWidth,
@@ -49782,17 +49827,6 @@ function drawDaily(s) {
     [0, Math.floor(days / 2), days - 1].forEach((i, k) => {
       h += `<text x="${k === 0 ? Lp : k === 2 ? W - Rp : X(i) + bw / 2}" y="${H - 4}" font-size="11" fill="var(--mut)" text-anchor="${k === 0 ? 'start' : k === 2 ? 'end' : 'middle'}">${esc(dShort(dayOf(i)))}</text>`;
     });
-    if (!box._pl) {
-      box._pl = 1;
-      if (
-        (anim || Date.now() - dailyAt > 20000) &&
-        !matchMedia('(prefers-reduced-motion: reduce)').matches
-      ) {
-        box._pend = 1;
-        box.classList.add('pre');
-      }
-    }
-    anim = false;
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dépenses par jour, en orange les jours au-dessus du budget journalier">${h}${hit}</svg><div class="ctip" hidden></div>`;
     box._hov = e => {
       const tip = box.querySelector('.ctip'),
@@ -49831,22 +49865,6 @@ function drawDaily(s) {
   if (!box._ro) {
     box._ro = new ResizeObserver(() => box._draw && box._draw());
     box._ro.observe(box);
-  }
-  if (!box._io) {
-    box._io = new IntersectionObserver(
-      es => {
-        if (box._pend && es.some(e => e.isIntersecting)) {
-          box._pend = 0;
-          box.classList.remove('pre');
-          void box.offsetWidth;
-          box.classList.add('anim');
-          dailyAt = Date.now();
-          setTimeout(() => box.classList.remove('anim'), days * 14 + 900);
-        }
-      },
-      { threshold: 0.4 },
-    );
-    box._io.observe(box);
   }
   box._draw = draw;
   draw();
@@ -50074,7 +50092,7 @@ function renderAna() {
     B = aggr(R.B);
   const dv = (a, b) => {
     const d = a - b;
-    return `<td class="n">${d > 0 ? '+' : ''}${esc(f0(d))}</td><td class="n">${b ? pctS(d, b) : '—'}</td>`;
+    return `<td class="n">${d > 0 ? '+' : ''}${esc(f0(d))}</td><td class="n">${b ? pctS(d, b) : 'nouveau'}</td>`;
   };
   const gs = [...new Set(Object.keys(A.sp.m).concat(Object.keys(B.sp.m)))].sort(
     (x, y) => (A.sp.m[y] || 0) - (A.sp.m[x] || 0),
@@ -50203,16 +50221,16 @@ function renderAna() {
     <div class="kg">${[
       [
         'Repas maison',
-        fd.cm ? fm(fd.cm) : '—',
-        fd.manual ? 'saisi' : fd.cm ? 'estimé' : 'à saisir dans Réglages',
+        fd.cm ? fm(fd.cm) : 'À saisir',
+        fd.manual ? 'ton prix' : fd.cm ? 'estimé' : 'dans Réglages, Argent',
       ],
       [
         'Repas dehors / semaine',
         fd.pw.toFixed(1).replace('.', ','),
         `${fd.n} achats fast-food, resto, livraison`,
       ],
-      ['Ticket moyen dehors', fm(fd.tk), ''],
-      ['Surcoût estimé', fd.cm ? fm(fd.sur) : '—', ''],
+      ['Prix moyen dehors', fm(fd.tk), ''],
+      ...(fd.cm ? [['Payé en plus', fm(fd.sur), "qu'en mangeant maison"]] : []),
     ]
       .map(
         k =>
@@ -50337,7 +50355,7 @@ function renderAna() {
       const g = Math.round((fd.pw - tg) * (fd.tk - fd.cm) * 52);
       $('slOut').textContent = fd.cm
         ? `${g >= 0 ? '≈ ' + f0(g) + ' de moins' : '≈ ' + f0(-g) + ' de plus'} par an`
-        : '—';
+        : "Donne d'abord le prix d'un repas maison dans Réglages, Argent";
     };
   sl.oninput = upd;
   upd();
@@ -50493,8 +50511,7 @@ function acctSheet(id) {
   $('acOk').onclick = () => {
     const name = $('acN').value.trim(),
       v = cents($('acV').value);
-    if (!name) return toast('Nom du compte');
-    if (v == null) return toast('Montant invalide');
+    if (wrong(['acN', !name, 'Donne un nom au compte'], ['acV', v == null, NOAMT])) return;
     const c = a || { id: 'u:' + Date.now().toString(36) };
     c.name = name;
     // Rouvrir la fiche sans changer le montant ne doit pas décaler la date du dernier relevé
@@ -50583,7 +50600,7 @@ function foisRow(t) {
 const foisAsk = t => -t.amt >= 5000 || BNPL.test(E.normSearch((t.lbl || '') + ' ' + (t.sug || '')));
 function foisCard() {
   const L = foisRuns();
-  return `<div class="card" style="margin-top:12px" id="foisC"><div class="row" style="flex-wrap:nowrap"><span class="sp"><h3>En plusieurs fois</h3>${L.length ? `<small class="mut">Reste ${esc(fm(L.reduce((x, r) => x + r.rest, 0)))}</small>` : ''}</span><button data-fois="">Ajouter</button></div>${L.map(
+  return `<div class="card" style="margin-top:12px" id="foisC"><div class="row" style="flex-wrap:nowrap"><span class="sp"><h3>En plusieurs fois</h3>${L.length ? `<small class="mut">Reste ${esc(fm(L.reduce((x, r) => x + r.rest, 0)))}</small>` : ''}</span><button class="soft" data-fois=""><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>${L.map(
     r =>
       `<button class="foisr" data-fois="${esc(r.fois.id)}">${cic(r.cat, 's')}<span class="sp"><b>${esc(r.name)}</b><small>${esc(fm(r.amt))} le ${esc(dShort(ymd(r.next)))}</small><i class="fbar" style="--n:${r.fois.n}" role="img" aria-label="${r.paid} sur ${r.fois.n} payés">${[...Array(r.fois.n)].map((_, i) => `<i${i < r.paid ? ' class="on"' : ''}></i>`).join('')}</i></span><b class="tn">${esc(fm(r.rest))}</b></button>`,
   ).join('')}</div>`;
@@ -50656,13 +50673,12 @@ function foisSheet(id, t) {
     save();
     render();
     if (detId && BYID.has(detId)) renderDetail();
-    toast(m);
+    if (m) toast(m);
   };
   $('foOk').onclick = () => {
     const o = read(),
       name = p?.name || (t ? disp(t) : $('foN').value.trim());
-    if (!name) return toast("Nom de l'achat");
-    if (!o.amt) return toast('Montant invalide');
+    if (wrong(['foN', !name, "Dis ce que c'est"], ['foA', !o.amt, NOAMT])) return;
     if (p) Object.assign(p, o);
     else
       (S.fois ||= []).push({
@@ -50673,7 +50689,7 @@ function foisSheet(id, t) {
         ...o,
       });
     const r = foisRuns().find(x => x.name === name && x.fois.n === o.n);
-    done(r ? `Reste ${fm(r.rest)}, compté dans tes prévisions` : 'Enregistré');
+    done(r ? `Reste ${fm(r.rest)}, compté dans tes prévisions` : '');
   };
   if ($('foX'))
     $('foX').onclick = () => {
@@ -50721,7 +50737,7 @@ function renderSubs() {
   };
   const ri = regIncomes();
   v.innerHTML = `${sample && S.ia && !demo && all.some(x => !x.stop) ? `<button class="aigo" data-act="adv" style="margin:0 0 12px"><svg class="i"><use href="#i-spark"/></svg><span class="sp">Faire le tri avec Claude</span></button>` : ''}<div class="kg"><div class="k"><small>Confirmés par mois</small><b>${esc(fm(mon))}</b><small>${conf.length} abonnement${conf.length > 1 ? 's' : ''}</small></div><div class="k"><small>Par an</small><b>${esc(fm(mon * 12))}</b><small>${S.taux ? Math.round((mon * 12) / S.taux) + ' h de travail' : ''}</small></div><div class="k"><small>Part du revenu prévu</small><b>${pct(mon, S.rev)} %</b><small></small></div></div>
-   <div class="g2c" style="margin-top:12px"><div class="card">${trials.length ? `<h3>Essais gratuits</h3>${trials.map(trialRow).join('')}` : ''}<div class="row"${trials.length ? ' style="margin-top:16px"' : ''}><h3 class="sp">Confirmés</h3><button data-sadd>Ajouter</button></div>${conf.map(card).join('') || '<p class="mut">Aucun.</p>'}<h3 style="margin-top:14px">Possibles</h3>${pot.map(card).join('') || '<p class="mut">Rien de détecté.</p>'}${
+   <div class="g2c" style="margin-top:12px"><div class="card">${trials.length ? `<h3>Essais gratuits</h3>${trials.map(trialRow).join('')}` : ''}<div class="row"${trials.length ? ' style="margin-top:16px"' : ''}><h3 class="sp">Confirmés</h3><button class="soft" data-sadd><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>${conf.map(card).join('') || '<p class="mut">Aucun.</p>'}<h3 style="margin-top:14px">Possibles</h3>${pot.map(card).join('') || '<p class="mut">Rien de détecté.</p>'}${
      stopL.length
        ? `<h3 style="margin-top:14px">Arrêtés</h3><div class="stpl">${stopL
            .map(s => {
@@ -50826,14 +50842,13 @@ $('v-abonnements').addEventListener('click', e => {
           closeSheet(true);
           save();
           renderSubs();
-          toast(n);
         };
         sh.querySelectorAll('[data-gname]').forEach(x => (x.onclick = () => setN(x.dataset.gname)));
         $('gnOk').onclick = () => setN($('gnOwn').value.trim());
       })
-      .catch(() => {
-        toast("Claude n'a pas pu répondre");
+      .catch(e => {
         b.disabled = false;
+        aiFail(e, () => b.isConnected && b.click());
       });
     return;
   }
@@ -50886,10 +50901,14 @@ $('v-abonnements').addEventListener('click', e => {
     $('sOk').onclick = () => {
       const a = cents($('sA').value),
         u = $('sU').value.trim();
-      if (a == null || a <= 0) {
-        toast('Prix invalide');
+      if (
+        wrong(
+          ['sN', !s && !$('sN').value.trim(), "Donne un nom à l'abonnement"],
+          ['sA', !(a > 0), NOAMT],
+          ['sD', !s && !$('sD').value, 'Choisis la date du prochain paiement'],
+        )
+      )
         return;
-      }
       const upd = {
         name: $('sN').value.trim() || undefined,
         amt: a,
@@ -50899,13 +50918,8 @@ $('v-abonnements').addEventListener('click', e => {
         note: $('sNo').value.trim() || undefined,
         ...($('sT') ? { trial: $('sT').checked || undefined } : {}),
       };
-      if (!s) {
-        if (!upd.name || !upd.next) {
-          toast('Nom et échéance');
-          return;
-        }
-        S.manualSubs = (S.manualSubs || []).concat({ id: Date.now().toString(36), ...upd });
-      } else if (s.manual) {
+      if (!s) S.manualSubs = (S.manualSubs || []).concat({ id: Date.now().toString(36), ...upd });
+      else if (s.manual) {
         S.manualSubs = S.manualSubs.map(m => ('m:' + m.id === s.k ? { ...m, ...upd } : m));
       } else S.subs[s.k] = { ...o, ...upd, status: o.status || 'confirmé' };
       closeSheet(true);
@@ -51004,7 +51018,7 @@ function respectCard() {
   }${P.env.map(line).join('')}${det(
     'free',
     `<span class="rst"><b class="sp">${P.fix.length || P.env.length ? 'Tout le reste' : 'Toutes tes dépenses'}</b><b class="tn${P.left < 0 ? ' bad' : ''}">${P.left < 0 ? `${esc(f0(-P.left))} de trop` : `reste ${esc(f0(P.left))}`}</b><svg class="i"><use href="#i-r"/></svg></span>${bar(P.free - P.left, P.free, P.left < 0 ? 'var(--dan)' : 'var(--acc)')}<small>${esc(f0(P.free - P.left))} sur ${esc(f0(Math.max(0, P.free)))}</small>`,
-    `${small}${eaten}${showAllBud ? rest.map(g => howRow(esc(GROUPS[g][0]), '—', '', `data-why="${g}"`)).join('') : ''}<button class="ghost" id="bAll">${showAllBud ? 'Moins de catégories' : 'Toutes les catégories'}</button>`,
+    `${small}${eaten}${showAllBud ? rest.map(g => howRow(esc(GROUPS[g][0]), '', '', `data-why="${g}"`)).join('') : ''}<button class="ghost" id="bAll">${showAllBud ? 'Moins de catégories' : 'Toutes les catégories'}</button>`,
   )}${P.free < 0 ? `<p class="rsm bad">Tes enveloppes font ${esc(f0(P.sum))}, plus que ton budget</p>` : ''}</div>`;
 }
 function renderBud() {
@@ -51073,7 +51087,7 @@ function renderBud() {
         Object.entries(prop)
           .map(
             ([g, x]) =>
-              `<tr><td><input type="checkbox" id="pg-${g}" data-pg="${g}" ${S.bud[g] ? '' : 'checked'} aria-label="${esc(GROUPS[g][0])}"></td><td><label for="pg-${g}">${esc(GROUPS[g][0])}</label></td><td class="n">${S.bud[g] ? esc(fm(S.bud[g])) : '—'}</td><td class="n">${esc(fm(x))}</td></tr>`,
+              `<tr><td><input type="checkbox" id="pg-${g}" data-pg="${g}" ${S.bud[g] ? '' : 'checked'} aria-label="${esc(GROUPS[g][0])}"></td><td><label for="pg-${g}">${esc(GROUPS[g][0])}</label></td><td class="n">${S.bud[g] ? esc(fm(S.bud[g])) : 'aucun'}</td><td class="n">${esc(fm(x))}</td></tr>`,
           )
           .join('') || '<tr><td colspan="4">Pas assez d\'historique.</td></tr>'
       }</table><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="pOk">Appliquer</button></div>`,
@@ -51096,10 +51110,14 @@ function goalBind(v) {
       t = cents($('gT').value),
       sv = cents($('gS').value || '0') || 0,
       d = $('gD').value;
-    if (!n || !t || t <= 0 || !d) {
-      toast('Nom, montant et échéance');
+    if (
+      wrong(
+        ['gN', !n, "Donne un nom à l'objectif"],
+        ['gT', !(t > 0), NOAMT],
+        ['gD', !d, 'Choisis une date'],
+      )
+    )
       return;
-    }
     S.goals.push({ n, t, s: sv, s0: sv, d, h: sv ? [{ d: dkey(new Date()), v: sv }] : [] });
     save();
     renderBud();
@@ -51124,11 +51142,9 @@ function goalBind(v) {
     b =>
       (b.onclick = () => {
         const i = +b.dataset.gadd,
-          x = cents(v.querySelector(`[data-gv="${i}"]`).value);
-        if (!x) {
-          toast('Montant invalide');
-          return;
-        }
+          f = v.querySelector(`[data-gv="${i}"]`),
+          x = cents(f.value);
+        if (wrong([f, !x, NOAMT])) return;
         const g = S.goals[i];
         g.s += x;
         (g.h = g.h || []).push({ d: dkey(new Date()), v: x });
@@ -51239,7 +51255,7 @@ function howPast(ma, budget) {
     ma.P.map(x =>
       howRow(
         esc(howName(x.p)),
-        x.all ? esc(fm(x.use ? Math.round(x.sp.tot * x.use) : x.all)) : '—',
+        x.all ? esc(fm(x.use ? Math.round(x.sp.tot * x.use) : x.all)) : '',
         !x.all
           ? 'Aucune dépense connue'
           : !x.use
@@ -51432,7 +51448,7 @@ function envHow(g) {
                 : 'Ta moyenne, arrondie au-dessus';
   const mine = auto ? S.budLock?.[g] != null : !!S.bud[g];
   openSheet(
-    `${HEAD(esc(GROUPS[g][0]))}<div id="how">${rows.length ? `<div class="pg">Tes mois d'avant</div>${rows.join('')}` : ''}<div class="pg">Ce mois</div>${env || auto ? howRow('Enveloppe', env ? esc(fm(env)) : '—', esc(how)) : ''}${howRow('Dépensé', esc(fm(x)))}${env ? howSum(x > env ? 'Dépassement' : 'Reste', esc(fm(Math.abs(env - x))), x > env ? 'neg' : '') : ''}<label class="f" for="envV">Fixer moi-même (€)</label><div class="row" style="flex-wrap:nowrap"><input id="envV" inputmode="decimal" value="${mine ? esc(String(env / 100).replace('.', ',')) : ''}" placeholder="${env ? esc(String(env / 100).replace('.', ',')) : ''}">${mine ? `<button id="envX">${auto ? 'Remettre en auto' : 'Enlever'}</button>` : ''}</div><button class="soft" id="envL" style="margin-top:12px">Voir les opérations</button></div>`,
+    `${HEAD(esc(GROUPS[g][0]))}<div id="how">${rows.length ? `<div class="pg">Tes mois d'avant</div>${rows.join('')}` : ''}<div class="pg">Ce mois</div>${env || auto ? howRow('Enveloppe', env ? esc(fm(env)) : '', esc(how)) : ''}${howRow('Dépensé', esc(fm(x)))}${env ? howSum(x > env ? 'Dépassement' : 'Reste', esc(fm(Math.abs(env - x))), x > env ? 'neg' : '') : ''}<label class="f" for="envV">Fixer moi-même (€)</label><div class="row" style="flex-wrap:nowrap"><input id="envV" inputmode="decimal" value="${mine ? esc(String(env / 100).replace('.', ',')) : ''}" placeholder="${env ? esc(String(env / 100).replace('.', ',')) : ''}">${mine ? `<button id="envX">${auto ? 'Remettre en auto' : 'Enlever'}</button>` : ''}</div><button class="soft" id="envL" style="margin-top:12px">Voir les opérations</button></div>`,
     GROUPS[g][0],
   );
   const put = c => {
@@ -51447,10 +51463,7 @@ function envHow(g) {
   $('envV').onchange = e => {
     const t = e.target.value.trim(),
       c = t ? cents(t) : null;
-    if (t && c == null) {
-      toast('Montant invalide');
-      return;
-    }
+    if (wrong(['envV', t && c == null, NOAMT])) return;
     put(c == null ? null : Math.abs(c));
   };
   if ($('envX')) $('envX').onclick = () => put(null);
@@ -51599,14 +51612,33 @@ async function addDevice(button) {
       toast('Code copié');
     };
   } catch (e) {
-    toast('Impossible : ' + (e?.message || 'erreur'));
+    toast(`Code pas créé : ${vaultWhy(e?.message)}`);
   }
   button.disabled = false;
 }
 
+// Le coffre répond en mots d'ingénieur : ici, ce qui se passe et quoi en faire
+const VWHY = {
+  'coffre non relié': "aucun serveur n'est relié",
+  'action inconnue': "l'app installée est trop ancienne",
+  refusé: "tu n'as pas confirmé",
+  "cet appareil n'est plus inscrit": 'cet appareil a été retiré, relie-le à nouveau',
+  'le coffre a rendu une ancienne version':
+    'le serveur a renvoyé une vieille copie, rien de repris',
+  'coffre altéré': 'les données du serveur sont abîmées',
+  'coffre altéré ou mauvaise clé': "la clé n'ouvre pas ces données",
+};
+const vaultWhy = m =>
+  VWHY[m] ||
+  (/injoignable|délai/.test(m || '')
+    ? 'serveur injoignable, réessaie plus tard'
+    : /^erreur \d/.test(m || '')
+      ? `le serveur a un souci (${m.slice(7)}), réessaie plus tard`
+      : m || 'raison inconnue');
+
 function syncStatus() {
   if (!CKEY && !lockPending) return ['var(--mut)', 'En attente', 'Crée un code pour commencer'];
-  if (syncWhy) return ['var(--dan)', 'Arrêtée', syncWhy];
+  if (syncWhy) return ['var(--dan)', 'Arrêtée', cap(vaultWhy(syncWhy))];
   if (!col)
     return ['var(--mut)', 'Hors ligne', 'Tout est gardé ici et partira au retour du réseau'];
   return ['var(--pos)', 'À jour', syncAt ? agoM(syncAt) : 'Reliée'];
@@ -51653,7 +51685,7 @@ async function loadDevices() {
             await nativeVault.revoke(b.dataset.devx);
             loadDevices();
           } catch (e) {
-            toast('Impossible : ' + (e?.message || 'erreur'));
+            toast(`Appareil pas retiré : ${vaultWhy(e?.message)}`);
           }
         },
         true,
@@ -51661,7 +51693,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"5.11.0","date":"2026-12-28","items":["Noms et catégories en entier : plus rien n'est coupé en fin de ligne","Dépenses par jour : un gros achat n'écrase plus les autres jours, sa barre est coupée et chiffrée","L'accueil prévient quand il y a moins sur ton compte que ce qui te reste de budget","Taille du texte au choix : Normal, Grand ou Géant (Réglages, Apparence)","Ajouter une règle ou un compte directement dans les Réglages","Une habitude ou un commerçant ouvre toutes ses opérations, et seulement les siennes","Boutons, filtres et cases plus faciles à toucher, couleurs plus lisibles","« Annuler » passe en haut quand une fenêtre est ouverte, il ne cache plus ses boutons"]},{"version":"5.10.0","date":"2026-12-28","items":["Plus de 300 nouvelles phrases en haut de l'accueil : courtes, drôles, faites pour la capture","Fini le relevé lu à voix haute : tes habitudes choisissent le sujet, les chiffres se font rares et jamais deux de suite","Nouvelle série « T'as le salaire d'un stagiaire… » quand ton train de vie dépasse ta paie","Les cartes à partager piochent dans les mêmes phrases"]},{"version":"5.9.1","date":"2026-12-27","items":["Une phrase du haut un peu trop longue a été raccourcie"]},{"version":"5.9.0","date":"2026-12-27","items":["Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites","En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles","Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes","Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"]},{"version":"5.8.0","date":"2026-12-26","items":["Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir","Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris","Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »","bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant","Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"]},{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"5.13.0","date":"2026-12-28","items":["Une erreur s'affiche sous le champ à corriger, en rouge, et dit quoi écrire","Claude, la synchro et l'import disent ce qui a coincé, avec le bouton pour réessayer ou régler","Moins de messages en bas : l'app ne t'annonce plus ce que tu viens de faire","Les écrans s'affichent d'un coup, sans fondu","Mêmes titres, arrondis, espaces et boutons Ajouter partout","Barres et montants bien alignés, et l'écart avec le mois d'avant dans une pastille","Des mots plus simples : « Tout sauvegarder », « Exporter pour Excel », « Vérifier les calculs »"]},{"version":"5.12.0","date":"2026-12-28","items":["170 nouvelles phrases sur l'accueil, dans le style « T'investis beaucoup. Dans les autres. »","Plus courtes, sans chiffres, et elles sortent plus souvent","L'app aussi a deux mots à te dire"]},{"version":"5.11.0","date":"2026-12-28","items":["Noms et catégories en entier : plus rien n'est coupé en fin de ligne","Dépenses par jour : un gros achat n'écrase plus les autres jours, sa barre est coupée et chiffrée","L'accueil prévient quand il y a moins sur ton compte que ce qui te reste de budget","Taille du texte au choix : Normal, Grand ou Géant (Réglages, Apparence)","Ajouter une règle ou un compte directement dans les Réglages","Une habitude ou un commerçant ouvre toutes ses opérations, et seulement les siennes","Boutons, filtres et cases plus faciles à toucher, couleurs plus lisibles","« Annuler » passe en haut quand une fenêtre est ouverte, il ne cache plus ses boutons"]},{"version":"5.10.0","date":"2026-12-28","items":["Plus de 300 nouvelles phrases en haut de l'accueil : courtes, drôles, faites pour la capture","Fini le relevé lu à voix haute : tes habitudes choisissent le sujet, les chiffres se font rares et jamais deux de suite","Nouvelle série « T'as le salaire d'un stagiaire… » quand ton train de vie dépasse ta paie","Les cartes à partager piochent dans les mêmes phrases"]},{"version":"5.9.1","date":"2026-12-27","items":["Une phrase du haut un peu trop longue a été raccourcie"]},{"version":"5.9.0","date":"2026-12-27","items":["Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites","En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles","Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes","Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"]},{"version":"5.8.0","date":"2026-12-26","items":["Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir","Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris","Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »","bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant","Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"]},{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
@@ -51682,11 +51714,11 @@ function appCard() {
   if (!window.nativeApp) return '';
   const a = appState || {},
     ready = a.pending ? 'Mise à jour prête' : a.needsIPA ? 'Nouvelle version à installer' : '';
-  return `<div class="card" style="margin-top:12px" id="appC"><h2>App</h2><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>Version ${esc(NOTES[0].version)}</b><small class="mut" style="display:block">${ready || (nativeApp.updated ? 'Mise à jour sans réinstaller' : "Celle de l'installation")} · ${esc(nativeApp.version)}</small></span></div>${
+  return `<div class="card" style="margin-top:12px" id="appC"><h2>App</h2><div class="row" style="flex-wrap:nowrap"><span class="sp"><b>Version ${esc(NOTES[0].version)}</b><small class="mut" style="display:block">${ready ? ready + ' · ' : ''}App installée : ${esc(nativeApp.version)}</small></span></div>${
     a.needsIPA
       ? '<p class="sm mut" style="margin:8px 0 0">Celle-ci passe par AltStore ou KSign. Tes données restent.</p>'
       : ''
-  }<button class="${a.pending ? 'pri' : 'soft'}" style="margin-top:12px" id="upGo">${a.pending ? 'Redémarrer' : 'Rechercher une mise à jour'}</button><button class="soft" style="margin-top:8px" id="upNew">Nouveautés</button></div>`;
+  }<div class="bkg"><button class="${a.pending ? 'pri' : 'soft'}" id="upGo">${a.pending ? 'Redémarrer' : 'Rechercher une mise à jour'}</button><button class="soft" id="upNew">Nouveautés</button></div></div>`;
 }
 async function findUpdate(manual) {
   appState = await nativeApp.check(manual);
@@ -53335,7 +53367,7 @@ function extrasCard() {
       ? row(
           'exR',
           'Prélèvements et paie',
-          'La veille à 18 h, ta paie le matin',
+          'La veille à 18:00, ta paie le matin',
           phoneSet.reminders,
         ) +
         row(
@@ -53415,15 +53447,15 @@ function nativeStart() {
 function renderImports() {
   const v = $('v-imports');
   const recs = S.imports.slice().reverse();
-  v.innerHTML = `<div class="row" style="margin-bottom:12px"><span class="sp"></span><button class="pri" data-act="import">Importer un relevé</button></div>
+  v.innerHTML = `<button class="pri wide" data-act="import">Importer un relevé</button>
    ${
      S.held.length
-       ? `<div class="card"><h2>En attente de revue (${S.held.length})</h2>${S.held
+       ? `<div class="card"><h2>À vérifier (${S.held.length})</h2>${S.held
            .map((h, i) => {
              const cands = h.cands.map(id => BYID.get(id)).filter(Boolean),
                l = h.line;
              return `<div class="ri"><div class="sm"><b>${esc(h.why)}</b> · ${esc(h.file)} ligne ${l.row}</div>${(cands.length ? cands : [null]).map((c, j) => `<div class="cmp">${c ? `<div><h4>Existante</h4><b>${esc(disp(c))}</b><br>${esc(fms(c.amt))} · ${esc(dShort(E.effDate(c)))}<br><span class="sm mut">${esc(c.lbl || '')}</span></div>` : '<div><h4>Existante</h4><span class="mut">supprimée depuis</span></div>'}<div><h4>Nouvelle</h4><b>${esc(sugOk(l.sug) || pretty(l.lbl))}</b><br>${esc(fms(l.amt))} · ${esc(dShort(l.pdate || l.bd))}<br><span class="sm mut">${esc(l.lbl)}</span></div></div>`).join('')}
-     <div class="qc">${h.status === 'modified' ? `<button data-held="${i}|update">Mettre à jour</button><button data-held="${i}|keep">Garder l'ancienne</button>` : cands.map((c, j) => `<button data-held="${i}|${c.src !== 'import' && !c.linked ? 'link' : 'same:' + c.id}">${cands.length > 1 ? 'Même que n°' + (j + 1) : 'Même opération'}</button>`).join('') + `<button data-held="${i}|separate">Distinctes : ajouter</button>`}<button data-held="${i}|ignore">Ignorer</button></div></div>`;
+     <div class="qc">${h.status === 'modified' ? `<button data-held="${i}|update">Mettre à jour</button><button data-held="${i}|keep">Garder l'ancienne</button>` : cands.map((c, j) => `<button data-held="${i}|${c.src !== 'import' && !c.linked ? 'link' : 'same:' + c.id}">${cands.length > 1 ? 'Même que n°' + (j + 1) : 'Même opération'}</button>`).join('') + `<button data-held="${i}|separate">Ajouter quand même</button>`}<button data-held="${i}|ignore">Ignorer</button></div></div>`;
            })
            .join('')}</div>`
        : ''
@@ -53454,7 +53486,6 @@ $('v-imports').addEventListener('click', e => {
   if (b.dataset.held) {
     const [i, d] = b.dataset.held.split('|');
     resolveHeld(+i, d);
-    toast('Ligne traitée');
   }
   if (b.dataset.irep) showReport(S.imports.find(m => m.id === b.dataset.irep));
   if (b.dataset.isee) showList({ imp: b.dataset.isee });
@@ -53555,12 +53586,12 @@ function renderSet() {
     ]
       .map(o => `<option value="${o[0]}" ${VAN() === o[0] ? 'selected' : ''}>${o[1]}</option>`)
       .join('')}</select></div></div></div>`,
-    argent: `<div class="card"><div class="g2">${NUMF.slice(0, 4).map(fld).join('')}</div><details class="adv"><summary>Calculs avancés</summary><div class="g2">${NUMF.slice(4).map(fld).join('')}</div></details><button class="soft" id="obRe" style="margin-top:12px">Refaire la configuration</button></div>`,
+    argent: `<div class="card"><div class="g2">${NUMF.slice(0, 4).map(fld).join('')}</div><details class="adv"><summary>Calculs avancés</summary><div class="g2">${NUMF.slice(4).map(fld).join('')}</div></details><button class="soft wide" id="obRe" style="margin-top:12px">Refaire la configuration</button></div>`,
     comptes: `<div class="card"><h2>Comptes</h2>${S.accounts.map(a => `<div class="rl"><input data-acn="${esc(a.id)}" value="${esc(a.name || '')}" aria-label="Nom du compte"><span class="sm mut tn">${esc(a.num ? mask(a.num) : 'saisi')}</span></div>`).join('') || ''}<button class="soft" id="acAdd" style="margin-top:12px"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter un compte</button>
     <h2 style="margin-top:16px">Règles</h2>${S.rules.map((r, i) => `<div class="rl"><span>« ${esc(cap(r.m))} » ${r.s === '+' ? '(entrées)' : ''} ${r.acct ? '(' + esc(acctName(r.acct)) + ')' : ''} → <b>${esc(CAT[r.c]?.n)}</b> <span class="sm mut">${TX.filter(t => ruleHit(t, r)).length} opérations</span></span><button class="ghost dan" data-rdel="${i}">Supprimer</button></div>`).join('') || ''}<button class="soft" id="rAdd" style="margin-top:12px"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter une règle</button></div>`,
     categories: catsCard(),
     voyages: demo ? '' : tripsCard(),
-    chiffrement: `<div class="card secc"><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="ic" style="--c:${encOn() ? 'var(--pos)' : 'var(--mut)'}"><svg><use href="#i-lock"/></svg></span><span class="sp"><b>${encOn() ? 'Activé' : 'Désactivé'}</b><small class="mut">${encOn() ? 'AES-256 · ce navigateur et ton compte' : 'Pas synchronisé avec ton compte'}</small></span></div><div class="row" style="margin-top:12px;gap:8px">${encOn() ? '<button id="ckLock">Verrouiller</button><button id="ckChg">Changer le code</button>' : '<button class="pri" id="ckOn">Activer</button>'}</div>${
+    chiffrement: `<div class="card secc"><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="ic" style="--c:${encOn() ? 'var(--pos)' : 'var(--mut)'}"><svg><use href="#i-lock"/></svg></span><span class="sp"><b>${encOn() ? 'Activé' : 'Désactivé'}</b><small class="mut">${encOn() ? 'Illisible sans ton code' : 'Pas synchronisé avec ton compte'}</small></span></div><div class="row" style="margin-top:12px;gap:8px">${encOn() ? '<button id="ckLock">Verrouiller</button><button id="ckChg">Changer le code</button>' : '<button class="pri" id="ckOn">Activer</button>'}</div>${
       encOn()
         ? `<div class="rl" style="margin-top:12px"><span>Clé de secours<small class="sm mut" style="display:block">${CMETA.rec ? 'Créée' : 'Aucune : code oublié = données perdues'}</small></span><button class="soft" id="ckRec">${CMETA.rec ? 'Refaire' : 'Créer'}</button></div><div class="rl"><label for="ckAl">Verrouiller après</label><select id="ckAl" style="width:auto">${[
             [0, 'Jamais'],
@@ -53590,7 +53621,7 @@ function renderSet() {
               : ''
           }</div>`
         : '',
-    claude: `<div class="card"><label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><b class="sp">Utiliser Claude</b><span class="sw"><input type="checkbox" id="sIa" ${S.ia ? 'checked' : ''} aria-label="Utiliser Claude"><i></i></span></label><p class="sm mut" style="margin:8px 0 0">Reçoit des libellés masqués (sans IBAN, carte ni nom), leurs montants et dates, tes voyages et ce que tu lui précises. Jamais ton solde ni ton fichier.</p>${aiSpendHTML()}${window.nativeClaude ? `<button class="soft" style="margin-top:12px" id="ncBtn">${nativeClaude.linked ? 'Changer la connexion' : 'Connecter Claude'}</button>` : ''}
+    claude: `<div class="card"><label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><b class="sp">Utiliser Claude</b><span class="sw"><input type="checkbox" id="sIa" ${S.ia ? 'checked' : ''} aria-label="Utiliser Claude"><i></i></span></label><p class="sm mut" style="margin:8px 0 0">Reçoit le nom de tes opérations, sans IBAN, carte ni nom de personne, leurs montants et dates, tes voyages et ce que tu lui précises. Jamais ton solde ni ton fichier.</p>${aiSpendHTML()}${window.nativeClaude ? `<button class="soft wide" style="margin-top:12px" id="ncBtn">${nativeClaude.linked ? 'Changer la connexion' : 'Connecter Claude'}</button>` : ''}
    ${
      S.ia
        ? `<label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><span class="sp">Noms des commerçants automatiques</span><span class="sw"><input type="checkbox" id="autoNm" ${S.autoNames !== false ? 'checked' : ''} aria-label="Noms des commerçants automatiques"><i></i></span></label>${webState !== 'off' ? `<label class="row" style="flex-wrap:nowrap;align-items:center;margin-top:12px;cursor:pointer"><span class="sp">Recherche internet<small class="sm mut" style="display:block">${webState === 'ready' ? (window.nativeClaude ? 'Google, Bing et DuckDuckGo' : 'Parallel Search') : webState === 'reauth' ? 'Parallel Search à reconnecter' : 'Parallel Search non connecté'}</small></span><span class="sw"><input type="checkbox" id="webNm" ${S.web !== false && webState === 'ready' ? 'checked' : ''} ${webState === 'ready' ? '' : 'disabled'} aria-label="Recherche internet"><i></i></span></label>` : ''}<details class="adv"><summary>Modèles</summary><div class="g2" style="margin-top:10px">${AIACT.map(a => `<div><label class="f" for="aim-${a[0]}">${a[1]}</label>${modelSelect(a[0])}</div>`).join('')}</div>
@@ -53602,18 +53633,19 @@ function renderSet() {
    }</details>`
        : ''
    }</div>`,
-    donnees: `<div class="card"><div class="bkg"><button data-act="backup">Sauvegarde complète (JSON)</button><button id="rsBtn">Restaurer…</button><input type="file" id="rsF" accept=".json,application/json" hidden><button id="csvAll">Exporter en CSV</button></div>
-    <h2 style="margin-top:16px">Corbeille (${S.trash.length})</h2>${
-      S.trash
-        .slice(0, 8)
-        .map(
-          t =>
-            `<div class="rl"><span>${esc(disp(t))} <span class="sm mut">${esc(fms(t.amt))} · ${esc(dShort(E.effDate(t)))}</span></span><button class="ghost" data-rest="${esc(t.id)}">Restaurer</button></div>`,
-        )
-        .join('') || '<p class="mut">Vide.</p>'
-    }${S.trash.length > 8 ? `<button class="ghost" id="restAll">Tout restaurer (${S.trash.length})</button>` : ''}
-    <h2 style="margin-top:16px;color:var(--dan)">Effacer</h2><button class="dan" id="wipe">Tout effacer…</button></div>`,
-    app: `${appCard()}<div class="card" style="margin-top:12px"><h2>Diagnostic</h2><div class="bkg"><button id="diag">Lancer les tests du moteur</button><button data-oops="copy">Copier le rapport d'erreurs</button></div><div id="diagOut"></div><details class="adv lgl"><summary>Confidentialité et mentions légales</summary><div class="sm">
+    donnees: `<div class="card"><div class="bkg"><button data-act="backup">Tout sauvegarder</button><button id="rsBtn">Restaurer</button><input type="file" id="rsF" accept=".json,application/json" hidden><button id="csvAll">Exporter pour Excel</button></div>${
+      S.trash.length ? `<h2 style="margin-top:16px">Corbeille (${S.trash.length})</h2>` : ''
+    }${S.trash
+      .slice(0, 8)
+      .map(
+        t =>
+          `<div class="rl"><span>${esc(disp(t))} <span class="sm mut">${esc(fms(t.amt))} · ${esc(dShort(E.effDate(t)))}</span></span><button class="ghost" data-rest="${esc(t.id)}">Restaurer</button></div>`,
+      )
+      .join(
+        '',
+      )}${S.trash.length > 8 ? `<button class="ghost" id="restAll">Tout restaurer (${S.trash.length})</button>` : ''}
+    </div><button class="dan wide" id="wipe" style="margin-top:12px">Tout effacer</button>`,
+    app: `${appCard()}<div class="card" style="margin-top:12px"><h2>En cas de souci</h2><div class="bkg"><button id="diag">Vérifier les calculs</button><button data-oops="copy">Copier les erreurs</button></div><div id="diagOut"></div><details class="adv lgl"><summary>Confidentialité et mentions légales</summary><div class="sm">
 <p>Tes opérations restent dans ce navigateur. Avec un code de chiffrement, une copie chiffrée (AES-256) va sur ton compte : sans ton code, personne ne peut la lire, ni le serveur ni l'auteur de l'app.</p>
 <p>Claude, si tu l'actives : libellés masqués, montants, dates, voyages et ce que tu lui précises, pour proposer un nom et une catégorie. Quand tu lui poses une question : ta question, les totaux que l'app calcule pour y répondre et le nom des commerçants, jamais le nom d'une personne.</p>
 <p>Base commune, si tu l'actives : nom, type de lieu, ville et catégorie de tes commerçants, liés à ton compte. La désactiver retire ta contribution.</p>
@@ -53656,10 +53688,7 @@ function renderSet() {
         }
         if (t === 'eur') {
           const c = cents(x || '0');
-          if (c == null) {
-            toast('Montant invalide');
-            return;
-          }
+          if (wrong([i, c == null, NOAMT])) return;
           S[k] = Math.abs(c);
         } else if (t === 'int') S[k] = Math.max(0, parseInt(x) || 0);
         else if (t === 'num') S[k] = parseFloat(String(x).replace(',', '.')) || 0;
@@ -53740,7 +53769,7 @@ function renderSet() {
       if (ok) await api.ok();
       closeSheet(true);
       renderSet();
-      toast(ok ? msg : 'Enregistrement impossible, réessaie');
+      toast(ok ? msg : "Rien n'a changé : l'enregistrement a échoué, réessaie");
     };
     const sCur = dir =>
       codePad(host, {
@@ -53834,7 +53863,6 @@ function renderSet() {
   $('ckAl') &&
     ($('ckAl').onchange = e => {
       alSet(+e.target.value);
-      toast(+e.target.value ? 'Verrouillage auto activé' : 'Verrouillage auto coupé');
     });
   $('ckOn') && ($('ckOn').onclick = () => ckForm('Activer le chiffrement', 'on'));
   $('ckChg') && ($('ckChg').onclick = () => ckForm('Changer le code', 'chg'));
@@ -53919,7 +53947,7 @@ async function backup() {
 }
 function restoreFile(f) {
   if (f.size > E.T.FILE_MAX) {
-    toast('Fichier trop gros');
+    toast(`Fichier trop gros : ${Math.round(E.T.FILE_MAX / 1048576)} Mo au maximum`);
     return;
   }
   f.text().then(txt => {
@@ -53927,7 +53955,7 @@ function restoreFile(f) {
     try {
       o = JSON.parse(txt);
     } catch (e) {
-      toast('Fichier illisible');
+      toast("Ce n'est pas une sauvegarde : choisis le fichier .json de l'app");
       return;
     }
     try {
@@ -54626,7 +54654,6 @@ function bootDone() {
   if (!booting || lockPending) return;
   booting = false;
   dashIn = true;
-  heroCounted = false;
   render();
   const b = $('boot');
   if (b) {
@@ -54658,10 +54685,7 @@ async function boot() {
     if (syncSeen() && (loc.S?.updatedAt || 0) === syncSeen())
       bootBase = JSON.parse(JSON.stringify({ S: loc.S, TX: loc.TX || [] }));
     adopt(loc);
-    if (loc.migrated) {
-      save(true);
-      toast("Données de l'ancienne version migrées, rien n'a été perdu");
-    }
+    if (loc.migrated) save(true);
   }
   // Un habillage choisi pendant l'exemple n'est écrit que là : rien d'autre n'est enregistré.
   if (!S.ui && document.documentElement.classList.contains('bill') !== bill())
