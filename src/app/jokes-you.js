@@ -1,219 +1,330 @@
 // Phrases sur des faits précis : cet endroit, cette heure, cette journée, cette paie. Même écriture
-// que `MIX` : les constats, « = », puis des chutes qui marchent après chacun. Trois registres se
-// mélangent exprès, la vanne, le sérieux et l'insulte : à force de toucher, une seule recette lasse.
+// que `MIX` : les constats, « = », puis des chutes qui marchent après chacun. Chaque chute doit faire
+// rire : un constat sec du genre « Relis le chiffre. » n'a pas sa place ici.
 const TU = {
   der: `{m}, {v}, {q}.
 {Q}, {v} : {m}.
 =
-On en parle, ou on fait comme d'habitude ?
-T'en avais besoin ? Réponds pas trop vite.
-Je dis rien. Je note.
-C'était bien, au moins ?
-!T'as même pas hésité. J'ai vu.
-!Et là t'ouvres l'app, l'air de rien.
-!T'as cru que ça se verrait pas ?
-!C'est tout frais. Comme tes regrets.
-#J'étais là, putain. J'ai tout vu.
-#Assume, abruti. C'est écrit.
-#T'avais UN truc à faire : rien. Bordel.
-#Tu pouvais dire non. C'est trois lettres, merde.`,
+Ta carte a même pas eu le temps de dire non.
+C'était bien, au moins ? Ton compte, lui, a pas kiffé.
+Je dis rien. Je garde ça pour le procès.
+!T'as mis plus de temps à choisir ta dernière série.
+!Et là t'ouvres l'app comme si c'était quelqu'un d'autre.
+!Au moment du bip, ton banquier a senti un courant d'air.
+!Le terminal a affiché « accepté ». Il aurait dû appeler quelqu'un.
+!T'as résisté à fond. Pendant au moins une seconde.
+#T'as la volonté d'un flan, putain.
+#Un poulpe avec une carte aurait réfléchi plus longtemps, abruti.
+#T'avais UN truc à faire : rien. Et même ça, tu le foires, bordel.
+#Ton cerveau était en pause clope, ta carte a pris les commandes. Quel duo de merde.`,
   fid: `{m}, {n} fois en 30 jours.
 {n} fois {m} en 30 jours, {v}.
 =
 Y'a des couples qui se voient moins que ça.
-Demande au moins un double des clés.
 À ce stade, t'es sur la photo de groupe du personnel.
-Ils ont leurs habitudes avec toi. Pas l'inverse.
+Demande un double des clés, ce sera plus simple.
 !T'es plus un client, t'es du mobilier.
 !C'est ta relation la plus sérieuse, et y'a un terminal au milieu.
-!Si t'arrêtes, ils ferment.
-!Tes potes, tu les as vus combien de fois ?
+!Quand tu pars en vacances, ils font un plan social.
 !C'est plus un endroit, c'est ta garde alternée.
-#Y'a des employés qui y vont moins que toi, putain.
-#Prends un badge, abruti, ça ira plus vite.
-#T'as pas une habitude, t'as une laisse, bordel.
-#Ils t'aiment pas. Ils aiment ta carte, espèce de pigeon.`,
+!Le jour où tu viens pas, ils baissent le rideau en signe de deuil.
+!Le patron a mis ta photo dans son bureau. À côté de son bateau.
+#Y'a des employés qui y vont moins que toi, putain. Et eux, on les paye.
+#Prends un badge, abruti, tu fais déjà les horaires.
+#Ils t'aiment pas. Ils aiment ta carte, espèce de pigeon.
+#Même un boomerang revient moins souvent, bordel.`,
   rythme: `{m} : {v} en 30 jours. À ce rythme, {x} par an.
 =
-Relis le deuxième chiffre.
-C'est pas une vanne, c'est une multiplication.
-Voilà. C'est tout. Bonne journée.
-!C'est le prix de « c'est rien, c'est juste cette fois ».
-!T'aurais pu partir en voyage. T'as préféré la fidélité.
-#Prends ton temps pour digérer, putain.
-#Et t'oses dire que t'as pas les moyens de partir, bordel.`,
+Eux, ils ont un business plan. C'est toi.
+T'as pas acheté des trucs, t'as adopté une entreprise.
+!Et tu te demandes qui a payé leur nouvelle enseigne.
+!T'aurais pu partir au soleil. T'as envoyé le patron à ta place.
+!T'es pas client, t'es actionnaire. Mais sans les actions.
+#À ce prix-là ils te doivent une statue, putain. Avec le pigeon dessus.
+#Et t'oses dire que t'as pas les moyens de partir, bordel.
+#T'es leur retraite complémentaire, abruti.`,
   paie: `La moitié de ta dernière paie est partie en {n} jours.
 {n} jours. C'est ce qu'a tenu la moitié de ta paie.
 =
-Le reste du mois, tu comptais faire comment ?
-Un yaourt tient plus longtemps.
-Elle avait à peine défait ses valises.
+Un yaourt ouvert tient plus longtemps.
+Elle avait même pas fini de défaire ses valises.
 !Même un braquage s'étale un peu plus.
 !T'as pas une paie, t'as une avance sur tes conneries.
-!Tout le monde a été payé, sauf toi.
+!Elle est pas passée sur ton compte, elle a fait une escale.
+!Ton patron croit te payer. En vrai, il finance tout le quartier.
 #Doucement, bordel, c'est pas un concours.
 #T'as reçu un salaire et t'as cru que c'était un défi, abruti.
-#Putain. Y'a des feux d'artifice qui durent plus longtemps.`,
+#Y'a des glaçons en plein mois d'août qui se défendent mieux, putain.`,
   apres: `Ta paie est arrivée {q}. Le même jour : {m}, {v}.
 =
 T'as laissé le virement atterrir, au moins ?
-Rapide. Efficace. Inquiétant.
-!Elle a même pas eu le temps de s'asseoir.
-!T'attendais derrière la porte, ou quoi ?
-#Zéro patience, putain. Zéro.
-#T'es parti au bip comme un lévrier, abruti.`,
+Elle avait encore son manteau sur le dos.
+!T'attendais derrière la porte avec un filet, ou quoi ?
+!La banque a pas eu le temps de dire « bonjour ».
+!Un labrador attend plus longtemps devant sa gamelle.
+#T'es parti au bip comme un lévrier, abruti.
+#Zéro préliminaire, putain. Direct à la caisse.`,
   heures: `{v} {x} en 30 jours, c'est {h} de boulot.
 =
-Tu referais l'échange ?
-Repense à ça la prochaine fois que ton réveil sonne.
-Le temps passé à bosser, lui, il revient pas.
-!T'as pointé pour ça.
+Repenses-y demain, quand ton réveil sonnera.
+En gros, t'es bénévole.
+!T'as pointé pour ça. Badge, pause café, et tout.
 !T'aurais pu rester au lit et arriver au même solde.
-!Ton patron te paye, et toi tu fais passer.
-#Relis, abruti. C'est des heures de ta vie.
-#T'as vendu tes matinées pour ça, putain. Au détail.`,
+!Ton patron te paye, et toi tu fais juste passer.
+!T'as supporté tes collègues tout ce temps pour finir comme ça.
+#T'as fait des heures sup pour tes propres conneries, abruti.
+#T'as vendu tes matinées au kilo, putain. Et t'as demandé un sac.`,
   jour: `Ton jour le plus cher, c'est le {d} : {v} en moyenne, hors factures.
 Le {d}, tu claques {v} en moyenne. C'est ton pire jour.
 =
-Le reste de la semaine essaie de rattraper.
-Laisse ta carte à la maison ce jour-là. Juste pour voir.
-!Ce jour-là, t'es plus toi. Ou alors, t'es trop toi.
+Les six autres essaient de rembourser.
+Ta carte a posé un jour de repos. Refusé.
+!Ce jour-là, les commerçants mettent une chemise propre.
+!Six jours d'humain, un jour de sultan.
 !Faudrait l'interdire. Le jour, ou toi.
-!Six jours raisonnables, et un jour où tout le monde te laisse faire.
-#Reste couché, putain. Ça coûtera moins cher.
-#Un jour par semaine, ton cerveau est de repos. On a trouvé lequel, abruti.`,
+#Reste couché, putain. Ça coûtera moins cher à tout le monde.
+#Ton cerveau a un jour de repos par semaine. On vient de trouver lequel, abruti.`,
   heure: `{n} paiements entre {h} et {x} en 30 jours.
 =
-C'est ton heure de faiblesse. Maintenant, tu sais.
 Mets une alarme. Pour dire non.
-!À cette heure-là, ta volonté est en pause.
-!Réglé comme une horloge. Une horloge qui perd de l'argent.
-#On peut te programmer comme une machine à laver, abruti.
-#Tous les jours la même connerie, à la même heure, putain. C'est beau.`,
+À cette heure-là, ta volonté est partie chercher du pain.
+!Un coucou suisse, mais qui perd de l'argent.
+!Les commerçants règlent leur montre sur toi.
+!Y'a les heures creuses, les heures pleines, et l'heure du pigeon.
+#T'es programmé comme une machine à laver, abruti. Et tu sors essoré.
+#La même connerie à la même heure, putain. Même les trains t'envient.`,
   hausse: `{X} : {v} en 30 jours, {n} % de plus que les 30 d'avant.
 =
-Une explication, ou on passe ?
-Ça grimpe, et toi tu regardes.
-Ça se décide pas tout seul, ces trucs-là.
-!C'est pas une courbe, c'est une fuite en avant.
-!Bel effort. Dans le mauvais sens.
+Si c'était un placement, tu serais un génie.
+Enfin une courbe qui monte. Dommage que ce soit celle-là.
 !T'as vu la limite, et t'as pris de l'élan.
-#T'as vu le problème et t'as appuyé plus fort, putain.
+!T'avais dit « je me calme ». T'as pas précisé quand.
+!Belle progression. Dans le sens du mur.
+#T'as vu le mur et t'as klaxonné, putain.
 #T'apprends rien, abruti. Mais t'apprends de plus en plus cher.`,
   baisse: `{X} : {v} en 30 jours, {n} % de moins que les 30 d'avant.
 =
-Là, rien à dire. C'est bien.
-Continue. Je le répéterai pas.
-Ça se voit. Vraiment.
+Tu te sens bien ? Assieds-toi, on arrive.
+Rien à dire. Et crois-moi, j'ai cherché.
 !T'es qui, et qu'est-ce que t'as fait de l'autre ?
 !J'avais une vanne prête. Tu me casses mon métier.
+!Ton banquier a imprimé la page. Il l'a encadrée.
 #Putain, t'as écouté. Je sais plus quoi faire de mes mains.
-#Bien joué, enfoiré. Je suis sincère.`,
+#Bien joué, enfoiré. Ça me coûte de le dire.`,
   gros: `Ton plus gros achat shopping en 30 jours : {m}, {v}.
 =
-Tu t'en sers ?
-Tu le reprendrais, à ce prix-là ?
-Il te rend heureux, ou il prend la poussière ?
+Dans six mois il sera sur Vinted, « jamais servi ».
+Il te rend heureux, ou il attend dans son carton ?
 !T'as dit « allez ». On sait que t'as dit « allez ».
-!T'as raconté à quelqu'un que c'était en promo. On sait.
+!Tu vas raconter que c'était en promo. À tout le monde. Longtemps.
+!T'as appelé ça un investissement. Les vrais investisseurs ont pleuré.
 #Et ton doigt a même pas tremblé, putain.
-#J'espère que ça fait aussi le café, bordel.`,
+#J'espère que ça fait le café et le ménage, bordel.`,
   record: `{D} : {n} paiements, {v} en une seule journée.
 =
-Il s'est passé quoi, ce jour-là ?
-Les autres appellent ça un marathon. Toi, un {x}.
-!Cette journée mérite son documentaire.
+Il s'est passé quoi, t'avais une liste ?
+Les autres appellent ça un déménagement. Toi, un {x}.
+!Cette journée mérite son documentaire. Avec une voix grave.
 !Dès que t'avais une main libre, t'as payé un truc.
+!Ta carte a fini la journée avec un claquage.
 #T'avais perdu un pari, ou quoi, bordel ?
-#Même un touriste en fin de séjour se calme avant ça, putain.`,
+#La banque a cru à un vol de carte. Le voleur aurait eu honte, putain.`,
   mini: `{m}, {v}. Par carte.
 =
-Fallait marquer le coup.
-Aucun montant n'est trop petit pour ton historique.
+Grand seigneur.
+T'as gardé le ticket pour les impôts ?
 !T'as réveillé une banque entière pour ça.
 !Quelque part, un serveur a chauffé pour {v}.
-#T'as pas une pièce, bordel ? Une seule ?`,
+!Et t'as hésité à le faire en trois fois sans frais.
+#T'as pas une pièce, bordel ? Une seule ? Fouille le canapé.
+#Le bip a coûté plus cher que le truc, abruti.`,
   suite: `{n} jours d'affilée avec au moins une dépense.
 =
-Essaie une journée à zéro. Juste une. Pour voir ce que ça fait.
-Ta carte a pas eu un seul jour de repos.
+Ta carte a pas eu un seul jour de repos. Elle a appelé un syndicat.
+Tes applis de sport rêvent d'une série pareille.
 !C'est le seul truc que t'as réussi à tenir aussi longtemps.
 !Même les machines à sous font des pauses.
+!Si t'avais mis ça dans la guitare, tu remplirais des stades.
 #T'es infatigable, putain. Dommage que ce soit dans la connerie.
-#T'as pas sauté un jour, abruti. Fais pareil avec un truc utile.`,
+#Pas un jour d'absence. À l'école, on t'a jamais vu comme ça, abruti.`,
   zero: `{n} jours sans lâcher un centime sur les 30 derniers.
 =
-C'est plus que la plupart des gens. Sans blague.
-Garde la recette.
+T'étais dans une grotte ?
+Ta carte a cru que tu l'avais quittée. Elle avait déjà refait sa vie.
 !T'avais perdu ta carte, ou t'as grandi ?
+!Les commerçants ont organisé une battue pour te retrouver.
 #Putain, bravo. Je suis presque ému.
 #J'ai rien à te reprocher là-dessus, et ça me fait chier.`,
   part: `{n} % de ton argent part en {x}.
 =
-Le reste se partage les miettes.
-C'est un choix. C'en est un, hein ?
-!C'est plus un budget, c'est une passion.
-!Au moins, on sait qui commande.
-#Tous tes œufs dans le même panier, et t'as cassé le panier, abruti.`,
+Le reste se bat pour les miettes.
+Au moins, on sait qui commande.
+!C'est plus un budget, c'est une religion.
+!Dessine-le en camembert : y'a plus de camembert.
+!Ton argent a pas des postes de dépense, il a une obsession.
+#Tous tes œufs dans le même panier, et tu t'es assis dessus, abruti.
+#C'est plus un poste de dépense, c'est une putain de prise d'otage.`,
   duel: `En 30 jours : {v} {a}, {w} {b}.
 {v} {a}. {w} {b}. En 30 jours.
 =
-Je pose ça là.
-Les priorités sont claires.
-Y'a pas de piège. C'est juste les chiffres.
+Match terminé. L'arbitre a pleuré.
+Les priorités sont en tongs.
 !Tu vois le problème, ou je fais un dessin ?
-!Un adulte aurait inversé les deux.
+!Un adulte aurait inversé les deux. On en cherche un.
+!C'est pas un match, c'est une agression.
 #Relis les deux chiffres et va prendre l'air, abruti.
 #C'est le monde à l'envers, et c'est toi qui l'as retourné, putain.`,
   prel: `{m} : {v} par mois, donc {x} par an.
 =
-Tu t'en es servi quand, la dernière fois ?
-On te le proposerait aujourd'hui, à ce prix-là, tu dirais oui ?
-!T'as oublié qu'il existait. Lui, jamais.
+T'as oublié qu'il existait. Lui, jamais.
+Il a une meilleure situation que toi.
 !Il bosse la nuit, le dimanche, et pendant que tu lis ça.
-#Il se sert dans ta poche à date fixe, putain, et toi tu dis merci.`,
+!C'est ton coloc le plus discret. Il paye rien non plus.
+!Tu vas résilier demain. Comme demain dernier.
+#Il se sert dans ta poche à date fixe, putain, et toi tu lui tiens la porte.
+#Tu le nourris mieux que ton frigo, abruti.`,
   tard: `{D}, {h} : {m}, {v}.
 =
-Explique.
-Personne a essayé de t'arrêter ?
+Le toi du matin demande des explications.
+À cette heure-là, même les réverbères te jugeaient.
 !Aucune bonne histoire commence comme ça. Aucune finit bien non plus.
-!Même ton téléphone te jugeait.
+!Personne t'a obligé. Personne t'a retenu non plus.
+!Le mec du terminal a hésité à te border.
 #Qui t'a laissé sortir avec ta carte, bordel ?
-#T'étais frais, hein. T'étais frais, putain.`,
+#T'étais frais, hein. Frais comme un poisson de mardi, putain.`,
   double: `{m}, {n} fois dans la même journée, {q}.
 =
-T'avais oublié un truc ?
-!La première fois, c'est un besoin. La deuxième, c'est un trait de caractère.
-!La deuxième fois, ils ont baissé les yeux à ta place.
-#T'es revenu, putain. T'es vraiment revenu.`,
+T'avais oublié un truc ? Ta dignité, peut-être.
+Ils avaient même pas eu le temps de parler de toi.
+!La première fois, c'est un besoin. La deuxième, c'est un appel à l'aide.
+!Ils ont baissé les yeux à ta place.
+!T'es revenu tellement vite que ta chaise était encore chaude.
+#T'es revenu, putain. T'es vraiment revenu.
+#Même un pigeon change de trottoir entre deux miettes, abruti.`,
   rafale: `{D}, {n} paiements entre {h} et {x}.
 =
 Belle soirée. Relevé moins beau.
-!Chaque paiement raconte une histoire. Celle-là finit mal.
-!On dirait un électrocardiogramme.
-#T'as mitraillé le terminal comme un forcené, bordel.`,
+On dirait un électrocardiogramme.
+!C'est pas une soirée, c'est une reconstitution judiciaire.
+!Le dernier paiement a été fait par quelqu'un qui te ressemble vaguement.
+!Chaque bip, t'as dit « c'est moi qui régale ». Personne a lutté.
+#T'as mitraillé le terminal comme un forcené, bordel.
+#Ton ange gardien a posé sa dém à la moitié, putain.`,
   annee: `{v} {x} depuis janvier.
 =
-Dit comme ça, hein.
-Par petits bouts, ça faisait moins peur.
-Garde ce chiffre pour toi.
-!T'aurais pu t'offrir un vrai truc. T'as préféré ça.
-!L'an prochain, tu rediras « je vais faire attention ».
+Par petits bouts, ça faisait moins peur, hein.
+Garde ce chiffre pour toi. Vraiment.
+!Y'a des scooters qui coûtent moins cher. Et eux, ils avancent.
+!L'an prochain, tu rediras « je vais faire attention ». On filmera.
+!Mis en pièces d'un euro, ça t'écrase un pied.
 #Voilà où elles sont passées, tes vacances, abruti.
-#Assieds-toi, putain. Relis.`,
+#T'as pas eu une année, t'as eu une fuite d'eau, putain.`,
   serre: `Il te reste {v} pour {n} jours. Ça fait {x} par jour.
 =
-C'est jouable. Avec toi, j'ai un doute.
-Range la carte jusqu'à la fin. Je te dirai.
-!Bienvenue dans la saison des coquillettes.
-!Ça fait un sandwich par jour. Un petit.
-#Une connerie de plus et tu manges du vent, putain.`,
+Les coquillettes s'échauffent en coulisses.
+C'est jouable. Avec quelqu'un d'autre.
+!Bienvenue à Koh-Lanta, version studio.
+!Ça fait un sandwich par jour. Un petit. Sans rien dedans.
+!C'est le moment de te rappeler que t'as des amis qui cuisinent.
+#Une connerie de plus et tu manges du vent, putain.
+#À ce prix-là, t'as le droit de respirer, abruti. Par le nez.`,
   large: `Il te reste {v} pour {n} jours. Ça fait {x} par jour.
 =
-T'es dans les temps. Restes-y.
-Alors pourquoi je m'inquiète ?
+Tout va bien. C'est là que ça devient inquiétant.
+T'es dans les temps. Fais pas le malin.
 !T'as de la marge. C'est là que t'es le plus dangereux.
-#Pas mal. Je te laisse deux jours pour tout niquer.`,
+!Je te connais : dans ta tête, c'est déjà dépensé.
+#Pas mal. Je te laisse deux jours pour tout niquer.
+#Touche à rien, bordel. Pose les mains sur la table.`,
+};
+// Les mêmes faits, avec des chutes qui ne marchent que pour ce genre d'endroit. `une` : après un
+// passage, `fois` : après plusieurs.
+const TU_LIEU = {
+  alcool: {
+    une: `« Un verre et je rentre. » Le verre avait des amis.
+!T'as payé pour crier dans l'oreille de quelqu'un qui entendait rien.
+!T'as refait le monde. Il est revenu à la normale à la fermeture.
+!T'as expliqué la vie à un inconnu. Il cherchait juste les toilettes.
+#T'as dansé comme une imprimante qui bourre, putain.
+#T'as chanté faux et payé juste, abruti.`,
+    fois: `Le barman connaît la fin de toutes tes histoires.
+!Ton tabouret a pris la forme. Toi aussi.
+!Le barman sert dès qu'il entend tes pas.
+!T'as une ardoise, une chaise et un surnom. T'aimeras pas le surnom.
+#Le barman te demande plus « comme d'hab », il soupire, putain.
+#Ils te font la fermeture ET l'inventaire, abruti.`,
+  },
+  gras: {
+    une: `T'avais des pâtes chez toi. Elles l'ont appris par le relevé.
+!« Vous voulez la grande frite ? » T'as pas laissé finir la phrase.
+!Le menu était pour une personne. T'as pris ça comme une insulte.
+!T'as demandé un Coca light, pour l'équilibre.
+#T'as léché le papier du burger, putain. On le sait tous.
+#Dix nuggets, zéro honte, abruti.`,
+    fois: `Ton frigo a vu quelqu'un d'autre. Il comprend.
+!La borne te propose plus le menu, elle te demande si ça va.
+!T'as plus de sauces dans ton tiroir que de couverts.
+!Ils ont gardé le jouet du menu enfant. Ils savent.
+#Même la friteuse prend des vacances, bordel. Pas toi.
+#T'es à un menu de passer employé du mois, abruti.`,
+  },
+  livraison: {
+    une: `T'as payé quelqu'un pour monter des frites froides. Chaud.
+!T'as mis un pantalon pour ouvrir. C'était ton effort du jour.
+!« Laissez devant la porte. » Pour pas qu'il voie dans quel état t'es.
+#Il a pédalé sous la pluie pendant que t'étais couché en caleçon, pacha de merde.`,
+    fois: `Le livreur a ta sonnette dans les doigts.
+!Le livreur t'a mis dans ses contacts. À « loyer ».
+!Ta cuisine est neuve. À revendre, c'est un argument.
+!Il monte, tu grossis ses pourboires, il achète un scooter. Belle histoire.
+#Le mec connaît mieux ton palier que toi, putain.
+#Tes casseroles ont porté disparu leur propriétaire, abruti.`,
+  },
+  sapes: {
+    une: `Tu l'as essayé une fois. Devant le miroir. C'était son grand jour.
+!Demain, t'auras toujours « rien à te mettre ».
+!Sur le mannequin, c'était bien. Le mannequin avait pas ta démarche.
+#Et tu vas le porter pour aller chercher un kebab, putain.`,
+    fois: `Ton placard ferme plus. Ton compte, bientôt.
+!Le vigile te suit plus. Il te salue.
+!T'as une tenue pour chaque occasion. Il te manque les occasions.
+#Ta chaise porte plus de fringues que toi, bordel.`,
+  },
+  vtc: {
+    une: `Dix minutes à pied. T'as regardé tes jambes, elles ont dit non.
+!Le chauffeur a mis la radio pour plus t'entendre.
+!T'as claqué la portière comme une star. Devant personne.
+#Tes baskets de course ont tout vu depuis le placard, abruti.`,
+    fois: `Tes jambes ont demandé à quoi elles servaient.
+!T'as plus de chauffeurs qu'un président. Et moins de rendez-vous.
+!Le bus a demandé de tes nouvelles.
+#Marche, putain. Un pied, puis l'autre. Les bébés y arrivent.`,
+  },
+  cafe: {
+    une: `C'est de l'eau chaude avec un prénom mal écrit dessus.
+!T'as pris la grande taille pour une toute petite journée.
+#T'as payé la mousse, bordel. De l'air. T'as acheté de l'air.`,
+    fois: `T'as pas une carte de fidélité, t'as un contrat.
+!La machine à café a une photo de toi. Elle prie devant.
+!Tu bois ton loyer en gobelets.
+#Achète une cafetière, abruti. Elle, au moins, elle te supporterait gratos.`,
+  },
+  boul: {
+    une: `Une baguette, t'avais dit. La vitrine a pas survécu.
+!« Et avec ceci ? » Cette phrase te ruine.
+#T'as fini le croissant avant la porte, putain. Y'a des miettes, on a suivi.`,
+    fois: `La boulangère prépare le sachet dès que tu tournes au coin.
+!La boulangère a refait sa cuisine. Y'a un carreau à ton nom.
+#T'es à un éclair de faire partie de la fournée, abruti.`,
+  },
+  jeux: {
+    une: `T'en as vingt pas finis. Bienvenue au vingt et unième.
+!Trois heures de téléchargement, dix minutes de jeu. Classique.
+#Ton perso est riche, beau et fort. L'un de vous deux s'est fait avoir, abruti.`,
+    fois: `Ton perso a un meilleur niveau de vie que toi.
+!T'es pas joueur, t'es la monnaie du jeu.
+#T'as fini aucun jeu, mais t'as mis ton compte KO, putain.`,
+  },
 };
 // Thème : [avec « de », seul]. Les familles à part, pour la part du total.
 const TU_NOM = {
@@ -258,6 +369,25 @@ const tuParts = Object.fromEntries(
     return [k, [a.split('\n'), b.split('\n').map(mixLv)]];
   }),
 );
+const lieuParts = Object.fromEntries(
+  Object.entries(TU_LIEU).map(([k, o]) => [
+    k,
+    Object.fromEntries(Object.entries(o).map(([w, t]) => [w, t.split('\n').map(mixLv)])),
+  ]),
+);
+// Un caviste n'a pas de barman et une pizzeria pas de nuggets : seulement les endroits où tout colle
+const TU_OU = {
+  bar: 'alcool',
+  boite: 'alcool',
+  fastfood: 'gras',
+  livraison: 'livraison',
+  vetements: 'sapes',
+  vtc: 'vtc',
+  cafe: 'cafe',
+  boulangerie: 'boul',
+  jeux_achat: 'jeux',
+};
+const TU_QUAND = { der: 'une', tard: 'une', fid: 'fois', double: 'fois' };
 const tuHour = h => `${h % 24} h`;
 /** [genre, clé, valeurs] de chaque fait vrai là, tout de suite. `ia` : à dire encore vrai dans trois jours. */
 function tuFacts(F, H, ia = false) {
@@ -533,13 +663,19 @@ const tuJoin = (L, t) => {
 function tuLines(F, H) {
   return tuFacts(F, H).flatMap(([k, id, o]) => {
     const L = tuParts[k][0].map(x => tuFill(x, o));
-    return tuParts[k][1].map(([lv, t], i) => [
-      `t${k}${id}.${i}`,
-      tuJoin(L, tuFill(t, o)),
-      lv,
-      3,
-      k,
-      k + i,
-    ]);
+    const l = TU_QUAND[k] && TU_OU[o.c],
+      own = (l && lieuParts[l][TU_QUAND[k]]) || [],
+      // Le même endroit, le même genre de fait : les chutes qui lui vont le mieux sortent plus
+      line =
+        (w, c) =>
+        ([lv, t], i) => [
+          `t${k}${id}.${c ? 50 + i : i}`,
+          tuJoin(L, tuFill(t, o)),
+          lv,
+          w,
+          k,
+          c + k + i,
+        ];
+    return [...tuParts[k][1].map(line(3, '')), ...own.map(line(6, l))];
   });
 }

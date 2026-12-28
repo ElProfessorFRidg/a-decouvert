@@ -268,13 +268,15 @@ final class PageTests: XCTestCase {
             """)
         _ = try await js(
             """
-            await nativeApp.tell('night', null);
-            await nativeApp.tell('live', null);
             localStorage.clear();
             Object.entries(\(kept)).forEach(([key, value]) => localStorage.setItem(key, value));
             """)
-        XCTAssertEqual(Live.answer("reste"), "Ouvre l'app et active les paiements en direct.")
+        // L'ancienne page a encore un envoi en attente : effacer avant de la quitter serait défait.
         page.loadPage()
+        try await usable()
+        _ = try await js(
+            "await nativeApp.tell('night', null); await nativeApp.tell('live', null); return true")
+        XCTAssertEqual(Live.answer("reste"), "Ouvre l'app et active les paiements en direct.")
     }
 
     func testMenuShortcutsAndRefusals() async throws {

@@ -1,5 +1,6 @@
 // Vannes : des phrases drôles tirées de tes vrais chiffres
-// Réglage S.vannes : hard, trash (défaut), soft, non. Jamais sur la santé, la famille, les dettes,
+// Réglage S.vannes : hard, trash (défaut), soft, non. En trash et en hard, les phrases gentilles
+// ne sortent que quand il n'y a plus de clash à servir. Jamais sur la santé, la famille, les dettes,
 // le logement, les impôts ou les virements.
 // Les phrases locales marchent sans Claude ; Claude en ajoute à la fin d'une partie de Devine,
 // à partir de totaux par catégorie seulement.
@@ -300,7 +301,7 @@ function vanPool(F = vanFacts()) {
       }
     });
   if (S.vIA && S.vIA.lv === VAN() && Date.now() - S.vIA.at < 10 * DAY)
-    S.vIA.L.forEach((t, i) => vanFits(t, H) && A('ia' + S.vIA.at + i, t, 0, 3));
+    S.vIA.L.forEach((t, i) => vanFits(t, H) && A('ia' + S.vIA.at + i, t, undefined, 3));
   if (F.cad >= 2000)
     A('c0', `${e(F.cad)} de cadeaux ${p}. Le Père Noël, c'est toi. En moins bien payé.`, 0, 2);
   if (on.cafe && F.cafe >= 3)
@@ -321,7 +322,7 @@ function vanPool(F = vanFacts()) {
       ...(hard ? hardFacts(F, H) : []),
     ],
     you: tuLines(F, H),
-    fete: jokesFest().filter(ok),
+    fete: [...jokesFest(), ...(hard ? hardFest() : [])].filter(ok),
     any: [...jokesAny(), ...(hard ? hardAny() : []), ...mixAny(H)].filter(ok),
     life: lifePool().filter(ok),
   };
@@ -330,14 +331,15 @@ function vanPool(F = vanFacts()) {
 const vanTh = k => k.replace(/(\.\d+|\d+)$/, '');
 // Les derniers genres montrés : deux calculs d'heures de boulot à la suite, et on voit la recette
 let vanLast = [];
-/** Une phrase d'un sujet dont on n'a pas parlé depuis longtemps, avec une chute pas encore servie. */
-function vanTurn(L) {
+/** Une phrase d'un sujet dont on n'a pas parlé depuis longtemps, avec une chute pas encore servie.
+ *  `clash` : rien de gentil. Ce que Claude écrit n'a pas de niveau, il est déjà dans le ton choisi. */
+function vanTurn(L, clash) {
   const lv = { hard: 2, trash: 1 }[VAN()] || 0,
     seen = S.vq || [],
     old = new Set(seen),
     used = new Set(S.vqc || []),
     at = new Map(seen.map((k, i) => [vanTh(k), i])),
-    ok = L.filter(x => x[1] && (x[2] || 0) <= lv && !old.has(x[0]));
+    ok = L.filter(x => x[1] && (x[2] || 0) <= lv && !(clash && x[2] === 0) && !old.has(x[0]));
   for (const keep of [
     x => !(x[4] && vanLast.includes(x[4])) && !used.has(x[5]),
     x => !used.has(x[5]),
@@ -363,27 +365,33 @@ function vanTurn(L) {
 function vanHome(F) {
   if (!vanOn() || demo || TX.length < 15) return '';
   const { mine, you, fete, any, life } = vanPool(F),
-    td = dkey(new Date());
+    td = dkey(new Date()),
+    clash = VAN() !== 'soft';
   // La fête a la première phrase du jour ; ensuite, on revient à toi
   if (fete.length && S.vFt !== td) {
     S.vFt = td;
-    const t = vanTurn(fete);
+    const t = (clash && vanTurn(fete, true)) || vanTurn(fete);
     if (t) return t;
   }
   // Ce qui parle vraiment de la personne d'abord. Une phrase qui irait à n'importe qui lasse vite.
-  const P = [
-    [6, life],
-    [6, you],
-    [3, mine],
-    [0.5, fete],
-    [0.5, any],
-  ];
-  while (P.length) {
-    let r = Math.random() * P.reduce((a, x) => a + x[0], 0);
-    const i = P.findIndex(x => (r -= x[0]) <= 0),
-      t = vanTurn(P[i < 0 ? 0 : i][1]);
-    if (t) return t;
-    P.splice(i < 0 ? 0 : i, 1);
+  for (const only of clash ? [true, false] : [false]) {
+    const P = [
+      [6, life],
+      [5, you],
+      [4, mine],
+      [0.5, fete],
+      [1, any],
+    ];
+    while (P.length) {
+      let r = Math.random() * P.reduce((a, x) => a + x[0], 0);
+      const i = Math.max(
+          0,
+          P.findIndex(x => (r -= x[0]) <= 0),
+        ),
+        t = vanTurn(P[i][1], only);
+      if (t) return t;
+      P.splice(i, 1);
+    }
   }
   return vanPick([...you, ...mine]) || vanPick([...fete, ...any]);
 }

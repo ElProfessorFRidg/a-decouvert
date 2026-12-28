@@ -265,7 +265,7 @@ d'un ministre
 d'un footballeur
 d'une rockstar
 d'un casino
-d'une star de la télé
+d'une star
 d'un armateur grec`,
     `d'un parcmètre
 d'une tirelire cassée

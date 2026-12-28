@@ -1,5 +1,20 @@
 [
   {
+    "version": "5.9.1",
+    "date": "2026-12-27",
+    "items": ["Une phrase du haut un peu trop longue a été raccourcie"]
+  },
+  {
+    "version": "5.9.0",
+    "date": "2026-12-27",
+    "items": [
+      "Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites",
+      "En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles",
+      "Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes",
+      "Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"
+    ]
+  },
+  {
     "version": "5.8.0",
     "date": "2026-12-26",
     "items": [
