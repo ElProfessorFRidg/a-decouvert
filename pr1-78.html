@@ -3964,7 +3964,7 @@ details.addf[open] > summary {
 .hrow {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
+  gap: 2px 10px;
   font-size: 13px;
   opacity: 0.9;
   flex-wrap: wrap;
@@ -4732,6 +4732,218 @@ body::before {
 .rsd summary small {
   color: var(--mut);
   font-size: 13.5px;
+}
+
+.mtr {
+  min-height: 64px;
+}
+.mtr small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.mtr .mtw {
+  color: var(--pos);
+  font-weight: 600;
+}
+.mtv {
+  flex: 0 0 auto;
+  max-width: 38%;
+  text-align: right;
+}
+.mtv b {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.mtv small {
+  margin-top: 0;
+  font-size: 12.5px;
+}
+.mtr.top {
+  padding: 16px 14px;
+}
+.mtr.top > .sp > b {
+  font-size: 18px;
+}
+.mtr.top .mtv b {
+  font-size: 26px;
+}
+.mtp {
+  margin: 0 0 12px;
+  color: var(--mut);
+}
+#mtO {
+  margin-top: 14px;
+}
+#mtO .pg:first-child {
+  margin-top: 0;
+}
+.hbar.no {
+  height: 0;
+  margin: 14px 0 0;
+}
+.mto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.mto > label {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+}
+.mto > label b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.mto > label small {
+  color: var(--mut);
+}
+.mto > input {
+  flex: 0 0 auto;
+  width: 84px;
+  text-align: right;
+}
+.mto.off > label > :not(input),
+.mto.off > .mtn b {
+  opacity: 0.6;
+}
+.mtn {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+.mtn b {
+  min-width: 1.6em;
+  text-align: center;
+}
+.mtn .ib {
+  min-width: 44px;
+  min-height: 44px;
+  background: none;
+  font-size: 22px;
+}
+.mts {
+  margin-top: 12px;
+}
+.mtf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.mtf:first-child {
+  padding-top: 0;
+}
+.mtf:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.mtf .row {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.mtf .bad {
+  color: var(--dan);
+}
+.mtf small {
+  color: var(--mut);
+  font-size: 13.5px;
+}
+.mtd {
+  display: flex;
+  gap: 5px;
+  margin: 6px 0 4px;
+}
+.mtd i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surf3);
+}
+.mtd i.on {
+  background: var(--acc);
+}
+.rsv + .tr {
+  margin-top: 12px;
+}
+.hwhy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 14px;
+  font-weight: 600;
+}
+.hwhy .i {
+  width: 16px;
+  height: 16px;
+}
+.mt3 {
+  display: flex;
+  gap: 8px;
+}
+.mt3 button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 64px;
+  padding: 8px 4px;
+  text-align: center;
+}
+.mt3 small,
+.mt3 b {
+  display: block;
+}
+.mt3 b {
+  margin-top: 2px;
+  font-size: 18px;
+}
+.mt3 [aria-pressed="true"] {
+  background: var(--pri-bg);
+  color: #fff;
+}
+.mtt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 6px 6px 6px 16px;
+}
+.mtt > button:first-child {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0;
+  background: none;
+  text-align: left;
+}
+.mtt small {
+  display: block;
+  margin-top: 2px;
+  color: var(--mut);
+}
+.dash > .mtt {
+  margin-top: 0;
+}
+.mtt .i {
+  width: 18px;
+  height: 18px;
 }
 
 
@@ -21100,7 +21312,7 @@ function stats(off = 0) {
   const plan = incPlan({ off, as, bs }, cur, ri, inL, live),
     rev = plan.rev,
     revPlan = plan.plan,
-    dispo = budTotal(rev),
+    dispo = budTotal(rev, { a, b, as, cur, upL, sp, rev, plan }),
     rav = dispo - sp.tot - up;
   const pace = dailyPace(30),
     avg = pace ? pace.v : null;
@@ -31210,6 +31422,7 @@ function moneyCtx() {
         .slice(0, 6)
         .map(([g, v]) => GROUPS[g][0] + ' ' + fm(v))
         .join(', ')})`,
+      `façon de gérer choisie : ${MT[mtK()]} (${mtSay(s).join(' ').trim()})`,
       `épargne prévue par mois : ${fm(saveAmt(s.rev))}`,
       `budget dépenses : ${fm(s.dispo)} · dépensé cette période : ${fm(s.sp.tot)} · reste : ${fm(s.rav)}`,
       n
@@ -34862,6 +35075,7 @@ function goalsNeed() {
 }
 function saveAmt(rev) {
   const A = S.autoBud;
+  if (!MT_SAVE.includes(mtK())) return 0;
   if (!A?.on) return S.epargne;
   const v = +A.v || 0;
   if (A.style === '503020') return Math.round(rev * 0.2);
@@ -34871,11 +35085,11 @@ function saveAmt(rev) {
       ? goalsNeed()
       : Math.round((rev * v) / 100);
 }
-function budTotal(rev) {
-  if (S.autoBud?.on) return Math.max(0, rev - saveAmt(rev));
-  return S.budget != null ? S.budget : rev - S.epargne;
+function budTotal(rev, x) {
+  if (mtK() === 'moi') return S.budget ?? rev - S.epargne;
+  return Math.max(0, MT_SAVE.includes(mtK()) ? rev - saveAmt(rev) : mtTotal(x));
 }
-const epEff = () => (S.autoBud?.on ? saveAmt(stats(0).rev) : S.epargne);
+const epEff = () => saveAmt(stats(0).rev);
 // Charges : catégories où l'essentiel de l'argent part dans des paiements qui reviennent (loyer,
 // abonnements, mais aussi pass de transport ou salle de sport selon la personne)
 function fixedOf(s, ma) {
@@ -34894,16 +35108,16 @@ function fixedOf(s, ma) {
   });
   return out;
 }
-const isFixed = g => (S.autoBud?.on ? budAuto().why[g]?.how === 'fix' : FIXEDG.includes(g));
+const isFixed = g => (mtAuto() ? budAuto().why[g]?.how === 'fix' : FIXEDG.includes(g));
 let _ba = null;
 // Gardé le temps d'un affichage : une opération corrigée doit se voir au suivant
 function budAuto() {
   if (_ba) return _ba;
-  const A = S.autoBud || {},
+  const st = mtK(),
     s = stats(0),
     rev = s.rev,
     save = saveAmt(rev),
-    total = Math.max(0, rev - save),
+    total = mtK() === 'moi' ? Math.max(0, rev - save) : s.dispo,
     ma = monthlyAvg(),
     avg = { ...ma.m },
     L = S.budLock || {},
@@ -34939,7 +35153,8 @@ function budAuto() {
     env[g] = Math.ceil(Math.max(x.avg, x.subs, x.now) / 100) * 100;
     why[g] = { how: 'fix', ...x, k: 1 };
   });
-  if (A.style === '503020') {
+  let joy = 0;
+  if (st === '503020') {
     const need = g => NEEDS.includes(g),
       want = g => !need(g),
       vary = f => free.filter(g => f(g) && !fixed[g] && avg[g]),
@@ -34956,7 +35171,7 @@ function budAuto() {
     n = Math.min(n + Math.min(spare, Math.max(0, usual(N) - n)), usual(N) * 2);
     share(N, n, 'need', true);
     share(W, w, 'want', true);
-  } else {
+  } else if (['habits', 'conseil', 'battre', 'plaisir', 'moi'].includes(st)) {
     // Seules les catégories qui pèsent chez cette personne ont une enveloppe : les plus grosses,
     // jusqu'à couvrir 85 % de ses dépenses courantes. Le reste est libre.
     const vr = free.filter(g => !fixed[g] && avg[g]).sort((a, b) => avg[b] - avg[a]),
@@ -34968,8 +35183,19 @@ function budAuto() {
       cum += avg[g];
       return keep;
     });
-    const sum = own.reduce((x, g) => x + avg[g], 0);
-    share(own, all ? Math.floor((left * sum) / all) : 0, 'var');
+    if (st === 'plaisir') {
+      vr.forEach(g => mtLoved().includes(g) && !own.includes(g) && own.push(g));
+      const sum = own.reduce((x, g) => x + avg[g], 0),
+        j = mtJoy(own, all ? Math.floor((left * sum) / all) : 0);
+      joy = j.more;
+      for (const g in j.out) {
+        env[g] = j.out[g][0];
+        why[g] = { how: j.out[g][1], avg: avg[g], k: j.out[g][2] };
+      }
+    } else {
+      const sum = own.reduce((x, g) => x + avg[g], 0);
+      share(own, all ? Math.floor((left * sum) / all) : 0, 'var');
+    }
   }
   for (const g in env) if (!env[g] && L[g] == null) delete env[g];
   _ba = {
@@ -34981,6 +35207,7 @@ function budAuto() {
     why,
     ma,
     fixed,
+    joy,
     sum: Object.values(env).reduce((a, b) => a + b, 0),
     hist: ma.n > 0,
   };
@@ -34990,7 +35217,7 @@ function budAuto() {
   });
   return r;
 }
-const envOf = g => (S.autoBud?.on ? budAuto().env[g] || 0 : S.bud[g] || 0);
+const envOf = g => (mtAuto() ? budAuto().env[g] || 0 : S.bud[g] || 0);
 // Tout le budget réparti : charges, enveloppes, et le reste « libre » où tombent les petites
 // catégories et les dépassements. La somme des restes vaut toujours « Il te reste ».
 function budPlan() {
@@ -35014,73 +35241,1219 @@ function budPlan() {
     left = s.rav - rows.reduce((x, r) => x + r.left, 0);
   return { s, fix, env, small, over: rows.filter(r => r.over), free, left, sum: sum(rows) };
 }
-function autoCard() {
-  const A = S.autoBud || {},
-    on = !!A.on,
-    sv = A.t || 'pct',
-    st = A.style || 'habits';
-  const chip = (k, v, lab, cur) =>
-    `<button data-ab="${k}|${v}" aria-pressed="${cur}">${lab}</button>`;
-  return `<div class="card abox" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Budget auto</h2><label class="sw"><input type="checkbox" id="abOn" ${on ? 'checked' : ''}><i></i><span class="sr">Budget auto</span></label></div>
-   ${
-     on
-       ? `<div class="pg">Mettre de côté</div><div class="chs2">${
-           st === '503020'
-             ? chip('t', 'pct', '20 %', true)
-             : [
-                 [10, '10 %'],
-                 [20, '20 %'],
-                 [30, '30 %'],
-               ]
-                 .map(([x, l]) => chip('p', x, l, sv === 'pct' && +A.v === x))
-                 .join('') +
-               chip('t', 'eur', 'Montant', sv === 'eur') +
-               (S.goals.length ? chip('t', 'goals', 'Mes objectifs', sv === 'goals') : '')
-         }</div>
-   ${sv === 'eur' && st !== '503020' ? `<div class="row" style="flex-wrap:nowrap;margin-top:8px"><input id="abV" inputmode="decimal" value="${esc(String((+A.v || 0) / 100).replace('.', ','))}" aria-label="Montant à mettre de côté (€)"><span class="mut">€ / mois</span></div>` : ''}
-   <div class="pg">Répartir</div><div class="chs2">${chip('s', 'habits', 'Selon mes habitudes', st === 'habits')}${chip('s', '503020', '50 / 30 / 20', st === '503020')}</div>`
-       : ''
-   }</div>`;
+
+// Méthodes de budget : combien, sur quoi, et comment l'accueil le dit. L'épargne n'est retirée que
+// par les deux méthodes qui la promettent. Le choix vit dans S.autoBud : `style` pour la méthode,
+// `o` pour ses réglages, `at` pour le jour où elle commence.
+const MT = {
+    conseil: 'Conseillé pour toi',
+    libre: 'Libre après les charges',
+    battre: 'Faire mieux que le mois dernier',
+    semaine: 'À la semaine',
+    weekend: 'Semaine et week-end',
+    jour: 'Cagnotte du jour',
+    paie: "Jusqu'à la paie",
+    fois: 'Par sortie',
+    plafonds: 'Des maximums',
+    plaisir: "Plaisirs d'abord",
+    plancher: 'Juste une alerte',
+    habits: "Mettre de côté d'abord",
+    503020: '50 / 30 / 20',
+    moi: 'Tout régler moi-même',
+  },
+  MT_LIST = [
+    ['', ['conseil']],
+    ['Au fil des jours', ['semaine', 'weekend', 'jour', 'paie']],
+    ['Selon ce que tu aimes', ['fois', 'plafonds', 'plaisir']],
+    ['Un seul chiffre', ['libre', 'battre', 'plancher']],
+    ['Pour mettre de côté', ['habits', '503020']],
+    ['À la main', ['moi']],
+  ],
+  MT_SAVE = ['habits', '503020', 'moi'],
+  // Rien de choisi : le conseil, plutôt que tout ce qui rentre
+  mtK = () =>
+    S.autoBud?.on
+      ? S.autoBud.style in MT
+        ? S.autoBud.style
+        : 'habits'
+      : S.budget != null || S.epargne !== DEF.epargne
+        ? 'moi'
+        : 'conseil',
+  // Les enveloppes se calculent, sauf quand la personne a posé les siennes sans méthode
+  mtAuto = () => S.autoBud?.on || (mtK() === 'conseil' && !Object.values(S.bud).some(Boolean)),
+  mtEnv = () => (mtAuto() ? S.budLock || (S.budLock = {}) : S.bud),
+  mtO = k => S.autoBud?.o?.[k],
+  // Une somme ronde, au-dessous : 87 € par semaine se retient moins bien que 85
+  mtNice = v => {
+    const q = v >= 10000 ? 1000 : v >= 4000 ? 500 : v >= 500 ? 100 : 50;
+    return Math.max(0, Math.floor(v / q) * q);
+  },
+  mtDays = s => Math.round((s.b - s.a) / DAY),
+  mtSum = o => Object.values(o).reduce((x, y) => x + y, 0),
+  MT_FLOOR = 5000,
+  NO_OPS = { cur: [], upL: [], sp: { m: {} } };
+
+/** Les charges, par catégorie. Un montant fixé à la main passe devant le calcul. */
+function mtFixed(x) {
+  const out = {},
+    f = fixedOf(x, monthlyAvg());
+  for (const g in f)
+    out[g] =
+      (mtAuto() ? S.budLock?.[g] : S.bud[g]) ||
+      Math.ceil(Math.max(f[g].avg, f[g].subs, f[g].now) / 100) * 100;
+  return out;
 }
-function autoBind(v) {
-  const re = () => {
-    _ba = null;
+// Ce que la personne vit d'habitude, charges à part
+const mtUsual = () =>
+  once('mtusual', () => {
+    const ma = monthlyAvg(),
+      f = mtFixed(NO_OPS);
+    return {
+      fix: mtSum(f),
+      life: Object.entries(ma.m).reduce((x, [g, v]) => x + (g in f ? 0 : v), 0),
+    };
+  });
+/** Le budget que l'app conseille : de quoi vivre comme d'habitude, sans passer ce qui rentre. */
+function mtAdvice(s) {
+  const ma = monthlyAvg(),
+    usual = ma.n ? ma.tot : 0,
+    guess = s.plan.kind === 'def',
+    rev = guess && usual ? 0 : s.rev,
+    fix = mtUsual().fix,
+    q = v => (v >= 20000 ? 1000 : 500),
+    up = v => Math.ceil(v / q(v)) * q(v),
+    dn = v => Math.floor(v / q(v)) * q(v),
+    r = { usual, fix, n: ma.n, max: dn(rev * 0.97) };
+  if (!usual) return { ...r, v: dn(rev * 0.9), why: guess ? 'def' : 'neuf' };
+  if (!rev) return { ...r, v: up(usual), why: 'sans' };
+  // L'habitude, pas plus : la marge reste sur le compte tant qu'on ne la demande pas
+  const v = Math.min(up(usual), r.max);
+  if (v < fix) return { ...r, v: up(fix), why: 'charges' };
+  return { ...r, v, why: usual > rev ? 'trop' : v < usual ? 'juste' : 'vie' };
+}
+// Plus serré ou plus large que le conseil. Les charges ne se serrent pas.
+function mtPace(s, ton) {
+  const a = mtAdvice(s),
+    q = v => Math.floor(v / 500) * 500;
+  if (ton === 'large') return Math.max(a.v, a.max);
+  if (ton !== 'serre') return a.v;
+  return Math.min(a.v, q(a.fix + Math.max(0, Math.min(a.usual || a.v, a.v) - a.fix) * 0.85) || a.v);
+}
+// La vie courante conseillée, par jour. Des charges trop lourdes ne la font pas tomber à zéro.
+function mtDaily(s) {
+  const { fix, life } = mtUsual();
+  return Math.max(0, mtAdvice(s).v - fix, life * 0.7) / 30.44;
+}
+// La part du vendredi, du samedi et du dimanche, soirée après minuit comprise
+function mtShare() {
+  const today = dkey(new Date()),
+    ex = excSet(),
+    f = fixedOf(NO_OPS, monthlyAvg());
+  let end = 0,
+    all = 0;
+  inR(dkey(addD(new Date(), -84)), today).forEach(t => {
+    if (t.amt >= 0 || ex.has(t.id) || t.demo) return;
+    const by = spendBy([t]).m,
+      v = Object.keys(by).reduce((x, g) => x + (g in f ? 0 : by[g]), 0);
+    all += v;
+    if ([5, 6, 0].includes(E.pYMD(t.noTime ? t.d.slice(0, 10) : nightKey(t.d)).getDay())) end += v;
+  });
+  return all ? Math.min(0.8, Math.max(0.3, end / all)) : 0.55;
+}
+const mtWeek = s => mtO('semaine') ?? mtNice(mtDaily(s) * 7),
+  mtDay = s => mtO('jour') ?? mtNice(mtDaily(s)),
+  mtEnds = s => {
+    if (mtO('weekend')) return mtO('weekend');
+    const w = mtNice(mtDaily(s) * 7),
+      e = Math.min(w, Math.round((w * mtShare()) / 500) * 500);
+    return [w - e, e];
+  },
+  mtLess = () => mtO('battre') ?? 5,
+  // La période juste avant celle qu'on regarde, si elle est complète
+  mtPrev = as => {
+    const p = monthlyAvg().P.find(x => x.p.as < as);
+    return p?.use === 1 ? p : null;
+  },
+  mtPrevName = p =>
+    p.p.roll || p.p.a.getDate() !== 1
+      ? "la période d'avant"
+      : p.p.a.toLocaleDateString('fr-FR', { month: 'long' });
+
+/** Le budget de la période. `x` porte ses opérations : stats() le demande avant d'exister. */
+function mtTotal(x) {
+  const k = mtK();
+  if (k === 'conseil') return mtO('conseil') ?? mtPace(x, mtO('ton'));
+  // Libre veut dire sans catégorie, pas tout l'argent qui rentre
+  if (['plaisir', 'fois', 'plafonds'].includes(k)) return mtAdvice(x).v;
+  if (k === 'battre') {
+    const p = mtPrev(x.as);
+    return p ? Math.round((p.sp.tot * (100 - mtLess())) / 100) : mtAdvice(x).v;
+  }
+  if (!['semaine', 'weekend', 'jour'].includes(k))
+    return x.plan.kind === 'def' ? mtAdvice(x).v : x.rev;
+  const n = mtDays(x),
+    per = k === 'jour' ? mtDay(x) * 7 : k === 'semaine' ? mtWeek(x) : mtSum(mtEnds(x));
+  return mtSum(mtFixed(x)) + Math.round((per * n) / 7);
+}
+
+// Dépensé et à venir entre deux jours, charges à part
+function mtLife(s, from, to) {
+  const f = s.mtF || (s.mtF = fixedOf(s, monthlyAvg())),
+    by = spendBy(inR(from, to)).m;
+  return {
+    v: Object.keys(by).reduce((x, g) => x + (g in f ? 0 : by[g]), 0),
+    up: s.upL
+      .filter(o => ymd(o.d) >= dkey(new Date()) && ymd(o.d) < to && !(grp(o.s.cat) in f))
+      .reduce((x, o) => x + o.s.amt, 0),
+  };
+}
+const MT_FACE = {
+  semaine: (s, now) => mtSpan(s, now, 0, 7),
+  weekend: (s, now) => mtSpan(s, now, ...((now.getDay() + 6) % 7 < 4 ? [0, 4] : [4, 7])),
+  jour(s, now) {
+    const D = mtDay(s),
+      today = dkey(now),
+      at = S.autoBud.at || '',
+      from = at > s.as && at <= today ? at : s.as,
+      n = E.dayDiff(today, from) + 1,
+      old = mtLife(s, from, today).v,
+      out = mtLife(s, today, ymd(addD(now, 1))),
+      kept = D * (n - 1) - old,
+      left = D * n - old - out.v - out.up,
+      back = D ? Math.ceil(-left / D) : 0;
+    return {
+      left,
+      t: left < 0 ? 'Cagnotte dans le rouge' : "À dépenser aujourd'hui",
+      sub:
+        left < 0
+          ? `à zéro après ${back} jour${back > 1 ? 's' : ''} sans dépenser`
+          : `<b>${esc(f0(D))} par jour</b>${Math.abs(kept) < 50 ? '' : kept > 0 ? `, plus ${esc(f0(kept))} gardés` : `, moins ${esc(f0(-kept))} pris en avance`}`,
+      w: left < 0 ? 'Cagnotte à zéro' : "Aujourd'hui",
+      nm: 'Cagnotte',
+      of: ['ta cagnotte', 'vide'],
+      to: "aujourd'hui",
+      each: `${f0(D)} par jour`,
+      r: (out.v + out.up) / Math.max(1, left + out.v + out.up),
+      l: `${f0(out.v)} dépensés aujourd'hui`,
+      how: [
+        [`${n} jour${n > 1 ? 's' : ''} à ${f0(D)}`, D * n, `Depuis le ${dSay(from)}`],
+        ['Déjà dépensé', -old - out.v, 'Charges à part'],
+        out.up && ["À venir aujourd'hui", -out.up],
+      ],
+      end: left < 0 ? 'Cagnotte' : "À dépenser aujourd'hui",
+    };
+  },
+  paie(s, now) {
+    const f = forecast(62),
+      u = untilPay(f),
+      n = u ? E.dayDiff(u.pay.k, dkey(now)) : 0;
+    if (n < 1) return null;
+    const job = /^rev_(job|stage)/.test(u.pay.cat || ''),
+      what = job ? 'ta paie' : 'ta prochaine rentrée';
+    return {
+      left: u.left,
+      still: true,
+      t: u.left < 0 ? `Il manquera avant ${what}` : `Il te reste jusqu'à ${what}`,
+      sub:
+        u.left < 0
+          ? `${esc(evN(u.pay.name))} le ${esc(dSay(u.pay.k))}`
+          : `soit <b>${esc(f0(u.left / n))} par jour</b> jusqu'au ${esc(dSay(u.pay.k))}`,
+      to: `jusqu'au ${dSay(u.pay.k)}`,
+      live: [
+        `Il te reste {face} jusqu'au ${dSay(u.pay.k)}`,
+        `Il manquera {-face} avant le ${dSay(u.pay.k)}`,
+      ],
+      w: u.left < 0 ? 'Il manquera' : `Jusqu'au ${dNear(u.pay.k)}`,
+      each: `${f0(Math.max(0, u.left) / n)} par jour`,
+      l: `${f0(f.now)} sur ton compte`,
+      rr: u.out ? `${f0(u.out)} à payer d'ici là` : '',
+      how: [
+        ['Sur ton compte', f.now],
+        u.inn && ["À recevoir d'ici là", u.inn],
+        u.out && ["À payer d'ici là", -u.out, 'Loyer, abonnements, achats prévus'],
+        f.floor && ['À garder', -f.floor],
+      ],
+      end: `Jusqu'au ${dSay(u.pay.k)}`,
+      days: n,
+    };
+  },
+  plancher(s) {
+    const f = forecast(s.roll ? 30 : Math.max(7, s.dl));
+    if (!f.known || !f.pace) return null;
+    const left = f.V[f.low] - f.floor,
+      bad = left < 0,
+      day = bad ? f.K[f.under] : f.K.at(-1);
+    return {
+      left,
+      still: true,
+      t: bad ? 'Attention, il manquera' : "Marge en vivant comme d'habitude",
+      sub: bad
+        ? `sous ${esc(f0(f.floor))} dès le <b>${esc(dSay(day))}</b>`
+        : `jamais sous ${esc(f0(f.floor))} jusqu'au ${esc(dSay(day))}`,
+      live: ['Encore {face} de marge', 'Il manquera {-face}'],
+      w: bad ? 'Il manquera' : 'Marge',
+      each: bad ? `dès le ${dNear(day)}` : `jusqu'au ${dNear(day)}`,
+      l: `${f0(f.now)} sur ton compte`,
+      rr: `au plus bas ${f0(f.V[f.low])} le ${dNear(f.K[f.low])}`,
+      how: [
+        ['Ton compte au plus bas', f.V[f.low], `Prévu le ${dSay(f.K[f.low])}`],
+        ['Ton minimum', -f.floor],
+      ],
+      end: 'Marge',
+    };
+  },
+  battre(s, now) {
+    const p = mtPrev(s.as);
+    if (!p) return null;
+    const big = new Set(monthlyAvg().big),
+      day = E.dayDiff(dkey(now), s.as) + 1,
+      same = dkey(addD(p.p.a, day)),
+      was = spendBy(inR(p.p.as, same < p.p.bs ? same : p.p.bs).filter(t => !big.has(t))).tot,
+      left = was - s.sp.tot,
+      n = mtPrevName(p),
+      than = n.startsWith('la ') ? `que ${n}` : `qu'en ${n}`;
+    return {
+      left,
+      still: true,
+      t: `${left < 0 ? 'Plus' : 'Moins'} ${than}`,
+      sub: `<b>${esc(f0(was))}</b> dépensés à la même date, ${esc(f0(s.sp.tot))} cette fois`,
+      w: `${left < 0 ? 'Plus' : 'Moins'} ${n.startsWith('la ') ? "qu'avant" : than}`,
+      each: 'à la même date',
+      r: s.sp.tot / Math.max(1, s.dispo),
+      mark: was / Math.max(1, s.dispo),
+      l: `${fm(s.sp.tot)} sur ${f0(s.dispo)}`,
+      rr: `jour ${day} sur ${mtDays(s)}`,
+      how: [
+        [`Dépensé à la même date`, was, cap(n)],
+        ['Dépensé cette fois', -s.sp.tot],
+      ],
+      end: left < 0 ? 'De plus' : 'De moins',
+    };
+  },
+};
+// Un bout de semaine. Choisie en cours de route, la méthode ne compte que les jours qui restent.
+function mtSpan(s, now, i, j) {
+  const mon = addD(now, -((now.getDay() + 6) % 7)),
+    at = S.autoBud.at || '',
+    we = mtK() === 'weekend',
+    W = we ? mtEnds(s) : [mtWeek(s)],
+    part = (x, y, amt) => {
+      const a = ymd(addD(mon, x)),
+        b = ymd(addD(mon, y)),
+        from = at > a && at < b ? at : a,
+        n = E.dayDiff(b, from);
+      return { a, b, from, n, amt: Math.round((amt * n) / (y - x)), cut: n < y - x };
+    },
+    P = part(i, j, i ? W[1] : W[0]),
+    L = mtLife(s, P.from, P.b),
+    before = i && at <= ymd(addD(mon, 3)) ? part(0, 4, W[0]) : null,
+    kept = before ? before.amt - mtLife(s, before.from, before.b).v : 0,
+    tot = P.amt + kept,
+    left = tot - L.v - L.up,
+    n = E.dayDiff(P.b, dkey(now)),
+    name = i ? 'le week-end' : we ? 'la semaine' : 'cette semaine',
+    end = i || !we ? 'dimanche' : 'jeudi';
+  return {
+    left,
+    t:
+      left < 0
+        ? i
+          ? 'Week-end dépassé'
+          : 'Semaine dépassée'
+        : `Il te reste ${we ? 'pour ' : ''}${name}`,
+    sub:
+      left < 0
+        ? !i && we
+          ? 'à prendre sur ton week-end'
+          : 'ça repart lundi'
+        : n > 1
+          ? `soit <b>${esc(f0(left / n))} par jour</b> jusqu'à ${end}`
+          : `dernier jour, ${end === 'jeudi' ? 'demain le week-end' : 'ça repart demain'}`,
+    nm: i ? 'Ce week-end' : 'Cette semaine',
+    of: i ? ['ton week-end', 'dépassé'] : ['ta semaine', 'dépassée'],
+    to: `jusqu'à ${end}`,
+    live: [
+      `Il te reste {face} jusqu'à ${end}`,
+      `${i ? 'Week-end dépassé' : 'Semaine dépassée'} de {-face}`,
+    ],
+    // Le chiffre ne vaut plus rien une fois ces jours passés
+    until: E.pYMD(P.b).getTime(),
+    w:
+      left < 0
+        ? i
+          ? 'Week-end dépassé'
+          : 'Semaine dépassée'
+        : i
+          ? 'Ce week-end'
+          : 'Cette semaine',
+    each: left < 0 ? 'ça repart lundi' : `${f0(left / n)} par jour`,
+    r: (L.v + L.up) / Math.max(1, tot),
+    mark: 1 - (n - 1) / P.n,
+    l: `${fm(L.v)} dépensés sur ${f0(Math.max(0, tot))}`,
+    how: [
+      [
+        i ? 'Ton week-end' : we ? 'Du lundi au jeudi' : 'Ta semaine',
+        P.amt,
+        P.cut ? `Sa part depuis le ${dSay(P.from)}` : '',
+      ],
+      kept && [
+        kept > 0 ? 'Gardé en semaine' : 'Pris en semaine',
+        kept,
+        'Du lundi au jeudi, charges à part',
+      ],
+      ['Déjà dépensé', -L.v, 'Charges à part'],
+      L.up && ["À venir d'ici là", -L.up],
+    ],
+    end: left < 0 ? 'Dépassement' : 'Il te reste',
+    days: n,
+    seg: ymd(mon),
+  };
+}
+/** Le chiffre du haut quand la méthode a le sien, `i` jours plus tard. Rien : c'est celui du mois. */
+function mtFace(s, i = 0) {
+  if (!s.live || !MT_FACE[mtK()]) return null;
+  const F = MT_FACE[mtK()](s, addD(E.pYMD(dkey(new Date())), i));
+  if (!F) return null;
+  const end = dataEnd(),
+    late = !end || ['paie', 'plancher'].includes(mtK()) ? 0 : E.dayDiff(dkey(new Date()), end);
+  F.left = Math.round(F.left);
+  F.over = F.left < 0;
+  F.how = F.how.filter(Boolean);
+  F.rr ??= s.rav < 0 ? `mois dépassé de ${f0(-s.rav)}` : `${f0(s.rav)} ce mois-ci`;
+  F.note = late >= 3 ? `rien de noté depuis le ${dSay(end)}` : '';
+  return F;
+}
+// Ce qui reste là, maintenant : sur ces jours-ci quand la méthode en parle, sinon sur le mois
+const mtRest = s => {
+  const F = mtFace(s);
+  return F?.to
+    ? { left: F.left, to: F.to }
+    : { left: s.rav, to: `jusqu'au ${dSay(dkey(addD(s.b, -1)))}` };
+};
+const MT_WHY =
+  '<div class="hwhy"><span>Comment c\'est calculé</span><svg class="i"><use href="#i-r"/></svg></div>';
+const mtHero = (F, low) =>
+  `<div class="hl">${esc(F.t)}</div><div class="hv">${esc(f0(Math.abs(F.left)))}</div><div class="hs">${F.sub}</div>${F.note ? `<div class="hs">${esc(F.note)}</div>` : ''}${low || ''}${F.r == null ? '<div class="hbar no"></div>' : `<div class="hbar"><i class="${F.over ? 'over' : ''}" style="width:${(100 * clamp01(F.r)).toFixed(1)}%"></i>${F.mark == null ? '' : `<b style="left:calc(${(100 * clamp01(F.mark)).toFixed(1)}% - 1px)"></b>`}</div>`}<div class="hrow"><span>${esc(F.l)}</span><span>${esc(F.rr)}</span></div>${low == null ? '' : MT_WHY}`;
+
+// Une sortie, un kebab : compter en fois. Une soirée compte pour une, verres, repas et retour compris.
+const MT_ONE = {
+    sortie: 'Sortie',
+    fastfood: 'Fast-food',
+    livraison: 'Livraison',
+    resto: 'Restaurant',
+    cafe: 'Café',
+    boulangerie: 'Boulangerie',
+    bar: 'Bar',
+    vetements: 'Vêtements',
+    en_ligne: 'Achat en ligne',
+    vtc: 'VTC',
+    cine: 'Cinéma',
+    jeux_achat: 'Jeu',
+  },
+  mtOne = c => MT_ONE[c] || CAT[c]?.n || c,
+  mtIc = c => (c === 'sortie' ? icon('soiree', 's') : cic(c, 's'));
+function mtRuns(c, from, to, nights) {
+  if (c === 'sortie') return nights;
+  const D = {},
+    out = new Set(nights.map(r => r.k));
+  inR(from, to).forEach(t => {
+    if (t.amt >= 0 || t.demo) return;
+    const v = parts(t).reduce((x, p) => x - (p.c === c ? p.v : 0), 0),
+      h = t.noTime ? 12 : +t.d.slice(11, 13);
+    if (!(v > 0)) return;
+    const eve = h < NIGHT_END ? ymd(addD(E.pYMD(t.d.slice(0, 10)), -1)) : t.d.slice(0, 10);
+    if (NIGHTC.has(c) && (h < NIGHT_END || h >= 17) && out.has(eve)) return;
+    D[eve] = (D[eve] || 0) + v;
+  });
+  return Object.entries(D).map(([k, v]) => ({ k, v }));
+}
+const mtNights = (from, to) => {
+  const L = nightPast().filter(r => r.k >= from && r.k < to),
+    n = nightNow(),
+    v = n ? nightSpent(n) : 0,
+    k = n && dkey(new Date(n.at));
+  return v > 0 && !L.some(r => r.k === k) && k >= from ? [...L, { k, v }] : L;
+};
+// Ce qui revient assez pour se compter, au prix et au nombre d'habitude
+function mtIdeas() {
+  const from = dkey(addD(new Date(), -91)),
+    to = dkey(new Date()),
+    m = coverage(from, to).days / 30.44,
+    sure = m >= 0.8,
+    { fix, life } = mtUsual(),
+    // Au-dessus de ses moyens : les mêmes sorties, moins souvent
+    calm = Math.min(1, Math.max(0.3, (mtAdvice(stats(0)).v - fix) / Math.max(1, life))),
+    nights = sure ? mtNights(from, to) : [],
+    L = (sure ? Object.keys(MT_ONE) : [])
+      .map(c => {
+        const R = mtRuns(c, from, to, nights)
+            .map(r => r.v)
+            .sort((a, b) => a - b),
+          mid = R[R.length >> 1] || 0,
+          q = mid > 3000 ? 500 : 100;
+        return {
+          c,
+          v: Math.ceil(mid / q) * q,
+          n: Math.max(1, Math.round((R.length / m) * calm)),
+          k: R.length,
+        };
+      })
+      .filter(r => r.k >= 2 && r.k / m >= 0.7)
+      .sort((a, b) => b.v * b.n - a.v * a.n);
+  return L.length
+    ? L.slice(0, 6)
+    : [
+        { c: 'sortie', v: 2500, n: 3, k: 0 },
+        { c: 'fastfood', v: 1000, n: 4, k: 0 },
+        { c: 'resto', v: 2000, n: 2, k: 0 },
+      ];
+}
+const mtTimes = () => mtO('fois') || mtIdeas().slice(0, 3);
+/** Où en est chaque « fois » de la période : combien il en reste, et à quel prix. */
+function mtLeft(s) {
+  const L = mtTimes(),
+    nights = L.some(r => r.c === 'sortie') ? mtNights(s.as, s.bs) : [];
+  return L.map(r => {
+    const R = mtRuns(r.c, s.as, s.bs, nights),
+      x = R.reduce((a, o) => a + o.v, 0),
+      left = Math.max(0, r.n - R.length),
+      each = left ? Math.max(0, Math.floor((r.v * r.n - x) / left / 100) * 100) : 0;
+    return { ...r, done: R.length, x, left, each: Math.min(r.v, each) };
+  });
+}
+function mtStrip(s) {
+  return `<div class="card mts">${mtLeft(s)
+    .map(r => {
+      const late = r.done > r.n,
+        dry = r.left && r.each < 100,
+        say = late
+          ? `${r.done - r.n} de trop`
+          : !r.left
+            ? 'fini'
+            : dry
+              ? 'budget fini'
+              : `encore ${r.left} à ${f0(r.each)}`;
+      return `<div class="mtf">${mtIc(r.c)}<span class="sp"><span class="row"><b class="sp">${esc(mtOne(r.c))}</b><b class="tn${late || dry ? ' bad' : ''}">${esc(say)}</b></span>${r.n <= 12 ? `<span class="mtd" aria-hidden="true">${Array.from({ length: r.n }, (_, i) => `<i class="${i < r.done ? 'on' : ''}"></i>`).join('')}</span>` : ''}<small>${r.done} sur ${r.n}${r.done ? ` · ${esc(f0(r.x))}, ${esc(f0(r.x / r.done))} en moyenne` : ` · ${esc(f0(r.v))} chacune`.replace('chacune', /^(sortie|livraison|boulangerie)$/.test(r.c) ? 'chacune' : 'à chaque fois')}</small></span></div>`;
+    })
+    .join('')}</div>`;
+}
+// Ce qui reste pour la sortie de ce soir, quand elle a son prix
+const mtNight = () => {
+  if (mtK() !== 'fois') return 0;
+  const r = mtLeft(stats(0)).find(x => x.c === 'sortie');
+  return r?.left ? Math.floor(r.each / 500) * 500 : 0;
+};
+
+/** Les catégories qui bougent, de la plus grosse à la plus petite. */
+function mtVary() {
+  const ma = monthlyAvg(),
+    f = fixedOf(NO_OPS, ma);
+  return expG()
+    .filter(g => !(g in f) && ma.m[g] >= 300)
+    .sort((a, b) => ma.m[b] - ma.m[a]);
+}
+const mtFun = () => mtVary().filter(g => !NEEDS.includes(g));
+function mtCaps() {
+  const ma = monthlyAvg(),
+    L = (mtFun().length ? mtFun() : mtVary()).slice(0, 2);
+  return Object.fromEntries(
+    L.map(g => [g, Math.max(500, Math.floor((ma.m[g] * 0.85) / 500) * 500)]),
+  );
+}
+const mtLoved = () => (mtO('plaisir') || mtFun().slice(0, 1)).filter(g => GROUPS[g]);
+/** Un peu plus pour ce qu'on aime, pris sur tout le reste. */
+function mtJoy(own, left) {
+  const ma = monthlyAvg(),
+    love = own.filter(g => mtLoved().includes(g)),
+    rest = own.filter(g => !love.includes(g)),
+    sum = L => L.reduce((x, g) => x + ma.m[g], 0),
+    a = sum(love),
+    b = sum(rest),
+    tight = a + b > left,
+    more = tight ? 0 : mtNice(Math.min(a * 0.2, b * 0.25)),
+    A = Math.min(left, a + more),
+    B = tight ? Math.max(0, left - A) : b - more,
+    out = {};
+  love.forEach(g => (out[g] = [Math.floor((ma.m[g] * A) / a / 100) * 100, 'fun', A / a]));
+  rest.forEach(g => (out[g] = [Math.floor((ma.m[g] * B) / b / 100) * 100, 'less', B / b]));
+  return { out, more };
+}
+
+// Essayer une méthode sans rien changer
+function mtWith(A, lock, f) {
+  const o = [S.autoBud, S.budLock, _ba];
+  [S.autoBud, S.budLock, _ba] = [A, lock ?? S.budLock, null];
+  try {
+    return f();
+  } finally {
+    [S.autoBud, S.budLock, _ba] = o;
+  }
+}
+const mtDraft = k => {
+  const A = JSON.parse(JSON.stringify(S.autoBud || {}));
+  if (k === mtK() && (A.on || k === 'moi')) return { ...A, o: A.o || {} };
+  return k === 'moi'
+    ? { ...A, on: false, o: A.o || {} }
+    : { t: 'pct', v: 20, ...A, on: true, style: k, at: dkey(new Date()), o: A.o || {} };
+};
+// Les maximums vivent avec les montants fixés à la main : tout ce qui sait en régler un les règle
+const mtLock = k =>
+  k === mtK()
+    ? null
+    : k === 'plafonds'
+      ? mtO('plafonds') || mtCaps()
+      : mtK() === 'plafonds'
+        ? mtO('lock') || {}
+        : null;
+
+/** Ce que donne une méthode ici et maintenant : un chiffre, son unité, une phrase. */
+function mtSay(s) {
+  const k = mtK(),
+    a = mtAdvice(s),
+    fix = mtUsual().fix,
+    all = f0(s.dispo),
+    more =
+      s.plan.kind !== 'def' && s.rev && s.dispo > s.rev * 1.02
+        ? ` C'est ${f0(s.dispo - s.rev)} de plus que ce qui rentre.`
+        : '',
+    left = L => L.map((x, i) => (i ? x[0].toLowerCase() + x.slice(1) : x)).join(', ');
+  switch (k) {
+    case 'conseil': {
+      const X = mtO('conseil'),
+        ton = mtO('ton');
+      return [
+        all,
+        'par mois',
+        X != null
+          ? 'Le montant que tu as choisi.'
+          : ton
+            ? {
+                serre: `Ta vie d'habitude, ${f0(a.usual || a.v)}, avec 15\u00a0% de moins hors charges.`,
+                large: `Presque tout ce qui rentre, ${f0(s.rev)}.`,
+              }[ton]
+            : {
+                def: `Aucun revenu trouvé : ${f0(s.rev)} de départ. Mets le tien pour un vrai montant.`,
+                neuf: 'Pas encore un mois complet : 90\u00a0% de ce qui rentre, en attendant.',
+                sans: "Aucun revenu connu : autant qu'un mois d'habitude.",
+                charges: `Tes charges prennent déjà ${f0(fix)} sur ${f0(s.rev)}.`,
+                trop: `Tu dépenses ${f0(a.usual)} par mois et il rentre ${f0(s.rev)}. À ${all}, ton compte arrête de descendre.`,
+                juste: `Tu dépenses ${f0(a.usual)} sur les ${f0(s.rev)} qui rentrent. Un peu moins, et tu gardes une marge.`,
+                vie: `Ce que tu dépenses d'habitude. Il rentre ${f0(s.rev)}, donc ${f0(s.rev - s.dispo)} de marge.`,
+              }[a.why],
+      ];
+    }
+    case 'libre':
+      return [
+        f0(Math.max(0, s.rev - fix)),
+        'par mois',
+        fix >= 100
+          ? `Tout ce qui rentre, moins ${f0(fix)} de charges. Un seul chiffre, aucune catégorie.`
+          : 'Tout ce qui rentre. Un seul chiffre, aucune catégorie.',
+      ];
+    case 'battre': {
+      const p = mtPrev(s.as);
+      return p
+        ? [
+            all,
+            'par mois',
+            mtLess()
+              ? `${cap(mtPrevName(p))} : ${f0(p.sp.tot)}. Cette fois, ${mtLess()} % de moins.${more}`
+              : `${cap(mtPrevName(p))} : ${f0(p.sp.tot)}. Cette fois, pas plus.${more}`,
+          ]
+        : ['', '', "Il faut un mois d'avant complet."];
+    }
+    case 'semaine':
+      return [
+        f0(mtWeek(s)),
+        'par semaine',
+        `Ça repart chaque lundi${fix >= 100 ? ', les charges sont à part' : ''}.${more}`,
+      ];
+    case 'weekend': {
+      const [x, y] = mtEnds(s);
+      return [
+        f0(y),
+        'le week-end',
+        `Et ${f0(x)} du lundi au jeudi. Ce qui reste le jeudi passe au week-end.${more}`,
+      ];
+    }
+    case 'jour':
+      return [f0(mtDay(s)), 'par jour', `Ce que tu ne dépenses pas reste pour demain.${more}`];
+    case 'paie': {
+      const u = untilPay();
+      return u
+        ? [
+            f0(Math.max(0, u.left) / u.days),
+            'par jour',
+            u.left < 0
+              ? `Selon ton compte, il manquera ${f0(-u.left)} avant le ${dSay(u.pay.k)}.`
+              : `Selon ton compte, jusqu'au ${dSay(u.pay.k)}.`,
+          ]
+        : [
+            '',
+            '',
+            balNow() ? 'Aucune rentrée régulière trouvée.' : 'Selon ton compte. Il faut ton solde.',
+          ];
+    }
+    case 'fois': {
+      const L = mtTimes();
+      return [
+        L.length ? f0(L[0].v) : '',
+        L.length ? (L[0].c === 'sortie' ? 'la sortie' : 'la fois') : '',
+        L.length
+          ? `${left(L.map(r => `${mtOne(r.c)} ${r.n} fois à ${f0(r.v)}`))}. Le reste est libre, dans ${all} par mois.`
+          : 'Un prix et un nombre de fois.',
+      ];
+    }
+    case 'plafonds': {
+      const L = Object.entries(S.budLock || {}).filter(x => x[1] && GROUPS[x[0]]);
+      return [
+        L.length ? f0(L[0][1]) : '',
+        L.length ? 'au maximum' : '',
+        L.length
+          ? `${left(L.map(([g, v]) => `${GROUPS[g][0]} ${f0(v)}`))}. Le reste est libre, dans ${all} par mois.`
+          : 'Un maximum là où ça dérape, le reste est libre.',
+      ];
+    }
+    case 'plaisir': {
+      const L = mtLoved(),
+        m = budAuto().joy || 0;
+      return [
+        all,
+        'par mois',
+        !L.length
+          ? "Ce que tu aimes ne baisse jamais, le reste s'adapte."
+          : m
+            ? `${f0(m)} de plus en ${grpN(L[0])}, pris un peu partout ailleurs.`
+            : `${grpN(L[0])} ne baisse pas, le reste s'adapte.`,
+      ];
+    }
+    case 'plancher':
+      return [
+        f0(S.floor ?? MT_FLOOR),
+        'au minimum',
+        `Aucun budget. L'accueil prévient si tu risques de passer dessous.`,
+      ];
+    case 'habits':
+      return [all, 'par mois', `${f0(saveAmt(s.rev))} de côté d'abord, puis tu dépenses le reste.`];
+    case '503020':
+      return [
+        all,
+        'par mois',
+        `${f0(s.rev * 0.5)} de besoins, ${f0(s.rev * 0.3)} d'envies, ${f0(s.rev * 0.2)} de côté.`,
+      ];
+    default:
+      return [all, 'par mois', 'Ton montant et tes enveloppes.'];
+  }
+}
+// La même chose là où le chiffre n'est pas écrit à côté
+const mtFull = s => {
+  const [v, u, say] = mtSay(s);
+  return v && !['fois', 'plafonds'].includes(mtK()) ? `${v} ${u}. ${say}` : say;
+};
+// Celle qui colle à sa vie, avec la raison
+function mtFit(s) {
+  const life = Math.max(1, mtUsual().life),
+    share = mtShare(),
+    R = [];
+  if (monthlyAvg().n) {
+    const o = mtIdeas().find(r => r.c === 'sortie' && r.k);
+    if (o)
+      R.push([
+        'fois',
+        (o.v * o.n) / life,
+        `Tes sorties font ${pct(o.v * o.n, life)} % de ta vie courante`,
+      ]);
+    if (share < 0.8)
+      R.push([
+        'weekend',
+        (share - 0.43) * 1.6,
+        `${Math.round(share * 100)} % partent du vendredi au dimanche`,
+      ]);
+  }
+  if (s.ri.some(x => /semaine|hebdo/i.test(x.freq || '')))
+    R.push(['semaine', 0.3, 'Ton argent arrive chaque semaine']);
+  const u = untilPay();
+  if (u && u.left > 0 && u.per < (mtUsual().life / 30.44) * 0.7)
+    R.push(['paie', 0.35, `Il te reste ${f0(u.left)} pour ${u.days} jours`]);
+  return R.filter(r => r[1] >= 0.18).sort((a, b) => b[1] - a[1])[0] || null;
+}
+const mtRow = (k, cur, fit) => {
+  const [v, u, say] = mtWith(mtDraft(k), mtLock(k), () => mtSay(stats(0)));
+  return `<button class="pmo mtr${k === 'conseil' ? ' top' : ''}" data-mt="${k}" aria-pressed="${k === cur}"><span class="sp"><b>${esc(MT[k])}</b><small>${esc(say)}</small>${fit?.[0] === k ? `<small class="mtw">${esc(fit[2])}</small>` : ''}</span>${v ? `<span class="mtv"><b class="tn">${esc(v)}</b><small>${esc(u)}</small></span>` : ''}</button>`;
+};
+const mtRows = () =>
+  drawOnce(() => {
+    const fit = mtFit(stats(0));
+    return MT_LIST.map(
+      ([t, L]) =>
+        `${t ? `<div class="pg">${t}</div>` : ''}${L.map(k => mtRow(k, mtK(), fit)).join('')}`,
+    ).join('');
+  });
+function mtSheet() {
+  openSheet(`${HEAD('Ta façon de gérer')}${mtRows()}`, 'Ta façon de gérer');
+  sh.querySelectorAll('[data-mt]').forEach(b => (b.onclick = () => mtOpen(b.dataset.mt, true)));
+}
+
+const mtEur = v => (v == null ? '' : String(v / 100).replace('.', ',')),
+  mtIn = (id, lab, v, auto) =>
+    `<div><label class="f" for="${id}">${lab}</label><input id="${id}" inputmode="decimal" value="${esc(mtEur(v))}" placeholder="${esc(mtEur(auto))}"></div>`;
+/** Les réglages d'une méthode. `A` est le brouillon, lu et écrit sans toucher au vrai budget. */
+function mtOpts(k, A, D) {
+  const s = stats(0),
+    o = A.o,
+    chips = (at, L, on) =>
+      `<div class="chs2">${L.map(([x, t]) => `<button data-${at}="${esc(x)}" aria-pressed="${on(x)}">${esc(t)}</button>`).join('')}</div>`;
+  if (k === 'conseil') {
+    const T = [
+      ['serre', 'Serré'],
+      ['', 'Normal'],
+      ['large', 'Large'],
+    ]
+      .map(([x, t]) => [x, t, mtPace(s, x)])
+      .filter(([x, , v], i, L) => !x || v !== L[1][2]);
+    return `${T.length > 1 ? `<div class="mt3">${T.map(([x, t, v]) => `<button data-mk="${x}" aria-pressed="${o.conseil == null && (o.ton || '') === x}"><small>${t}</small><b class="tn">${esc(f0(v))}</b></button>`).join('')}</div>` : ''}${mtIn('mtA', 'Ou ton montant par mois (€)', o.conseil, mtPace(s, o.ton))}`;
+  }
+  if (k === 'semaine') return mtIn('mtA', 'Par semaine (€)', o.semaine, mtNice(mtDaily(s) * 7));
+  if (k === 'jour') return mtIn('mtA', 'Par jour (€)', o.jour, mtNice(mtDaily(s)));
+  if (k === 'weekend') {
+    const W = o.weekend || [],
+      R = mtWith({ ...A, o: {} }, null, () => mtEnds(s));
+    return `<div class="g2">${mtIn('mtA', 'Du lundi au jeudi (€)', W[0], R[0])}${mtIn('mtB', 'Du vendredi au dimanche (€)', W[1], R[1])}</div>`;
+  }
+  if (k === 'battre')
+    return `<div class="pg">Dépenser en moins</div>${chips(
+      'mp',
+      [0, 5, 10, 20].map(x => [x, x ? `${x} %` : 'Pareil']),
+      x => mtLess() === x,
+    )}`;
+  if (k === 'paie' || k === 'plancher')
+    return mtIn('mtA', 'Garder au moins sur ton compte (€)', D.floor || null, 0);
+  if (k === 'moi') return mtIn('mtA', 'Ton budget par mois (€)', D.budget);
+  if (k === 'plaisir')
+    return `<div class="pg">Ce que tu aimes</div>${chips(
+      'mg',
+      [...new Set([...mtLoved(), ...mtFun(), ...mtVary()])].slice(0, 8).map(g => [g, GROUPS[g][0]]),
+      g => mtLoved().includes(g),
+    )}`;
+  if (k === 'plafonds') {
+    const ma = monthlyAvg();
+    return `<div class="pg">Tes maximums (€)</div>${[
+      ...new Set([...Object.keys(D.caps), ...mtVary()]),
+    ]
+      .filter(g => GROUPS[g])
+      .slice(0, 9)
+      .map(
+        g =>
+          `<div class="mto"><label for="mc-${g}">${icon(g, 's')}<span class="sp"><b>${esc(GROUPS[g][0])}</b>${ma.m[g] ? `<small>${esc(f0(ma.m[g]))} d'habitude</small>` : ''}</span></label><input id="mc-${g}" data-mc="${esc(g)}" inputmode="decimal" value="${esc(mtEur(D.caps[g]))}" placeholder="Libre"></div>`,
+      )
+      .join('')}`;
+  }
+  if (k === 'fois') {
+    const L = mtTimes(),
+      K = [...L, ...mtIdeas().filter(r => !L.some(x => x.c === r.c))],
+      sum = L.reduce((x, r) => x + r.v * r.n, 0);
+    return `<div class="pg">Combien de fois, à quel prix (€)</div>${K.map(r => {
+      const on = L.find(x => x.c === r.c),
+        x = on || r;
+      return `<div class="mto${on ? '' : ' off'}"><label><input type="checkbox" data-mf="${esc(r.c)}" ${on ? 'checked' : ''}>${mtIc(r.c)}<b class="sp">${esc(mtOne(r.c))}</b></label><span class="mtn"><button class="ib" data-mn="${esc(r.c)}|-1" aria-label="${esc(mtOne(r.c))}, une fois de moins" ${on && x.n > 1 ? '' : 'disabled'}>−</button><b class="tn" aria-live="polite">${x.n}</b><button class="ib" data-mn="${esc(r.c)}|1" aria-label="${esc(mtOne(r.c))}, une fois de plus" ${on ? '' : 'disabled'}>+</button></span><input data-mv="${esc(r.c)}" inputmode="decimal" value="${esc(mtEur(x.v))}" aria-label="Prix, ${esc(mtOne(r.c))}, en euros" ${on ? '' : 'disabled'}></div>`;
+    }).join(
+      '',
+    )}<button class="soft" id="mtMore" style="margin-top:10px">${svgI('i-plus', 18)} Autre chose</button><div class="ri2" style="margin-top:10px"><span>En tout, par mois</span><b class="tn" id="mtTot">${esc(f0(sum))}</b></div>`;
+  }
+  if (k === 'habits')
+    return `<div class="pg">Mettre de côté</div>${chips(
+      'ms',
+      [
+        ['p10', '10 %'],
+        ['p20', '20 %'],
+        ['p30', '30 %'],
+        ['eur', 'Montant'],
+        ...(S.goals.length ? [['goals', 'Mes objectifs']] : []),
+      ],
+      x => (x[0] === 'p' ? A.t === 'pct' && +A.v === +x.slice(1) : A.t === x),
+    )}${A.t === 'eur' ? `<div style="margin-top:10px">${mtIn('mtA', 'Par mois (€)', +A.v || 0)}</div>` : ''}`;
+  return '';
+}
+/** Une méthode : ce qu'elle dirait aujourd'hui, ses réglages, et le bouton qui la choisit. */
+function mtOpen(k, list) {
+  const A = mtDraft(k),
+    D = mtBase(k),
+    cur = k === mtK(),
+    old = [S.floor, S.budget],
+    see = f =>
+      drawOnce(() => {
+        [S.floor, S.budget] = [D.floor, k === 'moi' ? D.budget : S.budget];
+        try {
+          return mtWith(A, k === 'plafonds' ? D.caps : mtLock(k), f);
+        } finally {
+          [S.floor, S.budget] = old;
+        }
+      }),
+    bal = ['paie', 'plancher'].includes(k) && !balNow();
+  const look = () =>
+    see(() => {
+      const s = stats(0),
+        F = mtFace(s),
+        over = s.rav < 0,
+        face =
+          F ||
+          (bal
+            ? null
+            : {
+                t: over ? 'Dépassement' : 'Il te reste',
+                left: s.rav,
+                over,
+                sub:
+                  s.perDay > 0
+                    ? `soit <b>${esc(f0(s.perDay))} par jour</b> jusqu'au ${esc(dSay(dkey(addD(s.b, -1))))}`
+                    : 'sur ton budget du mois',
+                r: s.sp.tot / Math.max(1, s.dispo),
+                mark: s.roll ? null : s.elapsed / mtDays(s),
+                l: `${fm(s.sp.tot)} dépensés sur ${f0(s.dispo)}`,
+                rr: '',
+              });
+      return `<p class="mtp">${esc(mtFull(s))}</p>${face ? `<div class="hero">${mtHero(face)}<i class="orb"></i></div>` : ''}${k === 'fois' ? mtStrip(s) : ''}`;
+    });
+  const draw = () => {
+    openSheet(
+      `${HEAD(esc(MT[k]))}<div id="mtP">${look()}</div><div id="mtO">${see(() => mtOpts(k, A, D))}</div><div class="sfoot">${list ? '<button id="mtBk">Voir les autres</button>' : '<button data-close>Annuler</button>'}<button class="pri" id="mtOk">${bal ? 'Mettre mon solde' : cur ? 'Enregistrer' : 'Choisir'}</button></div>`,
+      MT[k],
+    );
+    bind();
+  };
+  const paint = () => ($('mtP').innerHTML = look()),
+    redo = () => {
+      $('mtO').innerHTML = see(() => mtOpts(k, A, D));
+      paint();
+      wire();
+    },
+    num = (f, min = 0) => {
+      const t = f.value.trim(),
+        c = t ? cents(t) : null;
+      return t && (c == null || Math.abs(c) < min) ? NaN : c == null ? null : Math.abs(c);
+    },
+    put = (key, v) => (v == null ? delete A.o[key] : (A.o[key] = v)),
+    bad = new Map();
+  // Chaque frappe se voit dans l'aperçu ; une saisie illisible attend le bouton pour être dite
+  const field = (f, min, set) =>
+    (f.oninput = () => {
+      const c = num(f, min);
+      bad.set(f, Number.isNaN(c));
+      if (Number.isNaN(c)) return;
+      set(c);
+      paint();
+    });
+  const times = () => (A.o.fois = see(() => mtTimes()).map(({ c, v, n }) => ({ c, v, n })));
+  const wire = () => {
+    const a = $('mtA'),
+      b = $('mtB');
+    if (a)
+      field(a, ['paie', 'plancher', 'moi', 'weekend'].includes(k) ? 0 : 1, c => {
+        if (k === 'paie' || k === 'plancher') D.floor = c || 0;
+        else if (k === 'moi') D.budget = c;
+        else if (k === 'habits') A.v = c || 0;
+        else if (k === 'weekend') ends();
+        else put(k, c);
+      });
+    if (b) field(b, 0, () => ends());
+    const ends = () => {
+      const x = num(a),
+        y = num(b);
+      if (x == null && y == null) return put('weekend', null);
+      const R = see(() => {
+        delete S.autoBud.o.weekend;
+        return mtEnds(stats(0));
+      });
+      put(
+        'weekend',
+        [x ?? R[0], y ?? R[1]].map(v => (Number.isNaN(v) ? 0 : v)),
+      );
+    };
+    const on = (at, f) =>
+      $('mtO')
+        .querySelectorAll(`[data-${at}]`)
+        .forEach(x => (x.onclick = () => f(x.dataset[at], x)));
+    on('mk', x => {
+      delete A.o.conseil;
+      if (x) A.o.ton = x;
+      else delete A.o.ton;
+      redo();
+    });
+    on('mp', x => {
+      A.o.battre = +x;
+      redo();
+    });
+    on('ms', x => {
+      A.t = x[0] === 'p' ? 'pct' : x;
+      A.v =
+        x[0] === 'p'
+          ? +x.slice(1)
+          : x === 'eur'
+            ? Math.round((stats(0).rev * 0.15) / 500) * 500
+            : 0;
+      redo();
+    });
+    on('mg', g => {
+      const L = see(() => mtLoved());
+      A.o.plaisir = L.includes(g) ? L.filter(x => x !== g) : [...L, g].slice(-3);
+      redo();
+    });
+    on('mn', x => {
+      const [c, d] = x.split('|');
+      times();
+      const r = A.o.fois.find(y => y.c === c);
+      if (r) r.n = Math.min(31, Math.max(1, r.n + +d));
+      redo();
+    });
+    $('mtO')
+      .querySelectorAll('[data-mf]')
+      .forEach(
+        x =>
+          (x.onchange = () => {
+            const L = times(),
+              c = x.dataset.mf;
+            A.o.fois = x.checked
+              ? [
+                  ...L,
+                  ...see(() => mtIdeas()).filter(r => r.c === c && !L.some(y => y.c === c)),
+                ].map(({ c, v, n }) => ({ c, v, n }))
+              : L.filter(r => r.c !== c);
+            redo();
+          }),
+      );
+    $('mtO')
+      .querySelectorAll('[data-mv]')
+      .forEach(x =>
+        field(x, 1, c => {
+          times();
+          const r = A.o.fois.find(y => y.c === x.dataset.mv);
+          if (r && c) r.v = c;
+          $('mtTot').textContent = f0(A.o.fois.reduce((s, y) => s + y.v * y.n, 0));
+        }),
+      );
+    $('mtO')
+      .querySelectorAll('[data-mc]')
+      .forEach(x =>
+        field(x, 0, c => {
+          if (c) D.caps[x.dataset.mc] = c;
+          else delete D.caps[x.dataset.mc];
+        }),
+      );
+    if ($('mtMore'))
+      $('mtMore').onclick = () =>
+        catPick('', c => {
+          const L = times();
+          if (!L.some(r => r.c === c)) A.o.fois = [...L, { c, v: 1000, n: 2 }];
+          draw();
+        });
+  };
+  const bind = () => {
+    wire();
+    if ($('mtBk')) $('mtBk').onclick = mtSheet;
+    $('mtOk').onclick = () => {
+      const w = [...bad].find(x => x[1] && x[0].isConnected);
+      if (w && wrong([w[0], true, NOAMT])) return;
+      if (k === 'moi' && wrong(['mtA', !D.budget, NOAMT])) return;
+      mtPick(k, A, D);
+      if (bal) balSheet();
+    };
+  };
+  draw();
+}
+function mtSet(k, A, D) {
+  const was = mtK();
+  // Le conseil suivi sans l'avoir choisi garde les enveloppes déjà posées
+  if (k === 'conseil' && was === k && !S.autoBud?.on && !mtAuto()) S.budLock = { ...S.bud };
+  if (k !== was && was === 'plafonds') {
+    A.o.plafonds = { ...S.budLock };
+    S.budLock = A.o.lock || {};
+    delete A.o.lock;
+  }
+  if (k === 'plafonds') {
+    if (was !== k) A.o.lock = { ...S.budLock };
+    S.budLock = { ...D.caps };
+  }
+  if (k === 'paie' || k === 'plancher') S.floor = D.floor;
+  if (k === 'moi') S.budget = D.budget ?? null;
+  S.autoBud = A;
+  _ba = null;
+}
+const mtBase = k => ({
+  floor: S.floor ?? (k === 'plancher' ? MT_FLOOR : 0),
+  budget: S.budget ?? stats(0).dispo,
+  caps: { ...(k === mtK() ? S.budLock : mtO('plafonds') || mtCaps()) },
+});
+function mtPick(k, A, D) {
+  const K = ['autoBud', 'budLock', 'floor', 'budget'],
+    snap = JSON.stringify(K.map(x => S[x] ?? null));
+  mtSet(k, A, D);
+  save();
+  closeSheet(true);
+  render();
+  buzz([6, 30, 10]);
+  toast(MT[k], {
+    label: 'Annuler',
+    fn: () => {
+      JSON.parse(snap).forEach((v, i) => (v == null ? delete S[K[i]] : (S[K[i]] = v)));
+      _ba = null;
+      save();
+      render();
+    },
+  });
+}
+const mtCard = s =>
+  mtTip(s) +
+  `<div class="card mtc" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">${esc(MT[mtK()])}</h2><button class="soft" id="mtGo">Changer</button></div><p class="sm mut">${esc(mtFull(s))}</p>${mtK() === '503020' ? '' : '<button class="howb" id="mtSet">Régler<svg class="i"><use href="#i-r"/></svg></button>'}</div>`;
+function mtBind(v) {
+  mtTipBind(v);
+  $('mtGo').onclick = mtSheet;
+  if ($('mtSet')) $('mtSet').onclick = () => mtOpen(mtK());
+}
+
+/** Les lignes de « Comment c'est calculé » : le chiffre du moment, puis d'où vient le budget. */
+const mtWhy = F =>
+  `${F.how.map(([l, v, sub]) => howRow(esc(l), esc(v < 0 ? '−' + fm(-v) : fm(v || 0)), sub ? esc(sub) : '')).join('')}${howSum(esc(F.end), esc((F.over ? '−' : '') + fm(Math.abs(F.left))), F.over ? 'big neg' : 'big')}${F.days > 1 && F.left > 0 ? `<p class="howd">÷ ${F.days} jours = <b>${esc(f0(F.left / F.days))} par jour</b></p>` : ''}<div class="pg">Ton mois</div>`;
+const mtMonths = () => howPast(monthlyAvg(), null);
+/** L'habitude, puis ce qu'on y ajoute ou ce qu'on en retire : c'est le conseil, ligne par ligne. */
+function mtFrom(s, open) {
+  const a = mtAdvice(s),
+    k = mtK(),
+    X = k === 'conseil' ? mtO('conseil') : null,
+    ton = k === 'conseil' && X == null ? mtO('ton') : '',
+    v = X ?? mtPace(s, ton),
+    base = a.why === 'neuf' || a.why === 'def' ? s.rev : a.usual,
+    d = v - base,
+    first =
+      base === a.usual
+        ? howSec('use', '', "Ce que tu dépenses d'habitude", esc(fm(base)), mtMonths(), open)
+        : howSec('inc', '', 'Ce qui rentre', esc(fm(base)), howIncome(s), open);
+  if (X != null)
+    return `${first}${howSec('set', d < 0 ? '−' : '+', 'Ton choix', esc(fm(Math.abs(d))), howRow('Budget que tu as fixé', esc(fm(X))) + '<button class="soft" data-hauto="meth">Reprendre le montant conseillé</button>', open)}`;
+  const [t, why] =
+    ton === 'serre'
+      ? ['Plus serré', '15\u00a0% de moins sur la vie courante, les charges ne bougent pas']
+      : ton === 'large'
+        ? ['Plus large', `Jusqu'à 97\u00a0% de ce qui rentre (${fm(s.rev)})`]
+        : {
+            def: ['Gardé par prudence', '10 %, en attendant de connaître ton revenu'],
+            neuf: ['Gardé par prudence', '10 %, en attendant un mois complet pour comparer'],
+            sans: ['Arrondi', ''],
+            vie: ['Arrondi', ''],
+            charges: ['Tes charges passent avant', `${fm(a.fix)} à payer de toute façon`],
+            trop: [
+              'À dépenser en moins',
+              `Il rentre ${fm(s.rev)} : le budget reste juste en dessous`,
+            ],
+            juste: [
+              'À dépenser en moins',
+              `Il rentre ${fm(s.rev)} : le budget reste juste en dessous`,
+            ],
+          }[a.why];
+  return (
+    first +
+    (Math.abs(d) < 1
+      ? ''
+      : howSec(
+          'marge',
+          d < 0 ? '−' : '+',
+          t,
+          esc(fm(Math.abs(d))),
+          why ? howRow(esc(why), '') : '<p class="mut">Au-dessus, pour un compte rond</p>',
+          open,
+        ))
+  );
+}
+function mtHow(s, open) {
+  const k = mtK(),
+    a = mtAdvice(s),
+    auto = '<button class="soft" data-hauto="meth">Reprendre le montant conseillé</button>',
+    inc = howSec('inc', '', 'Ce qui rentre', esc(fm(s.rev)), howIncome(s), open),
+    sum = howSum('Budget', esc(fm(s.dispo)));
+  if (['conseil', 'plaisir', 'fois', 'plafonds'].includes(k) || s.plan.kind === 'def')
+    return mtFrom(s, open) + sum;
+  if (k === 'battre') {
+    const p = mtPrev(s.as);
+    if (!p) return inc + sum;
+    return `${howSec(
+      'prev',
+      '',
+      esc(cap(mtPrevName(p))),
+      esc(fm(p.sp.tot)),
+      Object.entries(p.sp.m)
+        .filter(x => x[1])
+        .sort((x, y) => y[1] - x[1])
+        .map(([g, v]) => howRow(esc(GROUPS[g][0]), esc(fm(v))))
+        .join('') +
+        p.big
+          .map(t => howRow(esc(disp(t)), esc(fm(spendBy([t]).tot)), 'Hors du commun, pas compté'))
+          .join(''),
+      open,
+    )}${mtLess() ? howSec('less', '−', `${mtLess()} % de moins`, esc(fm(p.sp.tot - s.dispo)), howRow('Ton choix', `${mtLess()} %`), open) : ''}${sum}`;
+  }
+  if (!['semaine', 'weekend', 'jour'].includes(k)) return inc + sum;
+  const f = mtFixed(s),
+    fix = mtSum(f),
+    n = mtDays(s),
+    W = k === 'weekend' ? mtEnds(s) : null,
+    rows =
+      (k === 'jour'
+        ? howRow('Par jour', esc(fm(mtDay(s))), `Sur ${n} jours`)
+        : k === 'semaine'
+          ? howRow(
+              'Par semaine',
+              esc(fm(mtWeek(s))),
+              `Sur ${n} jours, soit ${String(Math.round((n / 7) * 10) / 10).replace('.', ',')} semaines`,
+            )
+          : howRow('Du lundi au jeudi', esc(fm(W[0]))) +
+            howRow('Du vendredi au dimanche', esc(fm(W[1])), `Sur ${n} jours`)) +
+      (mtO(k) != null
+        ? auto
+        : howRow(
+            'Conseillé par mois, charges à part',
+            esc(fm(mtDaily(s) * 30.44)),
+            a.v - a.fix < mtUsual().life * 0.7
+              ? "Pas moins de 70 % de ce que tu dépenses d'habitude"
+              : a.fix
+                ? `${esc(fm(a.v))} conseillés, moins ${esc(fm(a.fix))} de charges`
+                : '',
+          ) +
+          howRow(
+            k === 'jour' ? 'Soit par jour' : 'Soit par semaine',
+            esc(fm(mtDaily(s) * (k === 'jour' ? 1 : 7))),
+            'Puis arrondi en dessous',
+          ));
+  return `${
+    fix
+      ? howSec(
+          'fix',
+          '',
+          'Charges',
+          esc(fm(fix)),
+          Object.entries(f)
+            .map(([g, v]) => howRow(esc(GROUPS[g][0]), esc(fm(v))))
+            .join(''),
+          open,
+        )
+      : ''
+  }${howSec('life', fix ? '+' : '', 'Vie courante', esc(fm(s.dispo - fix)), rows, open)}${sum}`;
+}
+/** Un budget bien au-dessus de la vie qu'on mène : le conseil se propose, une fois. */
+function mtTip(s) {
+  if (!s.live || demo || !['moi', 'habits', '503020'].includes(mtK()) || mtO('no')) return '';
+  const a = mtAdvice(s);
+  return a.n && s.dispo >= a.v * 1.08
+    ? `<div class="card mtt"><button data-mtt><span class="sp"><b>Conseillé pour toi : ${esc(f0(a.v))}</b><small>Tu vis avec ${esc(f0(a.usual))} par mois, ton budget est de ${esc(f0(s.dispo))}</small></span><svg class="i"><use href="#i-r"/></svg></button><button class="ib" data-mtx aria-label="Masquer ce conseil"><svg class="i"><use href="#i-x"/></svg></button></div>`
+    : '';
+}
+function mtTipBind(d) {
+  const go = d.querySelector('[data-mtt]');
+  if (!go) return;
+  go.onclick = () => mtOpen('conseil', true);
+  d.querySelector('[data-mtx]').onclick = () => {
+    S.autoBud = { on: false, ...S.autoBud, o: { ...S.autoBud?.o, no: 1 } };
     save();
     render();
   };
-  $('abOn').onchange = e => {
-    const old = JSON.stringify(S.autoBud || null);
-    S.autoBud = { ...(S.autoBud || { t: 'pct', v: 20, style: 'habits' }), on: e.target.checked };
-    re();
-    toast(e.target.checked ? 'Budget auto activé' : 'Budget auto coupé', {
-      label: 'Annuler',
-      fn: () => {
-        S.autoBud = JSON.parse(old);
-        re();
-      },
-    });
-  };
-  v.querySelectorAll('[data-ab]').forEach(
-    b =>
-      (b.onclick = () => {
-        const [k, x] = b.dataset.ab.split('|'),
-          A = S.autoBud;
-        if (k === 'p') {
-          A.t = 'pct';
-          A.v = +x;
-        } else if (k === 't') {
-          A.t = x;
-          if (x === 'eur') A.v = Math.round((stats(0).rev * 0.15) / 500) * 500;
-        } else if (k === 's') A.style = x;
-        re();
-      }),
-  );
-  $('abV')?.addEventListener('change', e => {
-    const c = cents(e.target.value || '');
-    if (wrong(['abV', c == null, NOAMT])) return;
-    S.autoBud.v = Math.abs(c);
-    re();
-  });
 }
 
 // Vannes : des phrases drôles tirées de tes vrais chiffres
@@ -41881,7 +43254,7 @@ document.addEventListener('click', e => {
 // Configuration de départ : période, revenu, budget, épargne (relançable depuis Réglages)
 // Configuration par étapes nommées : une étape ajoutée dans une mise à jour est proposée seule
 // à ceux qui avaient déjà tout fait
-const ONB_STEPS = ['profil', 'periode', 'revenu', 'budget', 'auto', 'recap'],
+const ONB_STEPS = ['profil', 'periode', 'revenu', 'budget', 'recap'],
   ONB_V1 = ['periode', 'revenu', 'budget', 'recap'];
 const onbDone = () => S.onbSteps || (S.onb ? ONB_V1 : []);
 const onbMissing = () => ONB_STEPS.filter(k => !onbDone().includes(k));
@@ -41941,25 +43314,26 @@ function onboard(step = 0) {
   } else if (step === 2)
     body = `<h2>Ce qui rentre par mois</h2>${ri.length ? `<div style="margin-top:10px">${ri.map(x => `<div class="ri2"><span>${esc(x.name)}</span><b class="tn pos">+${esc(fm(x.mon))}</b></div>`).join('')}</div>` : ''}<label class="f" for="obRev" style="margin-top:14px">Revenu par mois (€)</label><input id="obRev" inputmode="decimal" value="${eur(S.revSet ? S.rev : auto)}">${nav(true)}`;
   else if (step === 3) {
-    const rev = S.revSet ? S.rev : auto,
-      mode = S.budget != null ? 'fix' : 'auto';
-    body = `<h2>Ton budget</h2><label class="f" for="obEp" style="margin-top:12px">Épargne par mois (€)</label><input id="obEp" inputmode="decimal" value="${eur(S.epargne)}">
-    <div style="margin-top:12px"><button class="pmo" data-bm="auto" aria-pressed="${mode === 'auto'}"><span class="sp"><b>Revenu − épargne</b><small id="obAuto">${esc(fm(Math.max(0, rev - S.epargne)))}</small></span></button><button class="pmo" data-bm="fix" aria-pressed="${mode === 'fix'}"><span class="sp"><b>Montant fixe</b></span><input id="obBud" inputmode="decimal" value="${eur(S.budget != null ? S.budget : Math.max(0, rev - S.epargne))}" aria-label="Budget fixe (€)" style="width:6.5em;text-align:right"></button></div>${nav(true)}`;
+    const cur = S.autoBud || S.budget != null ? mtK() : 'conseil',
+      top = ['conseil', 'semaine', 'jour', 'fois', 'libre', 'habits', 'moi'],
+      row = k => mtRow(k, cur);
+    body = `<h2>Ta façon de gérer</h2><div style="margin-top:12px">${drawOnce(
+      () =>
+        `${top.map(row).join('')}<details class="addf"${top.includes(cur) ? '' : ' open'}><summary class="soft">Les autres</summary>${MT_LIST.flatMap(
+          x => x[1],
+        )
+          .filter(k => !top.includes(k))
+          .map(row)
+          .join('')}</details>`,
+    )}</div><div id="obM" ${cur === 'moi' ? '' : 'hidden'}><label class="f" for="obBud">Ton budget par mois (€)</label><input id="obBud" inputmode="decimal" value="${eur(S.budget ?? mtAdvice(stats(0)).v)}"></div>${nav(true)}`;
   } else if (step === 4) {
-    const A = S.autoBud || {},
-      cur = A.on ? A.style || 'habits' : 'off',
-      pc = A.t === 'pct' && A.v ? +A.v : 20;
-    body = `<h2>Budget auto</h2><div style="margin-top:12px"><button class="pmo" data-oa="habits" aria-pressed="${cur === 'habits'}"><span class="sp"><b>Selon mes habitudes</b></span></button><button class="pmo" data-oa="503020" aria-pressed="${cur === '503020'}"><span class="sp"><b>50 / 30 / 20</b><small>besoins · envies · épargne</small></span></button><button class="pmo" data-oa="off" aria-pressed="${cur === 'off'}"><span class="sp"><b>Je gère moi-même</b></span></button></div>
-    <div id="oaP" ${cur === 'habits' ? '' : 'hidden'}><div class="pg">Mettre de côté</div><div class="chs2">${[10, 20, 30].map(x => `<button data-oap="${x}" aria-pressed="${pc === x}">${x} %</button>`).join('')}</div></div>${nav(true)}`;
-  } else if (step === 5) {
     const s2 = stats(0);
-    body = `<h2>C'est prêt</h2><div style="margin-top:12px"><div class="ri2"><span>Période</span><b>${esc(periodName(s2).replace(/^./, c => c.toUpperCase()))}</b></div><div class="ri2"><span>Revenu</span><b class="tn">${esc(fm(S.revSet ? S.rev : auto))}</b></div><div class="ri2"><span>Épargne</span><b class="tn">${esc(fm(S.epargne))}</b></div><div class="ri2"><span>Budget dépenses</span><b class="tn">${esc(fm(s2.dispo))}</b></div><div class="ri2"><span>Il te reste</span><b class="tn ${s2.rav < 0 ? 'neg' : 'pos'}">${esc(fm(s2.rav))}</b></div></div>${nav(true, 'Terminer')}`;
+    body = `<h2>C'est prêt</h2><div style="margin-top:12px"><div class="ri2"><span>Période</span><b>${esc(periodName(s2).replace(/^./, c => c.toUpperCase()))}</b></div><div class="ri2"><span>Revenu</span><b class="tn">${esc(fm(S.revSet ? S.rev : auto))}</b></div><div class="ri2"><span>Façon de gérer</span><b>${esc(MT[mtK()])}</b></div><div class="ri2"><span>Budget dépenses</span><b class="tn">${esc(fm(s2.dispo))}</b></div><div class="ri2"><span>Il te reste</span><b class="tn ${s2.rav < 0 ? 'neg' : 'pos'}">${esc(fm(s2.rav))}</b></div></div>${nav(true, 'Terminer')}`;
   }
   openSheet(
     `<div class="onb">${HEAD('', `<span class="sm mut">${N > 1 ? pos + 1 + '/' + N : 'Nouveau'}</span>`)}${dots}${body}</div>`,
     'Configuration',
   );
-  let bm = S.budget != null ? 'fix' : 'auto';
   const pmD = $('pmDay');
   if (pmD) {
     pmD.onclick = e => e.stopPropagation();
@@ -41983,36 +43357,12 @@ function onboard(step = 0) {
       (b.onclick = () =>
         sh.querySelectorAll('[data-pm]').forEach(x => x.setAttribute('aria-pressed', x === b))),
   );
-  sh.querySelectorAll('[data-bm]').forEach(
+  sh.querySelectorAll('[data-mt]').forEach(
     b =>
       (b.onclick = () => {
-        bm = b.dataset.bm;
-        sh.querySelectorAll('[data-bm]').forEach(x => x.setAttribute('aria-pressed', x === b));
+        sh.querySelectorAll('[data-mt]').forEach(x => x.setAttribute('aria-pressed', x === b));
+        $('obM').hidden = b.dataset.mt !== 'moi';
       }),
-  );
-  $('obBud')?.addEventListener('click', e => {
-    e.stopPropagation();
-    bm = 'fix';
-    sh.querySelectorAll('[data-bm]').forEach(x =>
-      x.setAttribute('aria-pressed', x.dataset.bm === 'fix'),
-    );
-  });
-  $('obEp')?.addEventListener('input', () => {
-    const c = cents($('obEp').value || '0');
-    if (c != null)
-      $('obAuto').textContent = fm(Math.max(0, (S.revSet ? S.rev : auto) - Math.abs(c)));
-  });
-  sh.querySelectorAll('[data-oa]').forEach(
-    b =>
-      (b.onclick = () => {
-        sh.querySelectorAll('[data-oa]').forEach(x => x.setAttribute('aria-pressed', x === b));
-        $('oaP').hidden = b.dataset.oa !== 'habits';
-      }),
-  );
-  sh.querySelectorAll('[data-oap]').forEach(
-    b =>
-      (b.onclick = () =>
-        sh.querySelectorAll('[data-oap]').forEach(x => x.setAttribute('aria-pressed', x === b))),
   );
   sh.querySelectorAll('[data-pf]').forEach(
     b =>
@@ -42020,18 +43370,6 @@ function onboard(step = 0) {
         sh.querySelectorAll('[data-pf]').forEach(x => x.setAttribute('aria-pressed', x === b))),
   );
   const apply = () => {
-    if (step === 4) {
-      const m = sh.querySelector('[data-oa][aria-pressed="true"]')?.dataset.oa || 'off';
-      if (m === 'off') S.autoBud = { ...(S.autoBud || {}), on: false };
-      else
-        S.autoBud = {
-          on: true,
-          style: m,
-          t: 'pct',
-          v: +(sh.querySelector('[data-oap][aria-pressed="true"]')?.dataset.oap || 20),
-        };
-      _ba = null;
-    }
     if (step === 0) {
       S.profile = sh.querySelector('[data-pf][aria-pressed="true"]')?.dataset.pf || 'lyceen';
     }
@@ -42055,14 +43393,11 @@ function onboard(step = 0) {
       }
     }
     if (step === 3) {
-      const e = cents($('obEp').value || '0');
-      if (wrong(['obEp', e == null, NOAMT])) return false;
-      S.epargne = Math.abs(e);
-      if (bm === 'fix') {
-        const b = cents($('obBud').value || '');
-        if (wrong(['obBud', b == null, NOAMT])) return false;
-        S.budget = Math.abs(b);
-      } else S.budget = null;
+      const k = sh.querySelector('[data-mt][aria-pressed="true"]').dataset.mt,
+        c = k === 'moi' ? cents($('obBud').value || '') : null;
+      if (k === 'moi' && wrong(['obBud', c == null, NOAMT])) return false;
+      if (k !== mtK() || k === 'moi')
+        mtSet(k, mtDraft(k), { ...mtBase(k), budget: c && Math.abs(c) });
     }
     return true;
   };
@@ -42871,7 +44206,7 @@ function dashCards(s) {
 // relient par identifiant, et changer de partie ne recalcule rien.
 const SET_PARTS = [
   [
-    ['argent', 'i-bank', 'Argent', () => (fresh() ? '' : f0(S.budget ?? stats(0).dispo))],
+    ['argent', 'i-bank', 'Argent', () => (fresh() ? '' : f0(stats(0).dispo))],
     ['comptes', 'i-card', 'Comptes et règles', () => S.accounts.length + S.rules.length || ''],
     ['categories', 'i-list', 'Catégories', () => ''],
     ['voyages', 'i-pin', 'Voyages', () => trips().length || ''],
@@ -43846,8 +45181,17 @@ function canBuy(v, name) {
   };
 }
 /** L'accueil classique parle de budget : quand il est plus court que le compte, c'est lui qui limite. */
-function budgetCaps(c) {
-  const s = stats(0);
+function budgetCaps(c0) {
+  const s = stats(0),
+    F = mtFace(s),
+    c = monthCaps(c0, s);
+  if (!F?.nm) return c;
+  const face = { n: F.nm, was: F.left, now: F.left - c.v };
+  return c.k === 'non' || face.now >= 0
+    ? { ...c, face }
+    : { ...c, face, k: 'serre', over: c.v - Math.max(0, F.left), spent: F.left < 0, of: F.of };
+}
+function monthCaps(c, s) {
   if (!c.known || !c.pay || !(s.dispo > 0) || s.rav >= c.left + c.v) return c;
   const end = s.roll ? 30 : s.dl || 1,
     before = Math.max(0, s.rav) / end,
@@ -45025,7 +46369,7 @@ function pocketSheet() {
 // Glisser une part verte sur une autre déplace 10 € de budget. Sans glisser : l'écran de la part.
 const freeEnv = 'free';
 function budShift(from, to, v) {
-  const at = S.autoBud?.on ? S.budLock || (S.budLock = {}) : S.bud,
+  const at = mtEnv(),
     snap = JSON.stringify([S.bud, S.budLock || null]),
     sp = stats(0).sp.m;
   if (from !== freeEnv) at[from] = Math.max(0, envOf(from) - v);
@@ -45220,10 +46564,10 @@ function renderPart() {
       ...(rest ? {} : { cat: one || 'g:' + g }),
     });
   v._env = d => {
-    const at = S.autoBud?.on ? S.budLock || (S.budLock = {}) : S.bud;
+    const at = mtEnv();
     at[g] = Math.max(0, (env || Math.floor(tot / 1000) * 1000) + d);
     // En budget auto, enlever la valeur la rendrait au calcul : 0 € doit rester 0 €
-    if (!at[g] && !S.autoBud?.on) delete at[g];
+    if (!at[g] && !mtAuto()) delete at[g];
     _ba = null;
     save();
     render();
@@ -45355,7 +46699,9 @@ function renderCan() {
           : `Il te manque ${f0(-c.left)}${c.pay ? ` d'ici le ${dNear(c.pay.k)}` : ' sur ton budget'}.`
         : c.k === 'serre'
           ? c.over
-            ? `Ton compte suit, mais ${c.spent ? 'ton budget est déjà dépassé' : `tu dépasses ton budget de ${f0(c.over)}`}.`
+            ? `${cap(
+                `${c.known ? 'ton compte suit, mais ' : ''}${c.spent ? (c.of || ['ton budget', 'dépassé']).join(' est déjà ') : `tu dépasses ${c.of?.[0] || 'ton budget'} de ${f0(c.over)}`}`,
+              )}.`
             : `${c.byCash ? cashHow(c) : ''}Il te restera ${f0(Math.max(0, c.after))} par jour${c.pay ? ` jusqu'au ${dSay(c.pay.k)}` : ''}.`
           : c.byCash
             ? cashHow(c)
@@ -45365,6 +46711,7 @@ function renderCan() {
     row = (n, was, now) => ({ n, was, now });
   const L = a.v
     ? [
+        c.face && row(c.face.n, m0(c.face.was), m0(c.face.now)),
         row('Par jour', f0(c.before), f0(Math.max(0, c.after))),
         c.low != null &&
           !c.byCash &&
@@ -46270,7 +47617,7 @@ function wrDraw(q) {
       return `${L.map(one).join('')}<div class="acts">${goBtn(L.length > 1 ? `Noter les ${L.length}` : 'Noter')}</div>`;
     },
     budget: () =>
-      `<div class="wrl">${c.g ? grpI(c.g, 26) : svgI('i-target', 26)}<span class="sp"><b>${esc(c.g ? GROUPS[c.g][0] : 'Budget du mois')}</b><small>${c.g ? (envOf(c.g) ? `${esc(f0(envOf(c.g)))} aujourd'hui` : 'pas encore de part') : `${esc(f0(stats(0).dispo))} aujourd'hui${S.autoBud?.on ? ', coupe le budget auto' : ''}`}</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn('Régler')}</div>`,
+      `<div class="wrl">${c.g ? grpI(c.g, 26) : svgI('i-target', 26)}<span class="sp"><b>${esc(c.g ? GROUPS[c.g][0] : 'Budget du mois')}</b><small>${c.g ? (envOf(c.g) ? `${esc(f0(envOf(c.g)))} aujourd'hui` : 'pas encore de part') : `${esc(f0(stats(0).dispo))} aujourd'hui${S.autoBud?.on && mtK() !== 'conseil' ? ', coupe le budget auto' : ''}`}</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn('Régler')}</div>`,
     night: () =>
       `<div class="wrl">${svgI('g-soiree', 26)}<span class="sp"><b>Ce soir</b><small>${nightNow() ? `${esc(f0(nightNow().amt))} aujourd'hui` : 'la somme de ta sortie'}</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn("C'est parti")}</div>`,
     shift: () => {
@@ -46437,7 +47784,9 @@ function wrRun(q) {
 // Un budget réglé d'une phrase, d'un curseur ou sur le conseil de Claude, toujours annulable.
 function budSet(g, v) {
   const snap = JSON.stringify([S.bud, S.budLock, S.budget, S.autoBud]);
-  if (g) (S.autoBud?.on ? S.budLock || (S.budLock = {}) : S.bud)[g] = v;
+  if (g) mtEnv()[g] = v;
+  else if (mtK() === 'conseil')
+    S.autoBud = { ...mtDraft('conseil'), o: { ...S.autoBud?.o, conseil: v } };
   else {
     // Le budget auto calcule son propre total : un montant fixé le remplace, avec les mêmes parts
     if (S.autoBud?.on) {
@@ -46852,7 +48201,7 @@ function planApply() {
   const x = simNow(),
     k = simKeep(x),
     snap = JSON.stringify([S.bud, S.budLock || null, S.subs, S.sim]),
-    at = S.autoBud?.on ? S.budLock || (S.budLock = {}) : S.bud,
+    at = mtEnv(),
     todo = k.cut,
     env = Object.keys(k.env);
   Object.assign(at, k.env);
@@ -47423,20 +48772,30 @@ function liveBook() {
     c = has ? canBuy(0) : null,
     end = dSay(dkey(addD(s.b, -1))),
     old = "Ouvre l'app, mes chiffres datent.",
+    F = has ? mtFace(s) : null,
+    face = F?.live,
     after = [
       { when: 'soir', min: 0, text: 'Encore {soir} pour ce soir.' },
       { when: 'soir', text: 'Soirée dépassée de {-soir}.' },
-      { when: 'reste', min: 0, text: `Il te reste {reste} jusqu'au ${end}.` },
-      { when: 'reste', text: 'Budget dépassé de {-reste}.' },
+      ...(face
+        ? [
+            { when: 'face', min: 0, text: face[0] + '.' },
+            { when: 'face', text: face[1] + '.' },
+          ]
+        : [
+            { when: 'reste', min: 0, text: `Il te reste {reste} jusqu'au ${end}.` },
+            { when: 'reste', text: 'Budget dépassé de {-reste}.' },
+          ]),
       { text: '' },
     ],
     lack = [{ text: 'Le montant manque, touche pour le mettre.' }];
   return {
     counters: {
       ...(has && { reste: Math.round(s.rav), libre: Math.round(c.left) }),
+      ...(face && { face: F.left }),
       ...(n && { soir: n.amt - nightSpent(n) }),
     },
-    until: s.b.getTime(),
+    until: Math.min(s.b.getTime(), F?.until || Infinity),
     open: n ? 'sortie' : 'act:live',
     lines: {
       paye: [{ text: '{montant} chez {commerce}' }],
@@ -47449,6 +48808,16 @@ function liveBook() {
       'inconnu.nu.suite': lack,
       note: [{ text: "C'est noté." }],
       reste: [
+        ...(face
+          ? [
+              {
+                when: 'face',
+                min: 0,
+                text: `${face[0]}${F.days > 1 ? `, soit {face/${F.days}} par jour` : ''}.`,
+              },
+              { when: 'face', text: face[1] + '.' },
+            ]
+          : []),
         {
           when: 'reste',
           min: 0,
@@ -47858,13 +49227,12 @@ const nightLeave = () => {
 };
 const nightSay = () => {
   const s = stats(0);
-  if (s.dispo > 0 && s.rav <= 0)
-    return `Ton budget est déjà ${s.rav < 0 ? `dépassé de ${f0(-s.rav)}` : 'fini'}.`;
-  return s.dispo > 0
-    ? s.rav - nightAmt >= 0
-      ? `Il te restera ${f0(s.rav - nightAmt)} jusqu'au ${dSay(dkey(addD(s.b, -1)))}.`
-      : `C'est ${f0(nightAmt - s.rav)} de plus que ce qu'il te reste.`
-    : '';
+  if (!(s.dispo > 0)) return '';
+  const { left, to } = mtRest(s);
+  if (left <= 0) return `Ton budget est déjà ${left < 0 ? `dépassé de ${f0(-left)}` : 'fini'}.`;
+  return left >= nightAmt
+    ? `Il te restera ${f0(left - nightAmt)} ${to}.`
+    : `C'est ${f0(nightAmt - left)} de plus que ce qu'il te reste ${to}.`;
 };
 const nightRows = L =>
   L.map(
@@ -47925,7 +49293,7 @@ function renderNight() {
     top = Math.max(5000, usual * 2, ...P.map(r => r.v)),
     max = Math.ceil(top / 1000) * 1000,
     H = 96;
-  nightAmt = nightAmt || Math.max(500, Math.round((usual || 2500) / 500) * 500);
+  nightAmt = nightAmt || mtNight() || Math.max(500, Math.round((usual || 2500) / 500) * 500);
   v.innerHTML = `${headB(backB('Fermer'))}<p class="cnw">Ce soir</p>${big(nightAmt)}<p class="cns" id="ntS"></p>
     ${P.length > 1 ? `<div class="ntp" style="height:${H}px" role="img" aria-label="Tes dernières sorties, ${esc(f0(usual))} d'habitude">${P.map(r => `<i data-v="${r.v}" style="height:${Math.max(3, Math.round((H * r.v) / max))}px"></i>`).join('')}<u id="ntU"></u></div><p class="ntc" id="ntC"></p>` : ''}
     <input class="ntg" id="ntG" type="range" min="5" max="${max / 100}" step="5" value="${nightAmt / 100}" aria-label="Somme pour ce soir, en euros">
@@ -47965,7 +49333,7 @@ $('v-sortie').addEventListener('click', e => {
     nightStop();
     render();
   } else if ('ntn' in b.dataset) {
-    nightAmt = Math.max(500, Math.round((nightUsual() || 2500) / 500) * 500);
+    nightAmt = mtNight() || Math.max(500, Math.round((nightUsual() || 2500) / 500) * 500);
     render();
   }
 });
@@ -49852,7 +51220,7 @@ function nightClassic(v, n, last) {
     top = Math.max(5000, usual * 2, ...P.map(r => r.v)),
     max = Math.ceil(top / 1000) * 1000,
     H = 84;
-  nightAmt = nightAmt || Math.max(500, Math.round((usual || 2500) / 500) * 500);
+  nightAmt = nightAmt || mtNight() || Math.max(500, Math.round((usual || 2500) / 500) * 500);
   v.innerHTML = `${heroC({ over: 'Ta limite pour ce soir', num: '', id: 'ntB', tone: 'nuit', foot: '<div class="hs" id="ntS"></div>' })}
     ${sect(
       '',
@@ -50188,11 +51556,13 @@ function renderDash0() {
     nChk = TX.filter(t => toCheck(t) && !t.userCat).length,
     mon = E.pYMD(s.as).toLocaleDateString('fr-FR', { month: 'long' }),
     over = s.rav < 0;
+  const F = past ? null : mtFace(s),
+    rest = F ? F.left : s.rav;
   // Le budget peut promettre plus que ce qu'il y a en banque
-  const bk = past || over || demo ? null : balNow(),
+  const bk = past || rest < 0 || demo || F?.still ? null : balNow(),
     pk = bk && S.bal.acct !== 'cash' ? Math.max(0, wallet().bal) : 0,
     low =
-      bk && bk.v + pk < s.rav
+      bk && bk.v + pk < rest
         ? `<div class="hs">mais <b>${esc(f0(bk.v))}</b> sur ton compte${pk >= 100 ? ` et <b>${esc(f0(pk))}</b> en espèces` : ''}</div>`
         : '';
   const dv = s.sp.tot - s.psp.tot,
@@ -50211,10 +51581,14 @@ function renderDash0() {
     delta = /^vs /.test(cmp)
       ? `<span class="dlt ${dv > 0 ? 'bad' : 'good'}">${esc(pctS(dv, s.psp.tot))}</span>`
       : '';
-  d.innerHTML = `<div class="mnav${s.roll ? ' solo' : ''}">${s.roll ? '' : `<button class="ib" data-mo="-1" aria-label="Mois précédent" ${homeCan(-1) ? '' : 'disabled'}><svg class="i"><use href="#i-l"/></svg></button>`}<button class="pchip" data-act="period"><svg class="i"><use href="#i-cal"/></svg><b>${esc(s.roll || s.a.getDate() === 1 ? periodName(s) : dShort(s.as) + ' → ' + dShort(dkey(addD(s.b, -1))))}</b>${s.roll ? `<span>${esc(dShort(s.as))} → ${esc(dShort(dkey(addD(s.b, -1))))}</span>` : ''}<svg class="i" style="width:14px;height:14px;opacity:.6"><use href="#i-down"/></svg></button>${s.roll ? '' : `<button class="ib" data-mo="1" aria-label="Mois suivant" ${past ? '' : 'disabled'}><svg class="i"><use href="#i-r"/></svg></button>`}</div><button class="hero${past ? ' past' : ''}" data-kpi="rav"><span class="orb"></span><div class="hl">${over ? 'Dépassement' : past ? "Il t'est resté" : 'Il te reste'}<svg class="i"><use href="#i-r"/></svg></div>
+  d.innerHTML = `<div class="mnav${s.roll ? ' solo' : ''}">${s.roll ? '' : `<button class="ib" data-mo="-1" aria-label="Mois précédent" ${homeCan(-1) ? '' : 'disabled'}><svg class="i"><use href="#i-l"/></svg></button>`}<button class="pchip" data-act="period"><svg class="i"><use href="#i-cal"/></svg><b>${esc(s.roll || s.a.getDate() === 1 ? periodName(s) : dShort(s.as) + ' → ' + dShort(dkey(addD(s.b, -1))))}</b>${s.roll ? `<span>${esc(dShort(s.as))} → ${esc(dShort(dkey(addD(s.b, -1))))}</span>` : ''}<svg class="i" style="width:14px;height:14px;opacity:.6"><use href="#i-down"/></svg></button>${s.roll ? '' : `<button class="ib" data-mo="1" aria-label="Mois suivant" ${past ? '' : 'disabled'}><svg class="i"><use href="#i-r"/></svg></button>`}</div><button class="hero${past ? ' past' : ''}" data-kpi="rav"><span class="orb"></span>${
+    F
+      ? mtHero(F, low)
+      : `<div class="hl">${over ? 'Dépassement' : past ? "Il t'est resté" : 'Il te reste'}</div>
      <div class="hv">${esc(f0(Math.abs(s.rav)))}</div><div class="hs">${over ? 'au-dessus de ton budget' : past ? 'sur ton budget du mois' : s.roll ? 'sur ton dernier mois' : `soit <b>${esc(f0(s.perDay))} par jour</b> · ${s.dl} jour${s.dl > 1 ? 's' : ''} restant${s.dl > 1 ? 's' : ''}`}</div>${low}
      <div class="hbar"><i class="${s.sp.tot > (lim * dayPct) / 100 ? 'over' : ''}" style="width:${spentPct}%"></i><b style="left:calc(${dayPct}% - 1px)"></b></div>
-     <div class="hrow"><span>${esc(fm(s.sp.tot))} dépensés sur ${esc(f0(lim))}</span><span>${s.roll ? days + ' jours' : 'jour ' + s.elapsed + ' sur ' + days}</span></div></button>
+     <div class="hrow"><span>${esc(f0(s.dispo))} de budget − ${esc(f0(s.sp.tot))} dépensés${s.up >= 50 ? ` − ${esc(f0(s.up))} à venir` : ''}</span></div>${MT_WHY}`
+  }</button>${past ? '' : mtTip(s)}${!past && mtK() === 'fois' ? mtStrip(s) : ''}
    <div class="tiles">${[
      [
        'spent',
@@ -50276,6 +51650,7 @@ function renderDash0() {
    ${S.held.length && !past ? `<button class="cta wide" data-goto="imports">${icon('transferts')}<span class="sp"><b>${S.held.length} ligne${S.held.length > 1 ? 's' : ''} d'import à vérifier</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
    <div class="card chartc wide"><div class="row"><h3 class="sp">Dépenses par jour</h3><span class="sm mut dbud">budget ${esc(f0(Math.max(1, s.dispo) / days))}/jour</span></div><div class="fig" id="daily"></div></div>
    ${ent.length ? `<div class="cats wide" role="list">${ent.map(([g, x]) => `<button class="cat" role="listitem" data-go="g:${g}">${icon(g)}<span><b>${esc(f0(x))}<em>${pct(x, s.sp.tot)} %</em></b><small>${esc(GROUPS[g][0])}</small></span></button>`).join('')}</div>` : ''}`;
+  mtTipBind(d);
   drawDaily(s);
 }
 function drawDaily(s) {
@@ -51471,6 +52846,7 @@ const budOpen = new Set();
 function respectCard() {
   const P = budPlan(),
     s = P.s,
+    F = mtFace(s),
     days = Math.max(1, Math.round((s.b - s.a) / DAY)),
     done = s.roll ? 1 : s.elapsed / days,
     over = s.rav < 0,
@@ -51524,8 +52900,12 @@ function respectCard() {
     `<details class="how rsd" data-h="${id}"${budOpen.has(id) ? ' open' : ''}><summary>${head}</summary><div>${body}</div></details>`;
   if (fresh())
     return `<div class="card"><h2>Ton budget</h2><button class="pri" id="bSet" style="width:100%;min-height:50px;margin-top:4px">Le fixer</button></div>`;
-  return `<div class="card"><h2>${over ? 'Dépassement' : 'Encore à dépenser'}</h2><div class="rsv tn${over ? ' bad' : ''}">${esc(f0(Math.abs(s.rav)))}</div>${s.perDay > 0 ? `<p class="rsn">soit <b>${esc(f0(s.perDay))} par jour</b> jusqu'au ${esc(end)}</p>` : ''}${bar(s.sp.tot, s.dispo, over ? 'var(--dan)' : 'var(--acc)')}<p class="sm mut">${esc(f0(s.sp.tot))} dépensés sur ${esc(f0(s.dispo))}${s.up ? ` · ${esc(f0(s.up))} à venir` : ''}</p>${state ? `<p class="rsm ${state[0]}">${esc(state[1])}</p>` : ''}${tight && odd && odd.d > s.dispo * 0.05 ? `<p class="sm mut">Ce qui change le plus : ${esc(GROUPS[odd.g][0])}, ${esc(f0(odd.d))} de plus que d'habitude</p>` : ''}<button class="howb" id="abHow">Comment c'est calculé<svg class="i"><use href="#i-r"/></svg></button></div>
-  <div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Tes ${esc(f0(s.dispo))}</h2><button class="soft" id="bProp" ${S.autoBud?.on ? 'hidden' : ''}><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> Proposer</button></div>
+  const top = F
+    ? `<h2>${esc(F.t)}</h2><div class="rsv tn${F.over ? ' bad' : ''}">${esc(f0(Math.abs(F.left)))}</div><p class="rsn">${F.sub}</p>${F.r == null ? '' : `<span class="tr rs"><i style="width:${(100 * clamp01(F.r)).toFixed(1)}%;background:${F.over ? 'var(--dan)' : 'var(--acc)'}"></i>${F.mark == null ? '' : `<b style="left:${(100 * clamp01(F.mark)).toFixed(1)}%"></b>`}</span>`}<p class="sm mut">${esc(F.l)}${F.rr ? ` · ${esc(F.rr)}` : ''}</p>${F.note ? `<p class="sm mut">${esc(cap(F.note))}</p>` : ''}`
+    : `<h2>${over ? 'Dépassement' : 'Encore à dépenser'}</h2><div class="rsv tn${over ? ' bad' : ''}">${esc(f0(Math.abs(s.rav)))}</div>${s.perDay > 0 ? `<p class="rsn">soit <b>${esc(f0(s.perDay))} par jour</b> jusqu'au ${esc(end)}</p>` : ''}${bar(s.sp.tot, s.dispo, over ? 'var(--dan)' : 'var(--acc)')}<p class="sm mut">${esc(f0(s.sp.tot))} dépensés sur ${esc(f0(s.dispo))}${s.up ? ` · ${esc(f0(s.up))} à venir` : ''}</p>${state ? `<p class="rsm ${state[0]}">${esc(state[1])}</p>` : ''}${tight && odd && odd.d > s.dispo * 0.05 ? `<p class="sm mut">Ce qui change le plus : ${esc(GROUPS[odd.g][0])}, ${esc(f0(odd.d))} de plus que d'habitude</p>` : ''}`;
+  return `<div class="card">${top}<button class="howb" id="abHow">Comment c'est calculé<svg class="i"><use href="#i-r"/></svg></button></div>
+  ${mtK() === 'fois' ? mtStrip(s) : ''}${mtCard(s)}
+  <div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Tes ${esc(f0(s.dispo))}</h2><button class="soft" id="bProp" ${mtAuto() ? 'hidden' : ''}><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> Proposer</button></div>
   ${
     P.fix.length
       ? det(
@@ -51564,9 +52944,8 @@ function renderBud() {
   const rd = s.cur
     .filter(t => t.amt < 0 && !isTr(t.cat))
     .reduce((a, t) => a + ((100 - (-t.amt % 100)) % 100), 0);
-  const AB = !!S.autoBud?.on;
-  v.innerHTML = `${respectCard()}${fresh() ? '' : autoCard()}
-   <div class="card" style="margin-top:12px"><h2>Objectifs</h2><p class="sm mut" ${S.goals.length ? '' : 'hidden'}>Épargne prévue : ${esc(fm(saved))} par période. Objectifs : ${esc(fm(needT))} nécessaires par mois au total.${needT > saved ? ` <b style="color:var(--warn)">Dépasse ton épargne prévue</b>` : ''}</p>
+  v.innerHTML = `${respectCard()}
+   <div class="card" style="margin-top:12px"><h2>Objectifs</h2><p class="sm mut" ${S.goals.length ? '' : 'hidden'}>${saved ? `Épargne prévue : ${esc(fm(saved))} par période. ` : ''}Objectifs : ${esc(fm(needT))} nécessaires par mois au total.${saved && needT > saved ? ` <b style="color:var(--warn)">Dépasse ton épargne prévue</b>` : ''}</p>
    ${
      need
        .map(
@@ -51596,7 +52975,7 @@ function renderBud() {
     goalBind(v);
     return;
   }
-  autoBind(v);
+  mtBind(v);
   $('abHow').onclick = () => budHow(0);
   $('bAll').onclick = () => {
     showAllBud = !showAllBud;
@@ -51755,7 +53134,7 @@ function howIncome(s) {
 function howSave(s) {
   const A = S.autoBud || {};
   if (!A.on) return howRow('Épargne que tu as fixée', esc(fm(S.epargne)));
-  if (A.style === '503020')
+  if (mtK() === '503020')
     return howRow('20 % de ce qui rentre', esc(fm(saveAmt(s.rev))), 'Règle 50 / 30 / 20');
   if (A.t === 'eur') return howRow('Montant que tu as fixé', esc(fm(saveAmt(s.rev))));
   if (A.t === 'goals')
@@ -51807,21 +53186,26 @@ function howPast(ma, budget) {
       ? howRow(
           '<b>Moyenne</b>',
           esc(fm(ma.tot)),
-          Math.abs(d) < 100
-            ? 'Pareil que ton budget'
-            : `Ton budget est ${esc(f0(Math.abs(d)))} ${d < 0 ? 'en dessous' : 'au-dessus'}`,
+          budget == null
+            ? ''
+            : Math.abs(d) < 100
+              ? 'Pareil que ton budget'
+              : `Ton budget est ${esc(f0(Math.abs(d)))} ${d < 0 ? 'en dessous' : 'au-dessus'}`,
         )
       : '')
   );
 }
 function howHTML(off, open) {
   const s = stats(off),
-    fix = !S.autoBud?.on && S.budget != null,
+    fix = mtK() === 'moi' && S.budget != null,
     today = dkey(new Date());
   const cats = Object.entries(s.sp.m)
     .filter(x => x[1])
     .sort((a, b) => b[1] - a[1]);
+  const F = mtFace(s);
   return (
+    (s.live && mtK() !== 'moi' ? `<p class="mtp">${esc(mtFull(s))}</p>` : '') +
+    (F ? mtWhy(F) : '') +
     (fix
       ? howSec(
           'bud',
@@ -51832,12 +53216,14 @@ function howHTML(off, open) {
             'Montant que tu as fixé',
             esc(fm(S.budget)),
             `Tes revenus (${esc(fm(s.rev))}) ne changent rien`,
-          ) + '<button class="soft" data-hauto="budget">Calculer avec mes revenus</button>',
+          ) + '<button class="soft" data-hauto="budget">Prendre le montant conseillé</button>',
           open,
         )
-      : howSec('inc', '', 'Ce qui rentre', esc(fm(s.rev)), howIncome(s), open) +
-        howSec('save', '−', 'Mis de côté', esc(fm(saveAmt(s.rev))), howSave(s), open) +
-        howSum('Budget', esc(fm(s.dispo)))) +
+      : !MT_SAVE.includes(mtK())
+        ? mtHow(s, open)
+        : howSec('inc', '', 'Ce qui rentre', esc(fm(s.rev)), howIncome(s), open) +
+          howSec('save', '−', 'Mis de côté', esc(fm(saveAmt(s.rev))), howSave(s), open) +
+          howSum('Budget', esc(fm(s.dispo)))) +
     howSec(
       'spent',
       '−',
@@ -51878,7 +53264,7 @@ function howHTML(off, open) {
       ? `<p class="howd">÷ ${s.dl} jour${s.dl > 1 ? 's' : ''} = <b>${esc(f0(s.perDay))} par jour</b></p>`
       : '') +
     (s.live
-      ? `<div class="pg">Pour comparer</div>${howSec('past', '', "Tes mois d'avant", '', howPast(monthlyAvg(), s.dispo), open)}`
+      ? `<div class="pg">Pour comparer</div>${mtK() === 'moi' || MT_SAVE.includes(mtK()) || F ? '' : howSec('inc2', '', 'Ce qui rentre', esc(fm(s.rev)), howIncome(s), open)}${howSec('past', '', "Tes mois d'avant", '', howPast(monthlyAvg(), s.dispo), open)}`
       : '')
   );
 }
@@ -51911,7 +53297,8 @@ function budHow(off = 0) {
     if (!b) return;
     if (b.dataset.hauto) {
       if (b.dataset.hauto === 'rev') S.revSet = false;
-      else S.budget = null;
+      else if (b.dataset.hauto === 'meth') delete S.autoBud.o[mtK()];
+      else mtSet('conseil', mtDraft('conseil'));
       again();
     } else if (b.dataset.hop) {
       detailFrom(b.dataset.hop, () => budHow(off));
@@ -51930,7 +53317,7 @@ function budHow(off = 0) {
   draw();
 }
 function envHow(g) {
-  const auto = !!S.autoBud?.on,
+  const auto = mtAuto(),
     b = auto ? budAuto() : null,
     s = stats(0),
     ma = monthlyAvg(),
@@ -51971,16 +53358,24 @@ function envHow(g) {
                 : 'Ta moyenne'
             : w.how === 'need' || w.how === 'want'
               ? `Sa part des ${w.how === 'need' ? 'besoins (50 %)' : 'envies (30 %)'} une fois les charges payées : ${pc} % de ta moyenne`
-              : pc < 100
-                ? `${pc} % de ta moyenne, pour tenir dans ton budget`
-                : 'Ta moyenne, arrondie au-dessus';
+              : w.how === 'fun'
+                ? pc > 100
+                  ? `Ce que tu aimes : ta moyenne et ${pc - 100} % de plus`
+                  : 'Ce que tu aimes : ta moyenne, sans baisse'
+                : w.how === 'less'
+                  ? pc < 100
+                    ? `${pc} % de ta moyenne, pour garder tes plaisirs`
+                    : 'Ta moyenne'
+                  : pc < 100
+                    ? `${pc} % de ta moyenne, pour tenir dans ton budget`
+                    : 'Ta moyenne, arrondie au-dessus';
   const mine = auto ? S.budLock?.[g] != null : !!S.bud[g];
   openSheet(
     `${HEAD(esc(GROUPS[g][0]))}<div id="how">${rows.length ? `<div class="pg">Tes mois d'avant</div>${rows.join('')}` : ''}<div class="pg">Ce mois</div>${env || auto ? howRow('Enveloppe', env ? esc(fm(env)) : '', esc(how)) : ''}${howRow('Dépensé', esc(fm(x)))}${env ? howSum(x > env ? 'Dépassement' : 'Reste', esc(fm(Math.abs(env - x))), x > env ? 'neg' : '') : ''}<label class="f" for="envV">Fixer moi-même (€)</label><div class="row" style="flex-wrap:nowrap"><input id="envV" inputmode="decimal" value="${mine ? esc(String(env / 100).replace('.', ',')) : ''}" placeholder="${env ? esc(String(env / 100).replace('.', ',')) : ''}">${mine ? `<button id="envX">${auto ? 'Remettre en auto' : 'Enlever'}</button>` : ''}</div><button class="soft" id="envL" style="margin-top:12px">Voir les opérations</button></div>`,
     GROUPS[g][0],
   );
   const put = c => {
-    const at = auto ? S.budLock || (S.budLock = {}) : S.bud;
+    const at = mtEnv();
     if (c == null) delete at[g];
     else at[g] = c;
     _ba = null;
@@ -52221,7 +53616,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"5.14.0","date":"2026-12-28","items":["Écris « 50 € reçus en liquide de mamie, coiffeur 15 » : l'app note les deux d'un coup, avec Siri aussi","Elle comprend « retiré 40 », « prêté 20 à Tom », « 3 kebabs 24 », « loyer 400 »","On te donne 50 € pour un coiffeur à 15 € : les 35 € qui restent comptent comme reçus","Les remboursements de la Sécu et de la mutuelle vont tout seuls sur le bon rendez-vous","Espèces : l'argent qui manque se range dans les mois où il est parti","Un retrait ou un dépôt noté à la main ne compte plus deux fois quand le relevé arrive","Je peux ? regarde aussi ce que tu as en poche","Prévision plus juste : le loyer n'est plus compté deux fois, et un paiement en retard reste à venir","Budget 50 / 30 / 20 : les charges d'abord, puis des montants proches de tes habitudes"]},{"version":"5.13.0","date":"2026-12-28","items":["Une erreur s'affiche sous le champ à corriger, en rouge, et dit quoi écrire","Claude, la synchro et l'import disent ce qui a coincé, avec le bouton pour réessayer ou régler","Moins de messages en bas : l'app ne t'annonce plus ce que tu viens de faire","Les écrans s'affichent d'un coup, sans fondu","Mêmes titres, arrondis, espaces et boutons Ajouter partout","Barres et montants bien alignés, et l'écart avec le mois d'avant dans une pastille","Des mots plus simples : « Tout sauvegarder », « Exporter pour Excel », « Vérifier les calculs »"]},{"version":"5.12.0","date":"2026-12-28","items":["170 nouvelles phrases sur l'accueil, dans le style « T'investis beaucoup. Dans les autres. »","Plus courtes, sans chiffres, et elles sortent plus souvent","L'app aussi a deux mots à te dire"]},{"version":"5.11.0","date":"2026-12-28","items":["Noms et catégories en entier : plus rien n'est coupé en fin de ligne","Dépenses par jour : un gros achat n'écrase plus les autres jours, sa barre est coupée et chiffrée","L'accueil prévient quand il y a moins sur ton compte que ce qui te reste de budget","Taille du texte au choix : Normal, Grand ou Géant (Réglages, Apparence)","Ajouter une règle ou un compte directement dans les Réglages","Une habitude ou un commerçant ouvre toutes ses opérations, et seulement les siennes","Boutons, filtres et cases plus faciles à toucher, couleurs plus lisibles","« Annuler » passe en haut quand une fenêtre est ouverte, il ne cache plus ses boutons"]},{"version":"5.10.0","date":"2026-12-28","items":["Plus de 300 nouvelles phrases en haut de l'accueil : courtes, drôles, faites pour la capture","Fini le relevé lu à voix haute : tes habitudes choisissent le sujet, les chiffres se font rares et jamais deux de suite","Nouvelle série « T'as le salaire d'un stagiaire… » quand ton train de vie dépasse ta paie","Les cartes à partager piochent dans les mêmes phrases"]},{"version":"5.9.1","date":"2026-12-27","items":["Une phrase du haut un peu trop longue a été raccourcie"]},{"version":"5.9.0","date":"2026-12-27","items":["Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites","En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles","Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes","Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"]},{"version":"5.8.0","date":"2026-12-26","items":["Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir","Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris","Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »","bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant","Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"]},{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"5.16.0","date":"2026-12-28","items":["Ton budget est plus bas : il part de ce que tu dépenses d'habitude, plus de tout ce qui rentre","D'où vient le montant : l'accueil montre budget moins dépensé, et « Comment c'est calculé » déplie tout, mois par mois","Conseillé pour toi se règle en une touche : serré, normal ou large","Par sortie et Des maximums ne te laissent plus dépenser tout ton revenu à côté","Tu as gardé un budget plus haut que ta vie d'habitude ? L'app te propose le sien, et tu peux dire non"]},{"version":"5.15.0","date":"2026-12-28","items":["Choisis ta façon de gérer dans Budgets : quatorze méthodes, chacune avec tes vrais montants","Conseillé pour toi : un budget calculé sur ce qui rentre et sur ce que tu vis déjà, sans épargne obligée","À la semaine, semaine et week-end, cagnotte du jour ou jusqu'à la paie : l'accueil dit combien il te reste maintenant","Par sortie : tant de sorties, de fast-foods ou de restos par mois, à tel prix, et ce qu'il en reste","Des maximums là où ça dérape, ou un peu plus pour ce que tu aimes, pris sur le reste","Pas envie de budget ? Juste une alerte si ton compte risque de descendre trop bas","Les widgets et l'écran verrouillé suivent la méthode choisie","Comment c'est calculé montre le détail de chaque méthode"]},{"version":"5.14.0","date":"2026-12-28","items":["Écris « 50 € reçus en liquide de mamie, coiffeur 15 » : l'app note les deux d'un coup, avec Siri aussi","Elle comprend « retiré 40 », « prêté 20 à Tom », « 3 kebabs 24 », « loyer 400 »","On te donne 50 € pour un coiffeur à 15 € : les 35 € qui restent comptent comme reçus","Les remboursements de la Sécu et de la mutuelle vont tout seuls sur le bon rendez-vous","Espèces : l'argent qui manque se range dans les mois où il est parti","Un retrait ou un dépôt noté à la main ne compte plus deux fois quand le relevé arrive","Je peux ? regarde aussi ce que tu as en poche","Prévision plus juste : le loyer n'est plus compté deux fois, et un paiement en retard reste à venir","Budget 50 / 30 / 20 : les charges d'abord, puis des montants proches de tes habitudes"]},{"version":"5.13.0","date":"2026-12-28","items":["Une erreur s'affiche sous le champ à corriger, en rouge, et dit quoi écrire","Claude, la synchro et l'import disent ce qui a coincé, avec le bouton pour réessayer ou régler","Moins de messages en bas : l'app ne t'annonce plus ce que tu viens de faire","Les écrans s'affichent d'un coup, sans fondu","Mêmes titres, arrondis, espaces et boutons Ajouter partout","Barres et montants bien alignés, et l'écart avec le mois d'avant dans une pastille","Des mots plus simples : « Tout sauvegarder », « Exporter pour Excel », « Vérifier les calculs »"]},{"version":"5.12.0","date":"2026-12-28","items":["170 nouvelles phrases sur l'accueil, dans le style « T'investis beaucoup. Dans les autres. »","Plus courtes, sans chiffres, et elles sortent plus souvent","L'app aussi a deux mots à te dire"]},{"version":"5.11.0","date":"2026-12-28","items":["Noms et catégories en entier : plus rien n'est coupé en fin de ligne","Dépenses par jour : un gros achat n'écrase plus les autres jours, sa barre est coupée et chiffrée","L'accueil prévient quand il y a moins sur ton compte que ce qui te reste de budget","Taille du texte au choix : Normal, Grand ou Géant (Réglages, Apparence)","Ajouter une règle ou un compte directement dans les Réglages","Une habitude ou un commerçant ouvre toutes ses opérations, et seulement les siennes","Boutons, filtres et cases plus faciles à toucher, couleurs plus lisibles","« Annuler » passe en haut quand une fenêtre est ouverte, il ne cache plus ses boutons"]},{"version":"5.10.0","date":"2026-12-28","items":["Plus de 300 nouvelles phrases en haut de l'accueil : courtes, drôles, faites pour la capture","Fini le relevé lu à voix haute : tes habitudes choisissent le sujet, les chiffres se font rares et jamais deux de suite","Nouvelle série « T'as le salaire d'un stagiaire… » quand ton train de vie dépasse ta paie","Les cartes à partager piochent dans les mêmes phrases"]},{"version":"5.9.1","date":"2026-12-27","items":["Une phrase du haut un peu trop longue a été raccourcie"]},{"version":"5.9.0","date":"2026-12-27","items":["Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites","En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles","Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes","Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"]},{"version":"5.8.0","date":"2026-12-26","items":["Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir","Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris","Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »","bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant","Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"]},{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
@@ -52449,24 +53844,39 @@ function wDaily(from, n) {
 }
 
 // Un paiement reçu app fermée baisse ce compteur : le widget suit sans attendre la page.
-let wLive = false;
+let wLive = false,
+  wUnits = {};
 function wLeft(s, i, ups) {
-  const days = s.dl - i,
-    over = s.rav < 0,
-    part = s.sp.tot / Math.max(1, s.dispo),
-    each =
-      over || s.roll
+  const F = mtFace(s, i),
+    days = F?.days || s.dl - i,
+    over = F ? F.over : s.rav < 0,
+    bare = F && F.r == null,
+    part = bare ? 0 : (F?.r ?? s.sp.tot / Math.max(1, s.dispo)),
+    // Un compteur par jour : demain la cagnotte est plus haute, la semaine d'après ne baisse pas
+    unit = F && wLive && !over && i < 26 && F.seg === (wLeft.seg = i ? wLeft.seg : F.seg);
+  if (unit) wUnits['u' + String.fromCharCode(97 + i)] = F.left;
+  const each = F
+      ? F.each
+      : over || s.roll
         ? `${f0(s.sp.tot)} dépensés`
         : wLive
           ? `{reste/${Math.max(1, days)}} par jour`
           : `${f0(Math.round(s.rav / Math.max(1, days)))} par jour`,
     left = days > 1 ? `encore ${days} jours` : 'dernier jour',
-    title = over ? 'Au-dessus du budget' : 'Il te reste',
-    value = wLive && !over ? '{reste}' : f0(Math.abs(s.rav));
+    title = F ? F.w : over ? 'Au-dessus du budget' : 'Il te reste',
+    value = unit
+      ? `{u${String.fromCharCode(97 + i)}}`
+      : F
+        ? f0(Math.abs(F.left))
+        : wLive && !over
+          ? '{reste}'
+          : f0(Math.abs(s.rav));
   const face = size => [
     wText(title, 13, { weight: 'semibold', color: W_SOFT }),
     wText(value, size, { weight: 'heavy', color: 'white', secret: true }),
-    { type: 'bar', value: part, size: 6, color: over ? '#ff8a80' : 'white', secret: true },
+    bare
+      ? null
+      : { type: 'bar', value: part, size: 6, color: over ? '#ff8a80' : 'white', secret: true },
     wText(each, 13, { weight: 'semibold', color: 'white', secret: true }),
   ];
   const box = { open: 'accueil', fill: W_BLUE, pad: [16], grow: true, tall: true, gap: 6 };
@@ -52754,19 +54164,27 @@ function wCompare(s) {
   };
 }
 function wBudgets(s) {
-  const L = expG()
-    .map(g => ({ g, b: envOf(g), v: s.sp.m[g] || 0 }))
+  const L = (
+    mtK() === 'fois'
+      ? mtLeft(s).map(r => ({
+          n: `${mtOne(r.c)}, encore ${r.left}`,
+          col: GROUPS[r.c === 'sortie' ? 'soiree' : grp(r.c)][1],
+          b: r.v * r.n,
+          v: r.x,
+        }))
+      : expG().map(g => ({ n: GROUPS[g][0], col: GROUPS[g][1], b: envOf(g), v: s.sp.m[g] || 0 }))
+  )
     .filter(x => x.b)
     .sort((a, b) => b.v / b.b - a.v / a.b);
   if (!L.length) return wEmpty('budgets', 'Budgets', "Fixe tes enveloppes dans l'app");
-  const one = ({ g, b, v }) =>
+  const one = ({ n, col, b, v }) =>
     w$(
       'column',
       { gap: 4 },
       w$(
         'row',
         { gap: 6 },
-        wText(GROUPS[g][0], 12, { weight: 'medium' }),
+        wText(n, 12, { weight: 'medium' }),
         { type: 'space' },
         wText(v > b ? '+' + f0(v - b) : f0(b - v), 12, {
           weight: 'semibold',
@@ -52778,7 +54196,7 @@ function wBudgets(s) {
         type: 'bar',
         value: Math.min(1, v / b),
         size: 6,
-        color: v > b ? W_NEG : GROUPS[g][1],
+        color: v > b ? W_NEG : col,
         secret: true,
       },
     );
@@ -52807,8 +54225,8 @@ function wBudgets(s) {
       { type: 'space' },
     ),
     circular: wDial('budgets', x.v / x.b, pct(x.v, x.b) + ' %'),
-    rectangular: wLock('budgets', GROUPS[x.g][0], pct(x.v, x.b) + ' %', note),
-    inline: wText(`${GROUPS[x.g][0]} ${pct(x.v, x.b)} %`, 13, { secret: true }),
+    rectangular: wLock('budgets', x.n, pct(x.v, x.b) + ' %', note),
+    inline: wText(`${x.n} ${pct(x.v, x.b)} %`, 13, { secret: true }),
   };
 }
 function wRecent() {
@@ -53589,13 +55007,15 @@ function widgetsDraw() {
       .sort((a, b) => shiftTime(a, a.a) - shiftTime(b, b.a)),
     paid = new Map(jobsOf().map(j => [j, payNext(j)]));
   wLive = liveOn() && s.dispo > 0;
+  wUnits = {};
+  const left = daily(days, (now, i) => wLeft(s, i, upAt(now)));
   return {
-    ...(wLive && { counters: { reste: Math.round(s.rav) } }),
+    ...(wLive && { counters: { reste: Math.round(s.rav), ...wUnits } }),
     widgets: [
       {
         id: 'reste',
         name: 'Il te reste',
-        entries: [...daily(days, (now, i) => wLeft(s, i, upAt(now))), ...end],
+        entries: [...left, ...end],
       },
       { id: 'depense', name: 'Dépensé', entries: once(wSpent) },
       {
@@ -54074,7 +55494,7 @@ function renderSet() {
       : (f[0] === 'budget' || f[0] === 'cardCap') && S[f[0]] == null
         ? ''
         : S[f[0]];
-    return `<div><label class="f" for="s-${f[0]}">${f[1]}</label><input id="s-${f[0]}" data-set="${f[0]}" data-t="${f[2]}" inputmode="decimal" value="${esc(x === '' ? '' : f[2] === 'eur' ? String(x / 100).replace('.', ',') : x)}"${f[0] === 'budget' ? ` placeholder="${esc(String(Math.round(budTotal(stats(0).rev)) / 100).replace('.', ','))}"` : ''}${auto ? ` placeholder="${esc(String(ra / 100).replace('.', ','))}"` : ''}></div>`;
+    return `<div><label class="f" for="s-${f[0]}">${f[1]}</label><input id="s-${f[0]}" data-set="${f[0]}" data-t="${f[2]}" inputmode="decimal" value="${esc(x === '' ? '' : f[2] === 'eur' ? String(x / 100).replace('.', ',') : x)}"${f[0] === 'budget' ? ` placeholder="${esc(String(Math.round(stats(0).dispo) / 100).replace('.', ','))}"` : ''}${auto ? ` placeholder="${esc(String(ra / 100).replace('.', ','))}"` : ''}></div>`;
   };
   const parts = {
     apparence: `<div class="card"><div class="uis" role="radiogroup" aria-label="Interface">${[
