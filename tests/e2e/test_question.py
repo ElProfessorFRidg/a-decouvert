@@ -88,7 +88,7 @@ with sync_playwright() as p:
     ok('envoi : ni libellé, ni personne', 'VIR SEPA' not in sent and 'CB ' not in sent and 'uval' not in sent and 'DUVAL' not in sent)
     ok('envoi : ce que le relais attend', sorted(calls[0][1]) == sorted(['question', 'ton', 'aujourdhui', 'jour', 'situation', 'categories', 'commerces', 'echanges', 'calculs', 'dernier_tour', 'chiffre_faux']), sorted(calls[0][1]))
     ok('écran : chiffre, phrase et dessin', tot in g.inner_text('#akT') and 'chez Uber Eats' in page() and g.query_selector('.akc') is not None, page())
-    ok('écran : d’où ça vient', 'total : ' in g.text_content('.akd'), g.text_content('.akd'))
+    ok('écran : d’où ça vient', 'total : ' in g.text_content('.akd').replace('\xa0', ' '), g.text_content('.akd'))
     g.click('[data-akg]')
     ok('geste : le budget est réglé', T('S.bud.bouffe') == 12000, T('S.bud'))
     g.click('#toast button')

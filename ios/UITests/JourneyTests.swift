@@ -207,7 +207,7 @@ final class JourneyTests: XCTestCase {
 
     /// La grande carte de l'accueil est un bouton : ses montants sont dans son nom.
     private var spent: XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label CONTAINS 'dépensés sur'")).firstMatch
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'de budget −'")).firstMatch
     }
 
     private func text(_ part: String) -> XCUIElement {

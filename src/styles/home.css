@@ -748,6 +748,7 @@ details.addf[open] > summary {
   white-space: nowrap;
 }
 .hero .hs {
+  text-wrap: balance;
   font-size: 15px;
   opacity: 0.92;
 }

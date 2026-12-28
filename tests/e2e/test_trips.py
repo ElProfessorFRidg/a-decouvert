@@ -183,7 +183,7 @@ with sync_playwright() as p:
     )
     pg.click('[data-recat=go]')
     pg.wait_for_timeout(500)
-    tx = pg.inner_text('#recat')
+    tx = pg.inner_text('#recat').replace('\xa0', ' ')
     ok(
         'il hésite : plusieurs propositions et une question',
         'Claude hésite' in tx

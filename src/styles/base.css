@@ -330,6 +330,7 @@
 html,
 body {
   margin: 0;
+  text-wrap: pretty;
   background: var(--bg);
   color: var(--ink);
 }

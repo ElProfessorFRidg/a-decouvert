@@ -4,6 +4,30 @@ const esc = s =>
     /[&<>"']/g,
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
+// Ce qui ne se sépare pas en fin de ligne : un guillemet et son mot, un nombre et son unité
+const glue = t =>
+  t
+    .replace(/ (?=[?!:;»€%·])/g, '\u00a0')
+    .replace(/([«−]) /g, '$1\u00a0')
+    .replace(/(\d) (?=(?:h|min|fois|jours?|mois|ans?|km)(?![\p{L}\d]))/gu, '$1\u00a0')
+    .replace(/\u00a0h (?=\d\d(?!\d))/g, '\u00a0h\u00a0');
+function glueIn(root) {
+  const fix = n => {
+    if (n.parentElement?.closest('script,style,textarea,option,[contenteditable]')) return;
+    const v = glue(n.data);
+    if (v !== n.data) n.data = v;
+  };
+  if (root.nodeType === 3) return fix(root);
+  if (root.nodeType !== 1) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) fix(w.currentNode);
+}
+// Avant l'affichage : chaque écran en profite, sans que chaque texte ait à y penser
+new MutationObserver(L => L.forEach(m => m.addedNodes.forEach(glueIn))).observe(document.body, {
+  childList: true,
+  subtree: true,
+});
+glueIn(document.body);
 const EUR = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }),
   EUR0 = new Intl.NumberFormat('fr-FR', {
     style: 'currency',

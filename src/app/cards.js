@@ -32,12 +32,7 @@ const CD_PAL = [
 const CD_A = '\uE000',
   CD_B = '\uE001',
   cdBare = t => t.replace(/[\uE000\uE001]/g, '');
-const cdGlue = t =>
-  String(t)
-    .replace(/ ([?!:;»€%])/g, '\u00a0$1')
-    .replace(/« /g, '«\u00a0')
-    .replace(/(\d) (h|fois|jours)\b/g, '$1\u00a0$2')
-    .replace(/\u00a0h (\d\d)\b/g, '\u00a0h\u00a0$1');
+const cdGlue = t => glue(String(t));
 // Ce que l'image raconte, pour VoiceOver
 let cdSaid = [];
 /** Écrit un texte dans une boîte, en réduisant la taille jusqu'à ce qu'il tienne. */
