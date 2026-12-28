@@ -710,13 +710,36 @@ select.msh {
 }
 .msel.mw {
   width: auto;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 10px 0 14px;
   border-radius: 99px;
   background: color-mix(in srgb, var(--fg, #fff) 14%, transparent);
   color: inherit;
   font-weight: 700;
   border: 0;
+}
+
+:is(.chips, .qcs, .qc, .tabs, .bulk, .chs2, .mchips, .ichips) button,
+.qcs .qw,
+.recent .row a.seeall {
+  position: relative;
+}
+:is(.chips, .qcs, .qc, .bulk, .chs2, .mchips) button::after,
+.qcs .qw::after,
+.recent .row a.seeall::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+}
+.tabs button::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+.ichips button::after {
+  content: "";
+  position: absolute;
+  inset: -5px -3px;
 }
 .mseg {
   display: flex;
@@ -731,7 +754,7 @@ select.msh {
   min-width: 0;
   overflow: hidden;
   text-overflow: clip;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 10px;
   border-radius: var(--r);
   border: 0;
@@ -757,7 +780,7 @@ select.msh {
   gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 2px 1px;
+  padding: 3px 1px;
   width: 100%;
   scroll-behavior: smooth;
   -webkit-mask: linear-gradient(90deg, #000 88%, transparent);
@@ -985,10 +1008,6 @@ select.msh {
   color: var(--mut);
   font-weight: 600;
   padding-left: 2px;
-}
-.nimp {
-  color: var(--acc);
-  font-weight: 600;
 }
 .bin.au input {
   color: var(--mut);
@@ -1710,13 +1729,13 @@ textarea {
   background: color-mix(in srgb, var(--dan) 11%, var(--surf2));
 }
 .cmpi .bad b {
-  color: var(--dan);
+  color: color-mix(in srgb, var(--dan) 82%, var(--ink));
 }
 .cmpi .good {
   background: color-mix(in srgb, var(--pos) 11%, var(--surf2));
 }
 .cmpi .good b {
-  color: var(--pos);
+  color: color-mix(in srgb, var(--pos) 80%, var(--ink));
 }
 .cmpk {
   display: grid;
@@ -1769,11 +1788,11 @@ textarea {
 }
 .dlt.good {
   background: color-mix(in srgb, var(--pos) 16%, transparent);
-  color: var(--pos);
+  color: color-mix(in srgb, var(--pos) 78%, var(--ink));
 }
 .dlt.bad {
   background: color-mix(in srgb, var(--dan) 15%, transparent);
-  color: var(--dan);
+  color: color-mix(in srgb, var(--dan) 80%, var(--ink));
 }
 .cmpr {
   display: grid;
@@ -1989,7 +2008,7 @@ a[href="#operations"].ghost,
   align-items: center;
   gap: 2px;
   flex: none;
-  min-height: 36px;
+  min-height: 38px;
   padding: 0 8px 0 14px;
   margin: 0;
   border-radius: 99px;
@@ -3492,6 +3511,8 @@ details.adv {
 details.adv > summary {
   cursor: pointer;
   list-style: none;
+  min-height: 44px;
+  align-items: center;
   padding: 10px 0;
   font-weight: 700;
   color: var(--acc);
@@ -3515,7 +3536,8 @@ details.addf > summary {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 10px;
+  min-height: 44px;
+  margin-top: 4px;
 }
 details.addf > summary::-webkit-details-marker {
   display: none;
@@ -4284,7 +4306,7 @@ details.addf[open] > summary {
 }
 .chips button {
   flex: none;
-  min-height: 34px;
+  min-height: 38px;
   padding: 6px 14px;
   font-size: 13px;
   background: var(--surf);
@@ -4361,17 +4383,19 @@ details.addf[open] > summary {
 .tx .s1 {
   font-weight: 600;
   font-size: 15.5px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .tx .s2 {
   font-size: 13px;
   color: var(--mut);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   margin-top: 1px;
+}
+.tx .s1,
+.tx .s2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 .tx .a {
   text-align: right;
@@ -4464,12 +4488,19 @@ details.addf[open] > summary {
   justify-content: center;
   min-width: 72px;
 }
+.dbud::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  margin-right: 6px;
+  border-top: 2px dashed currentColor;
+  vertical-align: 4px;
+}
 .tx .s2 .pos {
   color: var(--pos);
   font-weight: 600;
 }
-.tx .s2 .wv,
-.tx .s2 .nimp {
+.tx .s2 .wv {
   font-weight: 600;
 }
 .txsec.none .txhead,
@@ -4522,7 +4553,7 @@ details.addf[open] > summary {
 .bulk button {
   background: rgba(127, 127, 127, 0.25);
   color: inherit;
-  min-height: 36px;
+  min-height: 38px;
   padding: 6px 12px;
 }
 @media (min-width: 1024px) {
@@ -4999,6 +5030,7 @@ body::before {
   grid-template-columns: 42px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
+  min-height: 44px;
 }
 .tct b {
   font-size: 16px;
@@ -5046,7 +5078,7 @@ body::before {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 38px;
   padding: 5px 12px 5px 5px;
   font-size: 13px;
   background: var(--surf2);
@@ -5228,7 +5260,7 @@ body::before {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 38px;
   padding: 5px 12px;
   font-size: 13px;
   border-radius: 99px;
@@ -5635,6 +5667,10 @@ details.more > div {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
   animation: up 0.2s;
 }
+body:has(#ov:not([hidden])) .toast {
+  top: calc(12px + env(safe-area-inset-top, 0));
+  bottom: auto;
+}
 .toast span {
   flex: 1 1 auto;
   min-width: 0;
@@ -5750,6 +5786,14 @@ body.on-trier .toast {
   border-bottom: 1px solid var(--line);
   text-align: left;
 }
+.stbl label {
+  display: block;
+  margin: -12px -8px;
+  padding: 12px 8px;
+}
+.stbl td {
+  padding-block: 12px;
+}
 .stbl td.n,
 .stbl th.n {
   text-align: right;
@@ -5765,7 +5809,7 @@ body.on-trier .toast {
   flex-wrap: wrap;
 }
 .qc button {
-  min-height: 36px;
+  min-height: 38px;
   padding: 6px 12px;
   font-size: 13px;
 }
@@ -5877,12 +5921,13 @@ body.on-trier .toast {
   padding: 6px 10px;
 }
 .bars .br[role="button"] {
+  min-height: 44px;
   cursor: pointer;
 }
 .bl {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  line-height: 1.25;
 }
 .bv {
   text-align: right;
@@ -5995,7 +6040,7 @@ tr.clk {
 input[type="range"] {
   padding: 0;
   border: 0;
-  min-height: 30px;
+  min-height: 44px;
   background: transparent;
   accent-color: var(--acc);
 }
@@ -6656,11 +6701,11 @@ input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 28px;
-  min-height: 28px !important;
+  height: 44px;
+  min-height: 44px !important;
   background: transparent;
   padding: 0;
-  margin: 6px 0;
+  margin: -2px 0;
   --p: 0%;
   cursor: pointer;
 }
@@ -8298,7 +8343,7 @@ div.audh {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  margin: 0 0 14px;
+  margin: 0 0 14px 2px;
 }
 .vanw .vanne {
   flex: 1;
@@ -8530,7 +8575,7 @@ div.audh {
 
 .top #back {
   align-self: flex-end;
-  margin-inline: -12px -8px;
+  margin: 0 -8px -6px -12px;
 }
 @media (min-width: 1024px) {
   .top #back:not(.deep) {
@@ -8585,7 +8630,7 @@ div.audh {
 }
 .anat button {
   padding-inline: 2px;
-  font-size: 13.5px;
+  font-size: clamp(12px, 3.46vw, 13.5px);
 }
 .homef,
 .subr {
@@ -8646,9 +8691,7 @@ div.audh {
 .subr > summary .sp b,
 .subr > summary .sp small {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .subr > summary small {
   color: var(--mut);
@@ -11183,7 +11226,11 @@ div.audh {
   background: var(--bg) !important;
   color: var(--ink);
 }
+#wrap.e26 .wtop .msel {
+  font-size: 19px;
+}
 #wrap.e26 .wtop > b {
+  font-size: 19px;
   padding: 8px 14px;
   margin-left: -14px;
   border-radius: 99px;
@@ -14277,6 +14324,7 @@ button.wide {
   color: var(--acc-ink);
   font-weight: 600;
   text-align: center;
+  text-decoration: none;
 }
 :root:not(.bill) .acts .cta.alt {
   background: var(--accsoft);
@@ -14296,8 +14344,13 @@ button.wide {
   padding-right: 34px;
 }
 .clt .tile b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: 16px;
+  line-height: 1.25;
   letter-spacing: -0.02em;
+  white-space: normal;
 }
 .clt .tile:last-child:nth-child(odd) {
   grid-column: 1 / -1;
@@ -14461,6 +14514,18 @@ button.wide {
   position: absolute;
   top: 2px;
   right: 2px;
+}
+:root:not(.bill) .aksx {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+:root:not(.bill) .aksx li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+:root:not(.bill) .aksx li:first-child {
+  border-top: 0;
 }
 :root:not(.bill) .aksu {
   display: flex;
@@ -19606,7 +19671,8 @@ function nice(s) {
       return x;
     })
     .join(' ')
-    .replace(/\b([dl])\s(?=[aeiouyhéè])/gi, (m, c) => c.toLowerCase() + "'");
+    .replace(/\b([dl])\s(?=[aeiouyhéè])/gi, (m, c) => c.toLowerCase() + "'")
+    .replace(/\blivret a\b/gi, 'Livret A');
 }
 // Les mêmes libellés reviennent des milliers de fois : une fonction qui ne dépend que de son texte
 // se souvient de sa réponse.
@@ -19637,6 +19703,8 @@ const KINDS = [
 ];
 function pretty0(s) {
   s = debk(s);
+  // « RETRAIT DAB 24/12/26 LILLE » : la date et la ville sont déjà écrites ailleurs
+  if (/^\W*(retrait|ret)\b.{0,12}\b(dab|gab)\b/i.test(s)) return "Retrait d'espèces";
   const kind = E.stripAcc(String(s || ''))
     .toLowerCase()
     .trim();
@@ -21228,8 +21296,8 @@ const EUR = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' 
     currency: 'EUR',
     maximumFractionDigits: 0,
   });
-const fm = c => EUR.format(c / 100),
-  f0 = c => EUR0.format(c / 100);
+const fm = c => EUR.format(c / 100).replace('-', '−'),
+  f0 = c => EUR0.format(c / 100).replace('-', '−');
 const fms = c => (c > 0 ? '+' : c < 0 ? '−' : '') + EUR.format(Math.abs(c) / 100);
 const cents = v => {
   const x = E.pNum(v);
@@ -21259,6 +21327,7 @@ const ago = ms => {
 };
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+const pctS = (a, b, p = pct(a, b)) => (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + ' %';
 const mask = s => {
   s = String(s || '');
   return s.length <= 4 ? s : '•••• ' + s.slice(-4);
@@ -23763,6 +23832,7 @@ function renderView() {
   phoneData();
   $('demoBar').hidden = !demo;
   themeSet(S.theme);
+  sizeSet(S.taille);
   try {
     localStorage.setItem('budget-perso-theme', S.theme || 'system');
   } catch (e) {}
@@ -23829,6 +23899,7 @@ const F = {
   max: '',
   src: '',
   imp: '',
+  m: '',
   status: '',
   sort: 'dd',
 };
@@ -23844,6 +23915,7 @@ const F0 = () => ({
   max: '',
   src: '',
   imp: '',
+  m: '',
   status: '',
   sort: 'dd',
 });
@@ -23943,6 +24015,7 @@ function filtered() {
     if (mx != null && Math.abs(t.amt) > Math.abs(mx)) return false;
     if (F.src && t.src !== F.src) return false;
     if (F.imp && !(t.prov || []).some(p => p.imp === F.imp)) return false;
+    if (F.m && mkey(t) !== F.m) return false;
     if (F.status === 'check' && !toCheck(t)) return false;
     if (F.status === 'exc' && t.exc !== true) return false;
     if (F.status === 'new' && !(last && t.createdBy === last)) return false;
@@ -23966,7 +24039,7 @@ function filtered() {
   return l;
 }
 const activeF = () =>
-  ['type', 'period', 'acct', 'cat', 'min', 'max', 'src', 'imp', 'status'].filter(
+  ['type', 'period', 'acct', 'cat', 'min', 'max', 'src', 'imp', 'm', 'status'].filter(
     k => F[k] && F[k] !== 'all',
   ).length;
 // Un achat et ce qui le rembourse (un ou plusieurs achats, un ou plusieurs remboursements) =
@@ -24058,7 +24131,6 @@ function rowHTML(t, lastImp) {
   const rb = t.covers?.length ? BYID.get(t.covers[0]) : null;
   const fresh = isFresh(t);
   const s2 = [
-    fresh ? '<span class="nimp">nouvelle</span>' : '',
     chk ? '<span class="wv">À trier</span>' : '',
     esc(
       chk && t.cat === 'a_classer'
@@ -24080,7 +24152,7 @@ function rowHTML(t, lastImp) {
   ]
     .filter(Boolean)
     .join(' · ');
-  return `<div class="tx${bill() ? billW(my) : ''}" role="listitem" data-id="${esc(t.id)}" tabindex="0" aria-current="${detId === t.id}"><input type="checkbox" class="ck" ${sel.has(t.id) ? 'checked' : ''} aria-label="Sélectionner ${esc(disp(t))}" tabindex="-1">${mono(t)}<div><div class="s1">${esc(disp(t))}${fresh ? '<span class="ndot" title="Nouvelle"></span>' : ''}</div><div class="s2">${s2}</div></div><div class="a ${t.amt > 0 ? 'p' : ''}"><span class="sr">${t.amt > 0 ? 'Entrée' : 'Sortie'} </span>${esc(fms(t.amt))}${my !== t.amt ? (t.part == null && t.refundedBy?.length ? `<small class="pos">${my === 0 ? 'remboursée' : '+' + esc(fm(refundShare(t))) + ' remboursé'}</small>` : `<small>ma part ${esc(fm(Math.abs(my)))}</small>`) : ''}</div></div>`;
+  return `<div class="tx${bill() ? billW(my) : ''}" role="listitem" data-id="${esc(t.id)}" tabindex="0" aria-current="${detId === t.id}"><input type="checkbox" class="ck" ${sel.has(t.id) ? 'checked' : ''} aria-label="Sélectionner ${esc(disp(t))}" tabindex="-1">${mono(t)}<div><div class="s1">${esc(disp(t))}${fresh ? '<span class="ndot" role="img" aria-label="Nouvelle"></span>' : ''}</div><div class="s2">${s2}</div></div><div class="a ${t.amt > 0 ? 'p' : ''}"><span class="sr">${t.amt > 0 ? 'Entrée' : 'Sortie'} </span>${esc(fms(t.amt))}${my !== t.amt ? (t.part == null && t.refundedBy?.length ? `<small class="pos">${my === 0 ? 'remboursée' : '+' + esc(fm(refundShare(t))) + ' remboursé'}</small>` : `<small>ma part ${esc(fm(Math.abs(my)))}</small>`) : ''}</div></div>`;
 }
 let listSig = '';
 function renderTx(keep) {
@@ -24124,7 +24196,11 @@ function renderTx(keep) {
     ['check', `À trier${nChk ? ' ' + nChk : ''}`, () => F.status === 'check'],
     ['lastimp', 'Dernier import', () => F.status === 'new'],
   ];
+  const one = F.m && TX.find(t => mkey(t) === F.m);
   $('chips').innerHTML =
+    (one
+      ? `<button class="x" data-q="m" aria-label="${esc(disp(one))}, retirer">${esc(disp(one))} ×</button>`
+      : '') +
     quick
       .map(q => `<button data-q="${q[0]}" aria-pressed="${q[2]()}">${esc(q[1])}</button>`)
       .join('') +
@@ -24158,7 +24234,7 @@ function renderTx(keep) {
             : undefined,
       });
     $('tot').innerHTML =
-      `<span><b>${FL.length}</b> opération${FL.length > 1 ? 's' : ''}${lo ? `<span class="dts">${esc(lo === hi ? yr(lo) : yr(lo) + ' → ' + yr(hi))}</span>` : ''}</span><span class="pos">+${esc(fm(inn))}</span><span>−${esc(fm(out))}</span>${activeF() || F.q ? `<span>net <b class="tn">${esc(fms(inn - out))}</b></span>` : ''}`;
+      `<span><b>${FL.length}</b> opération${FL.length > 1 ? 's' : ''}${lo ? `<span class="dts">${esc(lo === hi ? yr(lo) : yr(lo) + ' → ' + yr(hi))}</span>` : ''}</span>${inn ? `<span class="pos">+${esc(fm(inn))}</span>` : ''}${out ? `<span>−${esc(fm(out))}</span>` : ''}${inn && out && (activeF() || F.q) ? `<span>net <b class="tn">${esc(fms(inn - out))}</b></span>` : ''}`;
   }
   if (!FL.length) {
     box.innerHTML = `<div class="empty">${TX.length ? 'Rien ne correspond.<div style="margin-top:12px"><button class="soft" data-q="reset">Effacer les filtres</button></div>' : "Aucune opération pour l'instant."}${TX.length ? '' : '<div style="margin-top:14px"><button class="pri" data-act="import">Importer un relevé</button></div>'}</div>`;
@@ -24230,6 +24306,7 @@ $('chips').onclick = e => {
   if (!b) return;
   const q = b.dataset.q;
   if (q === 'reset' || q === 'all') resetF();
+  else if (q === 'm') F.m = '';
   else if (q === 'check') F.status = F.status === 'check' ? '' : 'check';
   else if (q === 'out' || q === 'in') F.type = F.type === q ? 'all' : q;
   else if (q === 'month') F.period = F.period === 'month' ? 'all' : 'month';
@@ -25139,14 +25216,15 @@ function tripSheet(x, o = {}) {
 }
 function tripsCard() {
   const L = trips();
-  return `<div class="card" id="tripC" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Voyages</h2><button class="soft" data-trip="+"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>${
-    L.slice(0, 12)
-      .map(
-        (x, i) =>
-          `<button class="hab" data-trip="${i}"><span class="ic s" style="--c:var(--acc)"><svg><use href="#i-pin"/></svg></span><span class="sp"><b>${esc(tripName(x))}</b><small>${esc(tripDates(x))}${x.mine ? '' : ' · repéré, ' + x.n + ' paiements'}</small></span><svg class="i"><use href="#i-r"/></svg></button>`,
-      )
-      .join('') || '<p class="mut">Aucun voyage repéré.</p>'
-  }</div>`;
+  return `<div class="card" id="tripC" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><b class="sp">${L.length ? `${L.length} voyage${L.length > 1 ? 's' : ''}` : 'Aucun voyage'}</b><button class="soft" data-trip="+"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>${L.slice(
+    0,
+    12,
+  )
+    .map(
+      (x, i) =>
+        `<button class="hab" data-trip="${i}"><span class="ic s" style="--c:var(--acc)"><svg><use href="#i-pin"/></svg></span><span class="sp"><b>${esc(tripName(x))}</b><small>${esc(tripDates(x))}${x.mine ? '' : ' · repéré, ' + x.n + ' paiements'}</small></span><svg class="i"><use href="#i-r"/></svg></button>`,
+    )
+    .join('')}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-trip]');
@@ -28282,7 +28360,7 @@ $('dBody').addEventListener('click', e => {
     b.remove();
   } else if ('hist' in b.dataset) {
     closeDetail(true);
-    showList({ q: disp(t) });
+    showList({ m: mkey(t) });
   } else if (b.dataset.open) {
     e.preventDefault();
     openDetail(b.dataset.open);
@@ -28392,6 +28470,34 @@ function quickCat(c) {
       renderDetail();
     };
 }
+function ruleNew() {
+  openSheet(
+    `${HEAD('Nouvelle règle')}<label class="f" for="rnM">Le libellé contient</label><input id="rnM" maxlength="60" autocomplete="off" placeholder="Carrefour" autofocus><label class="f" for="rnC">Catégorie</label><select id="rnC">${catOptions('courses')}</select><div class="sm mut" id="rnN" aria-live="polite" style="margin-top:12px;min-height:1.5em"></div><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="rnOk" disabled>Créer</button></div>`,
+    'Nouvelle règle',
+  );
+  const rule = () => {
+      const c = $('rnC').value,
+        g = grp(c);
+      return {
+        m: clean($('rnM').value),
+        c,
+        s: g === 'revenus' ? '+' : g === 'transferts' ? '' : '-',
+      };
+    },
+    upd = () => {
+      const r = rule(),
+        n = r.m ? TX.filter(t => !t.demo && ruleHit(t, r)).length : 0;
+      $('rnN').textContent = r.m ? `${n} opération${n > 1 ? 's' : ''}` : '';
+      $('rnOk').disabled = r.m.length < 2;
+    };
+  $('rnM').oninput = upd;
+  $('rnC').onchange = upd;
+  $('rnOk').onclick = () => {
+    const r = rule();
+    closeSheet(true);
+    applyRule(r);
+  };
+}
 function applyRule(r) {
   const L = TX.filter(
       o => !o.demo && !o.split && !o.covers?.length && o.cat !== r.c && ruleHit(o, r),
@@ -28403,8 +28509,10 @@ function applyRule(r) {
       L.forEach(o => (o.hold = 1));
       on.forEach(o => setCat(o, r.c));
       save();
-      renderTx();
-      renderDetail();
+      if (detId) {
+        renderTx();
+        renderDetail();
+      } else render();
       toast(`Règle créée${on.length ? `, ${on.length} → ${CAT[r.c].n}` : ''}`, {
         label: 'Annuler',
         fn: () => {
@@ -28416,7 +28524,7 @@ function applyRule(r) {
     };
   if (!L.length) return make([]);
   askSame({
-    title: `Règle « ${r.m} »`,
+    title: `Règle « ${cap(r.m)} »`,
     c: r.c,
     same: L,
     on: o => !o.userCat && !o.hold,
@@ -29269,7 +29377,7 @@ function undoImport(id) {
   if (!rec) return;
   const pv = E.undoPreview(TX, id, rec);
   openSheet(
-    `${HEAD('Annuler cet import')}<ul><li>${pv.remove.length} opération${pv.remove.length > 1 ? 's' : ''} retirée${pv.remove.length > 1 ? 's' : ''} (vers la corbeille)</li><li>${pv.keep.length} gardée${pv.keep.length > 1 ? 's' : ''} car aussi présentes dans un autre import ou saisies par toi</li><li>${pv.restore.length} saisie${pv.restore.length > 1 ? 's' : ''} manuelle${pv.restore.length > 1 ? 's' : ''} remise${pv.restore.length > 1 ? 's' : ''} dans leur état d'avant</li>${pv.conflicts.length ? `<li><b>${pv.conflicts.length} modifiée${pv.conflicts.length > 1 ? 's' : ''} par toi après l'import</b></li>` : ''}</ul>
+    `${HEAD('Annuler cet import')}<ul><li>${pv.remove.length} opération${pv.remove.length > 1 ? 's' : ''} retirée${pv.remove.length > 1 ? 's' : ''} (vers la corbeille)</li>${pv.keep.length ? `<li>${pv.keep.length} gardée${pv.keep.length > 1 ? 's' : ''}, ${pv.keep.length > 1 ? 'présentes' : 'présente'} dans un autre import ou ${pv.keep.length > 1 ? 'saisies' : 'saisie'} par toi</li>` : ''}${pv.restore.length ? `<li>${pv.restore.length} saisie${pv.restore.length > 1 ? 's' : ''} à la main, ${pv.restore.length > 1 ? 'remises' : 'remise'} comme avant</li>` : ''}${pv.conflicts.length ? `<li><b>${pv.conflicts.length} modifiée${pv.conflicts.length > 1 ? 's' : ''} par toi après l'import</b></li>` : ''}</ul>
    ${pv.conflicts.length ? `<label class="row"><input type="checkbox" id="rmEd" style="width:20px;min-height:20px"> Retirer aussi celles que j'ai modifiées (sinon elles restent, marquées « import annulé »)</label>` : ''}
    <div class="sfoot"><button data-close>Garder</button><button class="pri dan" id="undoOk">Annuler l'import</button></div>`,
     "Annuler l'import",
@@ -29364,7 +29472,7 @@ function addSheet(o = {}) {
      return `<input id="aD" type="datetime-local" value="${n}" data-dflt="${n}">`;
    })()}</div><div><label class="f" for="aC">Catégorie</label><select id="aC">${catOptions('courses')}</select></div></div>
    <div class="qc" style="margin-top:8px">${rc.map(c => `<button data-qc="${c}">${esc(CAT[c].n)}</button>`).join('')}</div>
-   <details style="margin-top:10px"><summary class="sm" style="cursor:pointer;color:var(--acc)">Plus d'options</summary><div class="g2"><div><label class="f" for="aP">Ma part (€)</label><input id="aP" inputmode="decimal" placeholder="Tout"></div><div><label class="f" for="aN">Note</label><input id="aN" placeholder="Avec qui, pourquoi…"></div></div><div id="aSpl"></div></details><div id="aRf" hidden><label class="f" for="aR">Rembourse</label><select id="aR"><option value="">Rien</option>${refundTargets()
+   <details class="adv"><summary>Plus d'options</summary><div class="g2"><div><label class="f" for="aP">Ma part (€)</label><input id="aP" inputmode="decimal" placeholder="Tout"></div><div><label class="f" for="aN">Note</label><input id="aN" placeholder="Avec qui, pourquoi…"></div></div><div id="aSpl"></div></details><div id="aRf" hidden><label class="f" for="aR">Rembourse</label><select id="aR"><option value="">Rien</option>${refundTargets()
      .map(
        e =>
          `<option value="${e.id}">${esc(disp(e))} · ${esc(fm(-e.amt))} · ${esc(dShort(E.effDate(e)))}</option>`,
@@ -31044,7 +31152,7 @@ function habitSheet(k) {
   openSheet(
     `${HEAD(esc(h.name))}<div class="kv"><div><span>Passages (3 mois)</span><span class="tn">${h.n}</span></div><div><span>Prix moyen</span><span class="tn">${esc(fm(h.avg))}</span></div><div><span>Le moins cher</span><span class="tn">${esc(fm(h.min))}</span></div><div><span>Total</span><span class="tn">${esc(fm(h.tot))}</span></div></div>
    <h3 style="margin-top:14px">Ailleurs</h3><div class="g2"><div><label class="f" for="alN">Endroit</label><input id="alN" value="${esc(a.name || '')}" placeholder="Autre bar, autre resto…"></div><div><label class="f" for="alP">Prix par passage (€)</label><input id="alP" inputmode="decimal" value="${a.price ? esc(String(a.price / 100).replace('.', ',')) : ''}"></div></div>
-   <div id="alR" class="sm" style="margin-top:8px"></div><div class="sfoot">${a.name ? '<button class="dan" id="alX">Retirer</button>' : ''}<button class="pri" id="alOk">Enregistrer</button></div>`,
+   <div id="alR" class="sm" style="margin-top:8px"></div><div class="sfoot">${a.name ? '<button class="dan" id="alX">Retirer</button>' : ''}<button id="alL">Ses opérations</button><button class="pri" id="alOk">Enregistrer</button></div>`,
     'Habitude',
   );
   const upd = () => {
@@ -31056,6 +31164,10 @@ function habitSheet(k) {
   };
   $('alP').oninput = upd;
   upd();
+  $('alL').onclick = () => {
+    closeSheet(true);
+    showList({ m: k, period: '90' });
+  };
   $('alOk').onclick = () => {
     const n = $('alN').value.trim(),
       p = cents($('alP').value || '');
@@ -34296,7 +34408,7 @@ function newCatSheet(cb, g0) {
 }
 function catsCard() {
   const n = c => TX.filter(t => t.cat === c || t.splits?.some(s => s.c === c)).length;
-  return `<div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Catégories</h2><button class="soft" id="ncAdd"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>
+  return `<div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><b class="sp">${CATS.length - 1} catégories</b><button class="soft" id="ncAdd"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>
   ${Object.keys(GROUPS)
     .filter(g => g !== 'a_classer')
     .map(g => {
@@ -35006,16 +35118,15 @@ function vanPool(F = vanFacts()) {
   const ok = x => vanFits(x[1], H),
     hard = VAN() === 'hard';
   return {
-    mine: [
-      ...L,
-      ...habLines(F, H),
-      ...mixLines(F, H),
+    mine: [...L, ...habLines(F, H), ...mixLines(F, H), ...(hard ? hardFacts(F, H) : [])],
+    punch: [
+      ...punchLines(H),
       ...lifeFacts(H),
-      ...(hard ? hardFacts(F, H) : []),
+      ...[...(hard ? hardAny() : []), ...posters(H)].filter(ok),
     ],
     you: tuLines(F, H),
     fete: [...jokesFest(), ...(hard ? hardFest() : [])].filter(ok),
-    any: [...jokesAny(), ...(hard ? hardAny() : []), ...mixAny(H)].filter(ok),
+    any: [...jokesAny(), ...mixAny(H)].filter(ok),
     life: lifePool().filter(ok),
   };
 }
@@ -35054,25 +35165,34 @@ function vanTurn(L, clash) {
   }
   return '';
 }
+const vanFig = t => /\d/.test(t);
+// Deux phrases à chiffre à la suite, et on relit son compte
+let vanWasFig = false;
 function vanHome(F) {
   if (!vanOn() || demo || TX.length < 15) return '';
-  const { mine, you, fete, any, life } = vanPool(F),
-    td = dkey(new Date()),
-    clash = VAN() !== 'soft';
+  const t = vanNext(vanPool(F));
+  vanWasFig = vanFig(t);
+  return t;
+}
+function vanNext({ punch, mine, you, fete, any, life }) {
+  const td = dkey(new Date()),
+    clash = VAN() !== 'soft',
+    calm = L => (vanWasFig ? L.filter(x => !vanFig(x[1])) : L);
   // La fête a la première phrase du jour ; ensuite, on revient à toi
   if (fete.length && S.vFt !== td) {
     S.vFt = td;
     const t = (clash && vanTurn(fete, true)) || vanTurn(fete);
     if (t) return t;
   }
-  // Ce qui parle vraiment de la personne d'abord. Une phrase qui irait à n'importe qui lasse vite.
+  // Surtout des punchlines : une capture doit faire rire quelqu'un qui n'a pas vu le compte
   for (const only of clash ? [true, false] : [false]) {
     const P = [
-      [6, life],
-      [5, you],
-      [4, mine],
-      [0.5, fete],
-      [1, any],
+      [10, calm(punch)],
+      [3, calm(life)],
+      [2.5, calm(mine)],
+      [1.5, calm(you)],
+      [0.7, calm(fete)],
+      [1.5, calm(any)],
     ];
     while (P.length) {
       let r = Math.random() * P.reduce((a, x) => a + x[0], 0);
@@ -35080,12 +35200,15 @@ function vanHome(F) {
           0,
           P.findIndex(x => (r -= x[0]) <= 0),
         ),
-        t = vanTurn(P[i][1], only);
+        t =
+          vanTurn(P[i][1], only) ||
+          // Tout le stock est passé : les plus anciennes reviennent, plutôt que des phrases à chiffres
+          (only && !i && P.length === 6 ? vanPick(P[i][1].filter(x => x[2])) : '');
       if (t) return t;
       P.splice(i, 1);
     }
   }
-  return vanPick([...you, ...mine]) || vanPick([...fete, ...any]);
+  return vanPick([...punch, ...you, ...mine]) || vanPick([...fete, ...any]);
 }
 let _van = '',
   _vanAt = 0,
@@ -36069,18 +36192,28 @@ function vanLife(H = vanHab()) {
     .forEach(x => A(`${x.n} : il croit dépenser bien ${x.up ? 'moins' : 'plus'} qu'en vrai`));
   return F;
 }
+const LIFE_NON =
+  /\bados?\b|adolescent|mineure?s?\b|coll[ée]gien|lyc[ée]en|en chaleur|sexe|sexuel|porno|\bbais(e|es|ez|er)\b|\bbite|couilles|\bputes?\b|\bviols?\b|viol(er|é)/i;
 /** Une phrase de Claude prête à afficher, ou '' : chiffre inventé, repère inconnu, trop longue. */
 function lifeText(t, F) {
   t = vanCheck(t, F.facts);
   const tags = t.match(/\[[^\]]*\]/g) || [];
   if (!t || tags.some(x => !F.names[x.slice(1, -1)])) return '';
+  // Vu à l'essai : l'exagération peut déraper, la consigne ne suffit pas
+  if (LIFE_NON.test(t)) return '';
   // Elle peut ressortir dans deux jours
   if (/\b(hier|aujourd.hui|demain|ce soir|ce matin|cette nuit)\b/i.test(t)) return '';
+  // Un relevé lu à voix haute ne fait rire personne : un chiffre au plus, ni date, ni pourcentage
+  if (
+    (t.match(/\d+(?:[ \u00a0\u202f,]\d+)*/g) || []).length > 1 ||
+    /%|\bpar an\b|\d+ ?jours\b/.test(t)
+  )
+    return '';
   t = t.replace(/\[([^\]]*)\]/g, (x, k) => F.names[k]);
-  return t.length <= 140 ? t : '';
+  return t.length <= 110 ? t : '';
 }
 // À augmenter quand la consigne change de ton : les phrases gardées ne ressortent plus
-const LIFE_V = 2,
+const LIFE_V = 3,
   LIFE_LOW = 8,
   LIFE_GAP = 10 * 60e3,
   LIFE_MAX = 4;
@@ -36090,9 +36223,10 @@ function lifeData() {
   const H = vanHab(),
     F = vanLife(H);
   if (F.facts.length < 5) return F;
-  // Un tirage différent à chaque fournée : les mêmes faits redonneraient les mêmes vannes
+  // Un tirage différent à chaque fournée : les mêmes faits redonneraient les mêmes vannes. Peu de
+  // faits : devant une longue liste, il la récite au lieu de blaguer
   const own = tuForAI(vanFacts(), H, F.names);
-  while (own.length && F.facts.length < 36)
+  while (own.length && F.facts.length < 22)
     F.facts.push(own.splice(Math.floor(Math.random() * own.length), 1)[0]);
   return F;
 }
@@ -36129,8 +36263,8 @@ Relis-toi avant de répondre et réécris ce qui est plat. Réponds UNIQUEMENT e
   save();
 }
 const LIFE_ASK = `Écris 20 phrases d'accueil pour le propriétaire d'une app de budget, un jeune en France qui a demandé à se faire démonter sur sa façon de dépenser. Il touche la phrase pour voir la suivante et envoie les meilleures à ses potes. Tutoiement, français parlé.
-Chaque phrase part d'un fait précis : un endroit, une heure, une date, un écart. Une phrase qu'on pourrait dire à n'importe qui est ratée. Un thème absent des faits ne le concerne pas. Mélange 10 vannes et 10 clashs. Toutes doivent faire rire : une image absurde et concrète, le mot drôle à la fin. Un constat sans blague est raté.
-120 caractères max. Aucun chiffre qui ne soit pas dans les faits. Les repères entre crochets ([L1], [BAR]…) sont des noms propres : garde-les tels quels, sans article ni « au » devant. Jamais « hier », « aujourd'hui » ou « ce soir ». Moque-toi de ses choix et de son train de vie, jamais de son physique, sa santé, sa famille, ses origines ou sa sexualité. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de conseil.`;
+Des punchlines courtes, qui font rire un inconnu qui n'a pas vu le compte. Les faits disent de quoi parler, pas quoi réciter : choisis le sujet, oublie le relevé, fais la blague. Un thème absent des faits ne le concerne pas. 16 phrases sans aucun chiffre ni nom d'endroit ; 4 au plus en citent un, en trois mots, avant la chute. Jamais de date, d'heure, de pourcentage ni de moyenne. Une image absurde et concrète, le mot drôle à la fin.
+Entre 30 et 90 caractères. Aucun chiffre qui ne soit pas dans les faits. Les repères entre crochets ([L1], [BAR]…) sont des noms propres : garde-les tels quels, sans article ni « au » devant. Jamais « hier », « aujourd'hui » ou « ce soir ». Moque-toi de ses choix et de son train de vie, jamais de son physique, sa santé, sa famille, ses origines ou sa sexualité. Rien de sexuel, aucune image avec un mineur. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de conseil.`;
 /** Une phrase qui cite un chiffre ou un jour vieillit vite : elle ne sert que trois jours. */
 const lifePool = () =>
   S.vIP?.lv === VAN() && S.vIP.v === LIFE_V
@@ -36138,6 +36272,23 @@ const lifePool = () =>
         x => Date.now() - x.at < (/\d|\b\w+di\b|dimanche/i.test(x.t) ? 3 : 14) * DAY,
       ).map(x => ['ip' + x.t.slice(0, 40), x.t])
     : [];
+// La suite de « T'as le salaire d'un stagiaire, »
+const LIFE_TRAIN = `tu vis comme si t'avais vendu une start-up.
+tu flambes comme un héritier sans testament.
+et le train de vie d'un dictateur en exil.
+tu vis comme le cousin d'un prince.
+tu dépenses comme si t'avais gagné au Loto et qu'il restait une heure.
+et les exigences d'une diva en fin de carrière.
+tu vis comme un rappeur en procès.
+tu payes comme un oligarque en cavale.
+et des goûts de femme de président.
+tu gères comme un roi juste avant la Révolution.
+et tu poses ta carte comme un ministre.
+et l'assurance d'un mec qui possède l'immeuble.
+#et t'agis comme si la banque t'appartenait, abruti.
+#tu dépenses comme si c'était celui d'un autre, putain.
+#et t'as déjà bouffé celui de l'an prochain, bordel.
+#et la gestion d'un gosse lâché dans un Lidl, putain.`;
 // Sans Claude : le même genre de phrases, choisies par l'app
 function lifeFacts(H = vanHab()) {
   const F = vanLife(H),
@@ -36154,6 +36305,10 @@ function lifeFacts(H = vanHab()) {
       A('lr1', `T'as le salaire ${job}, tu vis comme un footballeur en fin de contrat.`, 1);
       if (on.dehors)
         A('lr2', `Le salaire ${job}, le train de vie d'un émir, le frigo d'un prisonnier.`, 1);
+      LIFE_TRAIN.split('\n').forEach((x, i) => {
+        const [lv, t] = mixLv(x);
+        A(`ls.${i}`, `T'as le salaire ${job}, ${t}`, lv || 1);
+      });
       A('lr3', `Tu gagnes comme un gosse, tu claques comme un divorcé à Ibiza. Putain, choisis.`);
       A('lr4', `Ta paie est pas petite. Enfin si. Mais c'est surtout toi qui es con.`);
     }
@@ -36274,7 +36429,7 @@ function vanHab(F = vanFacts()) {
 }
 // Ce dont parle une phrase, la nôtre ou celle de Claude. Un thème pas concerné et elle saute.
 const HAB_TALK = [
-  ['livraison', /livreu|livrais|\blivr[ée]|command(er|es?\b)|deliveroo|uber ?eats/i],
+  ['livraison', /livreu|livrais|\blivr(er|é)|command(er|es?\b)|deliveroo|uber ?eats/i],
   ['gras', /fast.?food|kebab|burger|frite|friteuse|nugget|tacos|sauce|gras(se)?\b|\[gras\]/i],
   ['dehors', /frigo|cuisin|casserole|poêle/i],
   [
@@ -36615,17 +36770,7 @@ Continue, on va finir par te demander des conseils.
 const GABARITS = [
   [
     1,
-    "T'as la discipline {a}, la carte bleue {b} et le solde {c}.",
-    `d'un pigeon en terrasse
-d'un gosse sous sucre
-d'un chat sur un clavier
-d'un hamster dans sa roue
-d'un raton laveur dans une benne
-d'un trampoline
-d'un stagiaire un vendredi à 17 h
-d'un groupe de discussion à 400
-d'une girouette
-d'un labrador en vacances`,
+    "T'as la carte bleue {a} et le solde {b}.",
     `d'un émir
 d'un héritier
 d'un ministre
@@ -36665,18 +36810,16 @@ Je démissionne.`,
   ],
   [
     1,
-    'Ton argent a laissé un mot : « {a} » {b}',
+    'Ton argent a laissé un mot : « {a} »',
     `Ne me cherche pas.
 J'ai rencontré quelqu'un.
 Je mérite mieux.
 C'est pas moi, c'est toi.
 Je suis chez le voisin. Lui, il me plie.
 On voulait pas les mêmes choses.
-J'ai pris le chargeur.`,
-    `Signé : ta paie.
-L'encre était encore fraîche.
-Il a même pas claqué la porte.
-Trois jours de vie commune.`,
+J'ai pris le chargeur.
+Garde le chat.
+Appelle pas mon travail.`,
   ],
   [
     2,
@@ -36803,47 +36946,391 @@ function mixLines(F, H) {
     return L.length ? mixSplit[k][1].map(([lv, t], i) => ['m' + k + i, tuJoin(L, t), lv, 2]) : [];
   });
 }
-/** Les phrases à trous et les affiches : elles supposent toutes qu'on dépense trop. */
+/** Les affiches : elles supposent toutes qu'on dépense trop. */
+const posters = H =>
+  H.on.claque
+    ? AFFICHES.split('\n').map((x, i) => {
+        const [lv, t] = mixLv(x);
+        return [`A${i % 5}.${i}`, t, lv, 2];
+      })
+    : [];
+/** Les phrases à trous. */
 function mixAny(H) {
   if (!H.on.claque) return [];
-  return [
-    ...AFFICHES.split('\n').map((x, i) => {
-      const [lv, t] = mixLv(x);
-      return ['A' + i, t, lv, 1];
-    }),
-    ...GABARITS.flatMap(([lv, t, ...lists], g) => {
-      const L = lists.map(x => x.split('\n'));
-      // Deux tirages par modèle, repérés par leur premier morceau : il ne revient pas de sitôt
-      return [0, 1].map(() => {
-        const i = Math.floor(Math.random() * L[0].length),
-          w = [L[0][i], ...L.slice(1).map(rnd)];
-        return ['g' + g + '.' + i, t.replace(/\{(\w)\}/g, (x, c) => w['abc'.indexOf(c)]), lv, 1.5];
-      });
-    }),
-  ];
+  return GABARITS.flatMap(([lv, t, ...lists], g) => {
+    const L = lists.map(x => x.split('\n'));
+    // Deux tirages par modèle, repérés par leur premier morceau : il ne revient pas de sitôt
+    return [0, 1].map(() => {
+      const i = Math.floor(Math.random() * L[0].length),
+        w = [L[0][i], ...L.slice(1).map(rnd)];
+      return ['g' + g + '.' + i, t.replace(/\{(\w)\}/g, (x, c) => w['abc'.indexOf(c)]), lv, 1.5];
+    });
+  });
 }
 
-// Phrases sur des faits précis : cet endroit, cette heure, cette journée, cette paie. Même écriture
-// que `MIX` : les constats, « = », puis des chutes qui marchent après chacun. Chaque chute doit faire
-// rire : un constat sec du genre « Relis le chiffre. » n'a pas sa place ici.
+// Le gros des phrases du haut : courtes, sans relevé à lire, drôles pour quelqu'un qui n'a pas vu
+// le compte. Les habitudes choisissent le sujet, elles ne sont pas récitées : un montant, une date
+// et un nom de magasin devant chaque chute, et la capture ne fait plus rire personne.
+// « ! » : trash, « # » : sans pitié. `tous` : dès qu'on dépense trop ; les autres, par habitude.
+const PUNCH = {
+  tous: `!Le vendeur a dit « bonjour », t'as répondu « par carte ».
+!T'as négocié une fois. À la hausse.
+!T'es pas victime de l'inflation. T'es l'inflation.
+!T'es pas nul en maths. T'es nul en « non ».
+!T'as pas besoin d'un budget. T'as besoin d'un adulte.
+!Le Titanic avait un meilleur plan. Et un orchestre.
+!Si tu restes couché demain, la France entre en récession.
+!Tu ferais faillite au Monopoly en étant le banquier.
+!Petit, tu jouais à la marchande. T'étais déjà le client.
+!Ton argent, c'est ton ex : il est parti, il va mieux, et tu regardes encore.
+!T'as pas un trou dans ton budget. T'as un budget autour d'un trou.
+!Ta carte cligne des yeux en morse. Personne réagit.
+!T'es le genre à laisser un pourboire à un distributeur.
+!T'es le genre à surenchérir contre toi-même.
+!Ton toi de 60 ans te cherche. Il est pas content, et il bosse encore.
+!Ton avenir a appelé. En PCV.
+!Tes fins de mois commencent le 9.
+!Ton budget est une blague. La chute, c'est le 30.
+!On a perdu la trace de ton argent. Dernière position connue : partout.
+!« C'est cher ? » « Oui. » « Je prends. » Ta vie en trois répliques.
+!T'es une subvention avec des jambes.
+!T'es le client qu'on raconte aux stagiaires.
+!Dans un escape game, tu payerais pour sortir.
+!T'as pris la garantie cinq ans sur un truc que tu perdras mardi.
+!T'ouvres cette app comme on ouvre un vocal de quatre minutes.
+!Baisser la luminosité fait pas baisser les dépenses.
+!Je suis une app, j'ai pas de sentiments. Et là, j'ai mal pour toi.
+!On m'a demandé de t'aider. J'ai demandé combien c'était payé.
+!Y'a un mot pour ce que tu fais avec ton argent. Il est dans le Code pénal.
+!Ton argent fait dix mille pas par jour. Loin de toi.
+!« L'argent, ça va, ça vient. » Chez toi, ça va.
+!L'argent pousse pas sur les arbres. T'as quand même rasé la forêt.
+!Excel a ouvert ton budget. Excel a refermé.
+!T'as réussi à faire peur à un tableur.
+!Ton budget prévisionnel : « on verra ».
+!Ton plan B, c'est le plan A, mais les yeux fermés.
+!T'as un budget « imprévus ». Tout est dedans.
+!Dans ton budget, l'imprévu, c'est toi.
+!Ta carte est tombée par terre. Elle a essayé de ramper.
+!Un jour, tu riras de tout ça. Nous, on a commencé.
+!On a demandé une réaction à ton épargne. Y'avait personne.
+!Ton cerveau a lu « offre limitée ». Il s'est senti concerné.
+!Deux achetés, le troisième offert. T'en voulais zéro.
+!Un prix barré, et t'as les larmes aux yeux.
+!« Ça se revend. » Rien s'est jamais revendu.
+!T'as calculé le prix à l'usage. Usage : un.
+!« J'en ai pour toute la vie. » T'en as repris un trois mois après.
+!« C'est pour offrir. » C'est chez toi. Ouvert.
+!T'as acheté un truc pour te remettre d'avoir acheté un truc.
+!Tes dépenses se rangent en trois : utiles, inutiles, et « c'était sur le chemin ».
+!T'es quelqu'un de simple : tu vois, tu payes.
+!T'as pas une carte bleue, t'as une savonnette avec un code.
+!Ton portefeuille est une porte battante.
+!T'as pas les moyens, mais t'as les gestes.
+!Ton argent, c'est le Wi-Fi du train : il était là y'a deux secondes.
+!Ton appli de banque met du temps à charger. Elle cherche ses mots.
+!T'as reçu une notif de ta banque. Elle commençait par « écoute… ».
+!Ton téléphone demande ton visage avant d'ouvrir. C'est pour vérifier que t'as honte.
+!T'as mis un code à six chiffres pour protéger du vide.
+!T'as pas craqué. T'as cédé par ordre alphabétique.
+!La résistance, tu connais. C'est un truc dans les grille-pain.
+!« Je regarde juste. » Dernières paroles célèbres.
+!T'as pas perdu ton argent. Lui, il sait très bien où il est.
+!Ta banque a un groupe WhatsApp sur toi. T'es pas dedans.
+!Ton conseiller regarde ton dossier quand il a un coup de mou. Ça l'aide à relativiser.
+!Livret A. A comme « ah, y'a rien ».
+!Ton compte courant porte bien son nom. Il a pas arrêté de courir.
+!T'as une carte sans contact et une vie sans réflexion.
+!Si ton compte était un film, tout le monde meurt au générique.
+!T'es capable de te ruiner dans un magasin fermé.
+!Quand t'entres dans un magasin, la musique change.
+!Tu fais tes comptes comme on regarde un accident : entre les doigts.
+!« Un petit plaisir. » Il passait pas dans l'ascenseur.
+!T'as acheté un très beau carnet pour écrire « dépenser moins ».
+!Ton relevé est tellement long qu'il a un entracte.
+!« Retirez votre carte. » Le terminal essaie de te dire un truc.
+!Le sans contact, c'est une invention formidable. De ton pire ennemi.
+!On a montré ton budget à un CP. Il t'a proposé son aide.
+!Ta carte a une vie sociale. Toi, tu l'accompagnes.
+!Pendant que tu dors, ton argent travaille. Pour les autres.
+!Ton plan d'épargne : retrouver de la monnaie dans un vieux jean.
+!Y'a des gens qui comptent leurs sous. Toi, tu comptes sur un miracle.
+!T'as regardé ton solde en plissant les yeux. Ça marche pas non plus.
+!Ton épargne t'a laissé en vu. Depuis des années.
+!Ton argent t'a bloqué partout. Même sur LinkedIn.
+!T'as matché avec un budget. Il t'a ghosté au deuxième jour.
+!« Paiement accepté. » Par la banque. Pas par nous.
+!Ton cochon tirelire est mort de faim.
+!T'es pas radin. C'est la seule qualité qu'on t'a trouvée.
+!T'as bien fait d'ouvrir l'app. Maintenant ferme-la, ça devient gênant.
+!Assieds-toi. Non, plus loin de ta carte.
+!J'ai fait tes comptes. J'ai besoin d'eau et d'un avocat.
+!J'ai lu ton relevé jusqu'au bout. Je veux une médaille.
+!J'allais te féliciter. Et puis j'ai fait défiler.
+!T'as demandé à te faire clasher. Ton premier choix rentable.
+!La définition de « provisoire » : ton solde.
+!T'as deux mots de vocabulaire devant une caisse : « allez » et « vas-y ».
+!T'as demandé « c'est combien ? » juste pour faire la conversation.
+!« Vous avez la carte du magasin ? » T'as la carte de tous les magasins.
+!Un distributeur t'a déjà demandé si t'étais sûr.
+!T'as réussi à payer un parking gratuit.
+!Tu payerais l'entrée d'un supermarché.
+!T'as acheté des boîtes pour ranger ce que t'achètes.
+!Si tu faisais un virement à ton épargne, elle demanderait qui c'est.
+!On devrait passer ton relevé dans les écoles. Pour la prévention.
+!Ton relevé devrait commencer par « inspiré de faits réels ».
+!Cherche pas qui a fait ça à ton compte. C'est ça, le twist.
+!Un vendeur a ta photo dans son portefeuille. À côté de ses enfants.
+!T'as l'œil du tigre et le solde de la gazelle.
+!Ta carte a un doudou et une cellule psychologique.
+!T'as fini le mois avant le mois.
+!Ta vie financière est un tuto. Mais pour faire l'inverse.
+!Ton argent t'a quitté pour une caisse enregistreuse. Elle, elle le garde.
+!Ton compte a plus de rebondissements qu'une telenovela.
+!T'as pas de problème d'argent. T'as un problème de sortie d'argent.
+!Même les plantes en plastique vivent plus longtemps que ton solde.
+!J'ai pas de mots pour toi. J'ai des bruits.
+!T'as une tête à payer un essai gratuit.
+!Chez toi, « non », c'est un « oui » qui prend de l'élan.
+!T'es une fuite d'eau avec un prénom.
+!T'as l'instinct d'un grand patron. Juste avant la garde à vue.
+!T'es un adulte. Légalement. C'est tout ce qu'on a pu prouver.
+!T'es la raison pour laquelle y'a marqué « ne pas avaler » sur les piles.
+!T'es pas le couteau le plus aiguisé du tiroir. T'es la cuillère.
+!T'es pas la lumière qui éclaire le plus. T'es juste celle qui consomme.
+!T'as confondu « carte bleue » et « carte blanche ».
+!T'as lu « solde » et t'as cru que c'était les soldes.
+!Confie ta carte à quelqu'un de confiance. Un voleur, par exemple.
+!Ferme les yeux et visualise ton argent. Voilà. C'est pareil les yeux ouverts.
+!Si je te mettais une note, tu trouverais le moyen de la dépenser.
+!T'as le flair d'un rhume.
+!On dirait que t'as filé ta carte à une chèvre. La chèvre aurait gardé le ticket.
+!Chaque fois que tu payes, un comptable se mord la main.
+!Ton compte te vouvoie, maintenant. Il veut mettre de la distance.
+!Ton argent part tellement vite qu'il a pris un PV.
+!Arrête de dire « je vais me refaire ». T'es pas une façade.
+!Tu dépenses avec le cœur. Ça se voit que c'est pas avec la tête.
+!Ta gestion, c'est un film d'auteur : c'est long, c'est triste, et y'a pas de fin.
+!Ton argent a sauté du train en marche. Il a préféré.
+!T'as dégainé ta carte plus vite que ton ombre. Tu t'es tiré dans le pied.
+!« Cher client. » Ils ont mis « cher » parce que « pigeon » faisait mauvais genre.
+!Ton cerveau est en mode économie d'énergie. Ta carte, non.
+!T'as eu une idée. Elle est morte de froid, toute seule là-dedans.
+!Le bon sens t'a appelé. T'as raccroché pour payer un truc.
+!T'as cherché « raisonnable » dans le dico, et tu l'as acheté relié cuir.
+!Un gamin de trois ans lâche un jouet plus facilement que toi ta carte.
+!Je te juge pas. Je prends des notes.
+!Si t'étais un super-héros, ton pouvoir ce serait de faire disparaître une paie.
+#J'ai cherché un truc intelligent dans ton relevé. J'ai trouvé la date.
+#File ta carte à un chien. Il l'enterrera, et ce sera déjà mieux géré, bordel.
+#Un village cherche son idiot. Signe particulier : paye en sans contact.
+#T'es une imprimante : tu bouffes du fric, tu fais du bruit, et rien marche, bordel.
+#Tu sais ce qui est gratuit ? Fermer ta gueule et ton portefeuille.
+#Pose cette carte, respire, et demande-toi ce que ferait quelqu'un de moins con.
+#T'as un QI de carte cadeau. Et elle, elle a encore un solde.
+#Ton budget a laissé une lettre. C'est mal écrit, mais on lit bien « connard ».
+#On reprend du début. Ça, c'est un euro. Dis-lui au revoir, champion.
+#Je t'aurais bien traité de pigeon, mais eux, ils rentrent avec quelque chose.
+#T'es pas un cas désespéré. Un cas désespéré, on essaie, bordel.
+#« On vit qu'une fois. » Heureusement, bordel, regarde ce que t'en fais.
+#T'es le boss final de la connerie. Et t'as pas sauvegardé, putain.
+#Je retire ce que j'ai dit la dernière fois. T'es pire.
+#Bravo, t'as enfin battu plus con que toi : toi, hier.
+#Merci de ta visite. Ton fric aussi a fait que passer, connard.
+#Sois fier. Enfin non. Sois discret, bordel.
+#Même tes conneries ont fait des petits, bordel.
+#T'as géré ton mois comme on gare une caravane, putain. À l'aveugle et dans un mur.
+#Tu perdrais à pile ou face contre la pièce. Et tu la lui laisserais, bordel.
+#T'as payé sans regarder le prix. C'est pas un truc de riche, c'est un truc de con.
+#Fais l'inverse de ce que tu penses. Toujours. Ça peut que marcher, putain.
+#T'es un danger public, mais uniquement pour toi. C'est con, mais c'est propre.
+#Même ton ombre marche devant, putain. Elle veut pas qu'on vous voie ensemble.
+#Le GPS de ton fric dit « faites demi-tour » depuis des mois, abruti.
+#Tu coulerais un sous-marin en ouvrant la fenêtre, putain. Et t'aurais payé la fenêtre.
+#« Ça va passer. » Oui, bordel. Sur toi. Et en marche arrière.
+#Arrête de chercher le coupable. Il a tes doigts et ton code PIN, abruti.
+#T'as la mémoire sélective et la carte universelle, enfoiré.
+#« Je suis nul avec les chiffres. » Et avec les lettres aussi, abruti : y'a écrit STOP.
+#Ta carte mérite mieux. Un tiroir, un chien, n'importe quoi, putain.
+#T'es un puits sans fond, mais avec un avis sur tout, bordel.
+#La vie est chère, putain. Surtout la tienne. Surtout à cause de toi.
+#On m'a demandé un mot gentil sur toi. Je cherche encore, merde.
+#Ton budget a l'espérance de vie d'une mouche, putain. Et elle, au moins, elle vole.
+#Mets un antivol à ta carte, putain. Contre toi.
+#T'as deux mains gauches et une carte sans contact. Quelle catastrophe, bordel.
+#T'es con comme un virement instantané : rapide, gratuit et irréversible.
+#Dans ta tête, y'a un mec qui dit « vas-y ». Vire-le, putain.
+#Si on te clonait, ton clone te demanderait du fric. Et tu lui en filerais, abruti.
+#Tes mauvais choix, tu les prends pas : tu les adoptes et tu leur payes des études, putain.
+#Continue, surtout. Y'a des familles qui vivent de tes conneries.
+#T'es pas un pigeon. T'es la place Saint-Marc au complet, bordel.
+#Trouve quelqu'un de compétent et fais-toi adopter, putain.
+#T'as la retenue d'une chasse d'eau cassée, putain.
+#La sélection naturelle t'a loupé. Les commerçants, non.
+#T'as merdé. Mais avec style. Non, je déconne, même pas avec style.
+#Va te coucher, branleur. Un compte qui dort, c'est déjà un progrès.
+#Ton argent sent la peur, putain.
+#Fais pas cette tête. C'est moi qui ai dû tout lire, bordel.
+#J'ai honte pour toi, et je tourne sur batterie, putain.
+#Ta conscience a démissionné. Elle a même pas réclamé son solde, cette conne.
+#J'ai cherché « bon choix » dans ton historique. Zéro résultat, enfoiré.
+#Apprendre de ses erreurs, c'est bien. Toi, t'en fais une collection, bordel.`,
+  paie: `!Ta paie arrive, fait la bise et repart.
+!Ton patron te paye. Toi, tu fais suivre.
+!Tu bosses un mois pour avoir l'air riche deux jours.
+!Avis de recherche : une paie. Vue pour la dernière fois sur ton compte.
+!Ta paie est pas tombée. Elle a rebondi.
+!T'as reçu ta paie. Elle a demandé où étaient les sorties de secours.
+!Ta paie dure moins longtemps que la réunion où on te l'a promise.
+#T'es pas salarié, putain, t'es un intermédiaire. Le fric passe, toi tu restes.
+#T'as vendu une semaine de ta vie contre un truc que t'as déjà paumé, abruti.
+#Tu te lèves le matin pour rembourser le con que t'étais la veille, bordel.
+#Ta paie a vu ta gueule et elle a pris le premier train, putain.`,
+  alcool: `!T'as dit « c'est ma tournée » à une table de quatorze.
+!Le barman connaît ton prénom, ton verre et ta version des faits.
+!Happy hour : une heure. T'es resté cinq.
+!T'as trinqué à l'amitié avec des gens rencontrés aux toilettes.
+!Ton verre d'eau t'a attendu toute la nuit.
+!T'as perdu ta veste, ton briquet et ton argent. Dans cet ordre.
+!La pinte t'a paru raisonnable. C'était la cinquième.
+!« Je bois un verre et je rentre. » T'es rentré. Le lendemain.
+!T'as payé un cocktail avec un parapluie dedans. Il pleuvait pas.
+!« Demain, j'arrête. » Demain a déjà réservé une table au bar.
+!T'as fait un discours debout sur une chaise de bar. La chaise a porté plainte.
+#Le patron t'appelle « mon ami ». T'es son crédit immobilier, putain.
+#T'as payé des shots à des inconnus, putain. Ils se souviennent même pas de toi.
+#T'es arrivé au bar comme un prince. T'es ressorti comme les poubelles, putain.
+#T'as expliqué la bourse à tout le bar, bordel. Avec ton solde.`,
+  gras: `!Ta cuisine te vouvoie.
+!Tes casseroles croient que t'es mort.
+!Le clown des burgers t'a mis dans son testament.
+!T'as léché l'opercule de la sauce. On sait tous que t'as léché l'opercule.
+!T'as mangé ton burger sur le parking, sans regarder personne.
+!« Juste une petite frite. » T'es ressorti avec deux sacs.
+!Ton four sert à ranger des trucs. Tu sais même plus quoi.
+!Ton livre de cuisine, c'est un menu plastifié.
+!Quand tu ouvres ton frigo, il croit que c'est un cambriolage.
+#T'as confondu « faire à manger » et « faire la queue », abruti.
+#Du pain, un steak, une poêle, bordel. C'est pas la Nasa.
+#T'as fini les frites avant d'arriver chez toi, putain. T'habites à côté.
+#« Bon appétit », dit la caissière. « Encore ce con », dit son regard.`,
+  livraison: `!T'as demandé des couverts avec la livraison. Chez toi. Là où y'a tes couverts.
+!T'as payé la livraison pour un resto qu'on voit de ta fenêtre.
+!T'as commandé pour deux. T'étais seul. Y'avait pas de restes.
+!Le livreur est la seule personne qui tient parole dans ta vie.
+!T'as laissé une note au livreur : « sonner fort ». Il t'a entendu ronfler d'en bas.
+!Ton livreur t'a présenté ses parents.
+!Tu suis le petit scooter du livreur comme un chien regarde la porte.
+!T'as trois kilos de riz dans le placard et tu commandes du riz.
+!Un jour le livreur va s'asseoir et demander ce qu'on mange.
+#Des pâtes. Tu t'es fait livrer des pâtes, putain. De l'eau et des pâtes.
+#Cinq étoiles au livreur pour deux étages. T'es quoi, feignasse, un canapé ?
+#T'as une supérette en bas de chez toi et tu te fais livrer un Coca, putain.`,
+  resto: `!T'as demandé l'addition comme un PDG. Tu l'as lue comme un stagiaire.
+!« On partage un dessert ? » T'as pas partagé.
+!Le serveur a dit « excellent choix ». Il parlait de son pourboire.
+!L'addition est arrivée pliée en deux. Toi aussi.
+!« Fait maison. » Pas la tienne, en tout cas.
+!T'as hoché la tête en goûtant le vin. D'habitude, t'es plutôt sirop.
+#Un œuf mollet au prix de la poule, putain. Et il était même pas cuit.
+#« C'est une cuisine de partage. » T'as eu une olive, bordel. Une.`,
+  sapes: `!« C'est pour une occasion. » L'occasion, c'était moins 20 %.
+!Ta machine à laver connaît trois t-shirts. T'en as quarante.
+!T'as une veste pour quand il fait entre 14 et 16 degrés.
+!T'as douze pulls noirs. « Mais celui-là, il est différent. »
+!La cabine d'essayage t'a vu faire des poses. Elle dira rien.
+!T'as gardé l'étiquette au cas où. Le cas où : jamais.
+!Des baskets blanches. Elles ont tenu un trottoir.
+#T'as payé un jean avec des trous, putain. Ils t'ont vendu des trous.
+#T'as un style, bordel. On sait pas lequel, mais il a coûté cher.
+#Un logo énorme sur ton t-shirt : tu payes, et c'est toi qui fais la pub, abruti.`,
+  vtc: `!T'as attendu un VTC plus longtemps que le trajet à pied.
+!Tu dis « mon chauffeur ». C'est jamais le même.
+!T'as fait semblant de téléphoner pour pas parler au chauffeur.
+!« Cinq minutes à pied. » T'as lu « à pied » et t'as pris un VTC.
+#T'as payé ton VTC double pour trois gouttes. T'es en sucre, bordel ?
+#Un VTC pour trois rues, bordel. Louis XVI aussi se faisait conduire. Ça s'est mal fini.
+#Ton chauffeur gagne sa vie, toi tu perds la tienne à l'arrière, putain.`,
+  abo: `!« Annulable à tout moment. » Le moment est jamais venu.
+!Tes abonnements ont fait une réunion sans toi. Ils sont très contents.
+!« Vous regardez toujours ? » Même ta télé s'inquiète.
+!Ton essai gratuit va bientôt fêter son anniversaire.
+!T'as toutes les plateformes, et tu regardes toujours la même série.
+!Tu payes du stockage pour des captures d'écran que t'ouvriras jamais.
+#« Tu nous manques. » T'es encore abonné, putain. Ils veulent juste te voir.
+#T'es abonné à des trucs que t'aimes pas, bordel. Même ton ex avait résilié.`,
+  cafe: `!T'as commandé un truc en italien. C'était un café.
+!Sur ton gobelet, y'a marqué « Jérémie ». T'es pas Jérémie.
+!T'as pris du lait d'avoine dans ton café. L'avoine avait rien demandé.
+#« Me parle pas avant mon café. » Après non plus, abruti, on te parlera pas.
+#T'as payé un café avec un dessin dans la mousse, putain. T'as avalé le dessin.`,
+  boul: `!« Une tradition, s'il vous plaît. » Ta tradition, c'est d'ajouter trois trucs.
+!T'as pris une viennoiserie « pour plus tard ». Plus tard, c'était le trottoir.
+!Tu dis « juste du pain » avec déjà un éclair dans la main.
+#T'es rentré avec une moitié de baguette, putain. On sait où est l'autre.`,
+  jeux: `!T'as acheté le jeu, le pass, l'extension et une excuse.
+!« Juste une partie. » Le soleil s'est levé avant toi.
+!T'as acheté un jeu pour te détendre. T'as cassé un coussin.
+#T'as payé un chapeau, putain. Virtuel. Il tient même pas chaud.
+#T'es classé bronze, abruti. Avec une armure de champion.`,
+  tech: `!T'as changé de téléphone pour ouvrir les trois mêmes applis.
+!« Il fait de bien meilleures photos. » De ton plafond.
+!T'as pris le modèle pro. Pro de quoi, on sait pas.
+!Il se plie, ton téléphone. Comme ton compte.
+#T'as acheté un câble pour brancher un câble, putain.`,
+  sport: `!T'as la gourde, le short, la serviette. Il manque juste le sport.
+!T'as payé l'année. Ton club croit que t'es une légende urbaine.
+!T'as posté la photo avant l'échauffement. Y'a pas eu d'échauffement.
+!Le plus gros effort de la séance, c'était de payer.
+#T'as transpiré une fois, putain. En ouvrant la facture.`,
+  grignote: `!T'as refermé le paquet avec une pince. Il était vide.
+!« J'ai pas faim. » C'était le format familial.
+!T'as mis les chips en hauteur pour pas craquer. T'as acheté un escabeau.
+#Un paquet « à partager », putain. T'as partagé entre ta main gauche et ta main droite.`,
+  courses: `!T'es entré pour du lait. T'es ressorti avec un wok.
+!T'as pris la caisse automatique pour que personne te juge. Elle t'a jugé.
+!Ta liste de courses avait quatre lignes. Ton ticket en a quarante.
+!T'as oublié les sacs. Encore. T'en as cinquante sous l'évier.
+#T'as acheté des légumes, putain. Ils vont mourir dans le bac, et tu le sais.`,
+  achats: `!Ton colis arrive demain. Tu sais plus ce que c'est.
+!Ton point relais t'a demandé si t'étais une entreprise.
+!« Plus que 2 en stock. » Ils disent ça depuis toujours.
+!« Les clients ont aussi acheté. » Toi aussi, du coup.
+!T'as laissé un avis cinq étoiles à un truc jamais déballé.
+#Y'a un entrepôt quelque part qui te doit sa machine à café, putain.
+#T'as rajouté une merde au panier pour économiser les frais de port. Un génie du mal.
+#Un carton dans un carton dans un carton, bordel. Au milieu : une coque de téléphone.`,
+  nuit: `!Après minuit, ta carte devrait demander un adulte.
+!Passé minuit, t'as pas faim. T'as juste personne pour te dire d'aller dormir.
+#Rien d'intelligent s'est jamais acheté après minuit, et t'en es la preuve vivante, abruti.
+#Après minuit, ton cerveau ferme et ta carte fait des heures sup, bordel.`,
+  we: `!Vendredi : riche. Lundi : philosophe.
+!Ton week-end dure deux jours. Ton relevé met la semaine à s'en remettre.
+#Le lundi, t'as la tête d'un mec qui vient de voir le montant, putain.
+#« Ce week-end, je fais rien. » Le rien a coûté une blinde, abruti.`,
+};
+const punchParts = Object.fromEntries(
+  Object.entries(PUNCH).map(([k, t]) => [k, t.split('\n').map(mixLv)]),
+);
+/** Les punchlines qui vont à cette personne. Les générales sont brassées en douze paquets : comptées
+ *  comme un seul sujet, elles passeraient une fois sur quinze. */
+function punchLines(H) {
+  const on = { ...H.on, tous: H.on.claque, paie: H.on.claque && lifeRev() > 0 };
+  return Object.entries(punchParts).flatMap(([k, L]) =>
+    on[k]
+      ? L.map(([lv, t], i) => [`P${k}${k === 'tous' ? i % 12 : ''}.${i}`, t, lv, 3]).filter(x =>
+          vanFits(x[1], H),
+        )
+      : [],
+  );
+}
+
+// Phrases sur un fait précis. Même écriture que `MIX` : les constats, « = », puis des chutes qui
+// marchent après chacun. Seulement les faits qui font rire en trois mots : une date, un pourcentage
+// ou une moyenne devant la chute, et c'est un relevé. Les autres servent aux cartes et à Claude.
 const TU = {
-  der: `{m}, {v}, {q}.
-{Q}, {v} : {m}.
-=
-Ta carte a même pas eu le temps de dire non.
-C'était bien, au moins ? Ton compte, lui, a pas kiffé.
-Je dis rien. Je garde ça pour le procès.
-!T'as mis plus de temps à choisir ta dernière série.
-!Et là t'ouvres l'app comme si c'était quelqu'un d'autre.
-!Au moment du bip, ton banquier a senti un courant d'air.
-!Le terminal a affiché « accepté ». Il aurait dû appeler quelqu'un.
-!T'as résisté à fond. Pendant au moins une seconde.
-#T'as la volonté d'un flan, putain.
-#Un poulpe avec une carte aurait réfléchi plus longtemps, abruti.
-#T'avais UN truc à faire : rien. Et même ça, tu le foires, bordel.
-#Ton cerveau était en pause clope, ta carte a pris les commandes. Quel duo de merde.`,
-  fid: `{m}, {n} fois en 30 jours.
-{n} fois {m} en 30 jours, {v}.
+  fid: `{m}, {n} fois en un mois.
+{n} fois {m} en un mois.
 =
 Y'a des couples qui se voient moins que ça.
 À ce stade, t'es sur la photo de groupe du personnel.
@@ -36858,16 +37345,6 @@ Demande un double des clés, ce sera plus simple.
 #Prends un badge, abruti, tu fais déjà les horaires.
 #Ils t'aiment pas. Ils aiment ta carte, espèce de pigeon.
 #Même un boomerang revient moins souvent, bordel.`,
-  rythme: `{m} : {v} en 30 jours. À ce rythme, {x} par an.
-=
-Eux, ils ont un business plan. C'est toi.
-T'as pas acheté des trucs, t'as adopté une entreprise.
-!Et tu te demandes qui a payé leur nouvelle enseigne.
-!T'aurais pu partir au soleil. T'as envoyé le patron à ta place.
-!T'es pas client, t'es actionnaire. Mais sans les actions.
-#À ce prix-là ils te doivent une statue, putain. Avec le pigeon dessus.
-#Et t'oses dire que t'as pas les moyens de partir, bordel.
-#T'es leur retraite complémentaire, abruti.`,
   paie: `La moitié de ta dernière paie est partie en {n} jours.
 {n} jours. C'est ce qu'a tenu la moitié de ta paie.
 =
@@ -36880,15 +37357,6 @@ Elle avait même pas fini de défaire ses valises.
 #Doucement, bordel, c'est pas un concours.
 #T'as reçu un salaire et t'as cru que c'était un défi, abruti.
 #Y'a des glaçons en plein mois d'août qui se défendent mieux, putain.`,
-  apres: `Ta paie est arrivée {q}. Le même jour : {m}, {v}.
-=
-T'as laissé le virement atterrir, au moins ?
-Elle avait encore son manteau sur le dos.
-!T'attendais derrière la porte avec un filet, ou quoi ?
-!La banque a pas eu le temps de dire « bonjour ».
-!Un labrador attend plus longtemps devant sa gamelle.
-#T'es parti au bip comme un lévrier, abruti.
-#Zéro préliminaire, putain. Direct à la caisse.`,
   heures: `{v} {x} en 30 jours, c'est {h} de boulot.
 =
 Repenses-y demain, quand ton réveil sonnera.
@@ -36899,116 +37367,7 @@ En gros, t'es bénévole.
 !T'as supporté tes collègues tout ce temps pour finir comme ça.
 #T'as fait des heures sup pour tes propres conneries, abruti.
 #T'as vendu tes matinées au kilo, putain. Et t'as demandé un sac.`,
-  jour: `Ton jour le plus cher, c'est le {d} : {v} en moyenne, hors factures.
-Le {d}, tu claques {v} en moyenne. C'est ton pire jour.
-=
-Les six autres essaient de rembourser.
-Ta carte a posé un jour de repos. Refusé.
-!Ce jour-là, les commerçants mettent une chemise propre.
-!Six jours d'humain, un jour de sultan.
-!Faudrait l'interdire. Le jour, ou toi.
-#Reste couché, putain. Ça coûtera moins cher à tout le monde.
-#Ton cerveau a un jour de repos par semaine. On vient de trouver lequel, abruti.`,
-  heure: `{n} paiements entre {h} et {x} en 30 jours.
-=
-Mets une alarme. Pour dire non.
-À cette heure-là, ta volonté est partie chercher du pain.
-!Un coucou suisse, mais qui perd de l'argent.
-!Les commerçants règlent leur montre sur toi.
-!Y'a les heures creuses, les heures pleines, et l'heure du pigeon.
-#T'es programmé comme une machine à laver, abruti. Et tu sors essoré.
-#La même connerie à la même heure, putain. Même les trains t'envient.`,
-  hausse: `{X} : {v} en 30 jours, {n} % de plus que les 30 d'avant.
-=
-Si c'était un placement, tu serais un génie.
-Enfin une courbe qui monte. Dommage que ce soit celle-là.
-!T'as vu la limite, et t'as pris de l'élan.
-!T'avais dit « je me calme ». T'as pas précisé quand.
-!Belle progression. Dans le sens du mur.
-#T'as vu le mur et t'as klaxonné, putain.
-#T'apprends rien, abruti. Mais t'apprends de plus en plus cher.`,
-  baisse: `{X} : {v} en 30 jours, {n} % de moins que les 30 d'avant.
-=
-Tu te sens bien ? Assieds-toi, on arrive.
-Rien à dire. Et crois-moi, j'ai cherché.
-!T'es qui, et qu'est-ce que t'as fait de l'autre ?
-!J'avais une vanne prête. Tu me casses mon métier.
-!Ton banquier a imprimé la page. Il l'a encadrée.
-#Putain, t'as écouté. Je sais plus quoi faire de mes mains.
-#Bien joué, enfoiré. Ça me coûte de le dire.`,
-  gros: `Ton plus gros achat shopping en 30 jours : {m}, {v}.
-=
-Dans six mois il sera sur Vinted, « jamais servi ».
-Il te rend heureux, ou il attend dans son carton ?
-!T'as dit « allez ». On sait que t'as dit « allez ».
-!Tu vas raconter que c'était en promo. À tout le monde. Longtemps.
-!T'as appelé ça un investissement. Les vrais investisseurs ont pleuré.
-#Et ton doigt a même pas tremblé, putain.
-#J'espère que ça fait le café et le ménage, bordel.`,
-  record: `{D} : {n} paiements, {v} en une seule journée.
-=
-Il s'est passé quoi, t'avais une liste ?
-Les autres appellent ça un déménagement. Toi, un {x}.
-!Cette journée mérite son documentaire. Avec une voix grave.
-!Dès que t'avais une main libre, t'as payé un truc.
-!Ta carte a fini la journée avec un claquage.
-#T'avais perdu un pari, ou quoi, bordel ?
-#La banque a cru à un vol de carte. Le voleur aurait eu honte, putain.`,
-  mini: `{m}, {v}. Par carte.
-=
-Grand seigneur.
-T'as gardé le ticket pour les impôts ?
-!T'as réveillé une banque entière pour ça.
-!Quelque part, un serveur a chauffé pour {v}.
-!Et t'as hésité à le faire en trois fois sans frais.
-#T'as pas une pièce, bordel ? Une seule ? Fouille le canapé.
-#Le bip a coûté plus cher que le truc, abruti.`,
-  suite: `{n} jours d'affilée avec au moins une dépense.
-=
-Ta carte a pas eu un seul jour de repos. Elle a appelé un syndicat.
-Tes applis de sport rêvent d'une série pareille.
-!C'est le seul truc que t'as réussi à tenir aussi longtemps.
-!Même les machines à sous font des pauses.
-!Si t'avais mis ça dans la guitare, tu remplirais des stades.
-#T'es infatigable, putain. Dommage que ce soit dans la connerie.
-#Pas un jour d'absence. À l'école, on t'a jamais vu comme ça, abruti.`,
-  zero: `{n} jours sans lâcher un centime sur les 30 derniers.
-=
-T'étais dans une grotte ?
-Ta carte a cru que tu l'avais quittée. Elle avait déjà refait sa vie.
-!T'avais perdu ta carte, ou t'as grandi ?
-!Les commerçants ont organisé une battue pour te retrouver.
-#Putain, bravo. Je suis presque ému.
-#J'ai rien à te reprocher là-dessus, et ça me fait chier.`,
-  part: `{n} % de ton argent part en {x}.
-=
-Le reste se bat pour les miettes.
-Au moins, on sait qui commande.
-!C'est plus un budget, c'est une religion.
-!Dessine-le en camembert : y'a plus de camembert.
-!Ton argent a pas des postes de dépense, il a une obsession.
-#Tous tes œufs dans le même panier, et tu t'es assis dessus, abruti.
-#C'est plus un poste de dépense, c'est une putain de prise d'otage.`,
-  duel: `En 30 jours : {v} {a}, {w} {b}.
-{v} {a}. {w} {b}. En 30 jours.
-=
-Match terminé. L'arbitre a pleuré.
-Les priorités sont en tongs.
-!Tu vois le problème, ou je fais un dessin ?
-!Un adulte aurait inversé les deux. On en cherche un.
-!C'est pas un match, c'est une agression.
-#Relis les deux chiffres et va prendre l'air, abruti.
-#C'est le monde à l'envers, et c'est toi qui l'as retourné, putain.`,
-  prel: `{m} : {v} par mois, donc {x} par an.
-=
-T'as oublié qu'il existait. Lui, jamais.
-Il a une meilleure situation que toi.
-!Il bosse la nuit, le dimanche, et pendant que tu lis ça.
-!C'est ton coloc le plus discret. Il paye rien non plus.
-!Tu vas résilier demain. Comme demain dernier.
-#Il se sert dans ta poche à date fixe, putain, et toi tu lui tiens la porte.
-#Tu le nourris mieux que ton frigo, abruti.`,
-  tard: `{D}, {h} : {m}, {v}.
+  tard: `{h}, {m}, {v}.
 =
 Le toi du matin demande des explications.
 À cette heure-là, même les réverbères te jugeaient.
@@ -37017,16 +37376,7 @@ Le toi du matin demande des explications.
 !Le mec du terminal a hésité à te border.
 #Qui t'a laissé sortir avec ta carte, bordel ?
 #T'étais frais, hein. Frais comme un poisson de mardi, putain.`,
-  double: `{m}, {n} fois dans la même journée, {q}.
-=
-T'avais oublié un truc ? Ta dignité, peut-être.
-Ils avaient même pas eu le temps de parler de toi.
-!La première fois, c'est un besoin. La deuxième, c'est un appel à l'aide.
-!Ils ont baissé les yeux à ta place.
-!T'es revenu tellement vite que ta chaise était encore chaude.
-#T'es revenu, putain. T'es vraiment revenu.
-#Même un pigeon change de trottoir entre deux miettes, abruti.`,
-  rafale: `{D}, {n} paiements entre {h} et {x}.
+  rafale: `{n} paiements entre {h} et {x}, la même nuit.
 =
 Belle soirée. Relevé moins beau.
 On dirait un électrocardiogramme.
@@ -37035,32 +37385,6 @@ On dirait un électrocardiogramme.
 !Chaque bip, t'as dit « c'est moi qui régale ». Personne a lutté.
 #T'as mitraillé le terminal comme un forcené, bordel.
 #Ton ange gardien a posé sa dém à la moitié, putain.`,
-  annee: `{v} {x} depuis janvier.
-=
-Par petits bouts, ça faisait moins peur, hein.
-Garde ce chiffre pour toi. Vraiment.
-!Y'a des scooters qui coûtent moins cher. Et eux, ils avancent.
-!L'an prochain, tu rediras « je vais faire attention ». On filmera.
-!Mis en pièces d'un euro, ça t'écrase un pied.
-#Voilà où elles sont passées, tes vacances, abruti.
-#T'as pas eu une année, t'as eu une fuite d'eau, putain.`,
-  serre: `Il te reste {v} pour {n} jours. Ça fait {x} par jour.
-=
-Les coquillettes s'échauffent en coulisses.
-C'est jouable. Avec quelqu'un d'autre.
-!Bienvenue à Koh-Lanta, version studio.
-!Ça fait un sandwich par jour. Un petit. Sans rien dedans.
-!C'est le moment de te rappeler que t'as des amis qui cuisinent.
-#Une connerie de plus et tu manges du vent, putain.
-#À ce prix-là, t'as le droit de respirer, abruti. Par le nez.`,
-  large: `Il te reste {v} pour {n} jours. Ça fait {x} par jour.
-=
-Tout va bien. C'est là que ça devient inquiétant.
-T'es dans les temps. Fais pas le malin.
-!T'as de la marge. C'est là que t'es le plus dangereux.
-!Je te connais : dans ta tête, c'est déjà dépensé.
-#Pas mal. Je te laisse deux jours pour tout niquer.
-#Touche à rien, bordel. Pose les mains sur la table.`,
 };
 // Les mêmes faits, avec des chutes qui ne marchent que pour ce genre d'endroit. `une` : après un
 // passage, `fois` : après plusieurs.
@@ -37212,7 +37536,7 @@ const TU_OU = {
   boulangerie: 'boul',
   jeux_achat: 'jeux',
 };
-const TU_QUAND = { der: 'une', tard: 'une', fid: 'fois', double: 'fois' };
+const TU_QUAND = { tard: 'une', fid: 'fois' };
 const tuHour = h => `${h % 24} h`;
 /** [genre, clé, valeurs] de chaque fait vrai là, tout de suite. `ia` : à dire encore vrai dans trois jours. */
 function tuFacts(F, H, ia = false) {
@@ -37479,7 +37803,7 @@ function tuForAI(F, H, names) {
     })
     .filter(t => t.length <= 120);
 }
-const YOU_MAX = 130;
+const YOU_MAX = 100;
 /** Un constat au hasard parmi ceux qui laissent la phrase tenir en entier, ou ''. */
 const tuJoin = (L, t) => {
   const ok = L.map(x => `${x} ${t}`).filter(x => x.length <= YOU_MAX);
@@ -37487,6 +37811,7 @@ const tuJoin = (L, t) => {
 };
 function tuLines(F, H) {
   return tuFacts(F, H).flatMap(([k, id, o]) => {
+    if (!tuParts[k]) return [];
     const L = tuParts[k][0].map(x => tuFill(x, o));
     const l = TU_QUAND[k] && TU_OU[o.c],
       own = (l && lieuParts[l][TU_QUAND[k]]) || [],
@@ -38387,7 +38712,13 @@ const CARDS = {
     n: 'Phrase',
     make(D, first) {
       const lv = { hard: 2, trash: 1 }[VAN()] || 0,
-        L = [...tuLines(D.F, D.H), ...mixLines(D.F, D.H), ...lifePool().map(x => [...x, lv, 3])]
+        L = [
+          ...punchLines(D.H),
+          ...posters(D.H),
+          ...tuLines(D.F, D.H),
+          ...mixLines(D.F, D.H),
+          ...lifePool().map(x => [...x, lv, 3]),
+        ]
           .filter(x => x[1] && (x[2] || 0) <= lv && !cdOld.includes(x[1]))
           .map(x => x[1]),
         t = first || rnd(L) || cdPick(AFFICHES);
@@ -41951,6 +42282,19 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
 }
 // Thème : fondu enchaîné
 let themeNow;
+// Élargir ou rétrécir la page elle-même : tout suit, du texte aux boutons, sans rien recouper
+const SIZES = { grand: 1.12, max: 1.22 };
+function sizeSet(k) {
+  const m = document.querySelector('meta[name=viewport]'),
+    f = SIZES[k],
+    w = Math.min(screen.width, screen.height);
+  if (!m || (!f && !m._was) || w > 600) return;
+  m._was ||= m.content;
+  const c = f
+    ? `width=${Math.max(320, Math.round(w / f))},viewport-fit=cover,user-scalable=no`
+    : m._was;
+  if (m.content !== c) m.content = c;
+}
 function themeSet(th) {
   const v = th === 'system' || !th ? '' : th,
     first = themeNow === undefined;
@@ -48879,7 +49223,9 @@ function toolTiles() {
     'i-check',
     'Je peux ?',
     !fresh() && (c.known || stats(0).dispo > 0)
-      ? `${f0(Math.max(0, c.left))} libres`
+      ? stats(0).rav < 0
+        ? 'Budget dépassé'
+        : `${f0(Math.max(0, c.left))} libres`
       : 'Teste un prix',
   ]);
   T.push([
@@ -48933,7 +49279,7 @@ function canClassic(v, a, c, say, L) {
         : heroC({
             over: 'Tu peux dépenser',
             num: esc(f0(Math.max(0, c.known && c.pay ? c.left : s.rav))),
-            sub: `jusqu'au ${dSay(c.known && c.pay ? c.pay.k : dkey(addD(s.b, -1)))}`,
+            sub: `jusqu'au ${dSay(c.known && c.pay ? c.pay.k : dkey(addD(s.b, -1)))}${s.rav < 0 ? ', mais ton budget est dépassé' : ''}`,
           }),
     plans = (S.plans || []).filter(p => !p.done);
   $('cnB').innerHTML = `${head}
@@ -49034,7 +49380,17 @@ function askHome(v) {
         )
       : S.asks?.length
         ? ''
-        : `<div class="empty">${TX.length && !demo ? '<a class="soft" href="#reglages/claude">Connecter Claude</a>' : 'Il me faut tes opérations pour répondre.<div style="margin-top:14px"><button class="pri" data-act="import">Importer un relevé</button></div>'}</div>`
+        : TX.length && !demo
+          ? sect(
+              'Tu peux demander',
+              `<ul class="aksx">${QIDEAS()
+                .slice(0, 4)
+                .map(q => `<li>${esc(q)}</li>`)
+                .join(
+                  '',
+                )}</ul><div class="acts"><a class="cta" href="#reglages/claude">${S.ia ? 'Connecter' : 'Activer'} Claude</a></div>`,
+            )
+          : '<div class="empty">Il me faut tes opérations pour répondre.<div style="margin-top:14px"><button class="pri" data-act="import">Importer un relevé</button></div></div>'
   }${S.asks?.length ? sect('Tes questions', askRows(20)) : ''}`;
   if ($('akI')) $('akI').value = keep;
 }
@@ -49261,6 +49617,10 @@ function renderDash0() {
     nChk = TX.filter(t => toCheck(t) && !t.userCat).length,
     mon = E.pYMD(s.as).toLocaleDateString('fr-FR', { month: 'long' }),
     over = s.rav < 0;
+  // Le budget peut promettre plus que ce qu'il y a en banque
+  const bk = past || over || demo ? null : balNow(),
+    low =
+      bk && bk.v < s.rav ? `<div class="hs">mais <b>${esc(f0(bk.v))}</b> sur ton compte</div>` : '';
   const dv = s.sp.tot - s.psp.tot,
     pm = E.pYMD(period(homeOff - 1).as).toLocaleDateString('fr-FR', { month: 'short' }),
     pp = s.psp.tot ? pct(dv, s.psp.tot) : null,
@@ -49273,9 +49633,9 @@ function renderDash0() {
             ? s.roll || s.a.getDate() !== 1
               ? "comme la période d'avant"
               : `comme en ${pm}`
-            : `${pp > 0 ? '+' : ''}${pp} % vs ${s.roll || s.a.getDate() !== 1 ? 'avant' : pm}`;
+            : `${pctS(dv, s.psp.tot)} vs ${s.roll || s.a.getDate() !== 1 ? 'avant' : pm}`;
   d.innerHTML = `<div class="mnav${s.roll ? ' solo' : ''}">${s.roll ? '' : `<button class="ib" data-mo="-1" aria-label="Mois précédent" ${homeCan(-1) ? '' : 'disabled'}><svg class="i"><use href="#i-l"/></svg></button>`}<button class="pchip" data-act="period"><svg class="i"><use href="#i-cal"/></svg><b>${esc(s.roll || s.a.getDate() === 1 ? periodName(s) : dShort(s.as) + ' → ' + dShort(dkey(addD(s.b, -1))))}</b>${s.roll ? `<span>${esc(dShort(s.as))} → ${esc(dShort(dkey(addD(s.b, -1))))}</span>` : ''}<svg class="i" style="width:14px;height:14px;opacity:.6"><use href="#i-down"/></svg></button>${s.roll ? '' : `<button class="ib" data-mo="1" aria-label="Mois suivant" ${past ? '' : 'disabled'}><svg class="i"><use href="#i-r"/></svg></button>`}</div><button class="hero${past ? ' past' : ''}" data-kpi="rav"><span class="orb"></span><div class="hl">${over ? 'Dépassement' : past ? "Il t'est resté" : 'Il te reste'}<svg class="i"><use href="#i-r"/></svg></div>
-     <div class="hv">${esc(f0(Math.abs(s.rav)))}</div><div class="hs">${over ? 'au-dessus de ton budget' : past ? 'sur ton budget du mois' : s.roll ? 'sur ton dernier mois' : `soit <b>${esc(f0(s.perDay))} par jour</b> · ${s.dl} jour${s.dl > 1 ? 's' : ''} restant${s.dl > 1 ? 's' : ''}`}</div>
+     <div class="hv">${esc(f0(Math.abs(s.rav)))}</div><div class="hs">${over ? 'au-dessus de ton budget' : past ? 'sur ton budget du mois' : s.roll ? 'sur ton dernier mois' : `soit <b>${esc(f0(s.perDay))} par jour</b> · ${s.dl} jour${s.dl > 1 ? 's' : ''} restant${s.dl > 1 ? 's' : ''}`}</div>${low}
      <div class="hbar"><i class="${s.sp.tot > (lim * dayPct) / 100 ? 'over' : ''}" style="width:${spentPct}%"></i><b style="left:calc(${dayPct}% - 1px)"></b></div>
      <div class="hrow"><span>${esc(fm(s.sp.tot))} dépensés sur ${esc(f0(lim))}</span><span>${s.roll ? days + ' jours' : 'jour ' + s.elapsed + ' sur ' + days}</span></div></button>
    <div class="tiles">${[
@@ -49336,7 +49696,7 @@ function renderDash0() {
    ${trialSoon() && !past ? `<button class="cta wide" data-goto="abonnements">${icon('abo')}<span class="sp"><b>Essai ${esc(trialSoon().name)} : ${esc(fm(trialSoon().amt))} le ${esc(dNear(ymd(trialSoon().next)))}</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
    ${nChk && !past ? `<button class="cta wide" data-goto="trier">${icon('a_classer')}<span class="sp"><b>${nChk} opération${nChk > 1 ? 's' : ''} à trier</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
    ${S.held.length && !past ? `<button class="cta wide" data-goto="imports">${icon('transferts')}<span class="sp"><b>${S.held.length} ligne${S.held.length > 1 ? 's' : ''} d'import à vérifier</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
-   <div class="card chartc wide"><div class="row"><h3 class="sp">Dépenses par jour</h3></div><div class="fig" id="daily"></div></div>
+   <div class="card chartc wide"><div class="row"><h3 class="sp">Dépenses par jour</h3><span class="sm mut dbud">budget ${esc(f0(Math.max(1, s.dispo) / days))}/jour</span></div><div class="fig" id="daily"></div></div>
    ${ent.length ? `<div class="cats wide" role="list">${ent.map(([g, x]) => `<button class="cat" role="listitem" data-go="g:${g}">${icon(g)}<span><b>${esc(f0(x))}<em>${pct(x, s.sp.tot)} %</em></b><small>${esc(GROUPS[g][0])}</small></span></button>`).join('')}</div>` : ''}`;
   drawDaily(s);
 }
@@ -49361,8 +49721,12 @@ function drawDaily(s) {
     });
     nb[i] += c;
   });
+  // Un ou deux jours hors norme écraseraient tous les autres : leur barre est coupée et chiffrée
   const ideal = Math.max(1, s.dispo) / days,
-    top0 = Math.max(ideal * 1.6, ...by) * 1.12,
+    big = by.slice().sort((a, b) => b - a),
+    base = k => Math.max(ideal * 1.6, big[k] || 0),
+    cut = [2, 1].find(k => big[k - 1] > 2.5 * base(k)) || 0,
+    top0 = base(cut) * 1.12,
     raw = top0 / 3,
     pw = 10 ** Math.floor(Math.log10(raw)),
     st = [1, 2, 5, 10].map(m => m * pw).find(m => m >= raw),
@@ -49378,7 +49742,7 @@ function drawDaily(s) {
     const Lp = Math.max(30, String(f0(top)).length * 6.4 + 8),
       Rp = 4,
       B = 20,
-      T = 8,
+      T = cut ? 24 : 8,
       PH = H - T - B,
       bw = (W - Lp - Rp) / days,
       X = i => Lp + i * bw,
@@ -49404,12 +49768,17 @@ function drawDaily(s) {
         bwid = Math.max(2, bw * 0.68).toFixed(1);
       const day = dayOf(i);
       h += `<path class="b" d="${bp(+bx, H - B - hh, +bwid, hh, Math.min(4, bw * 0.3))}" fill="${fut ? 'var(--surf3)' : v > ideal ? 'var(--warn)' : 'var(--acc)'}" opacity="${today ? 1 : fut ? 0.6 : 0.88}" style="animation-delay:${Math.round(i * 14)}ms"/>`;
+      if (v > top) {
+        const bk = T + 12;
+        h += `<path d="M${F(+bx - 3)} ${bk + 4}l${F(+bwid + 6)} -8" stroke="var(--surf)" stroke-width="3"/>`;
+        if (v === big[0] || Math.abs(i - by.indexOf(big[0])) * bw > 56)
+          h += `<text x="${F(Math.min(W - Rp - 22, Math.max(Lp + 22, x + bw / 2)))}" y="${T - 8}" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">${esc(f0(v))}</text>`;
+      }
       if (fut)
         h += `<rect x="${bx}" y="${(H - B - 3).toFixed(1)}" width="${bwid}" height="3" fill="var(--surf3)"/>`;
       hit += `<rect class="hit" x="${x.toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}"${fut ? '' : ` data-day="${day}"`}><title>${esc(dShort(day))} : ${esc(fm(v))}</title></rect>`;
     });
     h += `<line x1="${Lp}" x2="${W - Rp}" y1="${H - B}" y2="${H - B}" stroke="var(--line)"/>`;
-    h += `<text class="idl" x="${W - Rp}" y="${Math.max(T + 10, y(ideal) - 5).toFixed(1)}" font-size="10.5" font-weight="600" text-anchor="end" fill="var(--mut)" stroke="var(--surf)" stroke-width="3" paint-order="stroke" pointer-events="none">budget ${esc(f0(ideal))}/jour</text>`;
     [0, Math.floor(days / 2), days - 1].forEach((i, k) => {
       h += `<text x="${k === 0 ? Lp : k === 2 ? W - Rp : X(i) + bw / 2}" y="${H - 4}" font-size="11" fill="var(--mut)" text-anchor="${k === 0 ? 'start' : k === 2 ? 'end' : 'middle'}">${esc(dShort(dayOf(i)))}</text>`;
     });
@@ -49705,7 +50074,7 @@ function renderAna() {
     B = aggr(R.B);
   const dv = (a, b) => {
     const d = a - b;
-    return `<td class="n">${d > 0 ? '+' : ''}${esc(f0(d))}</td><td class="n">${b ? (d > 0 ? '+' : '') + pct(d, b) + ' %' : '—'}</td>`;
+    return `<td class="n">${d > 0 ? '+' : ''}${esc(f0(d))}</td><td class="n">${b ? pctS(d, b) : '—'}</td>`;
   };
   const gs = [...new Set(Object.keys(A.sp.m).concat(Object.keys(B.sp.m)))].sort(
     (x, y) => (A.sp.m[y] || 0) - (A.sp.m[x] || 0),
@@ -49742,7 +50111,7 @@ function renderAna() {
       const d = a - b;
       if (Math.abs(d) < 1) return '<span class="dlt">=</span>';
       const c = up == null ? '' : d > 0 === up ? 'good' : 'bad';
-      return `<span class="dlt ${c}" title="${esc(sg(d))}">${b ? esc((d > 0 ? '+' : '') + pct(d, b) + ' %') : esc(sg(d))}</span>`;
+      return `<span class="dlt ${c}" title="${esc(sg(d))}">${b ? esc(pctS(d, b)) : esc(sg(d))}</span>`;
     };
   const dT = A.sp.tot - B.sp.tot,
     mxg = Math.max(1, ...gs.map(g => Math.max(A.sp.m[g] || 0, B.sp.m[g] || 0))),
@@ -49805,7 +50174,7 @@ function renderAna() {
     `<button class="cmpr${ic ? '' : ' m'}" ${attr} style="--c:${c}">${ic}<span class="nm">${esc(k)}</span><span class="vl">${hb && b < 1 && a >= 1 ? '<span class="dlt bad">nouveau</span>' : dl(a, b, false)}<b class="tn">${esc(f0(a))}</b></span><span class="tk"><i style="--w:${((a / mx) * 100).toFixed(1)}%"></i>${hb ? `<i class="b" style="--w:${((b / mx) * 100).toFixed(1)}%" title="Avant : ${esc(f0(b))}"></i>` : ''}</span></button>`;
   const ins = (x, cl, lb) =>
     `<button class="${cl}" data-cmp="g:${x[0]}">${icon(x[0], 's')}<span>${lb}<b>${esc(GROUPS[x[0]][0])} ${esc(sg(x[1]))}</b></span></button>`;
-  const cmpHTML = `<div class="cmph">${hb ? `<b class="tn ${dT >= 1 ? 'up' : dT <= -1 ? 'dn' : ''}">${esc(sg(dT))}</b><span>${dT >= 1 ? "dépensés en plus qu'avant" : dT <= -1 ? "dépensés en moins qu'avant" : "autant qu'avant"}${B.sp.tot ? ' · ' + (dT > 0 ? '+' : '') + pct(dT, B.sp.tot) + ' %' : ''}</span>` : `<span>Pas encore d'historique pour la période d'avant.</span>`}</div>
+  const cmpHTML = `<div class="cmph">${hb ? `<b class="tn ${dT >= 1 ? 'up' : dT <= -1 ? 'dn' : ''}">${esc(sg(dT))}</b><span>${dT >= 1 ? "dépensés en plus qu'avant" : dT <= -1 ? "dépensés en moins qu'avant" : "autant qu'avant"}${B.sp.tot ? ' · ' + pctS(dT, B.sp.tot) : ''}</span>` : `<span>Pas encore d'historique pour la période d'avant.</span>`}</div>
    <div class="cmpab" style="--lc:${lc}"><div><i></i><span><b>${esc(R.la)}</b><small>${esc(dShort(R.A[0]))} → ${esc(dShort(toA))} · ${A.days} j${A.cov.partial ? ', historique partiel' : ''}</small></span></div><div><i class="sb"></i><span><b>${esc(R.lb)}</b><small>${esc(dShort(R.B[0]))} → ${esc(dShort(toB))} · ${B.days} j${B.cov.partial ? ', historique ' + (B.cov.days ? 'partiel' : 'absent') : ''}</small></span></div></div>
    ${chart}${upM || dnM || rzH ? `<div class="cmpi">${upM ? ins(upM, 'bad', 'Plus forte hausse') : ''}${dnM ? ins(dnM, 'good', 'Plus forte baisse') : ''}${rzH}</div>` : ''}
    ${fold('chiffres', 'Tous les chiffres', `<div class="cmpk">${kp('Mes dépenses', A.sp.tot, B.sp.tot, false)}${kp('Revenus', A.inc, B.inc, true)}${kp('Net', A.net, B.net, true)}${kp('Moyenne par jour', A.sp.tot / Math.max(1, A.cov.days), hb ? B.sp.tot / B.cov.days : 0, false)}${kp('Dépenses brutes', A.gross, B.gross, false)}${kp('Opérations', A.n, B.n, null, String)}</div>`)}
@@ -49817,7 +50186,7 @@ function renderAna() {
   )}${anaPane(
     'comparer',
     `<div class="card"><select id="cmpM" aria-label="Périodes comparées">${[
-      ['month', 'Ce mois vs mêmes jours du précédent'],
+      ['month', 'Ce mois vs le précédent'],
       ['lastmonth', "Mois dernier vs celui d'avant"],
       ['30', '30 jours vs 30 précédents'],
       ['90', '90 jours vs 90 précédents'],
@@ -50704,7 +51073,7 @@ function renderBud() {
         Object.entries(prop)
           .map(
             ([g, x]) =>
-              `<tr><td><input type="checkbox" data-pg="${g}" ${S.bud[g] ? '' : 'checked'} style="width:18px;min-height:18px"></td><td>${esc(GROUPS[g][0])}</td><td class="n">${S.bud[g] ? esc(fm(S.bud[g])) : '—'}</td><td class="n">${esc(fm(x))}</td></tr>`,
+              `<tr><td><input type="checkbox" id="pg-${g}" data-pg="${g}" ${S.bud[g] ? '' : 'checked'} aria-label="${esc(GROUPS[g][0])}"></td><td><label for="pg-${g}">${esc(GROUPS[g][0])}</label></td><td class="n">${S.bud[g] ? esc(fm(S.bud[g])) : '—'}</td><td class="n">${esc(fm(x))}</td></tr>`,
           )
           .join('') || '<tr><td colspan="4">Pas assez d\'historique.</td></tr>'
       }</table><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="pOk">Appliquer</button></div>`,
@@ -51255,7 +51624,7 @@ const syncDevices = () =>
     .join('');
 function syncCard() {
   if (!window.nativeVault) return '';
-  return `<div class="card" style="margin-top:12px" id="syncC"><h2>Synchro</h2>${
+  return `<div class="card" style="margin-top:12px" id="syncC">${
     nativeVault.linked
       ? `<div class="row" id="syncS" style="gap:10px;flex-wrap:nowrap">${syncState()}</div><div class="row" style="margin-top:12px;gap:8px">${CKEY ? '<button class="pri" id="syNow">Synchroniser</button>' : '<button class="pri" id="syCode">Créer un code</button>'}<button id="syAdd">Ajouter un appareil</button></div><div id="syncD" style="margin-top:12px">${syncDevices()}</div><div class="row" style="margin-top:12px;gap:8px"><button class="soft" id="syKey">Voir la clé</button><button class="ghost dan" id="syOff">Désactiver ici</button></div>`
       : '<p class="sm mut" style="margin:8px 0 0">Une copie chiffrée sur ton serveur, partagée entre tes appareils. Lui ne peut pas la lire.</p><button class="pri" style="margin-top:12px" id="syOn">Activer</button>'
@@ -51292,7 +51661,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"5.9.1","date":"2026-12-27","items":["Une phrase du haut un peu trop longue a été raccourcie"]},{"version":"5.9.0","date":"2026-12-27","items":["Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites","En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles","Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes","Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"]},{"version":"5.8.0","date":"2026-12-26","items":["Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir","Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris","Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »","bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant","Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"]},{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"5.11.0","date":"2026-12-28","items":["Noms et catégories en entier : plus rien n'est coupé en fin de ligne","Dépenses par jour : un gros achat n'écrase plus les autres jours, sa barre est coupée et chiffrée","L'accueil prévient quand il y a moins sur ton compte que ce qui te reste de budget","Taille du texte au choix : Normal, Grand ou Géant (Réglages, Apparence)","Ajouter une règle ou un compte directement dans les Réglages","Une habitude ou un commerçant ouvre toutes ses opérations, et seulement les siennes","Boutons, filtres et cases plus faciles à toucher, couleurs plus lisibles","« Annuler » passe en haut quand une fenêtre est ouverte, il ne cache plus ses boutons"]},{"version":"5.10.0","date":"2026-12-28","items":["Plus de 300 nouvelles phrases en haut de l'accueil : courtes, drôles, faites pour la capture","Fini le relevé lu à voix haute : tes habitudes choisissent le sujet, les chiffres se font rares et jamais deux de suite","Nouvelle série « T'as le salaire d'un stagiaire… » quand ton train de vie dépasse ta paie","Les cartes à partager piochent dans les mêmes phrases"]},{"version":"5.9.1","date":"2026-12-27","items":["Une phrase du haut un peu trop longue a été raccourcie"]},{"version":"5.9.0","date":"2026-12-27","items":["Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites","En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles","Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes","Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"]},{"version":"5.8.0","date":"2026-12-26","items":["Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir","Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris","Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »","bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant","Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"]},{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
@@ -53167,6 +53536,17 @@ function renderSet() {
       .map(o => `<option value="${o[0]}" ${S.theme === o[0] ? 'selected' : ''}>${o[1]}</option>`)
       .join(
         '',
+      )}</select></div><div><label class="f" for="sTa">Taille du texte</label><select id="sTa" data-set="taille" data-t="txt">${[
+      ['', 'Normal'],
+      ['grand', 'Grand'],
+      ['max', 'Géant'],
+    ]
+      .map(
+        o =>
+          `<option value="${o[0]}" ${(S.taille || '') === o[0] ? 'selected' : ''}>${o[1]}</option>`,
+      )
+      .join(
+        '',
       )}</select></div><div><label class="f" for="sSt">Écran au démarrage</label><select id="sSt" data-set="start" data-t="txt">${(bill() ? ['mois', 'operations', 'trier', 'plan', 'toi'] : ['accueil', 'operations', 'trier', 'analyse', 'budgets']).map(k => `<option value="${k}" ${homeOf(ALIAS[S.start] || S.start) === k ? 'selected' : ''}>${VIEWS[k]}</option>`).join('')}</select></div><div><label class="f" for="sTo">Ton des textes de Claude</label><select id="sTo" data-set="ton" data-t="txt"><option value="neutre" ${S.ton !== 'cash' ? 'selected' : ''}>Neutre</option><option value="cash" ${S.ton === 'cash' ? 'selected' : ''}>Direct</option></select></div><div><label class="f" for="sVa">Vannes</label><select id="sVa" data-set="vannes" data-t="txt">${[
       ['hard', 'Sans pitié'],
       ['trash', 'Trash'],
@@ -53176,8 +53556,8 @@ function renderSet() {
       .map(o => `<option value="${o[0]}" ${VAN() === o[0] ? 'selected' : ''}>${o[1]}</option>`)
       .join('')}</select></div></div></div>`,
     argent: `<div class="card"><div class="g2">${NUMF.slice(0, 4).map(fld).join('')}</div><details class="adv"><summary>Calculs avancés</summary><div class="g2">${NUMF.slice(4).map(fld).join('')}</div></details><button class="soft" id="obRe" style="margin-top:12px">Refaire la configuration</button></div>`,
-    comptes: `<div class="card"><h2>Comptes</h2>${S.accounts.map(a => `<div class="rl"><input data-acn="${esc(a.id)}" value="${esc(a.name || '')}" aria-label="Nom du compte"><span class="sm mut tn">${esc(a.num ? mask(a.num) : 'saisi')}</span></div>`).join('') || '<p class="mut">Aucun compte.</p>'}
-    <h2 style="margin-top:16px">Règles</h2>${S.rules.map((r, i) => `<div class="rl"><span>« ${esc(r.m)} » ${r.s === '+' ? '(entrées)' : ''} ${r.acct ? '(' + esc(acctName(r.acct)) + ')' : ''} → <b>${esc(CAT[r.c]?.n)}</b> <span class="sm mut">${TX.filter(t => ruleHit(t, r)).length} opérations</span></span><button class="ghost dan" data-rdel="${i}">Supprimer</button></div>`).join('') || '<p class="mut">Aucune règle.</p>'}</div>`,
+    comptes: `<div class="card"><h2>Comptes</h2>${S.accounts.map(a => `<div class="rl"><input data-acn="${esc(a.id)}" value="${esc(a.name || '')}" aria-label="Nom du compte"><span class="sm mut tn">${esc(a.num ? mask(a.num) : 'saisi')}</span></div>`).join('') || ''}<button class="soft" id="acAdd" style="margin-top:12px"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter un compte</button>
+    <h2 style="margin-top:16px">Règles</h2>${S.rules.map((r, i) => `<div class="rl"><span>« ${esc(cap(r.m))} » ${r.s === '+' ? '(entrées)' : ''} ${r.acct ? '(' + esc(acctName(r.acct)) + ')' : ''} → <b>${esc(CAT[r.c]?.n)}</b> <span class="sm mut">${TX.filter(t => ruleHit(t, r)).length} opérations</span></span><button class="ghost dan" data-rdel="${i}">Supprimer</button></div>`).join('') || ''}<button class="soft" id="rAdd" style="margin-top:12px"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter une règle</button></div>`,
     categories: catsCard(),
     voyages: demo ? '' : tripsCard(),
     chiffrement: `<div class="card secc"><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="ic" style="--c:${encOn() ? 'var(--pos)' : 'var(--mut)'}"><svg><use href="#i-lock"/></svg></span><span class="sp"><b>${encOn() ? 'Activé' : 'Désactivé'}</b><small class="mut">${encOn() ? 'AES-256 · ce navigateur et ton compte' : 'Pas synchronisé avec ton compte'}</small></span></div><div class="row" style="margin-top:12px;gap:8px">${encOn() ? '<button id="ckLock">Verrouiller</button><button id="ckChg">Changer le code</button>' : '<button class="pri" id="ckOn">Activer</button>'}</div>${
@@ -53222,8 +53602,7 @@ function renderSet() {
    }</details>`
        : ''
    }</div>`,
-    donnees: `<div class="card"><h2>Sauvegarde</h2>
-    <div class="bkg"><button data-act="backup">Sauvegarde complète (JSON)</button><button id="rsBtn">Restaurer…</button><input type="file" id="rsF" accept=".json,application/json" hidden><button id="csvAll">Exporter en CSV</button></div>
+    donnees: `<div class="card"><div class="bkg"><button data-act="backup">Sauvegarde complète (JSON)</button><button id="rsBtn">Restaurer…</button><input type="file" id="rsF" accept=".json,application/json" hidden><button id="csvAll">Exporter en CSV</button></div>
     <h2 style="margin-top:16px">Corbeille (${S.trash.length})</h2>${
       S.trash
         .slice(0, 8)
@@ -53310,6 +53689,8 @@ function renderSet() {
         renderSet();
       }),
   );
+  $('rAdd').onclick = ruleNew;
+  $('acAdd').onclick = () => acctSheet();
   v.querySelectorAll('[data-rest]').forEach(
     b => (b.onclick = () => restoreTrash([b.dataset.rest])),
   );
@@ -53512,7 +53893,7 @@ async function dl(name, data, type) {
     return true;
   } catch (e) {
     openSheet(
-      `${HEAD('Copier la sauvegarde')}<p class="sm mut">Ce navigateur bloque le téléchargement. Sélectionne et copie le texte.</p><textarea readonly style="min-height:50vh;font-family:ui-monospace,monospace;font-size:16px">${esc(data)}</textarea>`,
+      `${HEAD('Copier la sauvegarde')}<p class="sm mut">Ce navigateur bloque le téléchargement. Sélectionne et copie le texte.</p><textarea readonly aria-label="Sauvegarde" style="min-height:50vh;font-family:ui-monospace,monospace;font-size:16px">${esc(data)}</textarea>`,
       'Copie',
     );
     return false;
