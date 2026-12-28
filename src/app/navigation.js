@@ -136,6 +136,7 @@ function renderView() {
   phoneData();
   $('demoBar').hidden = !demo;
   themeSet(S.theme);
+  sizeSet(S.taille);
   try {
     localStorage.setItem('budget-perso-theme', S.theme || 'system');
   } catch (e) {}

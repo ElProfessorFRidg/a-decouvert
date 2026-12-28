@@ -347,7 +347,8 @@ function nice(s) {
       return x;
     })
     .join(' ')
-    .replace(/\b([dl])\s(?=[aeiouyhéè])/gi, (m, c) => c.toLowerCase() + "'");
+    .replace(/\b([dl])\s(?=[aeiouyhéè])/gi, (m, c) => c.toLowerCase() + "'")
+    .replace(/\blivret a\b/gi, 'Livret A');
 }
 // Les mêmes libellés reviennent des milliers de fois : une fonction qui ne dépend que de son texte
 // se souvient de sa réponse.
@@ -378,6 +379,8 @@ const KINDS = [
 ];
 function pretty0(s) {
   s = debk(s);
+  // « RETRAIT DAB 24/12/26 LILLE » : la date et la ville sont déjà écrites ailleurs
+  if (/^\W*(retrait|ret)\b.{0,12}\b(dab|gab)\b/i.test(s)) return "Retrait d'espèces";
   const kind = E.stripAcc(String(s || ''))
     .toLowerCase()
     .trim();

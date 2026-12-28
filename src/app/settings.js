@@ -122,6 +122,17 @@ function renderSet() {
       .map(o => `<option value="${o[0]}" ${S.theme === o[0] ? 'selected' : ''}>${o[1]}</option>`)
       .join(
         '',
+      )}</select></div><div><label class="f" for="sTa">Taille du texte</label><select id="sTa" data-set="taille" data-t="txt">${[
+      ['', 'Normal'],
+      ['grand', 'Grand'],
+      ['max', 'Géant'],
+    ]
+      .map(
+        o =>
+          `<option value="${o[0]}" ${(S.taille || '') === o[0] ? 'selected' : ''}>${o[1]}</option>`,
+      )
+      .join(
+        '',
       )}</select></div><div><label class="f" for="sSt">Écran au démarrage</label><select id="sSt" data-set="start" data-t="txt">${(bill() ? ['mois', 'operations', 'trier', 'plan', 'toi'] : ['accueil', 'operations', 'trier', 'analyse', 'budgets']).map(k => `<option value="${k}" ${homeOf(ALIAS[S.start] || S.start) === k ? 'selected' : ''}>${VIEWS[k]}</option>`).join('')}</select></div><div><label class="f" for="sTo">Ton des textes de Claude</label><select id="sTo" data-set="ton" data-t="txt"><option value="neutre" ${S.ton !== 'cash' ? 'selected' : ''}>Neutre</option><option value="cash" ${S.ton === 'cash' ? 'selected' : ''}>Direct</option></select></div><div><label class="f" for="sVa">Vannes</label><select id="sVa" data-set="vannes" data-t="txt">${[
       ['hard', 'Sans pitié'],
       ['trash', 'Trash'],
@@ -131,8 +142,8 @@ function renderSet() {
       .map(o => `<option value="${o[0]}" ${VAN() === o[0] ? 'selected' : ''}>${o[1]}</option>`)
       .join('')}</select></div></div></div>`,
     argent: `<div class="card"><div class="g2">${NUMF.slice(0, 4).map(fld).join('')}</div><details class="adv"><summary>Calculs avancés</summary><div class="g2">${NUMF.slice(4).map(fld).join('')}</div></details><button class="soft" id="obRe" style="margin-top:12px">Refaire la configuration</button></div>`,
-    comptes: `<div class="card"><h2>Comptes</h2>${S.accounts.map(a => `<div class="rl"><input data-acn="${esc(a.id)}" value="${esc(a.name || '')}" aria-label="Nom du compte"><span class="sm mut tn">${esc(a.num ? mask(a.num) : 'saisi')}</span></div>`).join('') || '<p class="mut">Aucun compte.</p>'}
-    <h2 style="margin-top:16px">Règles</h2>${S.rules.map((r, i) => `<div class="rl"><span>« ${esc(r.m)} » ${r.s === '+' ? '(entrées)' : ''} ${r.acct ? '(' + esc(acctName(r.acct)) + ')' : ''} → <b>${esc(CAT[r.c]?.n)}</b> <span class="sm mut">${TX.filter(t => ruleHit(t, r)).length} opérations</span></span><button class="ghost dan" data-rdel="${i}">Supprimer</button></div>`).join('') || '<p class="mut">Aucune règle.</p>'}</div>`,
+    comptes: `<div class="card"><h2>Comptes</h2>${S.accounts.map(a => `<div class="rl"><input data-acn="${esc(a.id)}" value="${esc(a.name || '')}" aria-label="Nom du compte"><span class="sm mut tn">${esc(a.num ? mask(a.num) : 'saisi')}</span></div>`).join('') || ''}<button class="soft" id="acAdd" style="margin-top:12px"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter un compte</button>
+    <h2 style="margin-top:16px">Règles</h2>${S.rules.map((r, i) => `<div class="rl"><span>« ${esc(cap(r.m))} » ${r.s === '+' ? '(entrées)' : ''} ${r.acct ? '(' + esc(acctName(r.acct)) + ')' : ''} → <b>${esc(CAT[r.c]?.n)}</b> <span class="sm mut">${TX.filter(t => ruleHit(t, r)).length} opérations</span></span><button class="ghost dan" data-rdel="${i}">Supprimer</button></div>`).join('') || ''}<button class="soft" id="rAdd" style="margin-top:12px"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter une règle</button></div>`,
     categories: catsCard(),
     voyages: demo ? '' : tripsCard(),
     chiffrement: `<div class="card secc"><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="ic" style="--c:${encOn() ? 'var(--pos)' : 'var(--mut)'}"><svg><use href="#i-lock"/></svg></span><span class="sp"><b>${encOn() ? 'Activé' : 'Désactivé'}</b><small class="mut">${encOn() ? 'AES-256 · ce navigateur et ton compte' : 'Pas synchronisé avec ton compte'}</small></span></div><div class="row" style="margin-top:12px;gap:8px">${encOn() ? '<button id="ckLock">Verrouiller</button><button id="ckChg">Changer le code</button>' : '<button class="pri" id="ckOn">Activer</button>'}</div>${
@@ -177,8 +188,7 @@ function renderSet() {
    }</details>`
        : ''
    }</div>`,
-    donnees: `<div class="card"><h2>Sauvegarde</h2>
-    <div class="bkg"><button data-act="backup">Sauvegarde complète (JSON)</button><button id="rsBtn">Restaurer…</button><input type="file" id="rsF" accept=".json,application/json" hidden><button id="csvAll">Exporter en CSV</button></div>
+    donnees: `<div class="card"><div class="bkg"><button data-act="backup">Sauvegarde complète (JSON)</button><button id="rsBtn">Restaurer…</button><input type="file" id="rsF" accept=".json,application/json" hidden><button id="csvAll">Exporter en CSV</button></div>
     <h2 style="margin-top:16px">Corbeille (${S.trash.length})</h2>${
       S.trash
         .slice(0, 8)
@@ -265,6 +275,8 @@ function renderSet() {
         renderSet();
       }),
   );
+  $('rAdd').onclick = ruleNew;
+  $('acAdd').onclick = () => acctSheet();
   v.querySelectorAll('[data-rest]').forEach(
     b => (b.onclick = () => restoreTrash([b.dataset.rest])),
   );
@@ -467,7 +479,7 @@ async function dl(name, data, type) {
     return true;
   } catch (e) {
     openSheet(
-      `${HEAD('Copier la sauvegarde')}<p class="sm mut">Ce navigateur bloque le téléchargement. Sélectionne et copie le texte.</p><textarea readonly style="min-height:50vh;font-family:ui-monospace,monospace;font-size:16px">${esc(data)}</textarea>`,
+      `${HEAD('Copier la sauvegarde')}<p class="sm mut">Ce navigateur bloque le téléchargement. Sélectionne et copie le texte.</p><textarea readonly aria-label="Sauvegarde" style="min-height:50vh;font-family:ui-monospace,monospace;font-size:16px">${esc(data)}</textarea>`,
       'Copie',
     );
     return false;

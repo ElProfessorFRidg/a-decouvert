@@ -1,7 +1,7 @@
 /* écrans coupés en parties */
 .top #back {
   align-self: flex-end;
-  margin-inline: -12px -8px;
+  margin: 0 -8px -6px -12px;
 }
 @media (min-width: 1024px) {
   .top #back:not(.deep) {
@@ -56,7 +56,7 @@
 }
 .anat button {
   padding-inline: 2px;
-  font-size: 13.5px;
+  font-size: clamp(12px, 3.46vw, 13.5px);
 }
 .homef,
 .subr {
@@ -117,9 +117,7 @@
 .subr > summary .sp b,
 .subr > summary .sp small {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .subr > summary small {
   color: var(--mut);

@@ -694,13 +694,36 @@ select.msh {
 }
 .msel.mw {
   width: auto;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 10px 0 14px;
   border-radius: 99px;
   background: color-mix(in srgb, var(--fg, #fff) 14%, transparent);
   color: inherit;
   font-weight: 700;
   border: 0;
+}
+/* Le doigt a 44 px, la pastille reste fine */
+:is(.chips, .qcs, .qc, .tabs, .bulk, .chs2, .mchips, .ichips) button,
+.qcs .qw,
+.recent .row a.seeall {
+  position: relative;
+}
+:is(.chips, .qcs, .qc, .bulk, .chs2, .mchips) button::after,
+.qcs .qw::after,
+.recent .row a.seeall::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+}
+.tabs button::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+.ichips button::after {
+  content: "";
+  position: absolute;
+  inset: -5px -3px;
 }
 .mseg {
   display: flex;
@@ -715,7 +738,7 @@ select.msh {
   min-width: 0;
   overflow: hidden;
   text-overflow: clip;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 10px;
   border-radius: var(--r);
   border: 0;
@@ -741,7 +764,7 @@ select.msh {
   gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 2px 1px;
+  padding: 3px 1px;
   width: 100%;
   scroll-behavior: smooth;
   -webkit-mask: linear-gradient(90deg, #000 88%, transparent);
@@ -969,10 +992,6 @@ select.msh {
   color: var(--mut);
   font-weight: 600;
   padding-left: 2px;
-}
-.nimp {
-  color: var(--acc);
-  font-weight: 600;
 }
 .bin.au input {
   color: var(--mut);
@@ -1694,13 +1713,13 @@ textarea {
   background: color-mix(in srgb, var(--dan) 11%, var(--surf2));
 }
 .cmpi .bad b {
-  color: var(--dan);
+  color: color-mix(in srgb, var(--dan) 82%, var(--ink));
 }
 .cmpi .good {
   background: color-mix(in srgb, var(--pos) 11%, var(--surf2));
 }
 .cmpi .good b {
-  color: var(--pos);
+  color: color-mix(in srgb, var(--pos) 80%, var(--ink));
 }
 .cmpk {
   display: grid;
@@ -1753,11 +1772,11 @@ textarea {
 }
 .dlt.good {
   background: color-mix(in srgb, var(--pos) 16%, transparent);
-  color: var(--pos);
+  color: color-mix(in srgb, var(--pos) 78%, var(--ink));
 }
 .dlt.bad {
   background: color-mix(in srgb, var(--dan) 15%, transparent);
-  color: var(--dan);
+  color: color-mix(in srgb, var(--dan) 80%, var(--ink));
 }
 .cmpr {
   display: grid;
@@ -1973,7 +1992,7 @@ a[href="#operations"].ghost,
   align-items: center;
   gap: 2px;
   flex: none;
-  min-height: 36px;
+  min-height: 38px;
   padding: 0 8px 0 14px;
   margin: 0;
   border-radius: 99px;

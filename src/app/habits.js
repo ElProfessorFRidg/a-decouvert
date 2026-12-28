@@ -286,7 +286,7 @@ function habitSheet(k) {
   openSheet(
     `${HEAD(esc(h.name))}<div class="kv"><div><span>Passages (3 mois)</span><span class="tn">${h.n}</span></div><div><span>Prix moyen</span><span class="tn">${esc(fm(h.avg))}</span></div><div><span>Le moins cher</span><span class="tn">${esc(fm(h.min))}</span></div><div><span>Total</span><span class="tn">${esc(fm(h.tot))}</span></div></div>
    <h3 style="margin-top:14px">Ailleurs</h3><div class="g2"><div><label class="f" for="alN">Endroit</label><input id="alN" value="${esc(a.name || '')}" placeholder="Autre bar, autre resto…"></div><div><label class="f" for="alP">Prix par passage (€)</label><input id="alP" inputmode="decimal" value="${a.price ? esc(String(a.price / 100).replace('.', ',')) : ''}"></div></div>
-   <div id="alR" class="sm" style="margin-top:8px"></div><div class="sfoot">${a.name ? '<button class="dan" id="alX">Retirer</button>' : ''}<button class="pri" id="alOk">Enregistrer</button></div>`,
+   <div id="alR" class="sm" style="margin-top:8px"></div><div class="sfoot">${a.name ? '<button class="dan" id="alX">Retirer</button>' : ''}<button id="alL">Ses opérations</button><button class="pri" id="alOk">Enregistrer</button></div>`,
     'Habitude',
   );
   const upd = () => {
@@ -298,6 +298,10 @@ function habitSheet(k) {
   };
   $('alP').oninput = upd;
   upd();
+  $('alL').onclick = () => {
+    closeSheet(true);
+    showList({ m: k, period: '90' });
+  };
   $('alOk').onclick = () => {
     const n = $('alN').value.trim(),
       p = cents($('alP').value || '');

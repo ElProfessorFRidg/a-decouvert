@@ -10,6 +10,7 @@ const F = {
   max: '',
   src: '',
   imp: '',
+  m: '',
   status: '',
   sort: 'dd',
 };
@@ -25,6 +26,7 @@ const F0 = () => ({
   max: '',
   src: '',
   imp: '',
+  m: '',
   status: '',
   sort: 'dd',
 });
@@ -124,6 +126,7 @@ function filtered() {
     if (mx != null && Math.abs(t.amt) > Math.abs(mx)) return false;
     if (F.src && t.src !== F.src) return false;
     if (F.imp && !(t.prov || []).some(p => p.imp === F.imp)) return false;
+    if (F.m && mkey(t) !== F.m) return false;
     if (F.status === 'check' && !toCheck(t)) return false;
     if (F.status === 'exc' && t.exc !== true) return false;
     if (F.status === 'new' && !(last && t.createdBy === last)) return false;
@@ -147,7 +150,7 @@ function filtered() {
   return l;
 }
 const activeF = () =>
-  ['type', 'period', 'acct', 'cat', 'min', 'max', 'src', 'imp', 'status'].filter(
+  ['type', 'period', 'acct', 'cat', 'min', 'max', 'src', 'imp', 'm', 'status'].filter(
     k => F[k] && F[k] !== 'all',
   ).length;
 // Un achat et ce qui le rembourse (un ou plusieurs achats, un ou plusieurs remboursements) =
@@ -239,7 +242,6 @@ function rowHTML(t, lastImp) {
   const rb = t.covers?.length ? BYID.get(t.covers[0]) : null;
   const fresh = isFresh(t);
   const s2 = [
-    fresh ? '<span class="nimp">nouvelle</span>' : '',
     chk ? '<span class="wv">À trier</span>' : '',
     esc(
       chk && t.cat === 'a_classer'
@@ -261,7 +263,7 @@ function rowHTML(t, lastImp) {
   ]
     .filter(Boolean)
     .join(' · ');
-  return `<div class="tx${bill() ? billW(my) : ''}" role="listitem" data-id="${esc(t.id)}" tabindex="0" aria-current="${detId === t.id}"><input type="checkbox" class="ck" ${sel.has(t.id) ? 'checked' : ''} aria-label="Sélectionner ${esc(disp(t))}" tabindex="-1">${mono(t)}<div><div class="s1">${esc(disp(t))}${fresh ? '<span class="ndot" title="Nouvelle"></span>' : ''}</div><div class="s2">${s2}</div></div><div class="a ${t.amt > 0 ? 'p' : ''}"><span class="sr">${t.amt > 0 ? 'Entrée' : 'Sortie'} </span>${esc(fms(t.amt))}${my !== t.amt ? (t.part == null && t.refundedBy?.length ? `<small class="pos">${my === 0 ? 'remboursée' : '+' + esc(fm(refundShare(t))) + ' remboursé'}</small>` : `<small>ma part ${esc(fm(Math.abs(my)))}</small>`) : ''}</div></div>`;
+  return `<div class="tx${bill() ? billW(my) : ''}" role="listitem" data-id="${esc(t.id)}" tabindex="0" aria-current="${detId === t.id}"><input type="checkbox" class="ck" ${sel.has(t.id) ? 'checked' : ''} aria-label="Sélectionner ${esc(disp(t))}" tabindex="-1">${mono(t)}<div><div class="s1">${esc(disp(t))}${fresh ? '<span class="ndot" role="img" aria-label="Nouvelle"></span>' : ''}</div><div class="s2">${s2}</div></div><div class="a ${t.amt > 0 ? 'p' : ''}"><span class="sr">${t.amt > 0 ? 'Entrée' : 'Sortie'} </span>${esc(fms(t.amt))}${my !== t.amt ? (t.part == null && t.refundedBy?.length ? `<small class="pos">${my === 0 ? 'remboursée' : '+' + esc(fm(refundShare(t))) + ' remboursé'}</small>` : `<small>ma part ${esc(fm(Math.abs(my)))}</small>`) : ''}</div></div>`;
 }
 let listSig = '';
 function renderTx(keep) {
@@ -305,7 +307,11 @@ function renderTx(keep) {
     ['check', `À trier${nChk ? ' ' + nChk : ''}`, () => F.status === 'check'],
     ['lastimp', 'Dernier import', () => F.status === 'new'],
   ];
+  const one = F.m && TX.find(t => mkey(t) === F.m);
   $('chips').innerHTML =
+    (one
+      ? `<button class="x" data-q="m" aria-label="${esc(disp(one))}, retirer">${esc(disp(one))} ×</button>`
+      : '') +
     quick
       .map(q => `<button data-q="${q[0]}" aria-pressed="${q[2]()}">${esc(q[1])}</button>`)
       .join('') +
@@ -339,7 +345,7 @@ function renderTx(keep) {
             : undefined,
       });
     $('tot').innerHTML =
-      `<span><b>${FL.length}</b> opération${FL.length > 1 ? 's' : ''}${lo ? `<span class="dts">${esc(lo === hi ? yr(lo) : yr(lo) + ' → ' + yr(hi))}</span>` : ''}</span><span class="pos">+${esc(fm(inn))}</span><span>−${esc(fm(out))}</span>${activeF() || F.q ? `<span>net <b class="tn">${esc(fms(inn - out))}</b></span>` : ''}`;
+      `<span><b>${FL.length}</b> opération${FL.length > 1 ? 's' : ''}${lo ? `<span class="dts">${esc(lo === hi ? yr(lo) : yr(lo) + ' → ' + yr(hi))}</span>` : ''}</span>${inn ? `<span class="pos">+${esc(fm(inn))}</span>` : ''}${out ? `<span>−${esc(fm(out))}</span>` : ''}${inn && out && (activeF() || F.q) ? `<span>net <b class="tn">${esc(fms(inn - out))}</b></span>` : ''}`;
   }
   if (!FL.length) {
     box.innerHTML = `<div class="empty">${TX.length ? 'Rien ne correspond.<div style="margin-top:12px"><button class="soft" data-q="reset">Effacer les filtres</button></div>' : "Aucune opération pour l'instant."}${TX.length ? '' : '<div style="margin-top:14px"><button class="pri" data-act="import">Importer un relevé</button></div>'}</div>`;
@@ -411,6 +417,7 @@ $('chips').onclick = e => {
   if (!b) return;
   const q = b.dataset.q;
   if (q === 'reset' || q === 'all') resetF();
+  else if (q === 'm') F.m = '';
   else if (q === 'check') F.status = F.status === 'check' ? '' : 'check';
   else if (q === 'out' || q === 'in') F.type = F.type === q ? 'all' : q;
   else if (q === 'month') F.period = F.period === 'month' ? 'all' : 'month';

@@ -162,7 +162,7 @@ const syncDevices = () =>
     .join('');
 function syncCard() {
   if (!window.nativeVault) return '';
-  return `<div class="card" style="margin-top:12px" id="syncC"><h2>Synchro</h2>${
+  return `<div class="card" style="margin-top:12px" id="syncC">${
     nativeVault.linked
       ? `<div class="row" id="syncS" style="gap:10px;flex-wrap:nowrap">${syncState()}</div><div class="row" style="margin-top:12px;gap:8px">${CKEY ? '<button class="pri" id="syNow">Synchroniser</button>' : '<button class="pri" id="syCode">Créer un code</button>'}<button id="syAdd">Ajouter un appareil</button></div><div id="syncD" style="margin-top:12px">${syncDevices()}</div><div class="row" style="margin-top:12px;gap:8px"><button class="soft" id="syKey">Voir la clé</button><button class="ghost dan" id="syOff">Désactiver ici</button></div>`
       : '<p class="sm mut" style="margin:8px 0 0">Une copie chiffrée sur ton serveur, partagée entre tes appareils. Lui ne peut pas la lire.</p><button class="pri" style="margin-top:12px" id="syOn">Activer</button>'

@@ -238,14 +238,15 @@ function tripSheet(x, o = {}) {
 }
 function tripsCard() {
   const L = trips();
-  return `<div class="card" id="tripC" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Voyages</h2><button class="soft" data-trip="+"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>${
-    L.slice(0, 12)
-      .map(
-        (x, i) =>
-          `<button class="hab" data-trip="${i}"><span class="ic s" style="--c:var(--acc)"><svg><use href="#i-pin"/></svg></span><span class="sp"><b>${esc(tripName(x))}</b><small>${esc(tripDates(x))}${x.mine ? '' : ' · repéré, ' + x.n + ' paiements'}</small></span><svg class="i"><use href="#i-r"/></svg></button>`,
-      )
-      .join('') || '<p class="mut">Aucun voyage repéré.</p>'
-  }</div>`;
+  return `<div class="card" id="tripC" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><b class="sp">${L.length ? `${L.length} voyage${L.length > 1 ? 's' : ''}` : 'Aucun voyage'}</b><button class="soft" data-trip="+"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>${L.slice(
+    0,
+    12,
+  )
+    .map(
+      (x, i) =>
+        `<button class="hab" data-trip="${i}"><span class="ic s" style="--c:var(--acc)"><svg><use href="#i-pin"/></svg></span><span class="sp"><b>${esc(tripName(x))}</b><small>${esc(tripDates(x))}${x.mine ? '' : ' · repéré, ' + x.n + ' paiements'}</small></span><svg class="i"><use href="#i-r"/></svg></button>`,
+    )
+    .join('')}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-trip]');

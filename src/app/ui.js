@@ -10,8 +10,8 @@ const EUR = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' 
     currency: 'EUR',
     maximumFractionDigits: 0,
   });
-const fm = c => EUR.format(c / 100),
-  f0 = c => EUR0.format(c / 100);
+const fm = c => EUR.format(c / 100).replace('-', '−'),
+  f0 = c => EUR0.format(c / 100).replace('-', '−');
 const fms = c => (c > 0 ? '+' : c < 0 ? '−' : '') + EUR.format(Math.abs(c) / 100);
 const cents = v => {
   const x = E.pNum(v);
@@ -41,6 +41,7 @@ const ago = ms => {
 };
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+const pctS = (a, b, p = pct(a, b)) => (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + ' %';
 const mask = s => {
   s = String(s || '');
   return s.length <= 4 ? s : '•••• ' + s.slice(-4);

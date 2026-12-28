@@ -586,6 +586,19 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
 }
 // Thème : fondu enchaîné
 let themeNow;
+// Élargir ou rétrécir la page elle-même : tout suit, du texte aux boutons, sans rien recouper
+const SIZES = { grand: 1.12, max: 1.22 };
+function sizeSet(k) {
+  const m = document.querySelector('meta[name=viewport]'),
+    f = SIZES[k],
+    w = Math.min(screen.width, screen.height);
+  if (!m || (!f && !m._was) || w > 600) return;
+  m._was ||= m.content;
+  const c = f
+    ? `width=${Math.max(320, Math.round(w / f))},viewport-fit=cover,user-scalable=no`
+    : m._was;
+  if (m.content !== c) m.content = c;
+}
 function themeSet(th) {
   const v = th === 'system' || !th ? '' : th,
     first = themeNow === undefined;

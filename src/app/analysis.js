@@ -62,7 +62,7 @@ function renderAna() {
     B = aggr(R.B);
   const dv = (a, b) => {
     const d = a - b;
-    return `<td class="n">${d > 0 ? '+' : ''}${esc(f0(d))}</td><td class="n">${b ? (d > 0 ? '+' : '') + pct(d, b) + ' %' : '—'}</td>`;
+    return `<td class="n">${d > 0 ? '+' : ''}${esc(f0(d))}</td><td class="n">${b ? pctS(d, b) : '—'}</td>`;
   };
   const gs = [...new Set(Object.keys(A.sp.m).concat(Object.keys(B.sp.m)))].sort(
     (x, y) => (A.sp.m[y] || 0) - (A.sp.m[x] || 0),
@@ -99,7 +99,7 @@ function renderAna() {
       const d = a - b;
       if (Math.abs(d) < 1) return '<span class="dlt">=</span>';
       const c = up == null ? '' : d > 0 === up ? 'good' : 'bad';
-      return `<span class="dlt ${c}" title="${esc(sg(d))}">${b ? esc((d > 0 ? '+' : '') + pct(d, b) + ' %') : esc(sg(d))}</span>`;
+      return `<span class="dlt ${c}" title="${esc(sg(d))}">${b ? esc(pctS(d, b)) : esc(sg(d))}</span>`;
     };
   const dT = A.sp.tot - B.sp.tot,
     mxg = Math.max(1, ...gs.map(g => Math.max(A.sp.m[g] || 0, B.sp.m[g] || 0))),
@@ -162,7 +162,7 @@ function renderAna() {
     `<button class="cmpr${ic ? '' : ' m'}" ${attr} style="--c:${c}">${ic}<span class="nm">${esc(k)}</span><span class="vl">${hb && b < 1 && a >= 1 ? '<span class="dlt bad">nouveau</span>' : dl(a, b, false)}<b class="tn">${esc(f0(a))}</b></span><span class="tk"><i style="--w:${((a / mx) * 100).toFixed(1)}%"></i>${hb ? `<i class="b" style="--w:${((b / mx) * 100).toFixed(1)}%" title="Avant : ${esc(f0(b))}"></i>` : ''}</span></button>`;
   const ins = (x, cl, lb) =>
     `<button class="${cl}" data-cmp="g:${x[0]}">${icon(x[0], 's')}<span>${lb}<b>${esc(GROUPS[x[0]][0])} ${esc(sg(x[1]))}</b></span></button>`;
-  const cmpHTML = `<div class="cmph">${hb ? `<b class="tn ${dT >= 1 ? 'up' : dT <= -1 ? 'dn' : ''}">${esc(sg(dT))}</b><span>${dT >= 1 ? "dépensés en plus qu'avant" : dT <= -1 ? "dépensés en moins qu'avant" : "autant qu'avant"}${B.sp.tot ? ' · ' + (dT > 0 ? '+' : '') + pct(dT, B.sp.tot) + ' %' : ''}</span>` : `<span>Pas encore d'historique pour la période d'avant.</span>`}</div>
+  const cmpHTML = `<div class="cmph">${hb ? `<b class="tn ${dT >= 1 ? 'up' : dT <= -1 ? 'dn' : ''}">${esc(sg(dT))}</b><span>${dT >= 1 ? "dépensés en plus qu'avant" : dT <= -1 ? "dépensés en moins qu'avant" : "autant qu'avant"}${B.sp.tot ? ' · ' + pctS(dT, B.sp.tot) : ''}</span>` : `<span>Pas encore d'historique pour la période d'avant.</span>`}</div>
    <div class="cmpab" style="--lc:${lc}"><div><i></i><span><b>${esc(R.la)}</b><small>${esc(dShort(R.A[0]))} → ${esc(dShort(toA))} · ${A.days} j${A.cov.partial ? ', historique partiel' : ''}</small></span></div><div><i class="sb"></i><span><b>${esc(R.lb)}</b><small>${esc(dShort(R.B[0]))} → ${esc(dShort(toB))} · ${B.days} j${B.cov.partial ? ', historique ' + (B.cov.days ? 'partiel' : 'absent') : ''}</small></span></div></div>
    ${chart}${upM || dnM || rzH ? `<div class="cmpi">${upM ? ins(upM, 'bad', 'Plus forte hausse') : ''}${dnM ? ins(dnM, 'good', 'Plus forte baisse') : ''}${rzH}</div>` : ''}
    ${fold('chiffres', 'Tous les chiffres', `<div class="cmpk">${kp('Mes dépenses', A.sp.tot, B.sp.tot, false)}${kp('Revenus', A.inc, B.inc, true)}${kp('Net', A.net, B.net, true)}${kp('Moyenne par jour', A.sp.tot / Math.max(1, A.cov.days), hb ? B.sp.tot / B.cov.days : 0, false)}${kp('Dépenses brutes', A.gross, B.gross, false)}${kp('Opérations', A.n, B.n, null, String)}</div>`)}
@@ -174,7 +174,7 @@ function renderAna() {
   )}${anaPane(
     'comparer',
     `<div class="card"><select id="cmpM" aria-label="Périodes comparées">${[
-      ['month', 'Ce mois vs mêmes jours du précédent'],
+      ['month', 'Ce mois vs le précédent'],
       ['lastmonth', "Mois dernier vs celui d'avant"],
       ['30', '30 jours vs 30 précédents'],
       ['90', '90 jours vs 90 précédents'],

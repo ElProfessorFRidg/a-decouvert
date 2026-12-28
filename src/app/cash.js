@@ -184,6 +184,10 @@ function renderDash0() {
     nChk = TX.filter(t => toCheck(t) && !t.userCat).length,
     mon = E.pYMD(s.as).toLocaleDateString('fr-FR', { month: 'long' }),
     over = s.rav < 0;
+  // Le budget peut promettre plus que ce qu'il y a en banque
+  const bk = past || over || demo ? null : balNow(),
+    low =
+      bk && bk.v < s.rav ? `<div class="hs">mais <b>${esc(f0(bk.v))}</b> sur ton compte</div>` : '';
   const dv = s.sp.tot - s.psp.tot,
     pm = E.pYMD(period(homeOff - 1).as).toLocaleDateString('fr-FR', { month: 'short' }),
     pp = s.psp.tot ? pct(dv, s.psp.tot) : null,
@@ -196,9 +200,9 @@ function renderDash0() {
             ? s.roll || s.a.getDate() !== 1
               ? "comme la période d'avant"
               : `comme en ${pm}`
-            : `${pp > 0 ? '+' : ''}${pp} % vs ${s.roll || s.a.getDate() !== 1 ? 'avant' : pm}`;
+            : `${pctS(dv, s.psp.tot)} vs ${s.roll || s.a.getDate() !== 1 ? 'avant' : pm}`;
   d.innerHTML = `<div class="mnav${s.roll ? ' solo' : ''}">${s.roll ? '' : `<button class="ib" data-mo="-1" aria-label="Mois précédent" ${homeCan(-1) ? '' : 'disabled'}><svg class="i"><use href="#i-l"/></svg></button>`}<button class="pchip" data-act="period"><svg class="i"><use href="#i-cal"/></svg><b>${esc(s.roll || s.a.getDate() === 1 ? periodName(s) : dShort(s.as) + ' → ' + dShort(dkey(addD(s.b, -1))))}</b>${s.roll ? `<span>${esc(dShort(s.as))} → ${esc(dShort(dkey(addD(s.b, -1))))}</span>` : ''}<svg class="i" style="width:14px;height:14px;opacity:.6"><use href="#i-down"/></svg></button>${s.roll ? '' : `<button class="ib" data-mo="1" aria-label="Mois suivant" ${past ? '' : 'disabled'}><svg class="i"><use href="#i-r"/></svg></button>`}</div><button class="hero${past ? ' past' : ''}" data-kpi="rav"><span class="orb"></span><div class="hl">${over ? 'Dépassement' : past ? "Il t'est resté" : 'Il te reste'}<svg class="i"><use href="#i-r"/></svg></div>
-     <div class="hv">${esc(f0(Math.abs(s.rav)))}</div><div class="hs">${over ? 'au-dessus de ton budget' : past ? 'sur ton budget du mois' : s.roll ? 'sur ton dernier mois' : `soit <b>${esc(f0(s.perDay))} par jour</b> · ${s.dl} jour${s.dl > 1 ? 's' : ''} restant${s.dl > 1 ? 's' : ''}`}</div>
+     <div class="hv">${esc(f0(Math.abs(s.rav)))}</div><div class="hs">${over ? 'au-dessus de ton budget' : past ? 'sur ton budget du mois' : s.roll ? 'sur ton dernier mois' : `soit <b>${esc(f0(s.perDay))} par jour</b> · ${s.dl} jour${s.dl > 1 ? 's' : ''} restant${s.dl > 1 ? 's' : ''}`}</div>${low}
      <div class="hbar"><i class="${s.sp.tot > (lim * dayPct) / 100 ? 'over' : ''}" style="width:${spentPct}%"></i><b style="left:calc(${dayPct}% - 1px)"></b></div>
      <div class="hrow"><span>${esc(fm(s.sp.tot))} dépensés sur ${esc(f0(lim))}</span><span>${s.roll ? days + ' jours' : 'jour ' + s.elapsed + ' sur ' + days}</span></div></button>
    <div class="tiles">${[
@@ -259,7 +263,7 @@ function renderDash0() {
    ${trialSoon() && !past ? `<button class="cta wide" data-goto="abonnements">${icon('abo')}<span class="sp"><b>Essai ${esc(trialSoon().name)} : ${esc(fm(trialSoon().amt))} le ${esc(dNear(ymd(trialSoon().next)))}</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
    ${nChk && !past ? `<button class="cta wide" data-goto="trier">${icon('a_classer')}<span class="sp"><b>${nChk} opération${nChk > 1 ? 's' : ''} à trier</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
    ${S.held.length && !past ? `<button class="cta wide" data-goto="imports">${icon('transferts')}<span class="sp"><b>${S.held.length} ligne${S.held.length > 1 ? 's' : ''} d'import à vérifier</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
-   <div class="card chartc wide"><div class="row"><h3 class="sp">Dépenses par jour</h3></div><div class="fig" id="daily"></div></div>
+   <div class="card chartc wide"><div class="row"><h3 class="sp">Dépenses par jour</h3><span class="sm mut dbud">budget ${esc(f0(Math.max(1, s.dispo) / days))}/jour</span></div><div class="fig" id="daily"></div></div>
    ${ent.length ? `<div class="cats wide" role="list">${ent.map(([g, x]) => `<button class="cat" role="listitem" data-go="g:${g}">${icon(g)}<span><b>${esc(f0(x))}<em>${pct(x, s.sp.tot)} %</em></b><small>${esc(GROUPS[g][0])}</small></span></button>`).join('')}</div>` : ''}`;
   drawDaily(s);
 }
@@ -284,8 +288,12 @@ function drawDaily(s) {
     });
     nb[i] += c;
   });
+  // Un ou deux jours hors norme écraseraient tous les autres : leur barre est coupée et chiffrée
   const ideal = Math.max(1, s.dispo) / days,
-    top0 = Math.max(ideal * 1.6, ...by) * 1.12,
+    big = by.slice().sort((a, b) => b - a),
+    base = k => Math.max(ideal * 1.6, big[k] || 0),
+    cut = [2, 1].find(k => big[k - 1] > 2.5 * base(k)) || 0,
+    top0 = base(cut) * 1.12,
     raw = top0 / 3,
     pw = 10 ** Math.floor(Math.log10(raw)),
     st = [1, 2, 5, 10].map(m => m * pw).find(m => m >= raw),
@@ -301,7 +309,7 @@ function drawDaily(s) {
     const Lp = Math.max(30, String(f0(top)).length * 6.4 + 8),
       Rp = 4,
       B = 20,
-      T = 8,
+      T = cut ? 24 : 8,
       PH = H - T - B,
       bw = (W - Lp - Rp) / days,
       X = i => Lp + i * bw,
@@ -327,12 +335,17 @@ function drawDaily(s) {
         bwid = Math.max(2, bw * 0.68).toFixed(1);
       const day = dayOf(i);
       h += `<path class="b" d="${bp(+bx, H - B - hh, +bwid, hh, Math.min(4, bw * 0.3))}" fill="${fut ? 'var(--surf3)' : v > ideal ? 'var(--warn)' : 'var(--acc)'}" opacity="${today ? 1 : fut ? 0.6 : 0.88}" style="animation-delay:${Math.round(i * 14)}ms"/>`;
+      if (v > top) {
+        const bk = T + 12;
+        h += `<path d="M${F(+bx - 3)} ${bk + 4}l${F(+bwid + 6)} -8" stroke="var(--surf)" stroke-width="3"/>`;
+        if (v === big[0] || Math.abs(i - by.indexOf(big[0])) * bw > 56)
+          h += `<text x="${F(Math.min(W - Rp - 22, Math.max(Lp + 22, x + bw / 2)))}" y="${T - 8}" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">${esc(f0(v))}</text>`;
+      }
       if (fut)
         h += `<rect x="${bx}" y="${(H - B - 3).toFixed(1)}" width="${bwid}" height="3" fill="var(--surf3)"/>`;
       hit += `<rect class="hit" x="${x.toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}"${fut ? '' : ` data-day="${day}"`}><title>${esc(dShort(day))} : ${esc(fm(v))}</title></rect>`;
     });
     h += `<line x1="${Lp}" x2="${W - Rp}" y1="${H - B}" y2="${H - B}" stroke="var(--line)"/>`;
-    h += `<text class="idl" x="${W - Rp}" y="${Math.max(T + 10, y(ideal) - 5).toFixed(1)}" font-size="10.5" font-weight="600" text-anchor="end" fill="var(--mut)" stroke="var(--surf)" stroke-width="3" paint-order="stroke" pointer-events="none">budget ${esc(f0(ideal))}/jour</text>`;
     [0, Math.floor(days / 2), days - 1].forEach((i, k) => {
       h += `<text x="${k === 0 ? Lp : k === 2 ? W - Rp : X(i) + bw / 2}" y="${H - 4}" font-size="11" fill="var(--mut)" text-anchor="${k === 0 ? 'start' : k === 2 ? 'end' : 'middle'}">${esc(dShort(dayOf(i)))}</text>`;
     });

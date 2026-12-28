@@ -301,6 +301,8 @@ details.adv {
 details.adv > summary {
   cursor: pointer;
   list-style: none;
+  min-height: 44px;
+  align-items: center;
   padding: 10px 0;
   font-weight: 700;
   color: var(--acc);
@@ -324,7 +326,8 @@ details.addf > summary {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 10px;
+  min-height: 44px;
+  margin-top: 4px;
 }
 details.addf > summary::-webkit-details-marker {
   display: none;
@@ -1093,7 +1096,7 @@ details.addf[open] > summary {
 }
 .chips button {
   flex: none;
-  min-height: 34px;
+  min-height: 38px;
   padding: 6px 14px;
   font-size: 13px;
   background: var(--surf);
@@ -1170,17 +1173,19 @@ details.addf[open] > summary {
 .tx .s1 {
   font-weight: 600;
   font-size: 15.5px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .tx .s2 {
   font-size: 13px;
   color: var(--mut);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   margin-top: 1px;
+}
+.tx .s1,
+.tx .s2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 .tx .a {
   text-align: right;
@@ -1273,12 +1278,19 @@ details.addf[open] > summary {
   justify-content: center;
   min-width: 72px;
 }
+.dbud::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  margin-right: 6px;
+  border-top: 2px dashed currentColor;
+  vertical-align: 4px;
+}
 .tx .s2 .pos {
   color: var(--pos);
   font-weight: 600;
 }
-.tx .s2 .wv,
-.tx .s2 .nimp {
+.tx .s2 .wv {
   font-weight: 600;
 }
 .txsec.none .txhead,
@@ -1331,7 +1343,7 @@ details.addf[open] > summary {
 .bulk button {
   background: rgba(127, 127, 127, 0.25);
   color: inherit;
-  min-height: 36px;
+  min-height: 38px;
   padding: 6px 12px;
 }
 @media (min-width: 1024px) {

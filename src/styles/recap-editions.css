@@ -465,7 +465,11 @@
   background: var(--bg) !important;
   color: var(--ink);
 }
+#wrap.e26 .wtop .msel {
+  font-size: 19px;
+}
 #wrap.e26 .wtop > b {
+  font-size: 19px;
   padding: 8px 14px;
   margin-left: -14px;
   border-radius: 99px;

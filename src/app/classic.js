@@ -29,7 +29,9 @@ function toolTiles() {
     'i-check',
     'Je peux ?',
     !fresh() && (c.known || stats(0).dispo > 0)
-      ? `${f0(Math.max(0, c.left))} libres`
+      ? stats(0).rav < 0
+        ? 'Budget dépassé'
+        : `${f0(Math.max(0, c.left))} libres`
       : 'Teste un prix',
   ]);
   T.push([
@@ -83,7 +85,7 @@ function canClassic(v, a, c, say, L) {
         : heroC({
             over: 'Tu peux dépenser',
             num: esc(f0(Math.max(0, c.known && c.pay ? c.left : s.rav))),
-            sub: `jusqu'au ${dSay(c.known && c.pay ? c.pay.k : dkey(addD(s.b, -1)))}`,
+            sub: `jusqu'au ${dSay(c.known && c.pay ? c.pay.k : dkey(addD(s.b, -1)))}${s.rav < 0 ? ', mais ton budget est dépassé' : ''}`,
           }),
     plans = (S.plans || []).filter(p => !p.done);
   $('cnB').innerHTML = `${head}
@@ -184,7 +186,17 @@ function askHome(v) {
         )
       : S.asks?.length
         ? ''
-        : `<div class="empty">${TX.length && !demo ? '<a class="soft" href="#reglages/claude">Connecter Claude</a>' : 'Il me faut tes opérations pour répondre.<div style="margin-top:14px"><button class="pri" data-act="import">Importer un relevé</button></div>'}</div>`
+        : TX.length && !demo
+          ? sect(
+              'Tu peux demander',
+              `<ul class="aksx">${QIDEAS()
+                .slice(0, 4)
+                .map(q => `<li>${esc(q)}</li>`)
+                .join(
+                  '',
+                )}</ul><div class="acts"><a class="cta" href="#reglages/claude">${S.ia ? 'Connecter' : 'Activer'} Claude</a></div>`,
+            )
+          : '<div class="empty">Il me faut tes opérations pour répondre.<div style="margin-top:14px"><button class="pri" data-act="import">Importer un relevé</button></div></div>'
   }${S.asks?.length ? sect('Tes questions', askRows(20)) : ''}`;
   if ($('akI')) $('akI').value = keep;
 }

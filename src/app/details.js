@@ -522,7 +522,7 @@ $('dBody').addEventListener('click', e => {
     b.remove();
   } else if ('hist' in b.dataset) {
     closeDetail(true);
-    showList({ q: disp(t) });
+    showList({ m: mkey(t) });
   } else if (b.dataset.open) {
     e.preventDefault();
     openDetail(b.dataset.open);
@@ -632,6 +632,34 @@ function quickCat(c) {
       renderDetail();
     };
 }
+function ruleNew() {
+  openSheet(
+    `${HEAD('Nouvelle règle')}<label class="f" for="rnM">Le libellé contient</label><input id="rnM" maxlength="60" autocomplete="off" placeholder="Carrefour" autofocus><label class="f" for="rnC">Catégorie</label><select id="rnC">${catOptions('courses')}</select><div class="sm mut" id="rnN" aria-live="polite" style="margin-top:12px;min-height:1.5em"></div><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="rnOk" disabled>Créer</button></div>`,
+    'Nouvelle règle',
+  );
+  const rule = () => {
+      const c = $('rnC').value,
+        g = grp(c);
+      return {
+        m: clean($('rnM').value),
+        c,
+        s: g === 'revenus' ? '+' : g === 'transferts' ? '' : '-',
+      };
+    },
+    upd = () => {
+      const r = rule(),
+        n = r.m ? TX.filter(t => !t.demo && ruleHit(t, r)).length : 0;
+      $('rnN').textContent = r.m ? `${n} opération${n > 1 ? 's' : ''}` : '';
+      $('rnOk').disabled = r.m.length < 2;
+    };
+  $('rnM').oninput = upd;
+  $('rnC').onchange = upd;
+  $('rnOk').onclick = () => {
+    const r = rule();
+    closeSheet(true);
+    applyRule(r);
+  };
+}
 function applyRule(r) {
   const L = TX.filter(
       o => !o.demo && !o.split && !o.covers?.length && o.cat !== r.c && ruleHit(o, r),
@@ -643,8 +671,10 @@ function applyRule(r) {
       L.forEach(o => (o.hold = 1));
       on.forEach(o => setCat(o, r.c));
       save();
-      renderTx();
-      renderDetail();
+      if (detId) {
+        renderTx();
+        renderDetail();
+      } else render();
       toast(`Règle créée${on.length ? `, ${on.length} → ${CAT[r.c].n}` : ''}`, {
         label: 'Annuler',
         fn: () => {
@@ -656,7 +686,7 @@ function applyRule(r) {
     };
   if (!L.length) return make([]);
   askSame({
-    title: `Règle « ${r.m} »`,
+    title: `Règle « ${cap(r.m)} »`,
     c: r.c,
     same: L,
     on: o => !o.userCat && !o.hold,

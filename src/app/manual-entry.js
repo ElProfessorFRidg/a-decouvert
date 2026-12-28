@@ -33,7 +33,7 @@ function addSheet(o = {}) {
      return `<input id="aD" type="datetime-local" value="${n}" data-dflt="${n}">`;
    })()}</div><div><label class="f" for="aC">Catégorie</label><select id="aC">${catOptions('courses')}</select></div></div>
    <div class="qc" style="margin-top:8px">${rc.map(c => `<button data-qc="${c}">${esc(CAT[c].n)}</button>`).join('')}</div>
-   <details style="margin-top:10px"><summary class="sm" style="cursor:pointer;color:var(--acc)">Plus d'options</summary><div class="g2"><div><label class="f" for="aP">Ma part (€)</label><input id="aP" inputmode="decimal" placeholder="Tout"></div><div><label class="f" for="aN">Note</label><input id="aN" placeholder="Avec qui, pourquoi…"></div></div><div id="aSpl"></div></details><div id="aRf" hidden><label class="f" for="aR">Rembourse</label><select id="aR"><option value="">Rien</option>${refundTargets()
+   <details class="adv"><summary>Plus d'options</summary><div class="g2"><div><label class="f" for="aP">Ma part (€)</label><input id="aP" inputmode="decimal" placeholder="Tout"></div><div><label class="f" for="aN">Note</label><input id="aN" placeholder="Avec qui, pourquoi…"></div></div><div id="aSpl"></div></details><div id="aRf" hidden><label class="f" for="aR">Rembourse</label><select id="aR"><option value="">Rien</option>${refundTargets()
      .map(
        e =>
          `<option value="${e.id}">${esc(disp(e))} · ${esc(fm(-e.amt))} · ${esc(dShort(E.effDate(e)))}</option>`,

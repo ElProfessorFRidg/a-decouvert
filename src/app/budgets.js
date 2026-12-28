@@ -148,7 +148,7 @@ function renderBud() {
         Object.entries(prop)
           .map(
             ([g, x]) =>
-              `<tr><td><input type="checkbox" data-pg="${g}" ${S.bud[g] ? '' : 'checked'} style="width:18px;min-height:18px"></td><td>${esc(GROUPS[g][0])}</td><td class="n">${S.bud[g] ? esc(fm(S.bud[g])) : '—'}</td><td class="n">${esc(fm(x))}</td></tr>`,
+              `<tr><td><input type="checkbox" id="pg-${g}" data-pg="${g}" ${S.bud[g] ? '' : 'checked'} aria-label="${esc(GROUPS[g][0])}"></td><td><label for="pg-${g}">${esc(GROUPS[g][0])}</label></td><td class="n">${S.bud[g] ? esc(fm(S.bud[g])) : '—'}</td><td class="n">${esc(fm(x))}</td></tr>`,
           )
           .join('') || '<tr><td colspan="4">Pas assez d\'historique.</td></tr>'
       }</table><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="pOk">Appliquer</button></div>`,

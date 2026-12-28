@@ -111,7 +111,7 @@ function newCatSheet(cb, g0) {
 }
 function catsCard() {
   const n = c => TX.filter(t => t.cat === c || t.splits?.some(s => s.c === c)).length;
-  return `<div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Catégories</h2><button class="soft" id="ncAdd"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>
+  return `<div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><b class="sp">${CATS.length - 1} catégories</b><button class="soft" id="ncAdd"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>
   ${Object.keys(GROUPS)
     .filter(g => g !== 'a_classer')
     .map(g => {
