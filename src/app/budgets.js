@@ -63,7 +63,7 @@ function respectCard() {
     : `<h2>${over ? 'Dépassement' : 'Encore à dépenser'}</h2><div class="rsv tn${over ? ' bad' : ''}">${esc(f0(Math.abs(s.rav)))}</div>${s.perDay > 0 ? `<p class="rsn">soit <b>${esc(f0(s.perDay))} par jour</b> jusqu'au ${esc(end)}</p>` : ''}${bar(s.sp.tot, s.dispo, over ? 'var(--dan)' : 'var(--acc)')}<p class="sm mut">${esc(f0(s.sp.tot))} dépensés sur ${esc(f0(s.dispo))}${s.up ? ` · ${esc(f0(s.up))} à venir` : ''}</p>${state ? `<p class="rsm ${state[0]}">${esc(state[1])}</p>` : ''}${tight && odd && odd.d > s.dispo * 0.05 ? `<p class="sm mut">Ce qui change le plus : ${esc(GROUPS[odd.g][0])}, ${esc(f0(odd.d))} de plus que d'habitude</p>` : ''}`;
   return `<div class="card">${top}<button class="howb" id="abHow">Comment c'est calculé<svg class="i"><use href="#i-r"/></svg></button></div>
   ${mtK() === 'fois' ? mtStrip(s) : ''}${mtCard(s)}
-  <div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Tes ${esc(f0(s.dispo))}</h2><button class="soft" id="bProp" ${S.autoBud?.on ? 'hidden' : ''}><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> Proposer</button></div>
+  <div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Tes ${esc(f0(s.dispo))}</h2><button class="soft" id="bProp" ${mtAuto() ? 'hidden' : ''}><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> Proposer</button></div>
   ${
     P.fix.length
       ? det(
@@ -133,7 +133,7 @@ function renderBud() {
     goalBind(v);
     return;
   }
-  mtBind();
+  mtBind(v);
   $('abHow').onclick = () => budHow(0);
   $('bAll').onclick = () => {
     showAllBud = !showAllBud;

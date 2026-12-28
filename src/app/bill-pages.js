@@ -115,10 +115,10 @@ function renderPart() {
       ...(rest ? {} : { cat: one || 'g:' + g }),
     });
   v._env = d => {
-    const at = S.autoBud?.on ? S.budLock || (S.budLock = {}) : S.bud;
+    const at = mtEnv();
     at[g] = Math.max(0, (env || Math.floor(tot / 1000) * 1000) + d);
     // En budget auto, enlever la valeur la rendrait au calcul : 0 € doit rester 0 €
-    if (!at[g] && !S.autoBud?.on) delete at[g];
+    if (!at[g] && !mtAuto()) delete at[g];
     _ba = null;
     save();
     render();

@@ -123,7 +123,7 @@ with sync_playwright() as p:
     g.evaluate("__T.budHow(0)")
     ok('budget fixé : montré comme tel', 'Montant que tu as fixé' in g.evaluate(TXT), g.evaluate(TXT))
     g.evaluate("document.querySelector('[data-hauto=budget]').click()")
-    ok('repassé au calcul', g.evaluate(ST, 0)['dispo'] == 90000, g.evaluate(ST, 0))
+    ok('repassé au conseil : 200 € en août, 220 € en septembre', g.evaluate(ST, 0)['dispo'] == 21000 and g.evaluate('__T.S().autoBud.style') == 'conseil', g.evaluate(ST, 0))
     start(SAL + OUT, {'revSet': True, 'rev': 60000})
     g.evaluate("__T.budHow(0)")
     g.evaluate("document.querySelector('[data-hauto=rev]').click()")

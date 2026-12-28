@@ -26,7 +26,18 @@ const MT = {
     ['À la main', ['moi']],
   ],
   MT_SAVE = ['habits', '503020', 'moi'],
-  mtK = () => (S.autoBud?.on ? (S.autoBud.style in MT ? S.autoBud.style : 'habits') : 'moi'),
+  // Rien de choisi : le conseil, plutôt que tout ce qui rentre
+  mtK = () =>
+    S.autoBud?.on
+      ? S.autoBud.style in MT
+        ? S.autoBud.style
+        : 'habits'
+      : S.budget != null || S.epargne !== DEF.epargne
+        ? 'moi'
+        : 'conseil',
+  // Les enveloppes se calculent, sauf quand la personne a posé les siennes sans méthode
+  mtAuto = () => S.autoBud?.on || (mtK() === 'conseil' && !Object.values(S.bud).some(Boolean)),
+  mtEnv = () => (mtAuto() ? S.budLock || (S.budLock = {}) : S.bud),
   mtO = k => S.autoBud?.o?.[k],
   // Une somme ronde, au-dessous : 87 € par semaine se retient moins bien que 85
   mtNice = v => {
@@ -43,7 +54,9 @@ function mtFixed(x) {
   const out = {},
     f = fixedOf(x, monthlyAvg());
   for (const g in f)
-    out[g] = S.budLock?.[g] ?? Math.ceil(Math.max(f[g].avg, f[g].subs, f[g].now) / 100) * 100;
+    out[g] =
+      (mtAuto() ? S.budLock?.[g] : S.bud[g]) ||
+      Math.ceil(Math.max(f[g].avg, f[g].subs, f[g].now) / 100) * 100;
   return out;
 }
 // Ce que la personne vit d'habitude, charges à part
@@ -57,25 +70,35 @@ const mtUsual = () =>
     };
   });
 /** Le budget que l'app conseille : de quoi vivre comme d'habitude, sans passer ce qui rentre. */
-function mtAdvice(rev) {
+function mtAdvice(s) {
   const ma = monthlyAvg(),
     usual = ma.n ? ma.tot : 0,
+    guess = s.plan.kind === 'def',
+    rev = guess && usual ? 0 : s.rev,
     fix = mtUsual().fix,
     q = v => (v >= 20000 ? 1000 : 500),
     up = v => Math.ceil(v / q(v)) * q(v),
     dn = v => Math.floor(v / q(v)) * q(v),
     r = { usual, fix, n: ma.n, max: dn(rev * 0.97) };
-  if (!usual) return { ...r, v: dn(rev * 0.9), why: 'neuf' };
+  if (!usual) return { ...r, v: dn(rev * 0.9), why: guess ? 'def' : 'neuf' };
   if (!rev) return { ...r, v: up(usual), why: 'sans' };
-  const air = usual < rev ? Math.max(usual * 0.05, (rev - usual) * 0.1) : 0,
-    v = Math.min(up(usual + air), r.max);
+  // L'habitude, pas plus : la marge reste sur le compte tant qu'on ne la demande pas
+  const v = Math.min(up(usual), r.max);
   if (v < fix) return { ...r, v: up(fix), why: 'charges' };
-  return { ...r, v, why: usual > rev ? 'trop' : v < usual ? 'juste' : 'large' };
+  return { ...r, v, why: usual > rev ? 'trop' : v < usual ? 'juste' : 'vie' };
+}
+// Plus serré ou plus large que le conseil. Les charges ne se serrent pas.
+function mtPace(s, ton) {
+  const a = mtAdvice(s),
+    q = v => Math.floor(v / 500) * 500;
+  if (ton === 'large') return Math.max(a.v, a.max);
+  if (ton !== 'serre') return a.v;
+  return Math.min(a.v, q(a.fix + Math.max(0, Math.min(a.usual || a.v, a.v) - a.fix) * 0.85) || a.v);
 }
 // La vie courante conseillée, par jour. Des charges trop lourdes ne la font pas tomber à zéro.
-function mtDaily(rev) {
+function mtDaily(s) {
   const { fix, life } = mtUsual();
-  return Math.max(0, mtAdvice(rev).v - fix, life * 0.7) / 30.44;
+  return Math.max(0, mtAdvice(s).v - fix, life * 0.7) / 30.44;
 }
 // La part du vendredi, du samedi et du dimanche, soirée après minuit comprise
 function mtShare() {
@@ -93,11 +116,11 @@ function mtShare() {
   });
   return all ? Math.min(0.8, Math.max(0.3, end / all)) : 0.55;
 }
-const mtWeek = rev => mtO('semaine') ?? mtNice(mtDaily(rev) * 7),
-  mtDay = rev => mtO('jour') ?? mtNice(mtDaily(rev)),
-  mtEnds = rev => {
+const mtWeek = s => mtO('semaine') ?? mtNice(mtDaily(s) * 7),
+  mtDay = s => mtO('jour') ?? mtNice(mtDaily(s)),
+  mtEnds = s => {
     if (mtO('weekend')) return mtO('weekend');
-    const w = mtNice(mtDaily(rev) * 7),
+    const w = mtNice(mtDaily(s) * 7),
       e = Math.min(w, Math.round((w * mtShare()) / 500) * 500);
     return [w - e, e];
   },
@@ -113,17 +136,19 @@ const mtWeek = rev => mtO('semaine') ?? mtNice(mtDaily(rev) * 7),
       : p.p.a.toLocaleDateString('fr-FR', { month: 'long' });
 
 /** Le budget de la période. `x` porte ses opérations : stats() le demande avant d'exister. */
-function mtTotal(rev, x) {
+function mtTotal(x) {
   const k = mtK();
-  if (k === 'conseil') return mtO('conseil') ?? mtAdvice(rev).v;
-  if (k === 'plaisir') return mtAdvice(rev).v;
+  if (k === 'conseil') return mtO('conseil') ?? mtPace(x, mtO('ton'));
+  // Libre veut dire sans catégorie, pas tout l'argent qui rentre
+  if (['plaisir', 'fois', 'plafonds'].includes(k)) return mtAdvice(x).v;
   if (k === 'battre') {
     const p = mtPrev(x.as);
-    return p ? Math.round((p.sp.tot * (100 - mtLess())) / 100) : mtAdvice(rev).v;
+    return p ? Math.round((p.sp.tot * (100 - mtLess())) / 100) : mtAdvice(x).v;
   }
-  if (!['semaine', 'weekend', 'jour'].includes(k)) return rev;
+  if (!['semaine', 'weekend', 'jour'].includes(k))
+    return x.plan.kind === 'def' ? mtAdvice(x).v : x.rev;
   const n = mtDays(x),
-    per = k === 'jour' ? mtDay(rev) * 7 : k === 'semaine' ? mtWeek(rev) : mtSum(mtEnds(rev));
+    per = k === 'jour' ? mtDay(x) * 7 : k === 'semaine' ? mtWeek(x) : mtSum(mtEnds(x));
   return mtSum(mtFixed(x)) + Math.round((per * n) / 7);
 }
 
@@ -142,7 +167,7 @@ const MT_FACE = {
   semaine: (s, now) => mtSpan(s, now, 0, 7),
   weekend: (s, now) => mtSpan(s, now, ...((now.getDay() + 6) % 7 < 4 ? [0, 4] : [4, 7])),
   jour(s, now) {
-    const D = mtDay(s.rev),
+    const D = mtDay(s),
       today = dkey(now),
       at = S.autoBud.at || '',
       from = at > s.as && at <= today ? at : s.as,
@@ -267,7 +292,7 @@ function mtSpan(s, now, i, j) {
   const mon = addD(now, -((now.getDay() + 6) % 7)),
     at = S.autoBud.at || '',
     we = mtK() === 'weekend',
-    W = we ? mtEnds(s.rev) : [mtWeek(s.rev)],
+    W = we ? mtEnds(s) : [mtWeek(s)],
     part = (x, y, amt) => {
       const a = ymd(addD(mon, x)),
         b = ymd(addD(mon, y)),
@@ -361,8 +386,10 @@ const mtRest = s => {
     ? { left: F.left, to: F.to }
     : { left: s.rav, to: `jusqu'au ${dSay(dkey(addD(s.b, -1)))}` };
 };
+const MT_WHY =
+  '<div class="hwhy"><span>Comment c\'est calculé</span><svg class="i"><use href="#i-r"/></svg></div>';
 const mtHero = (F, low) =>
-  `<div class="hl">${esc(F.t)}${low == null ? '' : '<svg class="i"><use href="#i-r"/></svg>'}</div><div class="hv">${esc(f0(Math.abs(F.left)))}</div><div class="hs">${F.sub}</div>${F.note ? `<div class="hs">${esc(F.note)}</div>` : ''}${low || ''}${F.r == null ? '<div class="hbar no"></div>' : `<div class="hbar"><i class="${F.over ? 'over' : ''}" style="width:${(100 * clamp01(F.r)).toFixed(1)}%"></i>${F.mark == null ? '' : `<b style="left:calc(${(100 * clamp01(F.mark)).toFixed(1)}% - 1px)"></b>`}</div>`}<div class="hrow"><span>${esc(F.l)}</span><span>${esc(F.rr)}</span></div>`;
+  `<div class="hl">${esc(F.t)}</div><div class="hv">${esc(f0(Math.abs(F.left)))}</div><div class="hs">${F.sub}</div>${F.note ? `<div class="hs">${esc(F.note)}</div>` : ''}${low || ''}${F.r == null ? '<div class="hbar no"></div>' : `<div class="hbar"><i class="${F.over ? 'over' : ''}" style="width:${(100 * clamp01(F.r)).toFixed(1)}%"></i>${F.mark == null ? '' : `<b style="left:calc(${(100 * clamp01(F.mark)).toFixed(1)}% - 1px)"></b>`}</div>`}<div class="hrow"><span>${esc(F.l)}</span><span>${esc(F.rr)}</span></div>${low == null ? '' : MT_WHY}`;
 
 // Une sortie, un kebab : compter en fois. Une soirée compte pour une, verres, repas et retour compris.
 const MT_ONE = {
@@ -411,7 +438,7 @@ function mtIdeas() {
     sure = m >= 0.8,
     { fix, life } = mtUsual(),
     // Au-dessus de ses moyens : les mêmes sorties, moins souvent
-    calm = Math.min(1, Math.max(0.3, (mtAdvice(stats(0).rev).v - fix) / Math.max(1, life))),
+    calm = Math.min(1, Math.max(0.3, (mtAdvice(stats(0)).v - fix) / Math.max(1, life))),
     nights = sure ? mtNights(from, to) : [],
     L = (sure ? Object.keys(MT_ONE) : [])
       .map(c => {
@@ -468,7 +495,7 @@ function mtStrip(s) {
 }
 // Ce qui reste pour la sortie de ce soir, quand elle a son prix
 const mtNight = () => {
-  if (mtK() !== 'fois' || !S.autoBud?.on) return 0;
+  if (mtK() !== 'fois') return 0;
   const r = mtLeft(stats(0)).find(x => x.c === 'sortie');
   return r?.left ? Math.floor(r.each / 500) * 500 : 0;
 };
@@ -520,7 +547,7 @@ function mtWith(A, lock, f) {
 }
 const mtDraft = k => {
   const A = JSON.parse(JSON.stringify(S.autoBud || {}));
-  if (k === mtK()) return { ...A, o: A.o || {} };
+  if (k === mtK() && (A.on || k === 'moi')) return { ...A, o: A.o || {} };
   return k === 'moi'
     ? { ...A, on: false, o: A.o || {} }
     : { t: 'pct', v: 20, ...A, on: true, style: k, at: dkey(new Date()), o: A.o || {} };
@@ -538,30 +565,37 @@ const mtLock = k =>
 /** Ce que donne une méthode ici et maintenant : un chiffre, son unité, une phrase. */
 function mtSay(s) {
   const k = mtK(),
-    a = mtAdvice(s.rev),
+    a = mtAdvice(s),
     fix = mtUsual().fix,
     all = f0(s.dispo),
     more =
-      s.rev && s.dispo > s.rev * 1.02
+      s.plan.kind !== 'def' && s.rev && s.dispo > s.rev * 1.02
         ? ` C'est ${f0(s.dispo - s.rev)} de plus que ce qui rentre.`
         : '',
     left = L => L.map((x, i) => (i ? x[0].toLowerCase() + x.slice(1) : x)).join(', ');
   switch (k) {
     case 'conseil': {
-      const X = mtO('conseil');
+      const X = mtO('conseil'),
+        ton = mtO('ton');
       return [
         all,
         'par mois',
         X != null
           ? 'Le montant que tu as choisi.'
-          : {
-              neuf: 'Pas encore un mois complet : 90 % de ce qui rentre, en attendant.',
-              sans: "Aucun revenu connu : autant qu'un mois d'habitude.",
-              charges: `Tes charges prennent déjà ${f0(fix)} sur ${f0(s.rev)}.`,
-              trop: `Tu dépenses ${f0(a.usual)} par mois et il rentre ${f0(s.rev)}. À ${all}, ton compte arrête de descendre.`,
-              juste: `Tu dépenses ${f0(a.usual)} sur les ${f0(s.rev)} qui rentrent. Un peu moins, et tu gardes une marge.`,
-              large: `Il rentre ${f0(s.rev)} et tu vis avec ${f0(a.usual)}. Tu peux respirer, et il reste ${f0(s.rev - s.dispo)} de marge.`,
-            }[a.why],
+          : ton
+            ? {
+                serre: `Ta vie d'habitude, ${f0(a.usual || a.v)}, avec 15\u00a0% de moins hors charges.`,
+                large: `Presque tout ce qui rentre, ${f0(s.rev)}.`,
+              }[ton]
+            : {
+                def: `Aucun revenu trouvé : ${f0(s.rev)} de départ. Mets le tien pour un vrai montant.`,
+                neuf: 'Pas encore un mois complet : 90\u00a0% de ce qui rentre, en attendant.',
+                sans: "Aucun revenu connu : autant qu'un mois d'habitude.",
+                charges: `Tes charges prennent déjà ${f0(fix)} sur ${f0(s.rev)}.`,
+                trop: `Tu dépenses ${f0(a.usual)} par mois et il rentre ${f0(s.rev)}. À ${all}, ton compte arrête de descendre.`,
+                juste: `Tu dépenses ${f0(a.usual)} sur les ${f0(s.rev)} qui rentrent. Un peu moins, et tu gardes une marge.`,
+                vie: `Ce que tu dépenses d'habitude. Il rentre ${f0(s.rev)}, donc ${f0(s.rev - s.dispo)} de marge.`,
+              }[a.why],
       ];
     }
     case 'libre':
@@ -586,12 +620,12 @@ function mtSay(s) {
     }
     case 'semaine':
       return [
-        f0(mtWeek(s.rev)),
+        f0(mtWeek(s)),
         'par semaine',
         `Ça repart chaque lundi${fix >= 100 ? ', les charges sont à part' : ''}.${more}`,
       ];
     case 'weekend': {
-      const [x, y] = mtEnds(s.rev);
+      const [x, y] = mtEnds(s);
       return [
         f0(y),
         'le week-end',
@@ -599,7 +633,7 @@ function mtSay(s) {
       ];
     }
     case 'jour':
-      return [f0(mtDay(s.rev)), 'par jour', `Ce que tu ne dépenses pas reste pour demain.${more}`];
+      return [f0(mtDay(s)), 'par jour', `Ce que tu ne dépenses pas reste pour demain.${more}`];
     case 'paie': {
       const u = untilPay();
       return u
@@ -622,7 +656,7 @@ function mtSay(s) {
         L.length ? f0(L[0].v) : '',
         L.length ? (L[0].c === 'sortie' ? 'la sortie' : 'la fois') : '',
         L.length
-          ? `${left(L.map(r => `${mtOne(r.c)} ${r.n} fois à ${f0(r.v)}`))}. Le reste est libre.`
+          ? `${left(L.map(r => `${mtOne(r.c)} ${r.n} fois à ${f0(r.v)}`))}. Le reste est libre, dans ${all} par mois.`
           : 'Un prix et un nombre de fois.',
       ];
     }
@@ -632,7 +666,7 @@ function mtSay(s) {
         L.length ? f0(L[0][1]) : '',
         L.length ? 'au maximum' : '',
         L.length
-          ? `${left(L.map(([g, v]) => `${GROUPS[g][0]} ${f0(v)}`))}. Le reste est libre.`
+          ? `${left(L.map(([g, v]) => `${GROUPS[g][0]} ${f0(v)}`))}. Le reste est libre, dans ${all} par mois.`
           : 'Un maximum là où ça dérape, le reste est libre.',
       ];
     }
@@ -725,12 +759,21 @@ function mtOpts(k, A, D) {
     o = A.o,
     chips = (at, L, on) =>
       `<div class="chs2">${L.map(([x, t]) => `<button data-${at}="${esc(x)}" aria-pressed="${on(x)}">${esc(t)}</button>`).join('')}</div>`;
-  if (k === 'conseil') return mtIn('mtA', 'Ton budget par mois (€)', o.conseil, mtAdvice(s.rev).v);
-  if (k === 'semaine') return mtIn('mtA', 'Par semaine (€)', o.semaine, mtNice(mtDaily(s.rev) * 7));
-  if (k === 'jour') return mtIn('mtA', 'Par jour (€)', o.jour, mtNice(mtDaily(s.rev)));
+  if (k === 'conseil') {
+    const T = [
+      ['serre', 'Serré'],
+      ['', 'Normal'],
+      ['large', 'Large'],
+    ]
+      .map(([x, t]) => [x, t, mtPace(s, x)])
+      .filter(([x, , v], i, L) => !x || v !== L[1][2]);
+    return `${T.length > 1 ? `<div class="mt3">${T.map(([x, t, v]) => `<button data-mk="${x}" aria-pressed="${o.conseil == null && (o.ton || '') === x}"><small>${t}</small><b class="tn">${esc(f0(v))}</b></button>`).join('')}</div>` : ''}${mtIn('mtA', 'Ou ton montant par mois (€)', o.conseil, mtPace(s, o.ton))}`;
+  }
+  if (k === 'semaine') return mtIn('mtA', 'Par semaine (€)', o.semaine, mtNice(mtDaily(s) * 7));
+  if (k === 'jour') return mtIn('mtA', 'Par jour (€)', o.jour, mtNice(mtDaily(s)));
   if (k === 'weekend') {
     const W = o.weekend || [],
-      R = mtWith({ ...A, o: {} }, null, () => mtEnds(s.rev));
+      R = mtWith({ ...A, o: {} }, null, () => mtEnds(s));
     return `<div class="g2">${mtIn('mtA', 'Du lundi au jeudi (€)', W[0], R[0])}${mtIn('mtB', 'Du vendredi au dimanche (€)', W[1], R[1])}</div>`;
   }
   if (k === 'battre')
@@ -741,8 +784,7 @@ function mtOpts(k, A, D) {
     )}`;
   if (k === 'paie' || k === 'plancher')
     return mtIn('mtA', 'Garder au moins sur ton compte (€)', D.floor || null, 0);
-  if (k === 'moi')
-    return mtIn('mtA', 'Ton budget par mois (€)', D.budget, Math.max(0, s.rev - S.epargne));
+  if (k === 'moi') return mtIn('mtA', 'Ton budget par mois (€)', D.budget);
   if (k === 'plaisir')
     return `<div class="pg">Ce que tu aimes</div>${chips(
       'mg',
@@ -876,7 +918,7 @@ function mtOpen(k, list) {
       if (x == null && y == null) return put('weekend', null);
       const R = see(() => {
         delete S.autoBud.o.weekend;
-        return mtEnds(stats(0).rev);
+        return mtEnds(stats(0));
       });
       put(
         'weekend',
@@ -887,6 +929,12 @@ function mtOpen(k, list) {
       $('mtO')
         .querySelectorAll(`[data-${at}]`)
         .forEach(x => (x.onclick = () => f(x.dataset[at], x)));
+    on('mk', x => {
+      delete A.o.conseil;
+      if (x) A.o.ton = x;
+      else delete A.o.ton;
+      redo();
+    });
     on('mp', x => {
       A.o.battre = +x;
       redo();
@@ -961,6 +1009,7 @@ function mtOpen(k, list) {
     $('mtOk').onclick = () => {
       const w = [...bad].find(x => x[1] && x[0].isConnected);
       if (w && wrong([w[0], true, NOAMT])) return;
+      if (k === 'moi' && wrong(['mtA', !D.budget, NOAMT])) return;
       mtPick(k, A, D);
       if (bal) balSheet();
     };
@@ -969,6 +1018,8 @@ function mtOpen(k, list) {
 }
 function mtSet(k, A, D) {
   const was = mtK();
+  // Le conseil suivi sans l'avoir choisi garde les enveloppes déjà posées
+  if (k === 'conseil' && was === k && !S.autoBud?.on && !mtAuto()) S.budLock = { ...S.bud };
   if (k !== was && was === 'plafonds') {
     A.o.plafonds = { ...S.budLock };
     S.budLock = A.o.lock || {};
@@ -985,7 +1036,7 @@ function mtSet(k, A, D) {
 }
 const mtBase = k => ({
   floor: S.floor ?? (k === 'plancher' ? MT_FLOOR : 0),
-  budget: S.budget,
+  budget: S.budget ?? stats(0).dispo,
   caps: { ...(k === mtK() ? S.budLock : mtO('plafonds') || mtCaps()) },
 });
 function mtPick(k, A, D) {
@@ -1007,8 +1058,10 @@ function mtPick(k, A, D) {
   });
 }
 const mtCard = s =>
+  mtTip(s) +
   `<div class="card mtc" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">${esc(MT[mtK()])}</h2><button class="soft" id="mtGo">Changer</button></div><p class="sm mut">${esc(mtFull(s))}</p>${mtK() === '503020' ? '' : '<button class="howb" id="mtSet">Régler<svg class="i"><use href="#i-r"/></svg></button>'}</div>`;
-function mtBind() {
+function mtBind(v) {
+  mtTipBind(v);
   $('mtGo').onclick = mtSheet;
   if ($('mtSet')) $('mtSet').onclick = () => mtOpen(mtK());
 }
@@ -1016,48 +1069,64 @@ function mtBind() {
 /** Les lignes de « Comment c'est calculé » : le chiffre du moment, puis d'où vient le budget. */
 const mtWhy = F =>
   `${F.how.map(([l, v, sub]) => howRow(esc(l), esc(v < 0 ? '−' + fm(-v) : fm(v || 0)), sub ? esc(sub) : '')).join('')}${howSum(esc(F.end), esc((F.over ? '−' : '') + fm(Math.abs(F.left))), F.over ? 'big neg' : 'big')}${F.days > 1 && F.left > 0 ? `<p class="howd">÷ ${F.days} jours = <b>${esc(f0(F.left / F.days))} par jour</b></p>` : ''}<div class="pg">Ton mois</div>`;
+const mtMonths = () => howPast(monthlyAvg(), null);
+/** L'habitude, puis ce qu'on y ajoute ou ce qu'on en retire : c'est le conseil, ligne par ligne. */
+function mtFrom(s, open) {
+  const a = mtAdvice(s),
+    k = mtK(),
+    X = k === 'conseil' ? mtO('conseil') : null,
+    ton = k === 'conseil' && X == null ? mtO('ton') : '',
+    v = X ?? mtPace(s, ton),
+    base = a.why === 'neuf' || a.why === 'def' ? s.rev : a.usual,
+    d = v - base,
+    first =
+      base === a.usual
+        ? howSec('use', '', "Ce que tu dépenses d'habitude", esc(fm(base)), mtMonths(), open)
+        : howSec('inc', '', 'Ce qui rentre', esc(fm(base)), howIncome(s), open);
+  if (X != null)
+    return `${first}${howSec('set', d < 0 ? '−' : '+', 'Ton choix', esc(fm(Math.abs(d))), howRow('Budget que tu as fixé', esc(fm(X))) + '<button class="soft" data-hauto="meth">Reprendre le montant conseillé</button>', open)}`;
+  const [t, why] =
+    ton === 'serre'
+      ? ['Plus serré', '15\u00a0% de moins sur la vie courante, les charges ne bougent pas']
+      : ton === 'large'
+        ? ['Plus large', `Jusqu'à 97\u00a0% de ce qui rentre (${fm(s.rev)})`]
+        : {
+            def: ['Gardé par prudence', '10 %, en attendant de connaître ton revenu'],
+            neuf: ['Gardé par prudence', '10 %, en attendant un mois complet pour comparer'],
+            sans: ['Arrondi', ''],
+            vie: ['Arrondi', ''],
+            charges: ['Tes charges passent avant', `${fm(a.fix)} à payer de toute façon`],
+            trop: [
+              'À dépenser en moins',
+              `Il rentre ${fm(s.rev)} : le budget reste juste en dessous`,
+            ],
+            juste: [
+              'À dépenser en moins',
+              `Il rentre ${fm(s.rev)} : le budget reste juste en dessous`,
+            ],
+          }[a.why];
+  return (
+    first +
+    (Math.abs(d) < 1
+      ? ''
+      : howSec(
+          'marge',
+          d < 0 ? '−' : '+',
+          t,
+          esc(fm(Math.abs(d))),
+          why ? howRow(esc(why), '') : '<p class="mut">Au-dessus, pour un compte rond</p>',
+          open,
+        ))
+  );
+}
 function mtHow(s, open) {
   const k = mtK(),
-    a = mtAdvice(s.rev),
+    a = mtAdvice(s),
     auto = '<button class="soft" data-hauto="meth">Reprendre le montant conseillé</button>',
     inc = howSec('inc', '', 'Ce qui rentre', esc(fm(s.rev)), howIncome(s), open),
     sum = howSum('Budget', esc(fm(s.dispo)));
-  if (k === 'conseil' || k === 'plaisir') {
-    const d = s.rev - s.dispo,
-      X = k === 'conseil' ? mtO('conseil') : null,
-      use = howRow(
-        "Ce que tu dépenses d'habitude",
-        esc(fm(a.usual)),
-        `Moyenne sur ${a.n} mois, hors achats hors du commun`,
-      );
-    return `${inc}${howSec(
-      'marge',
-      d < 0 ? '+' : '−',
-      d < 0 ? 'Au-delà de ce qui rentre' : 'Laissé de marge',
-      esc(fm(Math.abs(d))),
-      X != null
-        ? howRow('Budget que tu as fixé', esc(fm(X))) + auto
-        : a.why === 'neuf'
-          ? howRow(
-              '90 % de ce qui rentre',
-              esc(fm(a.v)),
-              'Pas encore de mois complet pour comparer',
-            )
-          : a.why === 'charges'
-            ? howRow('Tes charges', esc(fm(a.fix)), 'Le budget ne peut pas descendre dessous')
-            : a.why === 'large'
-              ? use + howRow('De quoi respirer', esc(fm(a.v - a.usual)))
-              : a.why === 'sans'
-                ? use
-                : use +
-                  howRow(
-                    'À dépenser en moins',
-                    esc(fm(a.usual - a.v)),
-                    `Pour rester sous 97 % de ce qui rentre`,
-                  ),
-      open,
-    )}${sum}`;
-  }
+  if (['conseil', 'plaisir', 'fois', 'plafonds'].includes(k) || s.plan.kind === 'def')
+    return mtFrom(s, open) + sum;
   if (k === 'battre') {
     const p = mtPrev(s.as);
     if (!p) return inc + sum;
@@ -1081,21 +1150,34 @@ function mtHow(s, open) {
   const f = mtFixed(s),
     fix = mtSum(f),
     n = mtDays(s),
-    W = k === 'weekend' ? mtEnds(s.rev) : null,
+    W = k === 'weekend' ? mtEnds(s) : null,
     rows =
       (k === 'jour'
-        ? howRow('Par jour', esc(fm(mtDay(s.rev))), `Sur ${n} jours`)
+        ? howRow('Par jour', esc(fm(mtDay(s))), `Sur ${n} jours`)
         : k === 'semaine'
           ? howRow(
               'Par semaine',
-              esc(fm(mtWeek(s.rev))),
+              esc(fm(mtWeek(s))),
               `Sur ${n} jours, soit ${String(Math.round((n / 7) * 10) / 10).replace('.', ',')} semaines`,
             )
           : howRow('Du lundi au jeudi', esc(fm(W[0]))) +
             howRow('Du vendredi au dimanche', esc(fm(W[1])), `Sur ${n} jours`)) +
       (mtO(k) != null
         ? auto
-        : howRow('Ton budget conseillé', esc(fm(a.v)), `Dont ${esc(fm(a.fix))} de charges`));
+        : howRow(
+            'Conseillé par mois, charges à part',
+            esc(fm(mtDaily(s) * 30.44)),
+            a.v - a.fix < mtUsual().life * 0.7
+              ? "Pas moins de 70 % de ce que tu dépenses d'habitude"
+              : a.fix
+                ? `${esc(fm(a.v))} conseillés, moins ${esc(fm(a.fix))} de charges`
+                : '',
+          ) +
+          howRow(
+            k === 'jour' ? 'Soit par jour' : 'Soit par semaine',
+            esc(fm(mtDaily(s) * (k === 'jour' ? 1 : 7))),
+            'Puis arrondi en dessous',
+          ));
   return `${
     fix
       ? howSec(
@@ -1110,4 +1192,22 @@ function mtHow(s, open) {
         )
       : ''
   }${howSec('life', fix ? '+' : '', 'Vie courante', esc(fm(s.dispo - fix)), rows, open)}${sum}`;
+}
+/** Un budget bien au-dessus de la vie qu'on mène : le conseil se propose, une fois. */
+function mtTip(s) {
+  if (!s.live || demo || !['moi', 'habits', '503020'].includes(mtK()) || mtO('no')) return '';
+  const a = mtAdvice(s);
+  return a.n && s.dispo >= a.v * 1.08
+    ? `<div class="card mtt"><button data-mtt><span class="sp"><b>Conseillé pour toi : ${esc(f0(a.v))}</b><small>Tu vis avec ${esc(f0(a.usual))} par mois, ton budget est de ${esc(f0(s.dispo))}</small></span><svg class="i"><use href="#i-r"/></svg></button><button class="ib" data-mtx aria-label="Masquer ce conseil"><svg class="i"><use href="#i-x"/></svg></button></div>`
+    : '';
+}
+function mtTipBind(d) {
+  const go = d.querySelector('[data-mtt]');
+  if (!go) return;
+  go.onclick = () => mtOpen('conseil', true);
+  d.querySelector('[data-mtx]').onclick = () => {
+    S.autoBud = { on: false, ...S.autoBud, o: { ...S.autoBud?.o, no: 1 } };
+    save();
+    render();
+  };
 }

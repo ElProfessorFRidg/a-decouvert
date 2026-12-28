@@ -286,8 +286,8 @@ function goalsNeed() {
 }
 function saveAmt(rev) {
   const A = S.autoBud;
-  if (!A?.on) return S.epargne;
   if (!MT_SAVE.includes(mtK())) return 0;
+  if (!A?.on) return S.epargne;
   const v = +A.v || 0;
   if (A.style === '503020') return Math.round(rev * 0.2);
   return A.t === 'eur'
@@ -297,11 +297,10 @@ function saveAmt(rev) {
       : Math.round((rev * v) / 100);
 }
 function budTotal(rev, x) {
-  if (S.autoBud?.on)
-    return MT_SAVE.includes(mtK()) ? Math.max(0, rev - saveAmt(rev)) : Math.max(0, mtTotal(rev, x));
-  return S.budget != null ? S.budget : rev - S.epargne;
+  if (mtK() === 'moi') return S.budget ?? rev - S.epargne;
+  return Math.max(0, MT_SAVE.includes(mtK()) ? rev - saveAmt(rev) : mtTotal(x));
 }
-const epEff = () => (S.autoBud?.on ? saveAmt(stats(0).rev) : S.epargne);
+const epEff = () => saveAmt(stats(0).rev);
 // Charges : catégories où l'essentiel de l'argent part dans des paiements qui reviennent (loyer,
 // abonnements, mais aussi pass de transport ou salle de sport selon la personne)
 function fixedOf(s, ma) {
@@ -320,7 +319,7 @@ function fixedOf(s, ma) {
   });
   return out;
 }
-const isFixed = g => (S.autoBud?.on ? budAuto().why[g]?.how === 'fix' : FIXEDG.includes(g));
+const isFixed = g => (mtAuto() ? budAuto().why[g]?.how === 'fix' : FIXEDG.includes(g));
 let _ba = null;
 // Gardé le temps d'un affichage : une opération corrigée doit se voir au suivant
 function budAuto() {
@@ -329,7 +328,7 @@ function budAuto() {
     s = stats(0),
     rev = s.rev,
     save = saveAmt(rev),
-    total = S.autoBud?.on ? s.dispo : Math.max(0, rev - save),
+    total = mtK() === 'moi' ? Math.max(0, rev - save) : s.dispo,
     ma = monthlyAvg(),
     avg = { ...ma.m },
     L = S.budLock || {},
@@ -429,7 +428,7 @@ function budAuto() {
   });
   return r;
 }
-const envOf = g => (S.autoBud?.on ? budAuto().env[g] || 0 : S.bud[g] || 0);
+const envOf = g => (mtAuto() ? budAuto().env[g] || 0 : S.bud[g] || 0);
 // Tout le budget réparti : charges, enveloppes, et le reste « libre » où tombent les petites
 // catégories et les dépassements. La somme des restes vaut toujours « Il te reste ».
 function budPlan() {

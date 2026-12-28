@@ -206,8 +206,7 @@ function onboard(step = 0) {
   } else if (step === 2)
     body = `<h2>Ce qui rentre par mois</h2>${ri.length ? `<div style="margin-top:10px">${ri.map(x => `<div class="ri2"><span>${esc(x.name)}</span><b class="tn pos">+${esc(fm(x.mon))}</b></div>`).join('')}</div>` : ''}<label class="f" for="obRev" style="margin-top:14px">Revenu par mois (€)</label><input id="obRev" inputmode="decimal" value="${eur(S.revSet ? S.rev : auto)}">${nav(true)}`;
   else if (step === 3) {
-    const own = S.autoBud || S.budget != null,
-      cur = own ? mtK() : 'conseil',
+    const cur = S.autoBud || S.budget != null ? mtK() : 'conseil',
       top = ['conseil', 'semaine', 'jour', 'fois', 'libre', 'habits', 'moi'],
       row = k => mtRow(k, cur);
     body = `<h2>Ta façon de gérer</h2><div style="margin-top:12px">${drawOnce(
@@ -218,7 +217,7 @@ function onboard(step = 0) {
           .filter(k => !top.includes(k))
           .map(row)
           .join('')}</details>`,
-    )}</div><div id="obM" ${cur === 'moi' ? '' : 'hidden'}><label class="f" for="obBud">Ton budget par mois (€)</label><input id="obBud" inputmode="decimal" value="${eur(S.budget ?? mtAdvice(S.revSet ? S.rev : auto).v)}"></div>${nav(true)}`;
+    )}</div><div id="obM" ${cur === 'moi' ? '' : 'hidden'}><label class="f" for="obBud">Ton budget par mois (€)</label><input id="obBud" inputmode="decimal" value="${eur(S.budget ?? mtAdvice(stats(0)).v)}"></div>${nav(true)}`;
   } else if (step === 4) {
     const s2 = stats(0);
     body = `<h2>C'est prêt</h2><div style="margin-top:12px"><div class="ri2"><span>Période</span><b>${esc(periodName(s2).replace(/^./, c => c.toUpperCase()))}</b></div><div class="ri2"><span>Revenu</span><b class="tn">${esc(fm(S.revSet ? S.rev : auto))}</b></div><div class="ri2"><span>Façon de gérer</span><b>${esc(MT[mtK()])}</b></div><div class="ri2"><span>Budget dépenses</span><b class="tn">${esc(fm(s2.dispo))}</b></div><div class="ri2"><span>Il te reste</span><b class="tn ${s2.rav < 0 ? 'neg' : 'pos'}">${esc(fm(s2.rav))}</b></div></div>${nav(true, 'Terminer')}`;

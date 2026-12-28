@@ -123,22 +123,25 @@ function howPast(ma, budget) {
       ? howRow(
           '<b>Moyenne</b>',
           esc(fm(ma.tot)),
-          Math.abs(d) < 100
-            ? 'Pareil que ton budget'
-            : `Ton budget est ${esc(f0(Math.abs(d)))} ${d < 0 ? 'en dessous' : 'au-dessus'}`,
+          budget == null
+            ? ''
+            : Math.abs(d) < 100
+              ? 'Pareil que ton budget'
+              : `Ton budget est ${esc(f0(Math.abs(d)))} ${d < 0 ? 'en dessous' : 'au-dessus'}`,
         )
       : '')
   );
 }
 function howHTML(off, open) {
   const s = stats(off),
-    fix = !S.autoBud?.on && S.budget != null,
+    fix = mtK() === 'moi' && S.budget != null,
     today = dkey(new Date());
   const cats = Object.entries(s.sp.m)
     .filter(x => x[1])
     .sort((a, b) => b[1] - a[1]);
   const F = mtFace(s);
   return (
+    (s.live && mtK() !== 'moi' ? `<p class="mtp">${esc(mtFull(s))}</p>` : '') +
     (F ? mtWhy(F) : '') +
     (fix
       ? howSec(
@@ -150,7 +153,7 @@ function howHTML(off, open) {
             'Montant que tu as fixé',
             esc(fm(S.budget)),
             `Tes revenus (${esc(fm(s.rev))}) ne changent rien`,
-          ) + '<button class="soft" data-hauto="budget">Calculer avec mes revenus</button>',
+          ) + '<button class="soft" data-hauto="budget">Prendre le montant conseillé</button>',
           open,
         )
       : !MT_SAVE.includes(mtK())
@@ -198,7 +201,7 @@ function howHTML(off, open) {
       ? `<p class="howd">÷ ${s.dl} jour${s.dl > 1 ? 's' : ''} = <b>${esc(f0(s.perDay))} par jour</b></p>`
       : '') +
     (s.live
-      ? `<div class="pg">Pour comparer</div>${howSec('past', '', "Tes mois d'avant", '', howPast(monthlyAvg(), s.dispo), open)}`
+      ? `<div class="pg">Pour comparer</div>${mtK() === 'moi' || MT_SAVE.includes(mtK()) || F ? '' : howSec('inc2', '', 'Ce qui rentre', esc(fm(s.rev)), howIncome(s), open)}${howSec('past', '', "Tes mois d'avant", '', howPast(monthlyAvg(), s.dispo), open)}`
       : '')
   );
 }
@@ -232,7 +235,7 @@ function budHow(off = 0) {
     if (b.dataset.hauto) {
       if (b.dataset.hauto === 'rev') S.revSet = false;
       else if (b.dataset.hauto === 'meth') delete S.autoBud.o[mtK()];
-      else S.budget = null;
+      else mtSet('conseil', mtDraft('conseil'));
       again();
     } else if (b.dataset.hop) {
       detailFrom(b.dataset.hop, () => budHow(off));
@@ -251,7 +254,7 @@ function budHow(off = 0) {
   draw();
 }
 function envHow(g) {
-  const auto = !!S.autoBud?.on,
+  const auto = mtAuto(),
     b = auto ? budAuto() : null,
     s = stats(0),
     ma = monthlyAvg(),
@@ -309,7 +312,7 @@ function envHow(g) {
     GROUPS[g][0],
   );
   const put = c => {
-    const at = auto ? S.budLock || (S.budLock = {}) : S.bud;
+    const at = mtEnv();
     if (c == null) delete at[g];
     else at[g] = c;
     _ba = null;

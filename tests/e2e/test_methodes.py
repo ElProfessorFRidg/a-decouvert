@@ -47,7 +47,7 @@ OPS += [
     op('2026-10-12', 'CB GRANDZ', -30, 'courses'),
     op('2026-10-15', 'CB VLIMO', -15, 'resto'),
 ]
-BASE = {'rules': [], 'mem': {}, 'memN': {}, 'memP': {}, 'subs': {}, 'pmode': 'mois', 'startDay': 1, 'revSet': False, 'revOff': {}, 'budget': None, 'budLock': {}, 'bud': {}, 'goals': [], 'nights': [], 'autoBud': {'on': True, 'style': 'habits', 't': 'pct', 'v': 20}}
+BASE = {'rules': [], 'mem': {}, 'memN': {}, 'memP': {}, 'subs': {}, 'pmode': 'mois', 'startDay': 1, 'revSet': False, 'revOff': {}, 'budget': None, 'budLock': {}, 'bud': {}, 'epargne': 5000, 'goals': [], 'nights': [], 'autoBud': {'on': True, 'style': 'habits', 't': 'pct', 'v': 20}}
 way = lambda k, at='2026-10-01', **o: {'autoBud': {'on': True, 'style': k, 't': 'pct', 'v': 20, 'at': at, 'o': o}}
 FACE = "(() => { const s = __T.stats(0), F = __T.mtFace(s); return { t: F?.t, left: F?.left, each: F?.each, sum: F?.how.reduce((a, x) => a + x[1], 0), dispo: s.dispo, rav: s.rav, rev: s.rev } })()"
 
@@ -68,7 +68,15 @@ with sync_playwright() as p:
     f = face({})
     ok('l’ancienne méthode ne bouge pas', f['dispo'] == 64000 and not f.get('t'), f)
     f = face(way('conseil'))
-    ok('conseillé : la vie d’habitude et un peu d’air', f['dispo'] == 53000 and not f.get('t'), f)
+    ok('conseillé : ce qu’on dépense d’habitude', f['dispo'] == 50000 and not f.get('t'), f)
+    f = face({'autoBud': None})
+    ok('rien de choisi : le conseil, pas tout ce qui rentre', f['dispo'] == 50000, f)
+    f = face({'autoBud': None, 'epargne': 20000})
+    ok('une épargne réglée à la main reste suivie', f['dispo'] == 60000, f)
+    f = face(way('conseil', ton='serre'))
+    ok('plus serré, sans toucher aux charges', f['dispo'] == 47000, f)
+    f = face(way('conseil', ton='large'))
+    ok('plus large, sans tout prendre', f['dispo'] == 77000, f)
     f = face(way('conseil', conseil=60000))
     ok('conseillé, montant choisi', f['dispo'] == 60000, f)
     f = face(way('libre'))
@@ -77,7 +85,7 @@ with sync_playwright() as p:
     ok('mieux qu’avant : 5 % de moins', f['dispo'] == 47500 and f['left'] == 38000 - 34500, f)
 
     f = face(way('semaine'))
-    ok('semaine conseillée', f['dispo'] == 30000 + round(5000 * 31 / 7), f)
+    ok('semaine conseillée', f['dispo'] == 30000 + round(4500 * 31 / 7), f)
     f = face(way('semaine', semaine=7000))
     ok('à la semaine, charges à part', f['left'] == 2500 and f['sum'] == 2500 and f['dispo'] == 61000, f)
     f = face(way('semaine', '2026-10-15', semaine=7000))
@@ -111,7 +119,7 @@ with sync_playwright() as p:
 
     start({**way('plafonds'), 'budLock': {'shopping': 3000}})
     r = g.evaluate("(() => { const P = __T.budPlan(), s = __T.stats(0); return { env: P.env.map(x => [x.g, x.b]), ok: P.sum + P.free === s.dispo, dispo: s.dispo } })()")
-    ok('des maximums : le reste est libre', r['env'] == [['shopping', 3000]] and r['ok'] and r['dispo'] == 80000, r)
+    ok('des maximums : le reste est libre', r['env'] == [['shopping', 3000]] and r['ok'] and r['dispo'] == 50000, r)
     r = g.evaluate("(() => { __T.start(" + json.dumps(OPS) + ", " + json.dumps({**BASE, **way('plaisir', plaisir=['shopping'])}) + "); return __T.budPlan().env.map(x => [x.g, x.b]) })()")
     ok('plaisirs d’abord : un peu plus pour ce qu’on aime', dict(r).get('shopping') == 4800, r)
 
@@ -142,6 +150,37 @@ with sync_playwright() as p:
     g.click('#toast button')
     g.wait_for_timeout(300)
     ok('annulable', g.evaluate("JSON.stringify(__T.S().autoBud)") == was, g.evaluate("JSON.stringify(__T.S().autoBud)"))
+
+    # D'où vient le montant, depuis l'accueil
+    start({'autoBud': None})
+    g.evaluate("location.hash = '#accueil'")
+    g.wait_for_timeout(300)
+    t = g.inner_text('.hero')
+    ok('l’addition se lit sur l’accueil', '500' in t and 'de budget' in t and 'dépensés' in t and "Comment c'est calculé" in t, t)
+    ok('rien à proposer quand on suit le conseil', not g.evaluate("!!document.querySelector('[data-mtt]')"))
+    g.click('.hero')
+    g.wait_for_timeout(300)
+    t = g.inner_text('#how')
+    ok('le budget part de l’habitude', "Ce que tu dépenses d'habitude" in t and 'Il rentre 800' in t.replace('\u202f', ' ').replace('\xa0', ' '), t)
+    g.click('#how [data-h=use] summary')
+    g.wait_for_timeout(100)
+    ok('mois par mois', 'Septembre' in g.inner_text('#how [data-h=use]'), g.inner_text('#how [data-h=use]'))
+    g.evaluate("__T.closeSheet(true)")
+
+    # Un budget bien au-dessus de la vie menée : le conseil se propose, une fois
+    start()
+    g.evaluate("location.hash = '#accueil'")
+    g.wait_for_timeout(300)
+    ok('le conseil se propose', '500' in g.inner_text('[data-mtt]') and '640' in g.inner_text('[data-mtt]'), g.inner_text('[data-mtt]'))
+    g.click('[data-mtx]')
+    g.wait_for_timeout(300)
+    ok('masqué pour de bon, sans rien changer', g.evaluate("[!!document.querySelector('[data-mtt]'), __T.stats(0).dispo, __T.S().autoBud.style]") == [False, 64000, 'habits'])
+    start()
+    g.click('[data-mtt]')
+    g.wait_for_timeout(200)
+    g.click('#mtOk')
+    g.wait_for_timeout(300)
+    ok('ou pris en deux touches', g.evaluate("[__T.S().autoBud.style, __T.stats(0).dispo]") == ['conseil', 50000])
 
     # Les montants fixés à la main attendent la fin des maximums
     start({'budLock': {'courses': 100, 'food': 12300}})
@@ -182,7 +221,7 @@ with sync_playwright() as p:
     ok('conseillé coché', g.evaluate("document.querySelector('#sheet [data-mt][aria-pressed=true]').dataset.mt") == 'conseil')
     g.click('#sheet .pri')
     g.wait_for_timeout(150)
-    ok('budget sans épargne imposée', g.evaluate("[__T.S().autoBud?.style, __T.stats(0).dispo]") == ['conseil', 53000], g.evaluate("[__T.S().autoBud, __T.stats(0).dispo]"))
+    ok('budget sans épargne imposée', g.evaluate("[__T.S().autoBud?.style, __T.stats(0).dispo]") == ['conseil', 50000], g.evaluate("[__T.S().autoBud, __T.stats(0).dispo]"))
     b.close()
 
 print('\n' + (f'{len(fails)} échec(s)' if fails else 'Façons de gérer : tout passe'))

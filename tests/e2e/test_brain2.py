@@ -81,7 +81,7 @@ with sync_playwright() as p:
     was = T('dailyPace().m.bouffe*30.44')
     go('plan')
     T('planApply()')
-    r = T('[S.bud.bouffe, S.sim]')
+    r = T('[envOf("bouffe"), S.sim]')
     ok('plan : un commerçant arrêté baisse la part', abs(r[0] - (was - 3900)) <= 251, [r, was])
     ok('plan : les heures en plus restent dans l’essai', r[1] == {'more': 5000}, r)
     r = T(f"[simRun({{...simNow(),red:{{bouffe:100}}}}).gain, simRun({{...simNow(),red:{{bouffe:100}},stop:{{[{n!r}]:3900}}}}).gain]")

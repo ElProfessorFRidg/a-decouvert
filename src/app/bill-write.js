@@ -146,7 +146,7 @@ function wrDraw(q) {
       return `${L.map(one).join('')}<div class="acts">${goBtn(L.length > 1 ? `Noter les ${L.length}` : 'Noter')}</div>`;
     },
     budget: () =>
-      `<div class="wrl">${c.g ? grpI(c.g, 26) : svgI('i-target', 26)}<span class="sp"><b>${esc(c.g ? GROUPS[c.g][0] : 'Budget du mois')}</b><small>${c.g ? (envOf(c.g) ? `${esc(f0(envOf(c.g)))} aujourd'hui` : 'pas encore de part') : `${esc(f0(stats(0).dispo))} aujourd'hui${S.autoBud?.on ? ', coupe le budget auto' : ''}`}</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn('Régler')}</div>`,
+      `<div class="wrl">${c.g ? grpI(c.g, 26) : svgI('i-target', 26)}<span class="sp"><b>${esc(c.g ? GROUPS[c.g][0] : 'Budget du mois')}</b><small>${c.g ? (envOf(c.g) ? `${esc(f0(envOf(c.g)))} aujourd'hui` : 'pas encore de part') : `${esc(f0(stats(0).dispo))} aujourd'hui${S.autoBud?.on && mtK() !== 'conseil' ? ', coupe le budget auto' : ''}`}</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn('Régler')}</div>`,
     night: () =>
       `<div class="wrl">${svgI('g-soiree', 26)}<span class="sp"><b>Ce soir</b><small>${nightNow() ? `${esc(f0(nightNow().amt))} aujourd'hui` : 'la somme de ta sortie'}</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn("C'est parti")}</div>`,
     shift: () => {
@@ -313,8 +313,9 @@ function wrRun(q) {
 // Un budget réglé d'une phrase, d'un curseur ou sur le conseil de Claude, toujours annulable.
 function budSet(g, v) {
   const snap = JSON.stringify([S.bud, S.budLock, S.budget, S.autoBud]);
-  if (g) (S.autoBud?.on ? S.budLock || (S.budLock = {}) : S.bud)[g] = v;
-  else if (mtK() === 'conseil') S.autoBud = { ...S.autoBud, o: { ...S.autoBud.o, conseil: v } };
+  if (g) mtEnv()[g] = v;
+  else if (mtK() === 'conseil')
+    S.autoBud = { ...mtDraft('conseil'), o: { ...S.autoBud?.o, conseil: v } };
   else {
     // Le budget auto calcule son propre total : un montant fixé le remplace, avec les mêmes parts
     if (S.autoBud?.on) {

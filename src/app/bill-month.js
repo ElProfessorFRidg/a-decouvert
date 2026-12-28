@@ -580,7 +580,7 @@ function pocketSheet() {
 // Glisser une part verte sur une autre déplace 10 € de budget. Sans glisser : l'écran de la part.
 const freeEnv = 'free';
 function budShift(from, to, v) {
-  const at = S.autoBud?.on ? S.budLock || (S.budLock = {}) : S.bud,
+  const at = mtEnv(),
     snap = JSON.stringify([S.bud, S.budLock || null]),
     sp = stats(0).sp.m;
   if (from !== freeEnv) at[from] = Math.max(0, envOf(from) - v);

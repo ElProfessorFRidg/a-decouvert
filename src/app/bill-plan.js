@@ -219,7 +219,7 @@ function planApply() {
   const x = simNow(),
     k = simKeep(x),
     snap = JSON.stringify([S.bud, S.budLock || null, S.subs, S.sim]),
-    at = S.autoBud?.on ? S.budLock || (S.budLock = {}) : S.bud,
+    at = mtEnv(),
     todo = k.cut,
     env = Object.keys(k.env);
   Object.assign(at, k.env);
