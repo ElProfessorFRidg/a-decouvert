@@ -17,7 +17,7 @@ open('.tmp/tva.html', 'w').write(
     classique()
     .replace(
         'selWatch();\nboot();',
-        "selWatch();window.__T={GABARITS,vanPool,vanHab,vanFits,HAB_TALK,HAB_LINES,habLines,vanLife,lifeText,lifePool,lifeFacts,lifeAsk,lifeRev,HARD_ANY,HARD_FEST,HARD_QUIZ,festOf,jokesFest,jokesAny,JOKES_FEST,TX:()=>TX,S:()=>S,VAN,vanHome,vanFacts,tuFacts,tuForAI,mixLines,mixAny,TU,vanQuiz,vanEnd,vanAdd,vanCheck,vanData,vanBias,quizOpen,quizAnswer,quizStep,qz:()=>QZ,render,save,E,f0,stats,disp,quizDraw,setQ:q=>{QZ.q=q}};boot();",
+        "selWatch();window.__T={GABARITS,vanPool,vanHab,vanFits,HAB_TALK,HAB_LINES,habLines,vanLife,lifeText,punchParts,lifePool,lifeFacts,lifeAsk,lifeRev,HARD_ANY,HARD_FEST,HARD_QUIZ,festOf,jokesFest,jokesAny,JOKES_FEST,TX:()=>TX,S:()=>S,VAN,vanHome,vanFacts,tuFacts,tuForAI,mixLines,mixAny,TU,vanQuiz,vanEnd,vanAdd,vanCheck,vanData,vanBias,quizOpen,quizAnswer,quizStep,qz:()=>QZ,render,save,E,f0,stats,disp,quizDraw,setQ:q=>{QZ.q=q}};boot();",
         1,
     )
 )
@@ -123,14 +123,16 @@ with sync_playwright() as p:
     ok('Claude recharge quand il ne reste presque rien, quatre fois par jour au plus', n[0] == 2 and n[-1] == 4, n)
     # Toucher longtemps : la phrase doit continuer à parler de cette personne, et de rien de faux
     r = pg.evaluate(
-        r"""()=>{const T=__T,S=T.S(),O=S.vannes,out={};S.vIP=null;S.vIA=null;for(const lv of['trash','hard','soft']){S.vannes=lv;S.vq=[];S.vqc=[];const seq=[],own=new Set(T.vanPool().you.concat(T.vanPool().mine).map(x=>x[0].replace(/(\.\d+|\d+)$/,'')));let perso=0;for(let i=0;i<80;i++){seq.push(T.vanHome());if(own.has(S.vq.at(-1).replace(/(\.\d+|\d+)$/,'')))perso++}out[lv]={perso,dup:80-new Set(seq).size,bad:seq.filter(x=>x.length>130||/undefined|NaN|\{|—|\.\.(?!\.)/.test(x)),fin:seq.slice(-8)}}S.vannes=O;S.vq=[];S.vqc=[];
+        r"""()=>{const T=__T,S=T.S(),O=S.vannes,out={};S.vIP=null;S.vIA=null;for(const lv of['trash','hard','soft']){S.vannes=lv;S.vq=[];S.vqc=[];const seq=[],own=new Set((p=>[...p.you,...p.mine,...p.punch.filter(x=>!/^(Ptous|A|X)/.test(x[0]))])(T.vanPool()).map(x=>x[0].replace(/(\.\d+|\d+)$/,'')));let perso=0;for(let i=0;i<80;i++){seq.push(T.vanHome());if(own.has(S.vq.at(-1).replace(/(\.\d+|\d+)$/,'')))perso++}const fig=seq.map(x=>/\d/.test(x));out[lv]={perso,chiffres:fig.filter(Boolean).length,suite:fig.filter((x,i)=>x&&fig[i-1]).length,moy:seq.join('').length/80,dup:80-new Set(seq).size,bad:seq.filter(x=>x.length>130||/undefined|NaN|\{|—|\.\.(?!\.)/.test(x)),fin:seq.slice(-8)}}S.vannes=O;S.vq=[];S.vqc=[];
       const F=T.tuFacts(T.vanFacts(),T.vanHab()),TX=T.TX(),faux=[];for(const[k,id,o]of F)if(['der','tard','gros','mini','apres'].includes(k)){const t=TX.find(t=>t.id===id);if(!t||T.E.fmt&&0||!o.v.replace(/[^\d,]/g,'').startsWith(String(Math.floor(-t.amt/100))))faux.push([k,o,t&&t.amt])}else if(k==='fid'){const d=new Date();d.setDate(d.getDate()-29);const from=T.E.ymd(d),n=TX.filter(t=>t.amt<0&&T.disp(t)===o.m&&T.E.effDate(t)>=from).length;if(n!==o.n)faux.push([k,o,n])}
       const vides=[];for(const k in T.TU){const[a,b]=T.TU[k].split('\n=\n');if(!b||b.split('\n').some(x=>x.length>110)||a.split('\n').some(x=>x.length>90))vides.push(k)}
       return{...out,n:F.length,faux,vides}}"""
     )
     print('   ', r['n'], 'faits,', {k: r[k]['perso'] for k in ('trash', 'hard', 'soft')}, 'sur 80')
     print('\n'.join('     · ' + x for x in r['trash']['fin']))
-    ok('80 touches : ça parle encore de la personne', all(r[k]['perso'] >= 60 for k in ('trash', 'hard')) and r['soft']['perso'] >= 50, r)
+    # Une capture doit faire rire quelqu'un qui n'a pas vu le compte : peu de chiffres, jamais deux de suite
+    ok('80 touches : courtes, et pas un relevé', all(r[k]['chiffres'] <= (28, 40)[k == 'soft'] and not r[k]['suite'] and r[k]['moy'] <= 80 for k in ('trash', 'hard', 'soft')), {k: [r[k][x] for x in ('chiffres', 'suite', 'moy')] for k in ('trash', 'hard', 'soft')})
+    ok('80 touches : ses habitudes choisissent les sujets', all(r[k]['perso'] >= (24, 18)[k == 'soft'] for k in ('trash', 'hard', 'soft')), {k: r[k]['perso'] for k in ('trash', 'hard', 'soft')})
     ok('80 touches : jamais deux fois la même, rien de cassé', all(r[k]['dup'] <= 2 and not r[k]['bad'] for k in ('trash', 'hard', 'soft')), r)
     # En trash et en hard, une phrase gentille au milieu casse le ton choisi
     doux = pg.evaluate(
@@ -143,6 +145,15 @@ with sync_playwright() as p:
     )
     ok('phrases à trous : toutes les combinaisons tiennent', not longues, longues)
     ok('faits précis : vrais montants, vrai nombre de fois', r['n'] >= 5 and not r['faux'] and not r['vides'], [r['n'], r['faux'], r['vides']])
+    # Une phrase rangée dans un thème et qui parle d'un autre ne sortirait jamais, ou à côté
+    r = pg.evaluate(
+        "()=>{const T=__T,P=T.punchParts,bad=[],all=[];for(const k in P)for(const[lv,t]of P[k]){all.push(t);const on={[k]:true,claque:true,dehors:['gras','livraison','resto'].includes(k)};if(!lv||t.length>100||!T.vanFits(t,{on})||(lv===1&&/putain|merde|bordel|abruti|enfoir|\\bcon\\b|connard/i.test(t)))bad.push([k,t])}return{bad,n:all.length,dup:all.length-new Set(all).size}}"
+    )
+    ok('punchlines : courtes, au bon niveau, dans leur thème', not r['bad'] and not r['dup'] and r['n'] > 300, r)
+    r = pg.evaluate(
+        "()=>{const F={facts:['Fast-food : 141 € en 30 jours, 8 fois'],names:{GRAS:'Chez Momo'}};return['[GRAS], 8 fois. La friteuse a pleuré.','141 € en 8 fois. Quel talent.','Ta carte fait le mur comme une ado.','8 % de talent, le reste en frites.'].map(t=>__T.lifeText(t,F))}"
+    )
+    ok('Claude : un relevé récité ou une phrase déplacée = jetée', r == ['Chez Momo, 8 fois. La friteuse a pleuré.', '', '', ''], r)
 
     # Claude n'écrit le bilan que si la partie a eu une estimation en euros : on rejoue sinon
     def partie(pg):
@@ -229,7 +240,7 @@ with sync_playwright() as p:
       if(k==='soir')D.slice(0,24).forEach((t,i)=>pose(t,'livraison',-2490,day(1+i*2),'21:30'));
       const H=T.vanHab(),F=T.vanLife().facts,C=[T.vanFacts().ffN+' fast-food'];
       // Toutes les phrases possibles à ce moment-là, sans attendre qu'elles sortent au hasard
-      for(const l of['hard','trash','soft']){T.S().vannes=l;const P=T.vanPool();[P.mine,P.fete,P.any,P.life].flat().forEach(x=>out.add(x[1]))}
+      for(const l of['hard','trash','soft']){T.S().vannes=l;const P=T.vanPool();[P.punch,P.mine,P.fete,P.any,P.life].flat().forEach(x=>out.add(x[1]))}
       T.S().vannes=O;T.S().vq=[];X.forEach((t,i)=>{[t.cat,t.amt,t.d,t.noTime,t.dOverride]=keep[i]});return{L:[...out],C,on:Object.keys(H.on).filter(x=>H.on[x]),F}}'''
     GRAS = r'livreu|livrais|commander|fast.?food|kebab|burger|frite|\bverres?\b|\bbars?\b|alcool|bière|picole|gueule de bois|\bvtc\b|taxi|fringue|sapes|frigo'
     # Une page à part : l'heure y est figée

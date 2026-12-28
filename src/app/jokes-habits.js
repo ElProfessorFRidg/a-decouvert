@@ -92,7 +92,7 @@ function vanHab(F = vanFacts()) {
 }
 // Ce dont parle une phrase, la nôtre ou celle de Claude. Un thème pas concerné et elle saute.
 const HAB_TALK = [
-  ['livraison', /livreu|livrais|\blivr[ée]|command(er|es?\b)|deliveroo|uber ?eats/i],
+  ['livraison', /livreu|livrais|\blivr(er|é)|command(er|es?\b)|deliveroo|uber ?eats/i],
   ['gras', /fast.?food|kebab|burger|frite|friteuse|nugget|tacos|sauce|gras(se)?\b|\[gras\]/i],
   ['dehors', /frigo|cuisin|casserole|poêle/i],
   [

@@ -314,16 +314,15 @@ function vanPool(F = vanFacts()) {
   const ok = x => vanFits(x[1], H),
     hard = VAN() === 'hard';
   return {
-    mine: [
-      ...L,
-      ...habLines(F, H),
-      ...mixLines(F, H),
+    mine: [...L, ...habLines(F, H), ...mixLines(F, H), ...(hard ? hardFacts(F, H) : [])],
+    punch: [
+      ...punchLines(H),
       ...lifeFacts(H),
-      ...(hard ? hardFacts(F, H) : []),
+      ...[...(hard ? hardAny() : []), ...posters(H)].filter(ok),
     ],
     you: tuLines(F, H),
     fete: [...jokesFest(), ...(hard ? hardFest() : [])].filter(ok),
-    any: [...jokesAny(), ...(hard ? hardAny() : []), ...mixAny(H)].filter(ok),
+    any: [...jokesAny(), ...mixAny(H)].filter(ok),
     life: lifePool().filter(ok),
   };
 }
@@ -362,25 +361,34 @@ function vanTurn(L, clash) {
   }
   return '';
 }
+const vanFig = t => /\d/.test(t);
+// Deux phrases à chiffre à la suite, et on relit son compte
+let vanWasFig = false;
 function vanHome(F) {
   if (!vanOn() || demo || TX.length < 15) return '';
-  const { mine, you, fete, any, life } = vanPool(F),
-    td = dkey(new Date()),
-    clash = VAN() !== 'soft';
+  const t = vanNext(vanPool(F));
+  vanWasFig = vanFig(t);
+  return t;
+}
+function vanNext({ punch, mine, you, fete, any, life }) {
+  const td = dkey(new Date()),
+    clash = VAN() !== 'soft',
+    calm = L => (vanWasFig ? L.filter(x => !vanFig(x[1])) : L);
   // La fête a la première phrase du jour ; ensuite, on revient à toi
   if (fete.length && S.vFt !== td) {
     S.vFt = td;
     const t = (clash && vanTurn(fete, true)) || vanTurn(fete);
     if (t) return t;
   }
-  // Ce qui parle vraiment de la personne d'abord. Une phrase qui irait à n'importe qui lasse vite.
+  // Surtout des punchlines : une capture doit faire rire quelqu'un qui n'a pas vu le compte
   for (const only of clash ? [true, false] : [false]) {
     const P = [
-      [6, life],
-      [5, you],
-      [4, mine],
-      [0.5, fete],
-      [1, any],
+      [10, calm(punch)],
+      [3, calm(life)],
+      [2.5, calm(mine)],
+      [1.5, calm(you)],
+      [0.7, calm(fete)],
+      [1.5, calm(any)],
     ];
     while (P.length) {
       let r = Math.random() * P.reduce((a, x) => a + x[0], 0);
@@ -388,12 +396,15 @@ function vanHome(F) {
           0,
           P.findIndex(x => (r -= x[0]) <= 0),
         ),
-        t = vanTurn(P[i][1], only);
+        t =
+          vanTurn(P[i][1], only) ||
+          // Tout le stock est passé : les plus anciennes reviennent, plutôt que des phrases à chiffres
+          (only && !i && P.length === 6 ? vanPick(P[i][1].filter(x => x[2])) : '');
       if (t) return t;
       P.splice(i, 1);
     }
   }
-  return vanPick([...you, ...mine]) || vanPick([...fete, ...any]);
+  return vanPick([...punch, ...you, ...mine]) || vanPick([...fete, ...any]);
 }
 let _van = '',
   _vanAt = 0,

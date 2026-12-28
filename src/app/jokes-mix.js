@@ -248,17 +248,7 @@ Continue, on va finir par te demander des conseils.
 const GABARITS = [
   [
     1,
-    "T'as la discipline {a}, la carte bleue {b} et le solde {c}.",
-    `d'un pigeon en terrasse
-d'un gosse sous sucre
-d'un chat sur un clavier
-d'un hamster dans sa roue
-d'un raton laveur dans une benne
-d'un trampoline
-d'un stagiaire un vendredi à 17 h
-d'un groupe de discussion à 400
-d'une girouette
-d'un labrador en vacances`,
+    "T'as la carte bleue {a} et le solde {b}.",
     `d'un émir
 d'un héritier
 d'un ministre
@@ -298,18 +288,16 @@ Je démissionne.`,
   ],
   [
     1,
-    'Ton argent a laissé un mot : « {a} » {b}',
+    'Ton argent a laissé un mot : « {a} »',
     `Ne me cherche pas.
 J'ai rencontré quelqu'un.
 Je mérite mieux.
 C'est pas moi, c'est toi.
 Je suis chez le voisin. Lui, il me plie.
 On voulait pas les mêmes choses.
-J'ai pris le chargeur.`,
-    `Signé : ta paie.
-L'encre était encore fraîche.
-Il a même pas claqué la porte.
-Trois jours de vie commune.`,
+J'ai pris le chargeur.
+Garde le chat.
+Appelle pas mon travail.`,
   ],
   [
     2,
@@ -436,22 +424,24 @@ function mixLines(F, H) {
     return L.length ? mixSplit[k][1].map(([lv, t], i) => ['m' + k + i, tuJoin(L, t), lv, 2]) : [];
   });
 }
-/** Les phrases à trous et les affiches : elles supposent toutes qu'on dépense trop. */
+/** Les affiches : elles supposent toutes qu'on dépense trop. */
+const posters = H =>
+  H.on.claque
+    ? AFFICHES.split('\n').map((x, i) => {
+        const [lv, t] = mixLv(x);
+        return [`A${i % 5}.${i}`, t, lv, 2];
+      })
+    : [];
+/** Les phrases à trous. */
 function mixAny(H) {
   if (!H.on.claque) return [];
-  return [
-    ...AFFICHES.split('\n').map((x, i) => {
-      const [lv, t] = mixLv(x);
-      return ['A' + i, t, lv, 1];
-    }),
-    ...GABARITS.flatMap(([lv, t, ...lists], g) => {
-      const L = lists.map(x => x.split('\n'));
-      // Deux tirages par modèle, repérés par leur premier morceau : il ne revient pas de sitôt
-      return [0, 1].map(() => {
-        const i = Math.floor(Math.random() * L[0].length),
-          w = [L[0][i], ...L.slice(1).map(rnd)];
-        return ['g' + g + '.' + i, t.replace(/\{(\w)\}/g, (x, c) => w['abc'.indexOf(c)]), lv, 1.5];
-      });
-    }),
-  ];
+  return GABARITS.flatMap(([lv, t, ...lists], g) => {
+    const L = lists.map(x => x.split('\n'));
+    // Deux tirages par modèle, repérés par leur premier morceau : il ne revient pas de sitôt
+    return [0, 1].map(() => {
+      const i = Math.floor(Math.random() * L[0].length),
+        w = [L[0][i], ...L.slice(1).map(rnd)];
+      return ['g' + g + '.' + i, t.replace(/\{(\w)\}/g, (x, c) => w['abc'.indexOf(c)]), lv, 1.5];
+    });
+  });
 }

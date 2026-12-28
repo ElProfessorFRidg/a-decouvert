@@ -1,5 +1,15 @@
 [
   {
+    "version": "5.10.0",
+    "date": "2026-12-28",
+    "items": [
+      "Plus de 300 nouvelles phrases en haut de l'accueil : courtes, drôles, faites pour la capture",
+      "Fini le relevé lu à voix haute : tes habitudes choisissent le sujet, les chiffres se font rares et jamais deux de suite",
+      "Nouvelle série « T'as le salaire d'un stagiaire… » quand ton train de vie dépasse ta paie",
+      "Les cartes à partager piochent dans les mêmes phrases"
+    ]
+  },
+  {
     "version": "5.9.1",
     "date": "2026-12-27",
     "items": ["Une phrase du haut un peu trop longue a été raccourcie"]

@@ -236,7 +236,13 @@ const CARDS = {
     n: 'Phrase',
     make(D, first) {
       const lv = { hard: 2, trash: 1 }[VAN()] || 0,
-        L = [...tuLines(D.F, D.H), ...mixLines(D.F, D.H), ...lifePool().map(x => [...x, lv, 3])]
+        L = [
+          ...punchLines(D.H),
+          ...posters(D.H),
+          ...tuLines(D.F, D.H),
+          ...mixLines(D.F, D.H),
+          ...lifePool().map(x => [...x, lv, 3]),
+        ]
           .filter(x => x[1] && (x[2] || 0) <= lv && !cdOld.includes(x[1]))
           .map(x => x[1]),
         t = first || rnd(L) || cdPick(AFFICHES);

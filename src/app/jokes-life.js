@@ -134,18 +134,28 @@ function vanLife(H = vanHab()) {
     .forEach(x => A(`${x.n} : il croit dépenser bien ${x.up ? 'moins' : 'plus'} qu'en vrai`));
   return F;
 }
+const LIFE_NON =
+  /\bados?\b|adolescent|mineure?s?\b|coll[ée]gien|lyc[ée]en|en chaleur|sexe|sexuel|porno|\bbais(e|es|ez|er)\b|\bbite|couilles|\bputes?\b|\bviols?\b|viol(er|é)/i;
 /** Une phrase de Claude prête à afficher, ou '' : chiffre inventé, repère inconnu, trop longue. */
 function lifeText(t, F) {
   t = vanCheck(t, F.facts);
   const tags = t.match(/\[[^\]]*\]/g) || [];
   if (!t || tags.some(x => !F.names[x.slice(1, -1)])) return '';
+  // Vu à l'essai : l'exagération peut déraper, la consigne ne suffit pas
+  if (LIFE_NON.test(t)) return '';
   // Elle peut ressortir dans deux jours
   if (/\b(hier|aujourd.hui|demain|ce soir|ce matin|cette nuit)\b/i.test(t)) return '';
+  // Un relevé lu à voix haute ne fait rire personne : un chiffre au plus, ni date, ni pourcentage
+  if (
+    (t.match(/\d+(?:[ \u00a0\u202f,]\d+)*/g) || []).length > 1 ||
+    /%|\bpar an\b|\d+ ?jours\b/.test(t)
+  )
+    return '';
   t = t.replace(/\[([^\]]*)\]/g, (x, k) => F.names[k]);
-  return t.length <= 140 ? t : '';
+  return t.length <= 110 ? t : '';
 }
 // À augmenter quand la consigne change de ton : les phrases gardées ne ressortent plus
-const LIFE_V = 2,
+const LIFE_V = 3,
   LIFE_LOW = 8,
   LIFE_GAP = 10 * 60e3,
   LIFE_MAX = 4;
@@ -155,9 +165,10 @@ function lifeData() {
   const H = vanHab(),
     F = vanLife(H);
   if (F.facts.length < 5) return F;
-  // Un tirage différent à chaque fournée : les mêmes faits redonneraient les mêmes vannes
+  // Un tirage différent à chaque fournée : les mêmes faits redonneraient les mêmes vannes. Peu de
+  // faits : devant une longue liste, il la récite au lieu de blaguer
   const own = tuForAI(vanFacts(), H, F.names);
-  while (own.length && F.facts.length < 36)
+  while (own.length && F.facts.length < 22)
     F.facts.push(own.splice(Math.floor(Math.random() * own.length), 1)[0]);
   return F;
 }
@@ -194,8 +205,8 @@ Relis-toi avant de répondre et réécris ce qui est plat. Réponds UNIQUEMENT e
   save();
 }
 const LIFE_ASK = `Écris 20 phrases d'accueil pour le propriétaire d'une app de budget, un jeune en France qui a demandé à se faire démonter sur sa façon de dépenser. Il touche la phrase pour voir la suivante et envoie les meilleures à ses potes. Tutoiement, français parlé.
-Chaque phrase part d'un fait précis : un endroit, une heure, une date, un écart. Une phrase qu'on pourrait dire à n'importe qui est ratée. Un thème absent des faits ne le concerne pas. Mélange 10 vannes et 10 clashs. Toutes doivent faire rire : une image absurde et concrète, le mot drôle à la fin. Un constat sans blague est raté.
-120 caractères max. Aucun chiffre qui ne soit pas dans les faits. Les repères entre crochets ([L1], [BAR]…) sont des noms propres : garde-les tels quels, sans article ni « au » devant. Jamais « hier », « aujourd'hui » ou « ce soir ». Moque-toi de ses choix et de son train de vie, jamais de son physique, sa santé, sa famille, ses origines ou sa sexualité. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de conseil.`;
+Des punchlines courtes, qui font rire un inconnu qui n'a pas vu le compte. Les faits disent de quoi parler, pas quoi réciter : choisis le sujet, oublie le relevé, fais la blague. Un thème absent des faits ne le concerne pas. 16 phrases sans aucun chiffre ni nom d'endroit ; 4 au plus en citent un, en trois mots, avant la chute. Jamais de date, d'heure, de pourcentage ni de moyenne. Une image absurde et concrète, le mot drôle à la fin.
+Entre 30 et 90 caractères. Aucun chiffre qui ne soit pas dans les faits. Les repères entre crochets ([L1], [BAR]…) sont des noms propres : garde-les tels quels, sans article ni « au » devant. Jamais « hier », « aujourd'hui » ou « ce soir ». Moque-toi de ses choix et de son train de vie, jamais de son physique, sa santé, sa famille, ses origines ou sa sexualité. Rien de sexuel, aucune image avec un mineur. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de conseil.`;
 /** Une phrase qui cite un chiffre ou un jour vieillit vite : elle ne sert que trois jours. */
 const lifePool = () =>
   S.vIP?.lv === VAN() && S.vIP.v === LIFE_V
@@ -203,6 +214,23 @@ const lifePool = () =>
         x => Date.now() - x.at < (/\d|\b\w+di\b|dimanche/i.test(x.t) ? 3 : 14) * DAY,
       ).map(x => ['ip' + x.t.slice(0, 40), x.t])
     : [];
+// La suite de « T'as le salaire d'un stagiaire, »
+const LIFE_TRAIN = `tu vis comme si t'avais vendu une start-up.
+tu flambes comme un héritier sans testament.
+et le train de vie d'un dictateur en exil.
+tu vis comme le cousin d'un prince.
+tu dépenses comme si t'avais gagné au Loto et qu'il restait une heure.
+et les exigences d'une diva en fin de carrière.
+tu vis comme un rappeur en procès.
+tu payes comme un oligarque en cavale.
+et des goûts de femme de président.
+tu gères comme un roi juste avant la Révolution.
+et tu poses ta carte comme un ministre.
+et l'assurance d'un mec qui possède l'immeuble.
+#et t'agis comme si la banque t'appartenait, abruti.
+#tu dépenses comme si c'était celui d'un autre, putain.
+#et t'as déjà bouffé celui de l'an prochain, bordel.
+#et la gestion d'un gosse lâché dans un Lidl, putain.`;
 // Sans Claude : le même genre de phrases, choisies par l'app
 function lifeFacts(H = vanHab()) {
   const F = vanLife(H),
@@ -219,6 +247,10 @@ function lifeFacts(H = vanHab()) {
       A('lr1', `T'as le salaire ${job}, tu vis comme un footballeur en fin de contrat.`, 1);
       if (on.dehors)
         A('lr2', `Le salaire ${job}, le train de vie d'un émir, le frigo d'un prisonnier.`, 1);
+      LIFE_TRAIN.split('\n').forEach((x, i) => {
+        const [lv, t] = mixLv(x);
+        A(`ls.${i}`, `T'as le salaire ${job}, ${t}`, lv || 1);
+      });
       A('lr3', `Tu gagnes comme un gosse, tu claques comme un divorcé à Ibiza. Putain, choisis.`);
       A('lr4', `Ta paie est pas petite. Enfin si. Mais c'est surtout toi qui es con.`);
     }
