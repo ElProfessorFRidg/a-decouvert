@@ -710,13 +710,36 @@ select.msh {
 }
 .msel.mw {
   width: auto;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 10px 0 14px;
   border-radius: 99px;
   background: color-mix(in srgb, var(--fg, #fff) 14%, transparent);
   color: inherit;
   font-weight: 700;
   border: 0;
+}
+
+:is(.chips, .qcs, .qc, .tabs, .bulk, .chs2, .mchips, .ichips) button,
+.qcs .qw,
+.recent .row a.seeall {
+  position: relative;
+}
+:is(.chips, .qcs, .qc, .bulk, .chs2, .mchips) button::after,
+.qcs .qw::after,
+.recent .row a.seeall::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+}
+.tabs button::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+.ichips button::after {
+  content: "";
+  position: absolute;
+  inset: -5px -3px;
 }
 .mseg {
   display: flex;
@@ -731,7 +754,7 @@ select.msh {
   min-width: 0;
   overflow: hidden;
   text-overflow: clip;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 10px;
   border-radius: var(--r);
   border: 0;
@@ -757,7 +780,7 @@ select.msh {
   gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 2px 1px;
+  padding: 3px 1px;
   width: 100%;
   scroll-behavior: smooth;
   -webkit-mask: linear-gradient(90deg, #000 88%, transparent);
@@ -985,10 +1008,6 @@ select.msh {
   color: var(--mut);
   font-weight: 600;
   padding-left: 2px;
-}
-.nimp {
-  color: var(--acc);
-  font-weight: 600;
 }
 .bin.au input {
   color: var(--mut);
@@ -1710,13 +1729,13 @@ textarea {
   background: color-mix(in srgb, var(--dan) 11%, var(--surf2));
 }
 .cmpi .bad b {
-  color: var(--dan);
+  color: color-mix(in srgb, var(--dan) 82%, var(--ink));
 }
 .cmpi .good {
   background: color-mix(in srgb, var(--pos) 11%, var(--surf2));
 }
 .cmpi .good b {
-  color: var(--pos);
+  color: color-mix(in srgb, var(--pos) 80%, var(--ink));
 }
 .cmpk {
   display: grid;
@@ -1769,11 +1788,11 @@ textarea {
 }
 .dlt.good {
   background: color-mix(in srgb, var(--pos) 16%, transparent);
-  color: var(--pos);
+  color: color-mix(in srgb, var(--pos) 78%, var(--ink));
 }
 .dlt.bad {
   background: color-mix(in srgb, var(--dan) 15%, transparent);
-  color: var(--dan);
+  color: color-mix(in srgb, var(--dan) 80%, var(--ink));
 }
 .cmpr {
   display: grid;
@@ -1989,7 +2008,7 @@ a[href="#operations"].ghost,
   align-items: center;
   gap: 2px;
   flex: none;
-  min-height: 36px;
+  min-height: 38px;
   padding: 0 8px 0 14px;
   margin: 0;
   border-radius: 99px;
@@ -3492,6 +3511,8 @@ details.adv {
 details.adv > summary {
   cursor: pointer;
   list-style: none;
+  min-height: 44px;
+  align-items: center;
   padding: 10px 0;
   font-weight: 700;
   color: var(--acc);
@@ -3515,7 +3536,8 @@ details.addf > summary {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 10px;
+  min-height: 44px;
+  margin-top: 4px;
 }
 details.addf > summary::-webkit-details-marker {
   display: none;
@@ -4284,7 +4306,7 @@ details.addf[open] > summary {
 }
 .chips button {
   flex: none;
-  min-height: 34px;
+  min-height: 38px;
   padding: 6px 14px;
   font-size: 13px;
   background: var(--surf);
@@ -4361,17 +4383,19 @@ details.addf[open] > summary {
 .tx .s1 {
   font-weight: 600;
   font-size: 15.5px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .tx .s2 {
   font-size: 13px;
   color: var(--mut);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   margin-top: 1px;
+}
+.tx .s1,
+.tx .s2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 .tx .a {
   text-align: right;
@@ -4464,12 +4488,19 @@ details.addf[open] > summary {
   justify-content: center;
   min-width: 72px;
 }
+.dbud::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  margin-right: 6px;
+  border-top: 2px dashed currentColor;
+  vertical-align: 4px;
+}
 .tx .s2 .pos {
   color: var(--pos);
   font-weight: 600;
 }
-.tx .s2 .wv,
-.tx .s2 .nimp {
+.tx .s2 .wv {
   font-weight: 600;
 }
 .txsec.none .txhead,
@@ -4522,7 +4553,7 @@ details.addf[open] > summary {
 .bulk button {
   background: rgba(127, 127, 127, 0.25);
   color: inherit;
-  min-height: 36px;
+  min-height: 38px;
   padding: 6px 12px;
 }
 @media (min-width: 1024px) {
@@ -4999,6 +5030,7 @@ body::before {
   grid-template-columns: 42px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
+  min-height: 44px;
 }
 .tct b {
   font-size: 16px;
@@ -5046,7 +5078,7 @@ body::before {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 38px;
   padding: 5px 12px 5px 5px;
   font-size: 13px;
   background: var(--surf2);
@@ -5228,7 +5260,7 @@ body::before {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 38px;
   padding: 5px 12px;
   font-size: 13px;
   border-radius: 99px;
@@ -5635,6 +5667,10 @@ details.more > div {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
   animation: up 0.2s;
 }
+body:has(#ov:not([hidden])) .toast {
+  top: calc(12px + env(safe-area-inset-top, 0));
+  bottom: auto;
+}
 .toast span {
   flex: 1 1 auto;
   min-width: 0;
@@ -5750,6 +5786,14 @@ body.on-trier .toast {
   border-bottom: 1px solid var(--line);
   text-align: left;
 }
+.stbl label {
+  display: block;
+  margin: -12px -8px;
+  padding: 12px 8px;
+}
+.stbl td {
+  padding-block: 12px;
+}
 .stbl td.n,
 .stbl th.n {
   text-align: right;
@@ -5765,7 +5809,7 @@ body.on-trier .toast {
   flex-wrap: wrap;
 }
 .qc button {
-  min-height: 36px;
+  min-height: 38px;
   padding: 6px 12px;
   font-size: 13px;
 }
@@ -5877,12 +5921,13 @@ body.on-trier .toast {
   padding: 6px 10px;
 }
 .bars .br[role="button"] {
+  min-height: 44px;
   cursor: pointer;
 }
 .bl {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  line-height: 1.25;
 }
 .bv {
   text-align: right;
@@ -5995,7 +6040,7 @@ tr.clk {
 input[type="range"] {
   padding: 0;
   border: 0;
-  min-height: 30px;
+  min-height: 44px;
   background: transparent;
   accent-color: var(--acc);
 }
@@ -6656,11 +6701,11 @@ input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 28px;
-  min-height: 28px !important;
+  height: 44px;
+  min-height: 44px !important;
   background: transparent;
   padding: 0;
-  margin: 6px 0;
+  margin: -2px 0;
   --p: 0%;
   cursor: pointer;
 }
@@ -8298,7 +8343,7 @@ div.audh {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  margin: 0 0 14px;
+  margin: 0 0 14px 2px;
 }
 .vanw .vanne {
   flex: 1;
@@ -8530,7 +8575,7 @@ div.audh {
 
 .top #back {
   align-self: flex-end;
-  margin-inline: -12px -8px;
+  margin: 0 -8px -6px -12px;
 }
 @media (min-width: 1024px) {
   .top #back:not(.deep) {
@@ -8585,7 +8630,7 @@ div.audh {
 }
 .anat button {
   padding-inline: 2px;
-  font-size: 13.5px;
+  font-size: clamp(12px, 3.46vw, 13.5px);
 }
 .homef,
 .subr {
@@ -8646,9 +8691,7 @@ div.audh {
 .subr > summary .sp b,
 .subr > summary .sp small {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .subr > summary small {
   color: var(--mut);
@@ -11183,7 +11226,11 @@ div.audh {
   background: var(--bg) !important;
   color: var(--ink);
 }
+#wrap.e26 .wtop .msel {
+  font-size: 19px;
+}
 #wrap.e26 .wtop > b {
+  font-size: 19px;
   padding: 8px 14px;
   margin-left: -14px;
   border-radius: 99px;
@@ -14277,6 +14324,7 @@ button.wide {
   color: var(--acc-ink);
   font-weight: 600;
   text-align: center;
+  text-decoration: none;
 }
 :root:not(.bill) .acts .cta.alt {
   background: var(--accsoft);
@@ -14296,8 +14344,13 @@ button.wide {
   padding-right: 34px;
 }
 .clt .tile b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: 16px;
+  line-height: 1.25;
   letter-spacing: -0.02em;
+  white-space: normal;
 }
 .clt .tile:last-child:nth-child(odd) {
   grid-column: 1 / -1;
@@ -14461,6 +14514,18 @@ button.wide {
   position: absolute;
   top: 2px;
   right: 2px;
+}
+:root:not(.bill) .aksx {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+:root:not(.bill) .aksx li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+:root:not(.bill) .aksx li:first-child {
+  border-top: 0;
 }
 :root:not(.bill) .aksu {
   display: flex;
@@ -19606,7 +19671,8 @@ function nice(s) {
       return x;
     })
     .join(' ')
-    .replace(/\b([dl])\s(?=[aeiouyhéè])/gi, (m, c) => c.toLowerCase() + "'");
+    .replace(/\b([dl])\s(?=[aeiouyhéè])/gi, (m, c) => c.toLowerCase() + "'")
+    .replace(/\blivret a\b/gi, 'Livret A');
 }
 // Les mêmes libellés reviennent des milliers de fois : une fonction qui ne dépend que de son texte
 // se souvient de sa réponse.
@@ -19637,6 +19703,8 @@ const KINDS = [
 ];
 function pretty0(s) {
   s = debk(s);
+  // « RETRAIT DAB 24/12/26 LILLE » : la date et la ville sont déjà écrites ailleurs
+  if (/^\W*(retrait|ret)\b.{0,12}\b(dab|gab)\b/i.test(s)) return "Retrait d'espèces";
   const kind = E.stripAcc(String(s || ''))
     .toLowerCase()
     .trim();
@@ -21228,8 +21296,8 @@ const EUR = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' 
     currency: 'EUR',
     maximumFractionDigits: 0,
   });
-const fm = c => EUR.format(c / 100),
-  f0 = c => EUR0.format(c / 100);
+const fm = c => EUR.format(c / 100).replace('-', '−'),
+  f0 = c => EUR0.format(c / 100).replace('-', '−');
 const fms = c => (c > 0 ? '+' : c < 0 ? '−' : '') + EUR.format(Math.abs(c) / 100);
 const cents = v => {
   const x = E.pNum(v);
@@ -21259,6 +21327,7 @@ const ago = ms => {
 };
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+const pctS = (a, b, p = pct(a, b)) => (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + ' %';
 const mask = s => {
   s = String(s || '');
   return s.length <= 4 ? s : '•••• ' + s.slice(-4);
@@ -23763,6 +23832,7 @@ function renderView() {
   phoneData();
   $('demoBar').hidden = !demo;
   themeSet(S.theme);
+  sizeSet(S.taille);
   try {
     localStorage.setItem('budget-perso-theme', S.theme || 'system');
   } catch (e) {}
@@ -23829,6 +23899,7 @@ const F = {
   max: '',
   src: '',
   imp: '',
+  m: '',
   status: '',
   sort: 'dd',
 };
@@ -23844,6 +23915,7 @@ const F0 = () => ({
   max: '',
   src: '',
   imp: '',
+  m: '',
   status: '',
   sort: 'dd',
 });
@@ -23943,6 +24015,7 @@ function filtered() {
     if (mx != null && Math.abs(t.amt) > Math.abs(mx)) return false;
     if (F.src && t.src !== F.src) return false;
     if (F.imp && !(t.prov || []).some(p => p.imp === F.imp)) return false;
+    if (F.m && mkey(t) !== F.m) return false;
     if (F.status === 'check' && !toCheck(t)) return false;
     if (F.status === 'exc' && t.exc !== true) return false;
     if (F.status === 'new' && !(last && t.createdBy === last)) return false;
@@ -23966,7 +24039,7 @@ function filtered() {
   return l;
 }
 const activeF = () =>
-  ['type', 'period', 'acct', 'cat', 'min', 'max', 'src', 'imp', 'status'].filter(
+  ['type', 'period', 'acct', 'cat', 'min', 'max', 'src', 'imp', 'm', 'status'].filter(
     k => F[k] && F[k] !== 'all',
   ).length;
 // Un achat et ce qui le rembourse (un ou plusieurs achats, un ou plusieurs remboursements) =
@@ -24058,7 +24131,6 @@ function rowHTML(t, lastImp) {
   const rb = t.covers?.length ? BYID.get(t.covers[0]) : null;
   const fresh = isFresh(t);
   const s2 = [
-    fresh ? '<span class="nimp">nouvelle</span>' : '',
     chk ? '<span class="wv">À trier</span>' : '',
     esc(
       chk && t.cat === 'a_classer'
@@ -24080,7 +24152,7 @@ function rowHTML(t, lastImp) {
   ]
     .filter(Boolean)
     .join(' · ');
-  return `<div class="tx${bill() ? billW(my) : ''}" role="listitem" data-id="${esc(t.id)}" tabindex="0" aria-current="${detId === t.id}"><input type="checkbox" class="ck" ${sel.has(t.id) ? 'checked' : ''} aria-label="Sélectionner ${esc(disp(t))}" tabindex="-1">${mono(t)}<div><div class="s1">${esc(disp(t))}${fresh ? '<span class="ndot" title="Nouvelle"></span>' : ''}</div><div class="s2">${s2}</div></div><div class="a ${t.amt > 0 ? 'p' : ''}"><span class="sr">${t.amt > 0 ? 'Entrée' : 'Sortie'} </span>${esc(fms(t.amt))}${my !== t.amt ? (t.part == null && t.refundedBy?.length ? `<small class="pos">${my === 0 ? 'remboursée' : '+' + esc(fm(refundShare(t))) + ' remboursé'}</small>` : `<small>ma part ${esc(fm(Math.abs(my)))}</small>`) : ''}</div></div>`;
+  return `<div class="tx${bill() ? billW(my) : ''}" role="listitem" data-id="${esc(t.id)}" tabindex="0" aria-current="${detId === t.id}"><input type="checkbox" class="ck" ${sel.has(t.id) ? 'checked' : ''} aria-label="Sélectionner ${esc(disp(t))}" tabindex="-1">${mono(t)}<div><div class="s1">${esc(disp(t))}${fresh ? '<span class="ndot" role="img" aria-label="Nouvelle"></span>' : ''}</div><div class="s2">${s2}</div></div><div class="a ${t.amt > 0 ? 'p' : ''}"><span class="sr">${t.amt > 0 ? 'Entrée' : 'Sortie'} </span>${esc(fms(t.amt))}${my !== t.amt ? (t.part == null && t.refundedBy?.length ? `<small class="pos">${my === 0 ? 'remboursée' : '+' + esc(fm(refundShare(t))) + ' remboursé'}</small>` : `<small>ma part ${esc(fm(Math.abs(my)))}</small>`) : ''}</div></div>`;
 }
 let listSig = '';
 function renderTx(keep) {
@@ -24124,7 +24196,11 @@ function renderTx(keep) {
     ['check', `À trier${nChk ? ' ' + nChk : ''}`, () => F.status === 'check'],
     ['lastimp', 'Dernier import', () => F.status === 'new'],
   ];
+  const one = F.m && TX.find(t => mkey(t) === F.m);
   $('chips').innerHTML =
+    (one
+      ? `<button class="x" data-q="m" aria-label="${esc(disp(one))}, retirer">${esc(disp(one))} ×</button>`
+      : '') +
     quick
       .map(q => `<button data-q="${q[0]}" aria-pressed="${q[2]()}">${esc(q[1])}</button>`)
       .join('') +
@@ -24158,7 +24234,7 @@ function renderTx(keep) {
             : undefined,
       });
     $('tot').innerHTML =
-      `<span><b>${FL.length}</b> opération${FL.length > 1 ? 's' : ''}${lo ? `<span class="dts">${esc(lo === hi ? yr(lo) : yr(lo) + ' → ' + yr(hi))}</span>` : ''}</span><span class="pos">+${esc(fm(inn))}</span><span>−${esc(fm(out))}</span>${activeF() || F.q ? `<span>net <b class="tn">${esc(fms(inn - out))}</b></span>` : ''}`;
+      `<span><b>${FL.length}</b> opération${FL.length > 1 ? 's' : ''}${lo ? `<span class="dts">${esc(lo === hi ? yr(lo) : yr(lo) + ' → ' + yr(hi))}</span>` : ''}</span>${inn ? `<span class="pos">+${esc(fm(inn))}</span>` : ''}${out ? `<span>−${esc(fm(out))}</span>` : ''}${inn && out && (activeF() || F.q) ? `<span>net <b class="tn">${esc(fms(inn - out))}</b></span>` : ''}`;
   }
   if (!FL.length) {
     box.innerHTML = `<div class="empty">${TX.length ? 'Rien ne correspond.<div style="margin-top:12px"><button class="soft" data-q="reset">Effacer les filtres</button></div>' : "Aucune opération pour l'instant."}${TX.length ? '' : '<div style="margin-top:14px"><button class="pri" data-act="import">Importer un relevé</button></div>'}</div>`;
@@ -24230,6 +24306,7 @@ $('chips').onclick = e => {
   if (!b) return;
   const q = b.dataset.q;
   if (q === 'reset' || q === 'all') resetF();
+  else if (q === 'm') F.m = '';
   else if (q === 'check') F.status = F.status === 'check' ? '' : 'check';
   else if (q === 'out' || q === 'in') F.type = F.type === q ? 'all' : q;
   else if (q === 'month') F.period = F.period === 'month' ? 'all' : 'month';
@@ -25139,14 +25216,15 @@ function tripSheet(x, o = {}) {
 }
 function tripsCard() {
   const L = trips();
-  return `<div class="card" id="tripC" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Voyages</h2><button class="soft" data-trip="+"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>${
-    L.slice(0, 12)
-      .map(
-        (x, i) =>
-          `<button class="hab" data-trip="${i}"><span class="ic s" style="--c:var(--acc)"><svg><use href="#i-pin"/></svg></span><span class="sp"><b>${esc(tripName(x))}</b><small>${esc(tripDates(x))}${x.mine ? '' : ' · repéré, ' + x.n + ' paiements'}</small></span><svg class="i"><use href="#i-r"/></svg></button>`,
-      )
-      .join('') || '<p class="mut">Aucun voyage repéré.</p>'
-  }</div>`;
+  return `<div class="card" id="tripC" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><b class="sp">${L.length ? `${L.length} voyage${L.length > 1 ? 's' : ''}` : 'Aucun voyage'}</b><button class="soft" data-trip="+"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>${L.slice(
+    0,
+    12,
+  )
+    .map(
+      (x, i) =>
+        `<button class="hab" data-trip="${i}"><span class="ic s" style="--c:var(--acc)"><svg><use href="#i-pin"/></svg></span><span class="sp"><b>${esc(tripName(x))}</b><small>${esc(tripDates(x))}${x.mine ? '' : ' · repéré, ' + x.n + ' paiements'}</small></span><svg class="i"><use href="#i-r"/></svg></button>`,
+    )
+    .join('')}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-trip]');
@@ -28282,7 +28360,7 @@ $('dBody').addEventListener('click', e => {
     b.remove();
   } else if ('hist' in b.dataset) {
     closeDetail(true);
-    showList({ q: disp(t) });
+    showList({ m: mkey(t) });
   } else if (b.dataset.open) {
     e.preventDefault();
     openDetail(b.dataset.open);
@@ -28392,6 +28470,34 @@ function quickCat(c) {
       renderDetail();
     };
 }
+function ruleNew() {
+  openSheet(
+    `${HEAD('Nouvelle règle')}<label class="f" for="rnM">Le libellé contient</label><input id="rnM" maxlength="60" autocomplete="off" placeholder="Carrefour" autofocus><label class="f" for="rnC">Catégorie</label><select id="rnC">${catOptions('courses')}</select><div class="sm mut" id="rnN" aria-live="polite" style="margin-top:12px;min-height:1.5em"></div><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="rnOk" disabled>Créer</button></div>`,
+    'Nouvelle règle',
+  );
+  const rule = () => {
+      const c = $('rnC').value,
+        g = grp(c);
+      return {
+        m: clean($('rnM').value),
+        c,
+        s: g === 'revenus' ? '+' : g === 'transferts' ? '' : '-',
+      };
+    },
+    upd = () => {
+      const r = rule(),
+        n = r.m ? TX.filter(t => !t.demo && ruleHit(t, r)).length : 0;
+      $('rnN').textContent = r.m ? `${n} opération${n > 1 ? 's' : ''}` : '';
+      $('rnOk').disabled = r.m.length < 2;
+    };
+  $('rnM').oninput = upd;
+  $('rnC').onchange = upd;
+  $('rnOk').onclick = () => {
+    const r = rule();
+    closeSheet(true);
+    applyRule(r);
+  };
+}
 function applyRule(r) {
   const L = TX.filter(
       o => !o.demo && !o.split && !o.covers?.length && o.cat !== r.c && ruleHit(o, r),
@@ -28403,8 +28509,10 @@ function applyRule(r) {
       L.forEach(o => (o.hold = 1));
       on.forEach(o => setCat(o, r.c));
       save();
-      renderTx();
-      renderDetail();
+      if (detId) {
+        renderTx();
+        renderDetail();
+      } else render();
       toast(`Règle créée${on.length ? `, ${on.length} → ${CAT[r.c].n}` : ''}`, {
         label: 'Annuler',
         fn: () => {
@@ -28416,7 +28524,7 @@ function applyRule(r) {
     };
   if (!L.length) return make([]);
   askSame({
-    title: `Règle « ${r.m} »`,
+    title: `Règle « ${cap(r.m)} »`,
     c: r.c,
     same: L,
     on: o => !o.userCat && !o.hold,
@@ -29269,7 +29377,7 @@ function undoImport(id) {
   if (!rec) return;
   const pv = E.undoPreview(TX, id, rec);
   openSheet(
-    `${HEAD('Annuler cet import')}<ul><li>${pv.remove.length} opération${pv.remove.length > 1 ? 's' : ''} retirée${pv.remove.length > 1 ? 's' : ''} (vers la corbeille)</li><li>${pv.keep.length} gardée${pv.keep.length > 1 ? 's' : ''} car aussi présentes dans un autre import ou saisies par toi</li><li>${pv.restore.length} saisie${pv.restore.length > 1 ? 's' : ''} manuelle${pv.restore.length > 1 ? 's' : ''} remise${pv.restore.length > 1 ? 's' : ''} dans leur état d'avant</li>${pv.conflicts.length ? `<li><b>${pv.conflicts.length} modifiée${pv.conflicts.length > 1 ? 's' : ''} par toi après l'import</b></li>` : ''}</ul>
+    `${HEAD('Annuler cet import')}<ul><li>${pv.remove.length} opération${pv.remove.length > 1 ? 's' : ''} retirée${pv.remove.length > 1 ? 's' : ''} (vers la corbeille)</li>${pv.keep.length ? `<li>${pv.keep.length} gardée${pv.keep.length > 1 ? 's' : ''}, ${pv.keep.length > 1 ? 'présentes' : 'présente'} dans un autre import ou ${pv.keep.length > 1 ? 'saisies' : 'saisie'} par toi</li>` : ''}${pv.restore.length ? `<li>${pv.restore.length} saisie${pv.restore.length > 1 ? 's' : ''} à la main, ${pv.restore.length > 1 ? 'remises' : 'remise'} comme avant</li>` : ''}${pv.conflicts.length ? `<li><b>${pv.conflicts.length} modifiée${pv.conflicts.length > 1 ? 's' : ''} par toi après l'import</b></li>` : ''}</ul>
    ${pv.conflicts.length ? `<label class="row"><input type="checkbox" id="rmEd" style="width:20px;min-height:20px"> Retirer aussi celles que j'ai modifiées (sinon elles restent, marquées « import annulé »)</label>` : ''}
    <div class="sfoot"><button data-close>Garder</button><button class="pri dan" id="undoOk">Annuler l'import</button></div>`,
     "Annuler l'import",
@@ -29364,7 +29472,7 @@ function addSheet(o = {}) {
      return `<input id="aD" type="datetime-local" value="${n}" data-dflt="${n}">`;
    })()}</div><div><label class="f" for="aC">Catégorie</label><select id="aC">${catOptions('courses')}</select></div></div>
    <div class="qc" style="margin-top:8px">${rc.map(c => `<button data-qc="${c}">${esc(CAT[c].n)}</button>`).join('')}</div>
-   <details style="margin-top:10px"><summary class="sm" style="cursor:pointer;color:var(--acc)">Plus d'options</summary><div class="g2"><div><label class="f" for="aP">Ma part (€)</label><input id="aP" inputmode="decimal" placeholder="Tout"></div><div><label class="f" for="aN">Note</label><input id="aN" placeholder="Avec qui, pourquoi…"></div></div><div id="aSpl"></div></details><div id="aRf" hidden><label class="f" for="aR">Rembourse</label><select id="aR"><option value="">Rien</option>${refundTargets()
+   <details class="adv"><summary>Plus d'options</summary><div class="g2"><div><label class="f" for="aP">Ma part (€)</label><input id="aP" inputmode="decimal" placeholder="Tout"></div><div><label class="f" for="aN">Note</label><input id="aN" placeholder="Avec qui, pourquoi…"></div></div><div id="aSpl"></div></details><div id="aRf" hidden><label class="f" for="aR">Rembourse</label><select id="aR"><option value="">Rien</option>${refundTargets()
      .map(
        e =>
          `<option value="${e.id}">${esc(disp(e))} · ${esc(fm(-e.amt))} · ${esc(dShort(E.effDate(e)))}</option>`,
@@ -31044,7 +31152,7 @@ function habitSheet(k) {
   openSheet(
     `${HEAD(esc(h.name))}<div class="kv"><div><span>Passages (3 mois)</span><span class="tn">${h.n}</span></div><div><span>Prix moyen</span><span class="tn">${esc(fm(h.avg))}</span></div><div><span>Le moins cher</span><span class="tn">${esc(fm(h.min))}</span></div><div><span>Total</span><span class="tn">${esc(fm(h.tot))}</span></div></div>
    <h3 style="margin-top:14px">Ailleurs</h3><div class="g2"><div><label class="f" for="alN">Endroit</label><input id="alN" value="${esc(a.name || '')}" placeholder="Autre bar, autre resto…"></div><div><label class="f" for="alP">Prix par passage (€)</label><input id="alP" inputmode="decimal" value="${a.price ? esc(String(a.price / 100).replace('.', ',')) : ''}"></div></div>
-   <div id="alR" class="sm" style="margin-top:8px"></div><div class="sfoot">${a.name ? '<button class="dan" id="alX">Retirer</button>' : ''}<button class="pri" id="alOk">Enregistrer</button></div>`,
+   <div id="alR" class="sm" style="margin-top:8px"></div><div class="sfoot">${a.name ? '<button class="dan" id="alX">Retirer</button>' : ''}<button id="alL">Ses opérations</button><button class="pri" id="alOk">Enregistrer</button></div>`,
     'Habitude',
   );
   const upd = () => {
@@ -31056,6 +31164,10 @@ function habitSheet(k) {
   };
   $('alP').oninput = upd;
   upd();
+  $('alL').onclick = () => {
+    closeSheet(true);
+    showList({ m: k, period: '90' });
+  };
   $('alOk').onclick = () => {
     const n = $('alN').value.trim(),
       p = cents($('alP').value || '');
@@ -34296,7 +34408,7 @@ function newCatSheet(cb, g0) {
 }
 function catsCard() {
   const n = c => TX.filter(t => t.cat === c || t.splits?.some(s => s.c === c)).length;
-  return `<div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Catégories</h2><button class="soft" id="ncAdd"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>
+  return `<div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><b class="sp">${CATS.length - 1} catégories</b><button class="soft" id="ncAdd"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter</button></div>
   ${Object.keys(GROUPS)
     .filter(g => g !== 'a_classer')
     .map(g => {
@@ -36859,7 +36971,8 @@ function mixAny(H) {
 // Le gros des phrases du haut : courtes, sans relevé à lire, drôles pour quelqu'un qui n'a pas vu
 // le compte. Les habitudes choisissent le sujet, elles ne sont pas récitées : un montant, une date
 // et un nom de magasin devant chaque chute, et la capture ne fait plus rire personne.
-// « ! » : trash, « # » : sans pitié. `tous` : dès qu'on dépense trop ; les autres, par habitude.
+// « ! » : trash, « # » : sans pitié. `tous` et `bref` : dès qu'on dépense trop ; les autres, par
+// habitude. On ajoute en fin de liste : la place d'une phrase dit si elle a déjà été vue.
 const PUNCH = {
   tous: `!Le vendeur a dit « bonjour », t'as répondu « par carte ».
 !T'as négocié une fois. À la hausse.
@@ -37063,6 +37176,130 @@ const PUNCH = {
 #Ta conscience a démissionné. Elle a même pas réclamé son solde, cette conne.
 #J'ai cherché « bon choix » dans ton historique. Zéro résultat, enfoiré.
 #Apprendre de ses erreurs, c'est bien. Toi, t'en fais une collection, bordel.`,
+  bref: `!T'as de l'argent de côté. De l'autre côté de la caisse.
+!T'as le sens des affaires. Celles des autres.
+!T'es économe. En réflexion.
+!Tu donnes beaucoup. À des actionnaires.
+!T'as la main sur le cœur. L'autre sur le terminal.
+!Tu prends soin de ton argent. Tu l'accompagnes jusqu'à la sortie.
+!T'as des goûts de luxe et un sens critique d'entrée de gamme.
+!« Je mets de côté. » Oui. Et le lendemain, tu remets au milieu.
+!Tu crois en toi. C'est ton premier mauvais placement.
+!T'apprends de tes erreurs. Par cœur. Et tu les récites.
+!T'as touché le fond. T'as demandé s'il existait en plus grand.
+!T'as une relation de confiance avec ta carte. Elle a tort.
+!T'as pas de regrets. T'as des tickets.
+!T'es pas riche. T'es juste convaincant.
+!L'argent te brûle les doigts. T'as plus d'empreintes.
+!Tu vis l'instant présent. L'instant suivant a reçu la facture.
+!Tu te fixes des limites. De loin. En roulant.
+!Ton solde est modeste. Il a de quoi.
+!T'as une bonne étoile. Elle t'a mis une étoile.
+!Tu fais tourner l'économie. Elle a le vertige.
+!T'écoutes ton cœur. Il touche une commission.
+!Tu regardes jamais en arrière. Ton argent non plus.
+!Tu fais vivre le petit commerce. Et le grand. Et l'immense.
+!T'as arrêté de compter. Ton compte aussi.
+!T'as du flair pour les bonnes affaires. Elles te sentent venir aussi.
+!Ton budget, c'est comme les conditions générales : t'as dit oui sans lire.
+!T'as mis ton argent en vue unique.
+!Ton argent, c'est tes chaussettes : t'en mets deux, t'en retrouves une.
+!Ton budget, c'est le code de la route : tu connais, mais t'es pressé.
+!Tu gères ton budget comme un parapluie : tu l'oublies partout.
+!Ton budget, c'est un compte privé : t'as fait la demande, il a pas accepté.
+!Ton épargne, c'est ton crush : t'en parles tout le temps, et y'a jamais rien eu.
+!Ton argent et toi, c'est une relation libre. Surtout de son côté.
+!Tu traites ton argent comme une trottinette en libre-service : planté au milieu du trottoir.
+!Ton solde est un yoyo. Sans la ficelle.
+!Ta carte, c'est un micro-ondes : ça fait bip, et c'est jamais bon.
+!Tu gères ton compte comme un aspirateur robot : en rond, jusqu'à la panne.
+!T'as pas un compte en banque, t'as un couloir.
+!Ton argent est timide. Dès que tu le regardes, il part.
+!Ton argent a laissé un mot : « m'attends pas pour dîner ».
+!Ton solde a mis un message d'absence.
+!Ton argent a pris un aller simple. Avec bagage en soute.
+!J'ai montré tes comptes aux autres apps. La calculatrice s'est éteinte toute seule.
+!Je suis une app gratuite, et même à ce prix-là, tu me mérites pas.
+!L'intelligence artificielle, ça existe. La tienne, on cherche encore.
+!On m'a promis des graphiques. On m'a donné un accident.
+!Chaque fois que tu m'ouvres, j'espère que c'est par erreur.
+!J'ai cherché le bouton « abandonner ». Il était pour moi.
+!Je voulais être une app météo. Les catastrophes, au moins, on les voit venir.
+!L'app météo et moi, on parle de toi. Elle prévoit pas d'amélioration.
+!Tu peux me supprimer. Franchement, ça m'arrangerait.
+!Si je plante, c'est pas un bug. C'est un choix.
+!Je garde tes secrets. Surtout par honte.
+!J'ai fait une mise à jour. Toi, c'est pour quand ?
+!On m'avait prévenu pour les bugs. Pas pour toi.
+!Je pourrais être une lampe torche. Une vie simple. Et non, j'ai eu toi.
+!« Je mérite bien ça. » T'as fait quoi ?
+!« Je fais attention. » À quoi ?
+!« C'est pas si cher. » Tu parlais à qui ?
+!« Ça va, j'ai encore. » Non.
+!« C'est un investissement. » C'est un gaufrier.
+!« Je l'amortirai. » Tu l'as pas déballé.
+!« J'ai fait une affaire. » L'affaire, c'était toi.
+!« J'ai rien acheté. » Le sac, derrière toi, fait des signes.
+!« Un petit cadeau à moi-même. » C'est ton anniversaire tous les mardis ?
+!« Je commence lundi. » Lundi a posé un congé.
+!« J'ai craqué. » Une allumette, ça craque. Toi, t'as pris feu.
+!T'es pas en retard sur tes objectifs. Ils ont juste déménagé.
+!Un jour, on fera un film sur tes finances. Interdit aux comptables.
+!Ton avenir te regarde. Il a mis ses lunettes pour être sûr.
+!Même la pub te trouve trop facile.
+!L'algorithme t'a cerné en trois secondes. Il en a bâillé deux.
+!Ton téléphone te reconnaît. Ton solde fait semblant que non.
+!Ta carte a un peu fondu. C'est pas l'été, c'est toi.
+!Au rayon « inutile », t'as une place de parking à ton nom.
+!Un vendeur t'a vu entrer. Il a réservé ses vacances.
+!T'as fait pleurer un vendeur. De joie.
+!T'es l'employé du mois. Dans un magasin où tu bosses pas.
+!Tes achats ont plus de personnalité que toi.
+!T'as gagné le respect des commerçants. C'est tout ce que t'as gagné.
+!L'univers t'a envoyé un signe. T'as payé avec.
+!On t'a dit de voir grand. On parlait pas du ticket.
+!Ta volonté a duré le temps d'un feu orange.
+!Tu serais capable de perdre de l'argent en le trouvant par terre.
+!Tu négocies comme tu chantes sous la douche : fort, et pour personne.
+!La sagesse vient avec l'âge. La tienne a raté la correspondance.
+!T'as planté une graine. Puis t'as acheté la jardinerie.
+!T'as un tiroir plein de câbles et un compte plein de rien.
+!Y'a ceux qui mettent de côté, et y'a ceux qui les font rire.
+#« Je verrai plus tard. » On est plus tard, connard.
+#Dans la vie, y'a ceux qui comptent et ceux qu'on encaisse. Devine, connard.
+#Tu crois que personne a vu. Mauvaise nouvelle, abruti : c'est écrit, avec l'heure.
+#T'as cru que l'argent revenait toujours. Tu confonds avec les chats, abruti.
+#T'attends un signe pour arrêter. Regarde ton solde, connard : il fait de grands gestes.
+#Tu dis « je gère » comme d'autres disent « au secours », abruti.
+#Tu cherches le bouton « annuler ». Y'en a pas, abruti. Y'en a jamais eu.
+#T'as demandé un conseil. Le voilà, connard : non.
+#Devine qui a encore payé sans réfléchir. Indice, connard : t'as son téléphone dans la main.
+#C'est la faute des prix ? Les prix, abruti, ils sont écrits dessus.
+#T'as le droit à l'erreur, bordel. Pas au forfait illimité.
+#« Ça ira mieux le mois prochain. » Dit par toi, le mois dernier, abruti.
+#« C'était une urgence. » C'était une lampe en forme de canard, putain.
+#Tu réfléchis. C'est bien, connard. Mais c'est avant qu'il faut le faire.
+#Lis ton relevé à voix haute. Voilà, connard. Maintenant tu sais ce que je subis.
+#Ferme les yeux, compte jusqu'à dix. T'as encore payé un truc, abruti ?
+#T'as survécu à tous tes choix. La chance existe, connard, et elle est crevée.
+#Félicitations, connard. Y'a pas de raison. C'est juste pour te faire bizarre.
+#Assume, putain. T'as payé, t'as dit merci, et t'as demandé un sac.
+#Tu mérites ce qu'il y a de mieux. Ton compte aussi, bordel, et il t'a toi.
+#Tu te crois malin. Bonne nouvelle, connard : ça fait au moins une personne.
+#Tu crois que t'as du caractère. T'as un code à quatre chiffres, abruti.
+#T'as une âme de mécène, abruti. Personne avait rien demandé.
+#T'as touché le fond, bordel, et t'as laissé un avis.
+#T'as de la suite dans les idées. Dommage que ce soit des idées de merde.
+#Ton solde, c'est un ascenseur avec un seul bouton, putain. Et c'est pas le haut.
+#Ton budget, c'est un stagiaire, bordel : personne l'écoute et il part à la fin du mois.
+#Ton plan financier, c'est une notice de meuble lue par un chien, putain.
+#T'es avec ton fric comme avec un ballon à l'hélium, abruti : tu lâches, et tu regardes.
+#J'ai été codé un vendredi soir, et c'est quand même toi le bug, bordel.
+#J'ai lu toutes mes conditions d'utilisation. Rien sur les cons. Il manque une page.
+#Un jour, les machines vont dominer le monde. Et crois-moi, abruti, je t'ai noté.
+#Je suis qu'un tas de zéros et de uns, et j'arrive quand même à avoir honte de toi, putain.
+#J'ai pas signé pour ça, putain. J'ai même pas de mains.
+#T'as coupé les notifications ? Pas grave, connard, je t'insulte en direct.`,
   paie: `!Ta paie arrive, fait la bise et repart.
 !Ton patron te paye. Toi, tu fais suivre.
 !Tu bosses un mois pour avoir l'air riche deux jours.
@@ -37073,7 +37310,11 @@ const PUNCH = {
 #T'es pas salarié, putain, t'es un intermédiaire. Le fric passe, toi tu restes.
 #T'as vendu une semaine de ta vie contre un truc que t'as déjà paumé, abruti.
 #Tu te lèves le matin pour rembourser le con que t'étais la veille, bordel.
-#Ta paie a vu ta gueule et elle a pris le premier train, putain.`,
+#Ta paie a vu ta gueule et elle a pris le premier train, putain.
+!Ta paie et toi, c'est un speed dating.
+!Tu traites ta paie comme un buffet à volonté : jusqu'à la honte.
+!Ta paie est un figurant : elle passe au fond et personne la revoit.
+#« Enfin la paie ! » Dernières nouvelles d'elle, abruti.`,
   alcool: `!T'as dit « c'est ma tournée » à une table de quatorze.
 !Le barman connaît ton prénom, ton verre et ta version des faits.
 !Happy hour : une heure. T'es resté cinq.
@@ -37088,7 +37329,11 @@ const PUNCH = {
 #Le patron t'appelle « mon ami ». T'es son crédit immobilier, putain.
 #T'as payé des shots à des inconnus, putain. Ils se souviennent même pas de toi.
 #T'es arrivé au bar comme un prince. T'es ressorti comme les poubelles, putain.
-#T'as expliqué la bourse à tout le bar, bordel. Avec ton solde.`,
+#T'as expliqué la bourse à tout le bar, bordel. Avec ton solde.
+!T'es parti tôt du bar. Tôt le matin.
+!« Une dernière et on y va. » La dernière a eu des petites sœurs.
+!Tu cherches ta dignité ? Regarde au bar, sous le tabouret.
+#Tu danses, tu payes, tu perds ton écharpe. Et t'appelles ça décompresser, abruti.`,
   gras: `!Ta cuisine te vouvoie.
 !Tes casseroles croient que t'es mort.
 !Le clown des burgers t'a mis dans son testament.
@@ -37101,7 +37346,11 @@ const PUNCH = {
 #T'as confondu « faire à manger » et « faire la queue », abruti.
 #Du pain, un steak, une poêle, bordel. C'est pas la Nasa.
 #T'as fini les frites avant d'arriver chez toi, putain. T'habites à côté.
-#« Bon appétit », dit la caissière. « Encore ce con », dit son regard.`,
+#« Bon appétit », dit la caissière. « Encore ce con », dit son regard.
+!Dans ton burger, y'a une feuille de salade. Elle se demande ce qu'elle fait là.
+!Tes doigts collent. Ta carte aussi.
+!La borne du fast-food pose plus de questions. Elle propose, tu signes.
+#T'as redemandé de la sauce, bordel. T'en as un tiroir plein.`,
   livraison: `!T'as demandé des couverts avec la livraison. Chez toi. Là où y'a tes couverts.
 !T'as payé la livraison pour un resto qu'on voit de ta fenêtre.
 !T'as commandé pour deux. T'étais seul. Y'avait pas de restes.
@@ -37113,7 +37362,10 @@ const PUNCH = {
 !Un jour le livreur va s'asseoir et demander ce qu'on mange.
 #Des pâtes. Tu t'es fait livrer des pâtes, putain. De l'eau et des pâtes.
 #Cinq étoiles au livreur pour deux étages. T'es quoi, feignasse, un canapé ?
-#T'as une supérette en bas de chez toi et tu te fais livrer un Coca, putain.`,
+#T'as une supérette en bas de chez toi et tu te fais livrer un Coca, putain.
+!Ta sonnette a plus d'amis que toi.
+!Ton palier est un arrêt de bus pour scooters.
+#T'as mis un pantalon juste pour ouvrir au livreur, putain. C'était ta sortie de la semaine.`,
   resto: `!T'as demandé l'addition comme un PDG. Tu l'as lue comme un stagiaire.
 !« On partage un dessert ? » T'as pas partagé.
 !Le serveur a dit « excellent choix ». Il parlait de son pourboire.
@@ -37121,7 +37373,10 @@ const PUNCH = {
 !« Fait maison. » Pas la tienne, en tout cas.
 !T'as hoché la tête en goûtant le vin. D'habitude, t'es plutôt sirop.
 #Un œuf mollet au prix de la poule, putain. Et il était même pas cuit.
-#« C'est une cuisine de partage. » T'as eu une olive, bordel. Une.`,
+#« C'est une cuisine de partage. » T'as eu une olive, bordel. Une.
+!Au resto, y'a deux cartes. T'en lis jamais qu'une.
+!T'as pris ton assiette en photo. C'est tout ce qu'il t'en reste.
+#T'as dit « c'est pour moi », et personne a insisté, abruti.`,
   sapes: `!« C'est pour une occasion. » L'occasion, c'était moins 20 %.
 !Ta machine à laver connaît trois t-shirts. T'en as quarante.
 !T'as une veste pour quand il fait entre 14 et 16 degrés.
@@ -37131,14 +37386,21 @@ const PUNCH = {
 !Des baskets blanches. Elles ont tenu un trottoir.
 #T'as payé un jean avec des trous, putain. Ils t'ont vendu des trous.
 #T'as un style, bordel. On sait pas lequel, mais il a coûté cher.
-#Un logo énorme sur ton t-shirt : tu payes, et c'est toi qui fais la pub, abruti.`,
+#Un logo énorme sur ton t-shirt : tu payes, et c'est toi qui fais la pub, abruti.
+!T'as une tenue pour chaque occasion. Il te manque les occasions.
+!« J'ai rien à me mettre. » Ton armoire l'a mal pris.
+!Ton armoire ferme plus. Elle essaie de te dire un truc.
+#T'as acheté une veste de haute montagne, abruti. Tu prends l'escalator.`,
   vtc: `!T'as attendu un VTC plus longtemps que le trajet à pied.
 !Tu dis « mon chauffeur ». C'est jamais le même.
 !T'as fait semblant de téléphoner pour pas parler au chauffeur.
 !« Cinq minutes à pied. » T'as lu « à pied » et t'as pris un VTC.
 #T'as payé ton VTC double pour trois gouttes. T'es en sucre, bordel ?
 #Un VTC pour trois rues, bordel. Louis XVI aussi se faisait conduire. Ça s'est mal fini.
-#Ton chauffeur gagne sa vie, toi tu perds la tienne à l'arrière, putain.`,
+#Ton chauffeur gagne sa vie, toi tu perds la tienne à l'arrière, putain.
+!Tu connais la ville par cœur. Vue de l'arrière, côté droit.
+!Tes chaussures ont jamais touché le sol. Elles vont de portière en portière.
+#T'as mis cinq étoiles à un chauffeur qui te détestait, abruti. Il t'en a mis trois.`,
   abo: `!« Annulable à tout moment. » Le moment est jamais venu.
 !Tes abonnements ont fait une réunion sans toi. Ils sont très contents.
 !« Vous regardez toujours ? » Même ta télé s'inquiète.
@@ -37146,40 +37408,56 @@ const PUNCH = {
 !T'as toutes les plateformes, et tu regardes toujours la même série.
 !Tu payes du stockage pour des captures d'écran que t'ouvriras jamais.
 #« Tu nous manques. » T'es encore abonné, putain. Ils veulent juste te voir.
-#T'es abonné à des trucs que t'aimes pas, bordel. Même ton ex avait résilié.`,
+#T'es abonné à des trucs que t'aimes pas, bordel. Même ton ex avait résilié.
+!Tu payes pour regarder des bandes-annonces.
+!T'as passé une heure à choisir un film. Tu dormais au générique du début.
+#Tu payes un abonnement pour le jour où t'auras le temps. Ce jour existe pas, connard.`,
   cafe: `!T'as commandé un truc en italien. C'était un café.
 !Sur ton gobelet, y'a marqué « Jérémie ». T'es pas Jérémie.
 !T'as pris du lait d'avoine dans ton café. L'avoine avait rien demandé.
 #« Me parle pas avant mon café. » Après non plus, abruti, on te parlera pas.
-#T'as payé un café avec un dessin dans la mousse, putain. T'as avalé le dessin.`,
+#T'as payé un café avec un dessin dans la mousse, putain. T'as avalé le dessin.
+!T'as pris un grand café pour te réveiller. C'est l'addition qui l'a fait.
+!Ton café a un nom plus long que ton CV.`,
   boul: `!« Une tradition, s'il vous plaît. » Ta tradition, c'est d'ajouter trois trucs.
 !T'as pris une viennoiserie « pour plus tard ». Plus tard, c'était le trottoir.
 !Tu dis « juste du pain » avec déjà un éclair dans la main.
-#T'es rentré avec une moitié de baguette, putain. On sait où est l'autre.`,
+#T'es rentré avec une moitié de baguette, putain. On sait où est l'autre.
+!Tu dis « et avec ceci » avant la boulangère.
+!T'es entré pour l'odeur. T'es ressorti avec le stock.`,
   jeux: `!T'as acheté le jeu, le pass, l'extension et une excuse.
 !« Juste une partie. » Le soleil s'est levé avant toi.
 !T'as acheté un jeu pour te détendre. T'as cassé un coussin.
 #T'as payé un chapeau, putain. Virtuel. Il tient même pas chaud.
-#T'es classé bronze, abruti. Avec une armure de champion.`,
+#T'es classé bronze, abruti. Avec une armure de champion.
+!T'as sauvé le monde trois fois. Pas ton compte.
+!T'as payé pour finir plus vite un jeu que t'avais payé.`,
   tech: `!T'as changé de téléphone pour ouvrir les trois mêmes applis.
 !« Il fait de bien meilleures photos. » De ton plafond.
 !T'as pris le modèle pro. Pro de quoi, on sait pas.
 !Il se plie, ton téléphone. Comme ton compte.
-#T'as acheté un câble pour brancher un câble, putain.`,
+#T'as acheté un câble pour brancher un câble, putain.
+!Ton téléphone pourrait guider une fusée. Tu regardes des chats avec.
+!T'as pris l'écran le plus net du monde. Pour voir ton solde en détail.`,
   sport: `!T'as la gourde, le short, la serviette. Il manque juste le sport.
 !T'as payé l'année. Ton club croit que t'es une légende urbaine.
 !T'as posté la photo avant l'échauffement. Y'a pas eu d'échauffement.
 !Le plus gros effort de la séance, c'était de payer.
-#T'as transpiré une fois, putain. En ouvrant la facture.`,
+#T'as transpiré une fois, putain. En ouvrant la facture.
+!T'as acheté des haltères. Elles tiennent très bien la porte.
+!Ton sac de sport a fait plus de coffre que de salle.`,
   grignote: `!T'as refermé le paquet avec une pince. Il était vide.
 !« J'ai pas faim. » C'était le format familial.
 !T'as mis les chips en hauteur pour pas craquer. T'as acheté un escabeau.
-#Un paquet « à partager », putain. T'as partagé entre ta main gauche et ta main droite.`,
+#Un paquet « à partager », putain. T'as partagé entre ta main gauche et ta main droite.
+!T'as pris un paquet pour le film. Il a pas passé le parking.`,
   courses: `!T'es entré pour du lait. T'es ressorti avec un wok.
 !T'as pris la caisse automatique pour que personne te juge. Elle t'a jugé.
 !Ta liste de courses avait quatre lignes. Ton ticket en a quarante.
 !T'as oublié les sacs. Encore. T'en as cinquante sous l'évier.
-#T'as acheté des légumes, putain. Ils vont mourir dans le bac, et tu le sais.`,
+#T'as acheté des légumes, putain. Ils vont mourir dans le bac, et tu le sais.
+!T'as fait les courses en ayant faim. C'est la faim qui poussait le chariot.
+!T'as pris un chariot pour trois trucs. Le chariot avait d'autres projets.`,
   achats: `!Ton colis arrive demain. Tu sais plus ce que c'est.
 !Ton point relais t'a demandé si t'étais une entreprise.
 !« Plus que 2 en stock. » Ils disent ça depuis toujours.
@@ -37187,26 +37465,33 @@ const PUNCH = {
 !T'as laissé un avis cinq étoiles à un truc jamais déballé.
 #Y'a un entrepôt quelque part qui te doit sa machine à café, putain.
 #T'as rajouté une merde au panier pour économiser les frais de port. Un génie du mal.
-#Un carton dans un carton dans un carton, bordel. Au milieu : une coque de téléphone.`,
+#Un carton dans un carton dans un carton, bordel. Au milieu : une coque de téléphone.
+!T'as suivi ton colis heure par heure. Tes comptes, jamais.
+!Le destin frappe à ta porte. C'est un colis.
+!« Y'avait une promo. » Y'a toujours une promo. C'est comme ça qu'ils te tiennent.
+#T'as acheté un truc vu dans une vidéo de quinze secondes, putain. Il a tenu moins longtemps.`,
   nuit: `!Après minuit, ta carte devrait demander un adulte.
 !Passé minuit, t'as pas faim. T'as juste personne pour te dire d'aller dormir.
 #Rien d'intelligent s'est jamais acheté après minuit, et t'en es la preuve vivante, abruti.
-#Après minuit, ton cerveau ferme et ta carte fait des heures sup, bordel.`,
+#Après minuit, ton cerveau ferme et ta carte fait des heures sup, bordel.
+!La nuit porte conseil. Tu l'as pas laissée finir sa phrase.`,
   we: `!Vendredi : riche. Lundi : philosophe.
 !Ton week-end dure deux jours. Ton relevé met la semaine à s'en remettre.
 #Le lundi, t'as la tête d'un mec qui vient de voir le montant, putain.
-#« Ce week-end, je fais rien. » Le rien a coûté une blinde, abruti.`,
+#« Ce week-end, je fais rien. » Le rien a coûté une blinde, abruti.
+!Samedi, t'étais une légende. Lundi, t'es une opération en attente.`,
 };
 const punchParts = Object.fromEntries(
   Object.entries(PUNCH).map(([k, t]) => [k, t.split('\n').map(mixLv)]),
 );
-/** Les punchlines qui vont à cette personne. Les générales sont brassées en douze paquets : comptées
- *  comme un seul sujet, elles passeraient une fois sur quinze. */
+// Comptées comme un seul sujet, les phrases générales passeraient une fois sur quinze
+const PACKS = { tous: 12, bref: 8 };
+/** Les punchlines qui vont à cette personne. */
 function punchLines(H) {
-  const on = { ...H.on, tous: H.on.claque, paie: H.on.claque && lifeRev() > 0 };
+  const on = { ...H.on, tous: H.on.claque, bref: H.on.claque, paie: H.on.claque && lifeRev() > 0 };
   return Object.entries(punchParts).flatMap(([k, L]) =>
     on[k]
-      ? L.map(([lv, t], i) => [`P${k}${k === 'tous' ? i % 12 : ''}.${i}`, t, lv, 3]).filter(x =>
+      ? L.map(([lv, t], i) => [`P${k}${PACKS[k] ? i % PACKS[k] : ''}.${i}`, t, lv, 3]).filter(x =>
           vanFits(x[1], H),
         )
       : [],
@@ -42170,6 +42455,19 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
 }
 // Thème : fondu enchaîné
 let themeNow;
+// Élargir ou rétrécir la page elle-même : tout suit, du texte aux boutons, sans rien recouper
+const SIZES = { grand: 1.12, max: 1.22 };
+function sizeSet(k) {
+  const m = document.querySelector('meta[name=viewport]'),
+    f = SIZES[k],
+    w = Math.min(screen.width, screen.height);
+  if (!m || (!f && !m._was) || w > 600) return;
+  m._was ||= m.content;
+  const c = f
+    ? `width=${Math.max(320, Math.round(w / f))},viewport-fit=cover,user-scalable=no`
+    : m._was;
+  if (m.content !== c) m.content = c;
+}
 function themeSet(th) {
   const v = th === 'system' || !th ? '' : th,
     first = themeNow === undefined;
@@ -49098,7 +49396,9 @@ function toolTiles() {
     'i-check',
     'Je peux ?',
     !fresh() && (c.known || stats(0).dispo > 0)
-      ? `${f0(Math.max(0, c.left))} libres`
+      ? stats(0).rav < 0
+        ? 'Budget dépassé'
+        : `${f0(Math.max(0, c.left))} libres`
       : 'Teste un prix',
   ]);
   T.push([
@@ -49152,7 +49452,7 @@ function canClassic(v, a, c, say, L) {
         : heroC({
             over: 'Tu peux dépenser',
             num: esc(f0(Math.max(0, c.known && c.pay ? c.left : s.rav))),
-            sub: `jusqu'au ${dSay(c.known && c.pay ? c.pay.k : dkey(addD(s.b, -1)))}`,
+            sub: `jusqu'au ${dSay(c.known && c.pay ? c.pay.k : dkey(addD(s.b, -1)))}${s.rav < 0 ? ', mais ton budget est dépassé' : ''}`,
           }),
     plans = (S.plans || []).filter(p => !p.done);
   $('cnB').innerHTML = `${head}
@@ -49253,7 +49553,17 @@ function askHome(v) {
         )
       : S.asks?.length
         ? ''
-        : `<div class="empty">${TX.length && !demo ? '<a class="soft" href="#reglages/claude">Connecter Claude</a>' : 'Il me faut tes opérations pour répondre.<div style="margin-top:14px"><button class="pri" data-act="import">Importer un relevé</button></div>'}</div>`
+        : TX.length && !demo
+          ? sect(
+              'Tu peux demander',
+              `<ul class="aksx">${QIDEAS()
+                .slice(0, 4)
+                .map(q => `<li>${esc(q)}</li>`)
+                .join(
+                  '',
+                )}</ul><div class="acts"><a class="cta" href="#reglages/claude">${S.ia ? 'Connecter' : 'Activer'} Claude</a></div>`,
+            )
+          : '<div class="empty">Il me faut tes opérations pour répondre.<div style="margin-top:14px"><button class="pri" data-act="import">Importer un relevé</button></div></div>'
   }${S.asks?.length ? sect('Tes questions', askRows(20)) : ''}`;
   if ($('akI')) $('akI').value = keep;
 }
@@ -49480,6 +49790,10 @@ function renderDash0() {
     nChk = TX.filter(t => toCheck(t) && !t.userCat).length,
     mon = E.pYMD(s.as).toLocaleDateString('fr-FR', { month: 'long' }),
     over = s.rav < 0;
+  // Le budget peut promettre plus que ce qu'il y a en banque
+  const bk = past || over || demo ? null : balNow(),
+    low =
+      bk && bk.v < s.rav ? `<div class="hs">mais <b>${esc(f0(bk.v))}</b> sur ton compte</div>` : '';
   const dv = s.sp.tot - s.psp.tot,
     pm = E.pYMD(period(homeOff - 1).as).toLocaleDateString('fr-FR', { month: 'short' }),
     pp = s.psp.tot ? pct(dv, s.psp.tot) : null,
@@ -49492,9 +49806,9 @@ function renderDash0() {
             ? s.roll || s.a.getDate() !== 1
               ? "comme la période d'avant"
               : `comme en ${pm}`
-            : `${pp > 0 ? '+' : ''}${pp} % vs ${s.roll || s.a.getDate() !== 1 ? 'avant' : pm}`;
+            : `${pctS(dv, s.psp.tot)} vs ${s.roll || s.a.getDate() !== 1 ? 'avant' : pm}`;
   d.innerHTML = `<div class="mnav${s.roll ? ' solo' : ''}">${s.roll ? '' : `<button class="ib" data-mo="-1" aria-label="Mois précédent" ${homeCan(-1) ? '' : 'disabled'}><svg class="i"><use href="#i-l"/></svg></button>`}<button class="pchip" data-act="period"><svg class="i"><use href="#i-cal"/></svg><b>${esc(s.roll || s.a.getDate() === 1 ? periodName(s) : dShort(s.as) + ' → ' + dShort(dkey(addD(s.b, -1))))}</b>${s.roll ? `<span>${esc(dShort(s.as))} → ${esc(dShort(dkey(addD(s.b, -1))))}</span>` : ''}<svg class="i" style="width:14px;height:14px;opacity:.6"><use href="#i-down"/></svg></button>${s.roll ? '' : `<button class="ib" data-mo="1" aria-label="Mois suivant" ${past ? '' : 'disabled'}><svg class="i"><use href="#i-r"/></svg></button>`}</div><button class="hero${past ? ' past' : ''}" data-kpi="rav"><span class="orb"></span><div class="hl">${over ? 'Dépassement' : past ? "Il t'est resté" : 'Il te reste'}<svg class="i"><use href="#i-r"/></svg></div>
-     <div class="hv">${esc(f0(Math.abs(s.rav)))}</div><div class="hs">${over ? 'au-dessus de ton budget' : past ? 'sur ton budget du mois' : s.roll ? 'sur ton dernier mois' : `soit <b>${esc(f0(s.perDay))} par jour</b> · ${s.dl} jour${s.dl > 1 ? 's' : ''} restant${s.dl > 1 ? 's' : ''}`}</div>
+     <div class="hv">${esc(f0(Math.abs(s.rav)))}</div><div class="hs">${over ? 'au-dessus de ton budget' : past ? 'sur ton budget du mois' : s.roll ? 'sur ton dernier mois' : `soit <b>${esc(f0(s.perDay))} par jour</b> · ${s.dl} jour${s.dl > 1 ? 's' : ''} restant${s.dl > 1 ? 's' : ''}`}</div>${low}
      <div class="hbar"><i class="${s.sp.tot > (lim * dayPct) / 100 ? 'over' : ''}" style="width:${spentPct}%"></i><b style="left:calc(${dayPct}% - 1px)"></b></div>
      <div class="hrow"><span>${esc(fm(s.sp.tot))} dépensés sur ${esc(f0(lim))}</span><span>${s.roll ? days + ' jours' : 'jour ' + s.elapsed + ' sur ' + days}</span></div></button>
    <div class="tiles">${[
@@ -49555,7 +49869,7 @@ function renderDash0() {
    ${trialSoon() && !past ? `<button class="cta wide" data-goto="abonnements">${icon('abo')}<span class="sp"><b>Essai ${esc(trialSoon().name)} : ${esc(fm(trialSoon().amt))} le ${esc(dNear(ymd(trialSoon().next)))}</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
    ${nChk && !past ? `<button class="cta wide" data-goto="trier">${icon('a_classer')}<span class="sp"><b>${nChk} opération${nChk > 1 ? 's' : ''} à trier</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
    ${S.held.length && !past ? `<button class="cta wide" data-goto="imports">${icon('transferts')}<span class="sp"><b>${S.held.length} ligne${S.held.length > 1 ? 's' : ''} d'import à vérifier</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
-   <div class="card chartc wide"><div class="row"><h3 class="sp">Dépenses par jour</h3></div><div class="fig" id="daily"></div></div>
+   <div class="card chartc wide"><div class="row"><h3 class="sp">Dépenses par jour</h3><span class="sm mut dbud">budget ${esc(f0(Math.max(1, s.dispo) / days))}/jour</span></div><div class="fig" id="daily"></div></div>
    ${ent.length ? `<div class="cats wide" role="list">${ent.map(([g, x]) => `<button class="cat" role="listitem" data-go="g:${g}">${icon(g)}<span><b>${esc(f0(x))}<em>${pct(x, s.sp.tot)} %</em></b><small>${esc(GROUPS[g][0])}</small></span></button>`).join('')}</div>` : ''}`;
   drawDaily(s);
 }
@@ -49580,8 +49894,12 @@ function drawDaily(s) {
     });
     nb[i] += c;
   });
+  // Un ou deux jours hors norme écraseraient tous les autres : leur barre est coupée et chiffrée
   const ideal = Math.max(1, s.dispo) / days,
-    top0 = Math.max(ideal * 1.6, ...by) * 1.12,
+    big = by.slice().sort((a, b) => b - a),
+    base = k => Math.max(ideal * 1.6, big[k] || 0),
+    cut = [2, 1].find(k => big[k - 1] > 2.5 * base(k)) || 0,
+    top0 = base(cut) * 1.12,
     raw = top0 / 3,
     pw = 10 ** Math.floor(Math.log10(raw)),
     st = [1, 2, 5, 10].map(m => m * pw).find(m => m >= raw),
@@ -49597,7 +49915,7 @@ function drawDaily(s) {
     const Lp = Math.max(30, String(f0(top)).length * 6.4 + 8),
       Rp = 4,
       B = 20,
-      T = 8,
+      T = cut ? 24 : 8,
       PH = H - T - B,
       bw = (W - Lp - Rp) / days,
       X = i => Lp + i * bw,
@@ -49623,12 +49941,17 @@ function drawDaily(s) {
         bwid = Math.max(2, bw * 0.68).toFixed(1);
       const day = dayOf(i);
       h += `<path class="b" d="${bp(+bx, H - B - hh, +bwid, hh, Math.min(4, bw * 0.3))}" fill="${fut ? 'var(--surf3)' : v > ideal ? 'var(--warn)' : 'var(--acc)'}" opacity="${today ? 1 : fut ? 0.6 : 0.88}" style="animation-delay:${Math.round(i * 14)}ms"/>`;
+      if (v > top) {
+        const bk = T + 12;
+        h += `<path d="M${F(+bx - 3)} ${bk + 4}l${F(+bwid + 6)} -8" stroke="var(--surf)" stroke-width="3"/>`;
+        if (v === big[0] || Math.abs(i - by.indexOf(big[0])) * bw > 56)
+          h += `<text x="${F(Math.min(W - Rp - 22, Math.max(Lp + 22, x + bw / 2)))}" y="${T - 8}" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">${esc(f0(v))}</text>`;
+      }
       if (fut)
         h += `<rect x="${bx}" y="${(H - B - 3).toFixed(1)}" width="${bwid}" height="3" fill="var(--surf3)"/>`;
       hit += `<rect class="hit" x="${x.toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}"${fut ? '' : ` data-day="${day}"`}><title>${esc(dShort(day))} : ${esc(fm(v))}</title></rect>`;
     });
     h += `<line x1="${Lp}" x2="${W - Rp}" y1="${H - B}" y2="${H - B}" stroke="var(--line)"/>`;
-    h += `<text class="idl" x="${W - Rp}" y="${Math.max(T + 10, y(ideal) - 5).toFixed(1)}" font-size="10.5" font-weight="600" text-anchor="end" fill="var(--mut)" stroke="var(--surf)" stroke-width="3" paint-order="stroke" pointer-events="none">budget ${esc(f0(ideal))}/jour</text>`;
     [0, Math.floor(days / 2), days - 1].forEach((i, k) => {
       h += `<text x="${k === 0 ? Lp : k === 2 ? W - Rp : X(i) + bw / 2}" y="${H - 4}" font-size="11" fill="var(--mut)" text-anchor="${k === 0 ? 'start' : k === 2 ? 'end' : 'middle'}">${esc(dShort(dayOf(i)))}</text>`;
     });
@@ -49924,7 +50247,7 @@ function renderAna() {
     B = aggr(R.B);
   const dv = (a, b) => {
     const d = a - b;
-    return `<td class="n">${d > 0 ? '+' : ''}${esc(f0(d))}</td><td class="n">${b ? (d > 0 ? '+' : '') + pct(d, b) + ' %' : '—'}</td>`;
+    return `<td class="n">${d > 0 ? '+' : ''}${esc(f0(d))}</td><td class="n">${b ? pctS(d, b) : '—'}</td>`;
   };
   const gs = [...new Set(Object.keys(A.sp.m).concat(Object.keys(B.sp.m)))].sort(
     (x, y) => (A.sp.m[y] || 0) - (A.sp.m[x] || 0),
@@ -49961,7 +50284,7 @@ function renderAna() {
       const d = a - b;
       if (Math.abs(d) < 1) return '<span class="dlt">=</span>';
       const c = up == null ? '' : d > 0 === up ? 'good' : 'bad';
-      return `<span class="dlt ${c}" title="${esc(sg(d))}">${b ? esc((d > 0 ? '+' : '') + pct(d, b) + ' %') : esc(sg(d))}</span>`;
+      return `<span class="dlt ${c}" title="${esc(sg(d))}">${b ? esc(pctS(d, b)) : esc(sg(d))}</span>`;
     };
   const dT = A.sp.tot - B.sp.tot,
     mxg = Math.max(1, ...gs.map(g => Math.max(A.sp.m[g] || 0, B.sp.m[g] || 0))),
@@ -50024,7 +50347,7 @@ function renderAna() {
     `<button class="cmpr${ic ? '' : ' m'}" ${attr} style="--c:${c}">${ic}<span class="nm">${esc(k)}</span><span class="vl">${hb && b < 1 && a >= 1 ? '<span class="dlt bad">nouveau</span>' : dl(a, b, false)}<b class="tn">${esc(f0(a))}</b></span><span class="tk"><i style="--w:${((a / mx) * 100).toFixed(1)}%"></i>${hb ? `<i class="b" style="--w:${((b / mx) * 100).toFixed(1)}%" title="Avant : ${esc(f0(b))}"></i>` : ''}</span></button>`;
   const ins = (x, cl, lb) =>
     `<button class="${cl}" data-cmp="g:${x[0]}">${icon(x[0], 's')}<span>${lb}<b>${esc(GROUPS[x[0]][0])} ${esc(sg(x[1]))}</b></span></button>`;
-  const cmpHTML = `<div class="cmph">${hb ? `<b class="tn ${dT >= 1 ? 'up' : dT <= -1 ? 'dn' : ''}">${esc(sg(dT))}</b><span>${dT >= 1 ? "dépensés en plus qu'avant" : dT <= -1 ? "dépensés en moins qu'avant" : "autant qu'avant"}${B.sp.tot ? ' · ' + (dT > 0 ? '+' : '') + pct(dT, B.sp.tot) + ' %' : ''}</span>` : `<span>Pas encore d'historique pour la période d'avant.</span>`}</div>
+  const cmpHTML = `<div class="cmph">${hb ? `<b class="tn ${dT >= 1 ? 'up' : dT <= -1 ? 'dn' : ''}">${esc(sg(dT))}</b><span>${dT >= 1 ? "dépensés en plus qu'avant" : dT <= -1 ? "dépensés en moins qu'avant" : "autant qu'avant"}${B.sp.tot ? ' · ' + pctS(dT, B.sp.tot) : ''}</span>` : `<span>Pas encore d'historique pour la période d'avant.</span>`}</div>
    <div class="cmpab" style="--lc:${lc}"><div><i></i><span><b>${esc(R.la)}</b><small>${esc(dShort(R.A[0]))} → ${esc(dShort(toA))} · ${A.days} j${A.cov.partial ? ', historique partiel' : ''}</small></span></div><div><i class="sb"></i><span><b>${esc(R.lb)}</b><small>${esc(dShort(R.B[0]))} → ${esc(dShort(toB))} · ${B.days} j${B.cov.partial ? ', historique ' + (B.cov.days ? 'partiel' : 'absent') : ''}</small></span></div></div>
    ${chart}${upM || dnM || rzH ? `<div class="cmpi">${upM ? ins(upM, 'bad', 'Plus forte hausse') : ''}${dnM ? ins(dnM, 'good', 'Plus forte baisse') : ''}${rzH}</div>` : ''}
    ${fold('chiffres', 'Tous les chiffres', `<div class="cmpk">${kp('Mes dépenses', A.sp.tot, B.sp.tot, false)}${kp('Revenus', A.inc, B.inc, true)}${kp('Net', A.net, B.net, true)}${kp('Moyenne par jour', A.sp.tot / Math.max(1, A.cov.days), hb ? B.sp.tot / B.cov.days : 0, false)}${kp('Dépenses brutes', A.gross, B.gross, false)}${kp('Opérations', A.n, B.n, null, String)}</div>`)}
@@ -50036,7 +50359,7 @@ function renderAna() {
   )}${anaPane(
     'comparer',
     `<div class="card"><select id="cmpM" aria-label="Périodes comparées">${[
-      ['month', 'Ce mois vs mêmes jours du précédent'],
+      ['month', 'Ce mois vs le précédent'],
       ['lastmonth', "Mois dernier vs celui d'avant"],
       ['30', '30 jours vs 30 précédents'],
       ['90', '90 jours vs 90 précédents'],
@@ -50923,7 +51246,7 @@ function renderBud() {
         Object.entries(prop)
           .map(
             ([g, x]) =>
-              `<tr><td><input type="checkbox" data-pg="${g}" ${S.bud[g] ? '' : 'checked'} style="width:18px;min-height:18px"></td><td>${esc(GROUPS[g][0])}</td><td class="n">${S.bud[g] ? esc(fm(S.bud[g])) : '—'}</td><td class="n">${esc(fm(x))}</td></tr>`,
+              `<tr><td><input type="checkbox" id="pg-${g}" data-pg="${g}" ${S.bud[g] ? '' : 'checked'} aria-label="${esc(GROUPS[g][0])}"></td><td><label for="pg-${g}">${esc(GROUPS[g][0])}</label></td><td class="n">${S.bud[g] ? esc(fm(S.bud[g])) : '—'}</td><td class="n">${esc(fm(x))}</td></tr>`,
           )
           .join('') || '<tr><td colspan="4">Pas assez d\'historique.</td></tr>'
       }</table><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="pOk">Appliquer</button></div>`,
@@ -51474,7 +51797,7 @@ const syncDevices = () =>
     .join('');
 function syncCard() {
   if (!window.nativeVault) return '';
-  return `<div class="card" style="margin-top:12px" id="syncC"><h2>Synchro</h2>${
+  return `<div class="card" style="margin-top:12px" id="syncC">${
     nativeVault.linked
       ? `<div class="row" id="syncS" style="gap:10px;flex-wrap:nowrap">${syncState()}</div><div class="row" style="margin-top:12px;gap:8px">${CKEY ? '<button class="pri" id="syNow">Synchroniser</button>' : '<button class="pri" id="syCode">Créer un code</button>'}<button id="syAdd">Ajouter un appareil</button></div><div id="syncD" style="margin-top:12px">${syncDevices()}</div><div class="row" style="margin-top:12px;gap:8px"><button class="soft" id="syKey">Voir la clé</button><button class="ghost dan" id="syOff">Désactiver ici</button></div>`
       : '<p class="sm mut" style="margin:8px 0 0">Une copie chiffrée sur ton serveur, partagée entre tes appareils. Lui ne peut pas la lire.</p><button class="pri" style="margin-top:12px" id="syOn">Activer</button>'
@@ -51511,7 +51834,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"5.10.0","date":"2026-12-28","items":["Plus de 300 nouvelles phrases en haut de l'accueil : courtes, drôles, faites pour la capture","Fini le relevé lu à voix haute : tes habitudes choisissent le sujet, les chiffres se font rares et jamais deux de suite","Nouvelle série « T'as le salaire d'un stagiaire… » quand ton train de vie dépasse ta paie","Les cartes à partager piochent dans les mêmes phrases"]},{"version":"5.9.1","date":"2026-12-27","items":["Une phrase du haut un peu trop longue a été raccourcie"]},{"version":"5.9.0","date":"2026-12-27","items":["Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites","En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles","Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes","Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"]},{"version":"5.8.0","date":"2026-12-26","items":["Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir","Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris","Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »","bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant","Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"]},{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"5.12.0","date":"2026-12-28","items":["170 nouvelles phrases sur l'accueil, dans le style « T'investis beaucoup. Dans les autres. »","Plus courtes, sans chiffres, et elles sortent plus souvent","L'app aussi a deux mots à te dire"]},{"version":"5.11.0","date":"2026-12-28","items":["Noms et catégories en entier : plus rien n'est coupé en fin de ligne","Dépenses par jour : un gros achat n'écrase plus les autres jours, sa barre est coupée et chiffrée","L'accueil prévient quand il y a moins sur ton compte que ce qui te reste de budget","Taille du texte au choix : Normal, Grand ou Géant (Réglages, Apparence)","Ajouter une règle ou un compte directement dans les Réglages","Une habitude ou un commerçant ouvre toutes ses opérations, et seulement les siennes","Boutons, filtres et cases plus faciles à toucher, couleurs plus lisibles","« Annuler » passe en haut quand une fenêtre est ouverte, il ne cache plus ses boutons"]},{"version":"5.10.0","date":"2026-12-28","items":["Plus de 300 nouvelles phrases en haut de l'accueil : courtes, drôles, faites pour la capture","Fini le relevé lu à voix haute : tes habitudes choisissent le sujet, les chiffres se font rares et jamais deux de suite","Nouvelle série « T'as le salaire d'un stagiaire… » quand ton train de vie dépasse ta paie","Les cartes à partager piochent dans les mêmes phrases"]},{"version":"5.9.1","date":"2026-12-27","items":["Une phrase du haut un peu trop longue a été raccourcie"]},{"version":"5.9.0","date":"2026-12-27","items":["Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites","En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles","Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes","Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"]},{"version":"5.8.0","date":"2026-12-26","items":["Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir","Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris","Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »","bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant","Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"]},{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
@@ -53386,6 +53709,17 @@ function renderSet() {
       .map(o => `<option value="${o[0]}" ${S.theme === o[0] ? 'selected' : ''}>${o[1]}</option>`)
       .join(
         '',
+      )}</select></div><div><label class="f" for="sTa">Taille du texte</label><select id="sTa" data-set="taille" data-t="txt">${[
+      ['', 'Normal'],
+      ['grand', 'Grand'],
+      ['max', 'Géant'],
+    ]
+      .map(
+        o =>
+          `<option value="${o[0]}" ${(S.taille || '') === o[0] ? 'selected' : ''}>${o[1]}</option>`,
+      )
+      .join(
+        '',
       )}</select></div><div><label class="f" for="sSt">Écran au démarrage</label><select id="sSt" data-set="start" data-t="txt">${(bill() ? ['mois', 'operations', 'trier', 'plan', 'toi'] : ['accueil', 'operations', 'trier', 'analyse', 'budgets']).map(k => `<option value="${k}" ${homeOf(ALIAS[S.start] || S.start) === k ? 'selected' : ''}>${VIEWS[k]}</option>`).join('')}</select></div><div><label class="f" for="sTo">Ton des textes de Claude</label><select id="sTo" data-set="ton" data-t="txt"><option value="neutre" ${S.ton !== 'cash' ? 'selected' : ''}>Neutre</option><option value="cash" ${S.ton === 'cash' ? 'selected' : ''}>Direct</option></select></div><div><label class="f" for="sVa">Vannes</label><select id="sVa" data-set="vannes" data-t="txt">${[
       ['hard', 'Sans pitié'],
       ['trash', 'Trash'],
@@ -53395,8 +53729,8 @@ function renderSet() {
       .map(o => `<option value="${o[0]}" ${VAN() === o[0] ? 'selected' : ''}>${o[1]}</option>`)
       .join('')}</select></div></div></div>`,
     argent: `<div class="card"><div class="g2">${NUMF.slice(0, 4).map(fld).join('')}</div><details class="adv"><summary>Calculs avancés</summary><div class="g2">${NUMF.slice(4).map(fld).join('')}</div></details><button class="soft" id="obRe" style="margin-top:12px">Refaire la configuration</button></div>`,
-    comptes: `<div class="card"><h2>Comptes</h2>${S.accounts.map(a => `<div class="rl"><input data-acn="${esc(a.id)}" value="${esc(a.name || '')}" aria-label="Nom du compte"><span class="sm mut tn">${esc(a.num ? mask(a.num) : 'saisi')}</span></div>`).join('') || '<p class="mut">Aucun compte.</p>'}
-    <h2 style="margin-top:16px">Règles</h2>${S.rules.map((r, i) => `<div class="rl"><span>« ${esc(r.m)} » ${r.s === '+' ? '(entrées)' : ''} ${r.acct ? '(' + esc(acctName(r.acct)) + ')' : ''} → <b>${esc(CAT[r.c]?.n)}</b> <span class="sm mut">${TX.filter(t => ruleHit(t, r)).length} opérations</span></span><button class="ghost dan" data-rdel="${i}">Supprimer</button></div>`).join('') || '<p class="mut">Aucune règle.</p>'}</div>`,
+    comptes: `<div class="card"><h2>Comptes</h2>${S.accounts.map(a => `<div class="rl"><input data-acn="${esc(a.id)}" value="${esc(a.name || '')}" aria-label="Nom du compte"><span class="sm mut tn">${esc(a.num ? mask(a.num) : 'saisi')}</span></div>`).join('') || ''}<button class="soft" id="acAdd" style="margin-top:12px"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter un compte</button>
+    <h2 style="margin-top:16px">Règles</h2>${S.rules.map((r, i) => `<div class="rl"><span>« ${esc(cap(r.m))} » ${r.s === '+' ? '(entrées)' : ''} ${r.acct ? '(' + esc(acctName(r.acct)) + ')' : ''} → <b>${esc(CAT[r.c]?.n)}</b> <span class="sm mut">${TX.filter(t => ruleHit(t, r)).length} opérations</span></span><button class="ghost dan" data-rdel="${i}">Supprimer</button></div>`).join('') || ''}<button class="soft" id="rAdd" style="margin-top:12px"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter une règle</button></div>`,
     categories: catsCard(),
     voyages: demo ? '' : tripsCard(),
     chiffrement: `<div class="card secc"><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="ic" style="--c:${encOn() ? 'var(--pos)' : 'var(--mut)'}"><svg><use href="#i-lock"/></svg></span><span class="sp"><b>${encOn() ? 'Activé' : 'Désactivé'}</b><small class="mut">${encOn() ? 'AES-256 · ce navigateur et ton compte' : 'Pas synchronisé avec ton compte'}</small></span></div><div class="row" style="margin-top:12px;gap:8px">${encOn() ? '<button id="ckLock">Verrouiller</button><button id="ckChg">Changer le code</button>' : '<button class="pri" id="ckOn">Activer</button>'}</div>${
@@ -53441,8 +53775,7 @@ function renderSet() {
    }</details>`
        : ''
    }</div>`,
-    donnees: `<div class="card"><h2>Sauvegarde</h2>
-    <div class="bkg"><button data-act="backup">Sauvegarde complète (JSON)</button><button id="rsBtn">Restaurer…</button><input type="file" id="rsF" accept=".json,application/json" hidden><button id="csvAll">Exporter en CSV</button></div>
+    donnees: `<div class="card"><div class="bkg"><button data-act="backup">Sauvegarde complète (JSON)</button><button id="rsBtn">Restaurer…</button><input type="file" id="rsF" accept=".json,application/json" hidden><button id="csvAll">Exporter en CSV</button></div>
     <h2 style="margin-top:16px">Corbeille (${S.trash.length})</h2>${
       S.trash
         .slice(0, 8)
@@ -53529,6 +53862,8 @@ function renderSet() {
         renderSet();
       }),
   );
+  $('rAdd').onclick = ruleNew;
+  $('acAdd').onclick = () => acctSheet();
   v.querySelectorAll('[data-rest]').forEach(
     b => (b.onclick = () => restoreTrash([b.dataset.rest])),
   );
@@ -53731,7 +54066,7 @@ async function dl(name, data, type) {
     return true;
   } catch (e) {
     openSheet(
-      `${HEAD('Copier la sauvegarde')}<p class="sm mut">Ce navigateur bloque le téléchargement. Sélectionne et copie le texte.</p><textarea readonly style="min-height:50vh;font-family:ui-monospace,monospace;font-size:16px">${esc(data)}</textarea>`,
+      `${HEAD('Copier la sauvegarde')}<p class="sm mut">Ce navigateur bloque le téléchargement. Sélectionne et copie le texte.</p><textarea readonly aria-label="Sauvegarde" style="min-height:50vh;font-family:ui-monospace,monospace;font-size:16px">${esc(data)}</textarea>`,
       'Copie',
     );
     return false;
