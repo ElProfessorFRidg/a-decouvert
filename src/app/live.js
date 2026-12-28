@@ -47,17 +47,22 @@ function liveOp(a, amt, lbl, cat) {
 function liveRead(a) {
   if (a.kind === 'pay') {
     const v = liveCents(a.amount);
-    return v && liveOp(a, v, a.merchant || 'Paiement Apple Pay');
+    return v ? [liveOp(a, v, a.merchant || 'Paiement Apple Pay')] : [];
   }
   const m = String(a.text).match(/^\+(\d{1,7})\|([^|]{0,60})\|(\w*)$/);
-  if (m) return liveOp(a, +m[1], m[2] || 'Dépense', m[3]);
-  const r = readMore(a.text, localParse(a.text, new Date(a.at)));
-  if (!r || !(Math.abs(r.amount) > 0)) return null;
+  if (m) return [liveOp(a, +m[1], m[2] || 'Dépense', m[3])];
+  return sayAll(a.text, new Date(a.at))
+    .filter(r => r.amount)
+    .map((r, i) => liveSaid(i ? { ...a, id: `${a.id}.${i}` } : a, r));
+}
+function liveSaid(a, r) {
   const t = liveOp(a, Math.round(r.amount * 100), r.label || 'Dépense', r.cat);
   t.amt = Math.round(r.amount * 100);
+  if (r.part != null) t.part = Math.round(r.part * 100);
   if (r.date !== dkey(new Date(a.at)) || /soir|midi|matin|nuit/i.test(a.text))
     t.ud = `${r.date}T${r.time || '12:00'}`;
   if (r.cash) t.acct = 'cash';
+  if (r.due) t.owes = r.due;
   delete t.live;
   return E.derive(t);
 }
@@ -79,15 +84,20 @@ async function liveDrain() {
     if (fresh.length) {
       demoEnd();
       for (const a of fresh) {
-        const t = liveRead(a);
+        const L = liveRead(a);
         // Raccourcis lance parfois deux fois la même automatisation : un seul paiement
-        if (t && a.kind === 'pay' && [...TX, ...made].some(o => liveTwin(o, t))) continue;
-        if (t) made.push(t);
+        if (L.length && a.kind === 'pay' && [...TX, ...made].some(o => liveTwin(o, L[0]))) continue;
+        if (L.length) made.push(...L);
         else S.liveTodo = [...(S.liveTodo || []), a].slice(-30);
       }
       TX.push(...made);
       S.wiped = false;
       reindex();
+      made.forEach(t => {
+        if (t.owes) dueSaidIn(t, { due: t.owes });
+        delete t.owes;
+      });
+      if (made.some(t => t.amt > 0 || t.cat === 'vir_pote')) autoLink();
       liveNew += made.length;
       if (made.length === 1 && !document.hidden && Date.now() - made[0].created < 9e4)
         toast(`${disp(made[0])}, ${fms(made[0].amt)}`, {
@@ -125,10 +135,17 @@ function liveBuy(c) {
   const V = c.V.slice(0, c.known ? c.V.length : 0),
     // Le même jugement que canBuy, retourné : jusqu'à quelle somme chaque réponse tient
     non = c.known ? Math.min(c.left, c.low - c.floor) : c.left,
-    oui = Math.min(non, c.left - c.end * c.tight),
+    fine = c.left - c.end * c.tight,
+    bills = c.known ? Math.min(c.left, c.cash - c.fill) : 0,
     L = [
-      ['Oui. Il te resterait {apres}.', oui],
+      ['Oui. Il te resterait {apres}.', Math.min(non, fine)],
       ['Serré. Il te resterait {apres}.', non],
+      ...(bills > Math.max(0, non)
+        ? [
+            ['Oui, en espèces. Il te resterait {apres}.', Math.min(bills, fine)],
+            ['Serré, en espèces. Il te resterait {apres}.', bills],
+          ]
+        : []),
     ];
   let min = Infinity;
   const later = [];

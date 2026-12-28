@@ -1177,6 +1177,8 @@ const Engine = (() => {
   }
 
   const ckey = (acct, t) => `${acct}|${t.bd}|${t.amt}|${curKey(t.cur)}|${matchLabel(t.lbl)}`;
+  // Un retrait noté à la main ne porte pas le nom du distributeur
+  const DAB = /\b(?:retrait|dab|gab|distributeur)\b/;
   const isBank = t => t.src === 'import' || !!t.linked;
   function effDate(t) {
     return (t.dOverride || t.ud || t.pdate || t.bd || t.legacyDate || '').slice(0, 10);
@@ -1212,7 +1214,9 @@ const Engine = (() => {
           add(idx.key, ckey('*', t), t);
           add(idx.fz, (t.acct || '?') + '|' + t.amt + '|' + t.bd, [seq++, t]);
         } else add(idx.leg, t.amt + '|' + matchLabel(t.lbl), t);
-      } else if (t.src === 'manuel' || t.src === 'ticket') add(idx.man, t.amt, t);
+      } else if ((t.src === 'manuel' || t.src === 'ticket') && t.acct !== 'cash')
+        // Payé en espèces : la banque n'en verra jamais rien
+        add(idx.man, t.amt, t);
     };
     history.forEach(t => {
       if (!t.demo) reg(t);
@@ -1364,7 +1368,10 @@ const Engine = (() => {
             .filter(t => free(t) && !t.linked && Math.abs(dayDiff(effDate(t), ld)) <= T.MANUAL_DAYS)
             .map(t => ({
               t,
-              s: sim(t.mer || t.lbl, (l.sug || '') + ' ' + l.lbl),
+              s:
+                t.cat === 'retrait' && DAB.test(normSearch(l.lbl))
+                  ? 1
+                  : sim(t.mer || t.lbl, (l.sug || '') + ' ' + l.lbl),
               dd: Math.abs(dayDiff(effDate(t), ld)),
             }))
             .filter(x => x.s >= T.MANUAL_SIM);

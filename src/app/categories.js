@@ -788,7 +788,7 @@ const DICT = [
   [/chicha|shisha|narguil/, 'chicha'],
   [/musee|louvre|exposition/, 'musee'],
   [/\bzoo\b|aquarium|pairi daiza|nausicaa/, 'activites'],
-  [/\bfdj\b|\bpmu\b|winamax|betclic|unibet|parions sport/, 'paris'],
+  [/\bfdj\b|\bpmu\b|\bloto\b|winamax|betclic|unibet|parions sport/, 'paris'],
   [/binance|coinbase|kraken|bitpanda|etoro|degiro/, 'crypto'],
   [/trade republic|\bpea\b|assurance vie|yomoni|nalo|ramify/, 'epargne'],
   [/truffaut|jardiland|botanic|gamm vert/, 'jardin'],
@@ -885,7 +885,10 @@ const DICT = [
   [/keolis|ilevia|ratp|transpole|navigo|\btcl\b|tisseo/, 'tc'],
   [/uber(?! ?eats)|\bbolt\b|heetch|taxi|\bg7\b/, 'vtc'],
   [/eurostar|\bthalys\b|\bter\b|sncf|ouigo|flixbus|blablacar|trainline/, 'train'],
-  [/totalenergies|\btotal\b|\besso\b|\bshell\b|\bbp\b|\bavia\b/, 'carburant'],
+  [
+    /^(?:essence|gasoil|gazole|diesel|(?:un |le )?plein)$|totalenergies|\btotal\b|\besso\b|\bshell\b|\bbp\b|\bavia\b/,
+    'carburant',
+  ],
   [
     /parking|\bindigo\b|peage|sanef|\baprr\b|vinci auto|\basf\b|autoroute|\beffia\b|q ?park|paybyphone|easypark|flowbird|\bsaemes\b/,
     'parking',
@@ -918,7 +921,7 @@ const DICT = [
   ],
   [/sugargoo|weidian|taobao|yupoo|cssbuy|superbuy|acbuy|1688/, 'business'],
   [/frais|commission|cotisation|agios|tenue de compte/, 'frais_banque'],
-  [/retrait|\bdab\b/, 'retrait'],
+  [/retrait(?! colis)|\bdab\b/, 'retrait'],
   [/versement esp|depot esp|remise esp|versement especes|depot especes/, 'retrait'],
   [/livret|epargne/, 'transfert'],
   // Mots de métier courants pour les commerces inconnus (en dernier : les enseignes connues
@@ -949,7 +952,7 @@ const STRONG_IN =
   /argent (de )?poche|salaire|\bpaie\b|remuneration|rembours|\brbt\b|repas du|cadeau|anniv|\bcaf\b|bourse/;
 const DICT_IN = [
   [/versement esp|depot esp|remise esp/, 'retrait'],
-  [/cpam|ameli|\bmutuelle\b|harmonie|\bmgen\b/, 'rev_sante'],
+  [/\bc\W?p\W?a\W?m\b|ameli|assurance maladie|\bmutuelle\b|harmonie|\bmgen\b/, 'rev_sante'],
   [/allocations familiales|\bpaje\b/, 'rev_famille'],
   [/\bprime\b|heures sup/, 'rev_prime'],
   [/interets|dividende/, 'rev_interets'],

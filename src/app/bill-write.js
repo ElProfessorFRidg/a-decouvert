@@ -1,8 +1,9 @@
 // « Écrire » : une ligne pour noter, demander, régler ou ouvrir. La réponse vient pendant la frappe.
-function quickAdd(r) {
+function quickAdd(...R) {
   demoEnd();
-  const amt = Math.round(r.amount * 100),
-    t = E.derive({
+  const made = R.map(r => {
+    const amt = Math.round(r.amount * 100);
+    return E.derive({
       id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       src: 'manuel',
       lbl: r.label,
@@ -14,20 +15,26 @@ function quickAdd(r) {
       csrc: r.cat ? 'dictionnaire' : 'aucun',
       conf: r.cat ? 0.9 : 0,
       ...(r.cash && { acct: 'cash' }),
+      ...(r.part != null && { part: Math.round(r.part * 100) }),
     });
-  TX.push(t);
+  });
+  TX.push(...made);
   reindex();
-  if (amt > 0) autoLink();
+  const owed = made.map((t, i) => dueSaidIn(t, R[i])).filter(Boolean),
+    [t] = made;
+  if (made.some(x => x.amt > 0 || x.cat === 'vir_pote')) autoLink();
   S.wiped = false;
   save();
   render();
   buzz([6, 30, 10]);
-  toast(vanAdd(t) || `${r.label}, ${fms(amt)}`, {
+  const say = made.length > 1 ? `${made.length} opérations notées` : `${R[0].label}, ${fms(t.amt)}`;
+  toast((made.length < 2 && vanAdd(t)) || say, {
     label: 'Annuler',
     fn: () => {
-      TX = TX.filter(x => x.id !== t.id);
+      TX = TX.filter(x => !made.includes(x));
+      if (owed.length) S.dus = dusOf().filter(d => !owed.includes(d));
       reindex();
-      if (r.plan) delete r.plan.done;
+      R.forEach(r => r.plan && delete r.plan.done);
       save();
       render();
     },
@@ -44,13 +51,16 @@ const merNames = () => {
 // « 12 kebab en liquide » : la même phrase dit combien et comment.
 function readMore(text, r) {
   const n = plain(text);
-  if (/\b(?:liquide|especes|cash)\b/.test(n)) {
+  if (r.side) r.cash = r.side === 'cash';
+  else if (/\b(?:liquide|especes|cash)\b|\ben (?:billets?|pieces)\b/.test(n)) {
     r.cash = true;
     r.label =
       r.label
-        .replace(/\b(?:en\s+)?(?:liquide|esp[eè]ces|cash)\b/gi, '')
+        .replace(/\b(?:en\s+)?(?:liquide|esp[eè]ces|cash)\b|\ben (?:billets?|pi[eè]ces)\b/gi, '')
         .replace(/\s+/g, ' ')
-        .trim() || 'Espèces';
+        .replace(/^[\s,]+|[\s,]+$/g, '')
+        .replace(/^(?:de\s+|d['’])/i, '')
+        .replace(/^./, c => c.toUpperCase()) || 'Espèces';
   }
   return r;
 }
@@ -130,8 +140,10 @@ function wrDraw(q) {
       return `<div class="wrc t-${t}"><b class="num">${w}</b><span>${r.k === 'non' ? (r.when ? `pas avant le ${esc(dNear(r.when))}` : r.base ? `déjà sous ${esc(f0(r.floor))} le ${esc(dNear(r.under))}` : `il manque ${esc(f0(r.short))}`) : `${esc(f0(Math.max(0, r.after)))} par jour ensuite`}</span></div><div class="acts">${goBtn('Voir en grand')}</div>`;
     },
     add: () => {
-      const r = readMore(q, localParse(q));
-      return `<div class="wrl">${r.cat ? catI(r.cat, 26) : svgI('i-plus', 26)}<span class="sp"><b>${esc(r.label || 'Dépense')}</b><small>${esc([r.cat ? CAT[r.cat].n : 'à trier', r.date === mToday() ? "aujourd'hui" : dShort(r.date), r.cash ? 'espèces' : ''].filter(Boolean).join(', '))}</small></span><b class="num ${r.amount > 0 ? 'pos' : ''}">${esc(fms(Math.round(r.amount * 100)))}</b></div><div class="acts">${goBtn('Noter')}</div>`;
+      const L = sayAll(q),
+        one = r =>
+          `<div class="wrl">${r.cat ? catI(r.cat, 26) : svgI('i-plus', 26)}<span class="sp"><b>${esc(r.label || 'Dépense')}</b><small>${esc([r.cat ? CAT[r.cat].n : 'à trier', r.date === mToday() ? "aujourd'hui" : dShort(r.date), r.cash ? 'espèces' : '', r.due ? (r.due.v > 0 ? `${r.due.who} te doit` : `tu dois à ${r.due.who}`) : ''].filter(Boolean).join(', '))}</small></span><b class="num ${r.amount > 0 ? 'pos' : ''}">${esc(fms(Math.round(r.amount * 100)))}</b></div>`;
+      return `${L.map(one).join('')}<div class="acts">${goBtn(L.length > 1 ? `Noter les ${L.length}` : 'Noter')}</div>`;
     },
     budget: () =>
       `<div class="wrl">${c.g ? grpI(c.g, 26) : svgI('i-target', 26)}<span class="sp"><b>${esc(c.g ? GROUPS[c.g][0] : 'Budget du mois')}</b><small>${c.g ? (envOf(c.g) ? `${esc(f0(envOf(c.g)))} aujourd'hui` : 'pas encore de part') : `${esc(f0(stats(0).dispo))} aujourd'hui${S.autoBud?.on ? ', coupe le budget auto' : ''}`}</small></span><b class="num">${esc(f0(c.v))}</b></div><div class="acts">${goBtn('Régler')}</div>`,
@@ -235,9 +247,9 @@ function wrRun(q) {
     return phoneGo(c.to);
   }
   if (c.k === 'add') {
-    const r = readMore(q, localParse(q));
+    const L = sayAll(q);
     out();
-    quickAdd({ ...r, label: r.label || 'Dépense' });
+    quickAdd(...L.map(r => ({ ...r, label: r.label || 'Dépense' })));
     return;
   }
   if (c.k === 'shift') {

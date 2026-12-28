@@ -35,10 +35,10 @@ function balProj(s) {
   const n = balNow();
   if (!n) return null;
   const p = planned(dkey(new Date()), s.bs),
-    avg = s.avg || 0,
+    avg = s.pace?.bank || 0,
     days = s.live && !s.roll ? s.dl : 0,
     from = dueFromBal(dkey(new Date())),
-    due = l => l.reduce((x, o) => x + (o.d >= from ? (o.s.exp ?? o.s.amt) : 0), 0);
+    due = l => l.reduce((x, o) => x + (o.d >= from && !offBank(o.s) ? (o.s.exp ?? o.s.amt) : 0), 0);
   return Math.round(n.v + due(s.inL) - due(s.upL) - avg * days - p);
 }
 // Plafond carte sur 30 jours glissants

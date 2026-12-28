@@ -1,18 +1,26 @@
 // Remboursements et revenus réguliers
 // Un remboursement (entrée) peut couvrir une ou plusieurs dépenses : r.covers=[ids],
 // e.refundedBy=[ids].
-// La part remboursée est retirée de « pour moi » ; un « ma part » saisi à la main reste
-// prioritaire.
+// La part remboursée est retirée de « pour moi ».
 const NOREF = new Set(['rev_job', 'rev_poche', 'rev_ventes', 'transfert', 'retrait']);
 const isRefundable = r => r.amt > 0 && !NOREF.has(r.cat) && !isTr(r.cat);
-function allocOf(r) {
+const refFirst = (a, b) => a.d < b.d || (a.d === b.d && a.id < b.id);
+// Trois amis qui rendent 15 € sur 40 : le premier arrivé passe d'abord, le dernier garde ses 5 de trop
+function allocOf(r, memo = new Map()) {
+  if (memo.has(r.id)) return memo.get(r.id);
   const out = new Map();
+  memo.set(r.id, out);
   let rem = r.amt;
   (r.covers || []).forEach(id => {
     const e = BYID.get(id);
     if (!e || e.amt >= 0) return;
+    let left = -e.amt;
+    (e.refundedBy || []).forEach(x => {
+      const q = x !== r.id && BYID.get(x);
+      if (q && refFirst(q, r)) left -= allocOf(q, memo).get(id) || 0;
+    });
     // Un virement qui solde plusieurs dettes dit combien va à chaque dépense
-    const a = Math.min(rem, -e.amt, r.split?.[id] ?? Infinity);
+    const a = Math.min(rem, left, r.split?.[id] ?? Infinity);
     if (a > 0) {
       out.set(id, a);
       rem -= a;
@@ -23,13 +31,20 @@ function allocOf(r) {
 const freeOf = e => -e.amt - refundShare(e);
 function refundShare(e) {
   if (!e.refundedBy?.length) return 0;
+  const memo = new Map();
   let s = 0;
   e.refundedBy.forEach(rid => {
     const r = BYID.get(rid);
-    if (r) s += allocOf(r).get(e.id) || 0;
+    if (r) s += allocOf(r, memo).get(e.id) || 0;
   });
   return Math.min(s, -e.amt);
 }
+// Ce qui dépasse la dépense, ou un remboursement dont la dépense est inconnue, reste de l'argent reçu
+const refundOver = r => {
+  let v = r.amt;
+  if (r.covers?.length) allocOf(r).forEach(x => (v -= x));
+  return v;
+};
 function linkRefund(r, ids, auto) {
   if (!auto) learnLink(r, ids, true);
   unlinkRefund(r, true);
@@ -75,7 +90,37 @@ const HINTCAT = [
   [/soiree|verre|\bbar\b|boite|alcool|biere/, (c, g) => g === 'soiree'],
   [/place|billet|concert|match/, c => c === 'sorties' || c === 'cine'],
   [/train|sncf|ouigo/, c => c === 'train'],
+  [/pharma|medecin|docteur|dentiste|opticien/, (c, g) => g === 'sante'],
 ];
+/** La Sécu ou la mutuelle : une partie d'un soin récent, parfois plusieurs soins d'un coup. */
+function healthPick(r) {
+  const lo = dkey(addD(E.pYMD(r.d.slice(0, 10)), -60)),
+    L = TX.filter(
+      e =>
+        e.amt < 0 &&
+        !e.demo &&
+        grp(e.cat) === 'sante' &&
+        e.d >= lo &&
+        e.d.slice(0, 10) <= r.d.slice(0, 10),
+    )
+      .filter(e => freeOf(e) > 0 && !memHit(S.linkNo, r, e))
+      .sort((a, b) => b.d.localeCompare(a.d)),
+    // 70 % moins 2 € de participation, puis ce qu'il reste à la mutuelle
+    exact = e =>
+      [0.7, 0.65, 0.6, 1].some(k =>
+        [0, 100, 200].some(p => Math.abs(-e.amt * k - p - r.amt) <= 5),
+      ) || Math.abs(freeOf(e) - r.amt) <= 5,
+    one = L.find(exact) || L.find(e => freeOf(e) >= r.amt);
+  if (one) return [one];
+  const out = [];
+  let rem = r.amt;
+  for (const e of L) {
+    if (rem <= 0) break;
+    out.push(e);
+    rem -= freeOf(e);
+  }
+  return rem <= 0 ? out : null;
+}
 const GENERIC = new Set([
   'remboursement',
   'rembourse',
@@ -185,6 +230,16 @@ function autoLink() {
   TX.filter(r => isRefundable(r) && !r.covers?.length && !r.noAuto && !r.demo && !used.has(r.id))
     .sort((a, b) => a.d.localeCompare(b.d))
     .forEach(r => {
+      const care = r.cat === 'rev_sante' && healthPick(r);
+      if (care) {
+        linkRefund(
+          r,
+          care.map(e => e.id),
+          true,
+        );
+        n++;
+        return;
+      }
       const lo = dkey(addD(E.pYMD(r.d.slice(0, 10)), -30)),
         hi = dkey(addD(E.pYMD(r.d.slice(0, 10)), 2));
       const W = during(lo, hi)
@@ -192,9 +247,11 @@ function autoLink() {
         .map(e => ({ e, h: hintOf(r, e), f: free(e), dd: Math.abs(E.dayDiff(r.d, e.d)) }))
         .filter(x => x.h >= 0);
       if (!W.length) return;
-      const kw = /rembours|\brbt\b|repas|\bpart\b|lydia|paypal|wero|pour le|pour la/.test(
-        E.normSearch(r.lbl + ' ' + (r.note || '')),
-      );
+      const kw =
+        r.cat === 'rev_remb' ||
+        /rembours|\brbt\b|repas|\bpart\b|lydia|paypal|wero|pour le|pour la/.test(
+          E.normSearch(r.lbl + ' ' + (r.note || '')),
+        );
       const single = W.filter(
         x => near(r.amt, x.f) || [2, 3, 4].some(k => Math.abs(r.amt - Math.round(x.f / k)) <= 50),
       );
@@ -459,6 +516,7 @@ function spendBy(list, key = c => grp(c)) {
   return { m, tot };
 }
 const isRefIn = t => t.amt > 0 && (t.cat === 'rev_remb' || !!t.covers?.length);
-const income = list =>
-  list.reduce((s, t) => s + (t.amt > 0 && !isTr(t.cat) && !isRefIn(t) ? t.amt : 0), 0);
-const refunds = list => list.reduce((s, t) => s + (isRefIn(t) ? t.amt : 0), 0);
+const incomeOf = t => (t.amt <= 0 || isTr(t.cat) ? 0 : isRefIn(t) ? refundOver(t) : t.amt);
+const income = list => list.reduce((s, t) => s + incomeOf(t), 0);
+const wages = list => list.reduce((s, t) => s + (isRefIn(t) ? 0 : incomeOf(t)), 0);
+const refunds = list => list.reduce((s, t) => s + (isRefIn(t) ? t.amt - incomeOf(t) : 0), 0);

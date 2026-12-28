@@ -572,6 +572,29 @@ ok(
     E.csvCell('-12,40') === '-12,40' &&
     E.csvCell('a;b') === '"a;b"',
 );
+/* espèces : la banque ne voit pas un achat en liquide, mais elle voit le retrait noté à la main */
+{
+  const man = o =>
+      E.derive({ src: 'manuel', ud: '2026-12-04T12:00', created: 1, cat: 'divers', conf: 1, ...o }),
+    H = [
+      man({ id: 'esp', lbl: 'Kebab', amt: -850, cat: 'fastfood', acct: 'cash' }),
+      man({ id: 'ret', lbl: 'Retrait', amt: -4000, cat: 'retrait' }),
+    ],
+    r = imp(H, [
+      csv([
+        ['2026-12-05', 'CARTE 04/12 KEBAB CB*1234', '-8,50'],
+        ['2026-12-05', 'RETRAIT DAB 04/12 LILLE CB*1234', '-40,00'],
+      ]),
+    ]);
+  ok(
+    'Y. achat en espèces : jamais confondu avec une ligne de banque du même montant',
+    r.H.filter(t => t.amt === -850).length === 2,
+  );
+  ok(
+    'Y2. retrait noté à la main : rattaché à la ligne du distributeur, compté une fois',
+    r.H.filter(t => t.amt === -4000).length === 1,
+  );
+}
 /* perf */
 {
   const rows = [];

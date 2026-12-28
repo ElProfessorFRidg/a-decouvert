@@ -296,11 +296,20 @@ function dueFromBal(today) {
     b = S.bal?.src === 'toi' ? addD(E.pYMD(S.bal.at), 1) : d;
   return b > d ? b : d;
 }
-function occurrences(s, from, to) {
+// Le relevé couvre le jour prévu et rien n'est passé : un week-end ou un férié l'a retardé, il reste
+// à venir. Au-delà, c'est qu'il ne viendra pas.
+const LATE = 6;
+function lateYet(s, from) {
+  const k = ymd(s.next);
+  return k <= bankEnd() && E.dayDiff(ymd(from), k) <= (s.step ? Math.min(LATE, s.step / 3) : LATE);
+}
+function occurrences(s, from, to, late) {
   const r = [];
   let d = new Date(s.next),
     g = 0;
   const dom = s.dom || d.getDate();
+  if (late && s.next < from && lateYet(s, from) && !(s.until && s.next > s.until))
+    r.push(new Date(from));
   while (d < from && g++ < 500) d = stepD(d, s.step, dom);
   while (d < to && (!s.until || d <= s.until) && g++ < 1500) {
     r.push(new Date(d));
@@ -312,8 +321,8 @@ function occurrences(s, from, to) {
 // tombé deux fois (le 1er puis le 31) ne compte qu'une fois, le mois d'après en serait privé ; ce qui
 // arrive tous les deux mois ou plus est étalé ; un cadeau ou une prime s'ajoute au reste.
 function incPlan(p, cur, ri, inL, live) {
-  const got = cur.filter(t => t.amt > 0 && !isTr(t.cat) && !isRefIn(t)),
-    sum = l => l.reduce((x, t) => x + t.amt, 0),
+  const got = cur.filter(t => incomeOf(t) > 0),
+    sum = income,
     all = sum(got),
     off = S.revOff || {};
   if (S.revSet)
@@ -322,7 +331,7 @@ function incPlan(p, cur, ri, inL, live) {
     const L = [-1, -2, -3]
         .map(o => period(p.off + o))
         .filter(x => x.as >= firstDate().slice(0, 10))
-        .map(x => income(inR(x.as, x.bs)))
+        .map(x => wages(inR(x.as, x.bs)))
         .filter(Boolean),
       avg = L.length ? Math.round(L.reduce((x, y) => x + y, 0) / L.length) : 0,
       plan = avg || (all && S.rev === DEF.rev ? all : S.rev);
@@ -347,7 +356,8 @@ function incPlan(p, cur, ri, inL, live) {
     else if (s.vary) x.v = live ? Math.max(s.mon, x.got) : x.got;
     else {
       if (s.step === 0 && l.length > 1) x.dup = sum(l.filter(t => E.dayDiff(t.d, l[0].d) >= 25));
-      if (!(s.step === 0 && l.length)) x.wait = fut.length * (s.exp ?? s.amt);
+      if (!(s.step === 0 && l.length))
+        x.wait = (s.step ? fut.length : Math.min(1, fut.length)) * (s.exp ?? s.amt);
       x.v = x.got - x.dup + x.wait;
       if (!x.v) {
         x.v = s.mon;
@@ -393,13 +403,13 @@ function stats(off = 0) {
   const sb = subs().filter(s => s.status === 'confirmé' || s.status === 'potentiel');
   const due = live ? (x => (x < a ? a : x))(dueFrom(today)) : null,
     upL = live
-      ? sb.concat(foisRuns()).flatMap(s => occurrences(s, due, b).map(d => ({ s, d })))
+      ? sb.concat(foisRuns()).flatMap(s => occurrences(s, due, b, true).map(d => ({ s, d })))
       : [];
   const up = upL.reduce((x, o) => x + o.s.amt, 0);
   const ri = regIncomes(),
     revAuto = ri.reduce((x, s) => x + s.mon, 0);
   const inL = live
-      ? ri.filter(s => s.next).flatMap(s => occurrences(s, due, b).map(d => ({ s, d })))
+      ? ri.filter(s => s.next).flatMap(s => occurrences(s, due, b, true).map(d => ({ s, d })))
       : [],
     expIn = inL.reduce((x, o) => x + (o.s.exp ?? o.s.amt), 0);
   let gross = 0,
@@ -415,13 +425,8 @@ function stats(off = 0) {
     revPlan = plan.plan,
     dispo = budTotal(rev),
     rav = dispo - sp.tot - up;
-  const ex = excSet(),
-    cov = coverage(dkey(addD(now, -30)), today);
-  const fx = foisTx(),
-    l30 = inR(dkey(addD(now, -30)), today + 'T99').filter(t => !ex.has(t.id) && !fx.has(t.id));
-  const s30 = spendBy(l30);
-  const nonAbo = s30.tot - (s30.m.abo || 0) - (s30.m.banque || 0),
-    avg = cov.days >= 7 ? nonAbo / cov.days : null;
+  const pace = dailyPace(30),
+    avg = pace ? pace.v : null;
   const roll = !!period(off).roll;
   return {
     gross,
@@ -453,7 +458,7 @@ function stats(off = 0) {
     perDay: live && !roll ? Math.round(rav / dl) : null,
     proj: avg != null && live && !roll ? Math.round(sp.tot + avg * dl + up) : null,
     avg,
-    cov,
+    pace,
     rev,
     plan,
     sb,

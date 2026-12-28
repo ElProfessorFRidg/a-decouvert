@@ -1,10 +1,30 @@
 // Ce qui va se passer, jour par jour : prélèvements, paies, achats prévus et dépenses courantes.
 
+// Ce qui quitte vraiment la banque : un achat en espèces n'y passe pas, le retrait si. Un ami qui
+// rend en liquide laisse la dépense entière sur la carte.
+function bankOut(L) {
+  if (S.bal?.acct === 'cash') return spendBy(L.filter(isCash)).tot;
+  return L.reduce((v, t) => {
+    if (t.cat === 'retrait') return v - (isCash(t) ? 0 : t.amt);
+    if (t.amt >= 0 || isTr(t.cat)) return v;
+    const cross = (t.refundedBy || []).reduce((x, id) => {
+      const r = BYID.get(id);
+      return x + (r && isCash(r) !== isCash(t) ? allocOf(r).get(t.id) || 0 : 0);
+    }, 0);
+    return v + (isCash(t) ? -cross : spendBy([t]).tot + cross);
+  }, 0);
+}
+// Un abonnement ou un revenu réglé en espèces ne touche pas le solde du compte
+const offBank = s => {
+  const t = BYID.get(s.ids?.[s.ids.length - 1]);
+  return !!t && S.bal?.acct !== 'cash' && isCash(t);
+};
 // Dépense courante par jour. Ce qui revient à date fixe est compté à sa date, pas ici.
-function dailyPace() {
+const dailyPace = (back = 60) => once('pace' + back, () => paceFind(back));
+function paceFind(back) {
   const now = new Date(),
     today = dkey(now),
-    from = dkey(addD(now, -60)),
+    from = dkey(addD(now, -back)),
     cov = coverage(from, today),
     ex = excSet(),
     // Seulement ce que la prévision compte à sa date : un abonnement pas confirmé reste dans le rythme
@@ -19,11 +39,13 @@ function dailyPace() {
     days = cov.days - Math.max(0, late);
   if (days < 7) return null;
   const L = inR(from, (late ? end : today) + 'T99').filter(
-      t => t.amt < 0 && !ex.has(t.id) && !fixed.has(t.id),
+      t => (t.amt < 0 || t.cat === 'retrait') && !ex.has(t.id) && !fixed.has(t.id),
     ),
     by = spendBy(L);
   return {
+    days,
     v: by.tot / days,
+    bank: Math.max(0, bankOut(L)) / days,
     m: Object.fromEntries(Object.entries(by.m).map(([g, x]) => [g, x / days])),
   };
 }
@@ -34,19 +56,22 @@ function forecast(days, mod = {}) {
     to = addD(today, days + 1),
     n = balNow(),
     pace = dailyPace(),
-    day = Math.max(0, (pace?.v || 0) - (mod.save || 0)),
-    ri = regIncomes().filter(s => !S.revOff?.[s.k]),
+    day = Math.max(0, (pace?.bank || 0) - (mod.save || 0)),
+    ri = regIncomes().filter(s => !S.revOff?.[s.k] && !offBank(s)),
     ev = [];
   subs()
-    .filter(s => (s.status === 'confirmé' || s.status === 'potentiel') && !mod.cut?.has(s.k))
+    .filter(
+      s =>
+        (s.status === 'confirmé' || s.status === 'potentiel') && !mod.cut?.has(s.k) && !offBank(s),
+    )
     .concat(foisRuns())
     .forEach(s =>
-      occurrences(s, from, to).forEach(d =>
+      occurrences(s, from, to, true).forEach(d =>
         ev.push({ d: d < today ? today : d, v: -s.amt, name: s.name, cat: s.cat, sub: true }),
       ),
     );
   ri.filter(s => s.next).forEach(s =>
-    occurrences(s, from, to).forEach(d =>
+    occurrences(s, from, to, true).forEach(d =>
       ev.push({ d: d < today ? today : d, v: s.exp ?? s.amt, name: s.name, cat: s.cat }),
     ),
   );

@@ -153,7 +153,10 @@ const dueCan = (t, used) =>
   !t.noDue &&
   !used.has(t.id) &&
   (t.amt > 0 ? isRefundable(t) && !t.covers?.length && !t.noAuto : payKind0(t));
-const payKind0 = t => E.payKind(t.lbl) !== 'card' && t.src === 'import';
+// À la main, seul « Virement à quelqu'un » dit que l'argent est allé à une personne
+const payKind0 = t =>
+  t.src === 'import' ? E.payKind(t.lbl) !== 'card' : t.cat === 'vir_pote' && !lentTx(t);
+const lentTx = t => dusOf().some(d => d.tx === t.id);
 /** Solde ce qui ne fait aucun doute : le bon nom et la bonne somme. */
 function dueLink() {
   let n = 0;
@@ -227,6 +230,15 @@ function dueReopen(d) {
       if (r && allocOf(r).get(t.id)) unlinkRefund(r);
     });
 }
+/** « J'ai prêté 20 à Tom » bouge l'argent et ouvre la dette. */
+const dueSaidIn = (t, r) =>
+  r.due
+    ? dueAdd(r.due.who, r.due.v, {
+        at: t.d.slice(0, 10),
+        why: r.due.v > 0 ? 'Prêté' : 'Emprunté',
+        ...(r.due.v > 0 && { tx: t.id }),
+      })
+    : null;
 /** Le message à envoyer. Chaque relance change de phrase, pour ne pas sentir le copier-coller. */
 function dueText(p, ton, n = 0) {
   const L = p.L.filter(x => x.d.v > 0),

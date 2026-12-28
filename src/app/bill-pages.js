@@ -229,6 +229,10 @@ const hrs = h =>
   h < 1
     ? `${Math.max(1, Math.round(h * 60))} min`
     : `${Math.floor(h)} h${Math.round((h % 1) * 60) % 60 ? ' ' + p2(Math.round((h % 1) * 60) % 60) : ''}`;
+const cashHow = c =>
+  c.fill >= 100
+    ? `En espèces, et dépose ${f0(c.fill)} ${c.under > mToday() ? `avant le ${dSay(c.under)}` : 'sur ton compte'}. `
+    : `En espèces : par carte, ton compte passerait sous ${f0(c.floor)}. `;
 function renderCan() {
   const v = $('v-jepeux'),
     a = canArgs(),
@@ -239,7 +243,7 @@ function renderCan() {
   const say = !a.v
       ? ''
       : c.k === 'non'
-        ? c.low != null && c.low < c.floor
+        ? c.low != null && c.low < c.floor && !c.byCash
           ? c.base
             ? `Même sans, tu passes sous ${f0(c.floor)} le ${dSay(c.under)}.`
             : `Tu passerais à ${m0(c.low)} le ${dSay(c.lowAt)}.${c.when ? ` Oui à partir du ${dSay(c.when)}.` : ''}`
@@ -247,15 +251,20 @@ function renderCan() {
         : c.k === 'serre'
           ? c.over
             ? `Ton compte suit, mais ${c.spent ? 'ton budget est déjà dépassé' : `tu dépasses ton budget de ${f0(c.over)}`}.`
-            : `Il te restera ${f0(Math.max(0, c.after))} par jour${c.pay ? ` jusqu'au ${dSay(c.pay.k)}` : ''}.`
-          : c.pay
-            ? `Tu gardes ${f0(c.after)} par jour jusqu'au ${dSay(c.pay.k)}.`
-            : `Tu gardes ${f0(c.after)} par jour.`,
+            : `${c.byCash ? cashHow(c) : ''}Il te restera ${f0(Math.max(0, c.after))} par jour${c.pay ? ` jusqu'au ${dSay(c.pay.k)}` : ''}.`
+          : c.byCash
+            ? cashHow(c)
+            : c.pay
+              ? `Tu gardes ${f0(c.after)} par jour jusqu'au ${dSay(c.pay.k)}.`
+              : `Tu gardes ${f0(c.after)} par jour.`,
     row = (n, was, now) => ({ n, was, now });
   const L = a.v
     ? [
         row('Par jour', f0(c.before), f0(Math.max(0, c.after))),
-        c.low != null && row(`Au plus bas, ${dNear(c.lowAt)}`, m0(c.low + a.v), m0(c.low)),
+        c.low != null &&
+          !c.byCash &&
+          row(`Au plus bas, ${dNear(c.lowAt)}`, m0(c.low + a.v), m0(c.low)),
+        c.byCash && row('En poche', f0(c.cash), f0(c.cash - a.v)),
         c.hours && row('Ton travail', '', hrs(c.hours)),
         c.goal?.days &&
           row(
@@ -331,6 +340,7 @@ $('v-jepeux').addEventListener('click', e => {
       amount: -a.v / 100,
       date: mToday(),
       time: iso(new Date()).slice(11, 16),
+      cash: canBuy(a.v, a.name).byCash,
       cat: c?.conf >= 0.75 ? c.cat : null,
     });
     goBack();

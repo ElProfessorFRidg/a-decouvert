@@ -328,6 +328,7 @@ const QRUN = {
     return {
       lignes: [
         `solde aujourd'hui : ${f0(f.now)}`,
+        ...(wallet().on ? [`espèces en poche, en plus : ${f0(wallet().bal)}`] : []),
         `solde estimé le ${qDay(f.K.at(-1))} : ${f0(f.V.at(-1))}`,
         `au plus bas : ${f0(f.V[f.low])} le ${qDay(f.K[f.low])}`,
         f.under >= 0

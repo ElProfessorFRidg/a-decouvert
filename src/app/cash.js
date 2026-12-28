@@ -2,27 +2,86 @@
 // retrait au DAB = argent qui passe dans le portefeuille (pas une dépense) ; dépense/entrée en
 // espèces = opération du compte 'cash' ; dépôt au guichet = sort du portefeuille
 const isCash = t => t.acct === 'cash';
+const CASH_LAG = 5;
 function wallet() {
   const st = S.cash || {},
-    from = st.d || '0000';
+    from = st.d || '0000',
+    // Ce qui date du jour du comptage était déjà dans la poche, sauf ce qui a été noté après
+    old = (t, d) =>
+      d < from || (d === from && !!st.setAt && (fromBank(t) || (t.created || 0) <= st.setAt)),
+    L = [],
+    moved = [];
   let bal = st.v || 0,
-    undet = 0,
     last = null;
-  const L = [];
   TX.forEach(t => {
     if (t.demo) return;
     const d = E.effDate(t);
-    if (d < from) return;
-    if (t.cat === 'retrait' && !isCash(t)) {
-      bal += -t.amt;
-      L.push(t);
-      if (t.amt < 0 && (!last || d > last)) last = d;
-    } else if (isCash(t)) {
+    if (old(t, d)) return;
+    if (isCash(t)) {
       bal += t.amt;
       L.push(t);
+      if (t.cat === 'retrait') moved.push(t);
     }
   });
+  TX.forEach(t => {
+    if (t.demo || t.cat !== 'retrait' || isCash(t)) return;
+    const d = E.effDate(t);
+    if (old(t, d)) return;
+    // Un dépôt noté à la main puis vu sur le relevé n'est sorti qu'une fois de la poche
+    const i = moved.findIndex(
+      m => m.amt === -t.amt && Math.abs(E.dayDiff(E.effDate(m), d)) <= CASH_LAG,
+    );
+    if (i >= 0) return moved.splice(i, 1);
+    bal -= t.amt;
+    L.push(t);
+    if (t.amt < 0 && (!last || d > last)) last = d;
+  });
   return { bal, L: L.sort((a, b) => b.d.localeCompare(a.d)), last, on: L.length > 0 || !!st.d };
+}
+/** L'argent qui manque est parti petit à petit : chaque mois depuis le dernier comptage prend sa
+    part, sans jamais dépenser plus que ce qu'il y avait alors en poche. */
+function cashSpread(gap, w = wallet(), now = new Date()) {
+  const today = dkey(now),
+    day = t => E.effDate(t),
+    seen = w.L.filter(t => t.adj || t.lbl === 'Espèces non détaillées').map(day),
+    first = w.L.length ? day(w.L[w.L.length - 1]) : today,
+    from = [first, S.cash?.d || '', ...seen].reduce((a, b) => (b > a ? b : a)),
+    ends = [];
+  for (let d = E.pYMD(from), g = 0; g < 24; g++) {
+    const end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+    if (dkey(end) >= today) break;
+    ends.push(dkey(end));
+    d = addD(end, 1);
+  }
+  ends.push(today);
+  const had = k => w.bal - w.L.reduce((x, t) => x + (day(t) > k ? cashMove(t) : 0), 0),
+    days = Math.max(1, E.dayDiff(today, from)),
+    cap = ends.map(had);
+  for (let i = cap.length - 2; i >= 0; i--) cap[i] = Math.min(cap[i], cap[i + 1]);
+  let done = 0;
+  return ends
+    .map((d, i) => {
+      const goal =
+          i === ends.length - 1
+            ? gap
+            : Math.min(cap[i], Math.round((gap * E.dayDiff(d, from)) / days / 100) * 100),
+        v = Math.max(0, goal - done);
+      done += v;
+      return { d, v };
+    })
+    .filter(x => x.v > 0);
+}
+const cashMove = t => (isCash(t) ? t.amt : -t.amt);
+/** Un portefeuille qui ne bouge plus est rarement encore plein : l'argent est parti sans être noté. */
+function cashSay(w) {
+  const still = w.L.length ? E.dayDiff(mToday(), E.effDate(w.L[0])) : 0;
+  return w.bal < 0
+    ? 'Il manque un retrait ou une entrée'
+    : w.bal >= 2000 && still >= 14
+      ? 'Toujours dans ta poche ?'
+      : w.last
+        ? 'Dernier retrait le ' + dShort(w.last)
+        : 'Portefeuille';
 }
 function cashSheet() {
   const w = wallet(),
@@ -59,14 +118,20 @@ function cashAdjust() {
    <div id="cjD"></div><div class="sfoot"><button data-close>Annuler</button><button class="pri" id="cjOk">Enregistrer</button></div>`,
     'Ajuster',
   );
+  const parted = gap => {
+    const P = cashSpread(gap, w);
+    return P.length > 1
+      ? `<div class="kv" style="margin-top:12px">${P.map(x => `<div><span>${esc(cap(E.pYMD(x.d).toLocaleDateString('fr-FR', { month: 'long' })))}</span><b class="tn">${esc(fm(x.v))}</b></div>`).join('')}</div>`
+      : '';
+  };
   const upd = () => {
     const v = cents($('cjV').value),
       d = v == null ? 0 : v - w.bal;
     $('cjD').innerHTML =
       d < 0
-        ? `<label class="f" for="cjC">Les ${esc(fm(-d))} qui manquent sont partis en</label><select id="cjC">${catOptions(S.cashCat || 'divers')}</select>`
+        ? `<label class="f" for="cjC">Les ${esc(fm(-d))} qui manquent sont partis en</label><select id="cjC">${catOptions(S.cashCat || 'divers')}</select>${parted(-d)}`
         : d > 0
-          ? `<p class="sm">+${esc(fm(d))} ajoutés</p>`
+          ? `<label class="f" for="cjC">Les ${esc(fm(d))} en plus viennent de</label><select id="cjC">${catOptions('rev_autre')}</select>`
           : '';
   };
   $('cjV').oninput = upd;
@@ -79,24 +144,30 @@ function cashAdjust() {
       closeSheet(true);
       return;
     }
-    const c = d < 0 ? $('cjC')?.value || 'divers' : 'rev_autre';
+    const c = $('cjC')?.value || (d < 0 ? 'divers' : 'rev_autre');
     if (d < 0) S.cashCat = c;
-    const t = {
-      id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      src: 'manuel',
-      acct: 'cash',
-      lbl: d < 0 ? 'Espèces non détaillées' : 'Espèces en plus',
-      amt: d,
-      ud: iso(new Date()),
-      created: Date.now(),
-      cat: c,
-      userCat: true,
-      csrc: 'toi',
-      conf: 1,
-    };
-    if (!S.cash?.d && !w.L.length) S.cash = { d: E.effDate(t), v: v, setAt: Date.now() };
+    const now = iso(new Date()),
+      P = d < 0 ? cashSpread(-d, w) : [{ d: now.slice(0, 10), v: d }];
+    if (!S.cash?.d && !w.L.length) S.cash = { d: now.slice(0, 10), v, setAt: Date.now() };
     else {
-      TX.push(E.derive(t));
+      TX.push(
+        ...P.map(x =>
+          E.derive({
+            id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            src: 'manuel',
+            acct: 'cash',
+            lbl: d < 0 ? 'Espèces non détaillées' : 'Espèces en plus',
+            amt: d < 0 ? -x.v : x.v,
+            ud: x.d === now.slice(0, 10) ? now : x.d + 'T12:00',
+            created: Date.now(),
+            adj: true,
+            cat: c,
+            userCat: true,
+            csrc: 'toi',
+            conf: 1,
+          }),
+        ),
+      );
       reindex();
     }
     closeSheet(true);
@@ -136,7 +207,7 @@ function dashExtras(d) {
   const W = wallet();
   if (W.on && !demo)
     out.push(
-      `<button class="rmd cashc" data-act="cash">${icon('transferts', 's').replace('#g-transferts', '#g-cash')}<span class="sp"><b>Espèces · ${esc(f0(W.bal))}</b><small>${W.last ? 'Dernier retrait le ' + esc(dShort(W.last)) : 'Portefeuille'}</small></span><svg class="i"><use href="#i-r"/></svg></button>`,
+      `<button class="rmd cashc" data-act="cash">${icon('transferts', 's').replace('#g-transferts', '#g-cash')}<span class="sp"><b>Espèces · ${esc(f0(W.bal))}</b><small>${esc(cashSay(W))}</small></span><svg class="i"><use href="#i-r"/></svg></button>`,
     );
   const li = S.imports.filter(m => m.status !== 'annulé').slice(-1)[0],
     ago = li ? Math.floor((Date.now() - li.at) / DAY) : null;
@@ -182,8 +253,11 @@ function renderDash0() {
     over = s.rav < 0;
   // Le budget peut promettre plus que ce qu'il y a en banque
   const bk = past || over || demo ? null : balNow(),
+    pk = bk && S.bal.acct !== 'cash' ? Math.max(0, wallet().bal) : 0,
     low =
-      bk && bk.v < s.rav ? `<div class="hs">mais <b>${esc(f0(bk.v))}</b> sur ton compte</div>` : '';
+      bk && bk.v + pk < s.rav
+        ? `<div class="hs">mais <b>${esc(f0(bk.v))}</b> sur ton compte${pk >= 100 ? ` et <b>${esc(f0(pk))}</b> en espèces` : ''}</div>`
+        : '';
   const dv = s.sp.tot - s.psp.tot,
     pm = E.pYMD(period(homeOff - 1).as).toLocaleDateString('fr-FR', { month: 'short' }),
     pp = s.psp.tot ? pct(dv, s.psp.tot) : null,
@@ -445,7 +519,7 @@ function kpiExplain(k) {
     ],
     inc: [
       'Entrées',
-      `<p>Reçu sur la période, hors transferts et remboursements : <b>${fm(s.inc)}</b>. Remboursements : ${fm(s.refd)}.</p>${s.inL.length ? `<p>Attendu d'ici la fin : ${s.inL.map(o => esc(o.s.name) + (o.s.vamt ? ' ≈ +' : ' +') + fm(o.s.exp ?? o.s.amt) + (ymd(o.d) < dkey(new Date()) ? ', prévu le ' : ' vers le ') + dShort(ymd(o.d))).join(', ')}</p>` : ''}`,
+      `<p>Reçu sur la période, hors transferts : <b>${fm(s.inc)}</b>.${s.refd ? ` Remboursements déjà retirés de tes dépenses : ${fm(s.refd)}.` : ''}${s.inc - wages(s.cur) ? ` Dont ${fm(s.inc - wages(s.cur))} de remboursements au-delà de tes dépenses.` : ''}</p>${s.inL.length ? `<p>Attendu d'ici la fin : ${s.inL.map(o => esc(o.s.name) + (o.s.vamt ? ' ≈ +' : ' +') + fm(o.s.exp ?? o.s.amt) + (ymd(o.d) < dkey(new Date()) ? ', prévu le ' : ' vers le ') + dShort(ymd(o.d))).join(', ')}</p>` : ''}`,
       { ...per, type: 'in' },
     ],
     up: [
@@ -456,7 +530,7 @@ function kpiExplain(k) {
     proj: [
       'Projection',
       s.proj != null
-        ? `<p>${fm(s.sp.tot)} + moyenne ${fm(Math.round(s.avg))}/jour (hors abonnements et exceptionnelles, sur ${s.cov.days} jours d'historique) × ${s.dl} jours + ${fm(s.up)} de prélèvements = <b>${fm(s.proj)}</b>.</p><p class="sm mut">C'est une estimation, pas une donnée constatée.</p>`
+        ? `<p>${fm(s.sp.tot)} + moyenne ${fm(Math.round(s.avg))}/jour (hors abonnements et exceptionnelles, sur ${s.pace.days} jours d'historique) × ${s.dl} jours + ${fm(s.up)} de prélèvements = <b>${fm(s.proj)}</b>.</p><p class="sm mut">C'est une estimation, pas une donnée constatée.</p>`
         : "<p>Pas assez d'historique (moins de 7 jours).</p>",
       null,
     ],

@@ -354,23 +354,33 @@ function budAuto() {
       why[g] = { how, avg: avg[g], k: soft ? 1 : k, pot: amt };
     });
   };
-  const fixed = fixedOf(s, ma);
+  const fixed = fixedOf(s, ma),
+    fx = free.filter(g => fixed[g]),
+    owed = f => fx.reduce((x, g) => x + (f(g) ? env[g] : 0), 0);
+  // Un loyer ne se négocie pas en cours de mois : les charges passent avant tout partage
+  fx.forEach(g => {
+    const x = fixed[g];
+    env[g] = Math.ceil(Math.max(x.avg, x.subs, x.now) / 100) * 100;
+    why[g] = { how: 'fix', ...x, k: 1 };
+  });
   if (A.style === '503020') {
-    const need = g => NEEDS.includes(g);
-    share(free.filter(need), Math.max(0, rev * 0.5 - lock(need)), 'need', true);
-    share(
-      free.filter(g => !need(g)),
-      Math.max(0, rev * 0.3 - lock(g => !need(g))),
-      'want',
-      true,
-    );
+    const need = g => NEEDS.includes(g),
+      want = g => !need(g),
+      vary = f => free.filter(g => f(g) && !fixed[g] && avg[g]),
+      usual = l => l.reduce((x, g) => x + avg[g], 0),
+      N = vary(need),
+      W = vary(want),
+      left = Math.max(0, total - lock(() => true) - owed(() => true));
+    let n = Math.min(left, Math.max(0, rev * 0.5 - lock(need) - owed(need))),
+      w = Math.min(left - n, Math.max(0, rev * 0.3 - lock(want) - owed(want)));
+    // Personne ne triple son shopping parce que la règle le permet : au-delà du double de
+    // l'habitude, l'argent complète les besoins, puis reste libre
+    const spare = w - Math.min(w, usual(W) * 2);
+    w -= spare;
+    n = Math.min(n + Math.min(spare, Math.max(0, usual(N) - n)), usual(N) * 2);
+    share(N, n, 'need', true);
+    share(W, w, 'want', true);
   } else {
-    const fx = free.filter(g => fixed[g]);
-    fx.forEach(g => {
-      const x = fixed[g];
-      env[g] = Math.ceil(Math.max(x.avg, x.subs, x.now) / 100) * 100;
-      why[g] = { how: 'fix', ...x, k: 1 };
-    });
     // Seules les catégories qui pèsent chez cette personne ont une enveloppe : les plus grosses,
     // jusqu'à couvrir 85 % de ses dépenses courantes. Le reste est libre.
     const vr = free.filter(g => !fixed[g] && avg[g]).sort((a, b) => avg[b] - avg[a]),

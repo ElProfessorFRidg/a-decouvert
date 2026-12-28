@@ -62,6 +62,7 @@ function moneyCtx() {
       n
         ? `solde estimé du compte : ${fm(n.v)}${balProj(s) != null ? ' · fin de période estimée : ' + fm(balProj(s)) : ''}`
         : 'solde du compte : inconnu',
+      wallet().on && S.bal?.acct !== 'cash' ? `espèces en poche : ${fm(wallet().bal)}` : '',
       `abonnements confirmés : ${fm(sb.reduce((a, x) => a + x.mon, 0))} par mois`,
       S.goals.length
         ? 'objectifs : ' +

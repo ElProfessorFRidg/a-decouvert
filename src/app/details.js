@@ -157,7 +157,7 @@ function refSection0(t) {
     const rs = (t.refundedBy || []).map(id => BYID.get(id)).filter(Boolean),
       sug = TX.find(r => r.sugCover?.includes(t.id) && !r.covers);
     if (rs.length)
-      return `<div class="dsec"><h3>Remboursée</h3><div class="lkl">${rs.map(r => line(r, allocOf(r).get(t.id) || 0, unl(r.id, t.id))).join('')}<div class="lkln tot"><span>Pour moi</span><b class="tn">${esc(fm(Math.max(0, -t.amt - refundShare(t))))}</b></div></div></div>`;
+      return `<div class="dsec"><h3>Remboursée</h3><div class="lkl">${rs.map(r => line(r, allocOf(r).get(t.id) || 0, unl(r.id, t.id))).join('')}<div class="lkln tot"><span>Pour moi</span><b class="tn">${esc(fm(spendBy([t]).tot))}</b></div></div></div>`;
     if (sug)
       return `<div class="dsec"><h3>Remboursée ?${sug.sugBy === 'claude' ? ' <span class="sm mut">· Claude</span>' : ''}</h3><div class="lkl">${line(sug, sug.amt, `<button class="soft" data-acceptref="${esc(sug.id)}" style="min-height:32px;padding:4px 12px">Associer</button>`)}</div>${sug.sugWhy ? `<p class="sm mut">${esc(sug.sugWhy)}</p>` : ''}</div>`;
     return '';
@@ -166,7 +166,7 @@ function refSection0(t) {
   const cs = (t.covers || []).map(id => BYID.get(id)).filter(Boolean),
     al = allocOf(t);
   if (cs.length)
-    return `<div class="dsec"><h3>Rembourse</h3><div class="lkl">${cs.map(e => line(e, -(al.get(e.id) || 0), '')).join('')}</div><div class="row" style="margin-top:6px"><button class="soft" data-linkpick>Modifier</button><button class="ghost" data-unref="${esc(t.id)}">Délier</button></div></div>`;
+    return `<div class="dsec"><h3>Rembourse</h3><div class="lkl">${cs.map(e => line(e, -(al.get(e.id) || 0), '')).join('')}${refundOver(t) ? `<div class="lkln tot"><span>Reste pour toi</span><b class="tn pos">${esc(fms(refundOver(t)))}</b></div>` : ''}</div><div class="row" style="margin-top:6px"><button class="soft" data-linkpick>Modifier</button><button class="ghost" data-unref="${esc(t.id)}">Délier</button></div></div>`;
   if (t.sugCover?.length) {
     const es = t.sugCover.map(id => BYID.get(id)).filter(Boolean);
     if (es.length)

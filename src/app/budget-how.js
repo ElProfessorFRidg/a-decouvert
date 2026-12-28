@@ -60,8 +60,8 @@ function howIncome(s) {
       .map(t =>
         howRow(
           esc(disp(t)),
-          esc(fm(t.amt)),
-          `Une fois, le ${esc(howDay(t.d))}`,
+          esc(fm(incomeOf(t))),
+          `${t.covers?.length ? 'Reçu en plus de la dépense' : isRefIn(t) ? 'Remboursement sans dépense' : 'Une fois'}, le ${esc(howDay(t.d))}`,
           `data-hop="${esc(t.id)}"`,
         ),
       )
@@ -286,7 +286,7 @@ function envHow(g) {
                 ? 'Tes paiements qui reviennent'
                 : 'Ta moyenne'
             : w.how === 'need' || w.how === 'want'
-              ? `Sa part des ${w.how === 'need' ? '50 % de besoins' : "30 % d'envies"} : ${pc} % de ta moyenne`
+              ? `Sa part des ${w.how === 'need' ? 'besoins (50 %)' : 'envies (30 %)'} une fois les charges payées : ${pc} % de ta moyenne`
               : pc < 100
                 ? `${pc} % de ta moyenne, pour tenir dans ton budget`
                 : 'Ta moyenne, arrondie au-dessus';

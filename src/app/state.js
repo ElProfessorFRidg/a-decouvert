@@ -75,8 +75,9 @@ function parts(t) {
     }
   });
   if (rest > 0) out.push({ c: t.cat, v: rest });
-  const ref = t.part == null ? refundShare(t) : 0,
-    part = t.part != null ? t.part : ref > 0 ? Math.max(0, tot - ref) : null;
+  // « Ma part » vaut avant que les autres paient ; s'ils rendent plus, c'est ce qui reste qui compte
+  const ref = refundShare(t),
+    part = t.part != null ? Math.min(t.part, tot - ref) : ref > 0 ? tot - ref : null;
   if (part != null && part >= 0 && part < tot) {
     /* Ma part (ou ce qui reste après remboursement) répartie au prorata, reste du centime sur la plus grosse part */ const k =
       part / tot;

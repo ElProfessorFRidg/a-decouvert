@@ -1,5 +1,20 @@
 [
   {
+    "version": "5.14.0",
+    "date": "2026-12-28",
+    "items": [
+      "Écris « 50 € reçus en liquide de mamie, coiffeur 15 » : l'app note les deux d'un coup, avec Siri aussi",
+      "Elle comprend « retiré 40 », « prêté 20 à Tom », « 3 kebabs 24 », « loyer 400 »",
+      "On te donne 50 € pour un coiffeur à 15 € : les 35 € qui restent comptent comme reçus",
+      "Les remboursements de la Sécu et de la mutuelle vont tout seuls sur le bon rendez-vous",
+      "Espèces : l'argent qui manque se range dans les mois où il est parti",
+      "Un retrait ou un dépôt noté à la main ne compte plus deux fois quand le relevé arrive",
+      "Je peux ? regarde aussi ce que tu as en poche",
+      "Prévision plus juste : le loyer n'est plus compté deux fois, et un paiement en retard reste à venir",
+      "Budget 50 / 30 / 20 : les charges d'abord, puis des montants proches de tes habitudes"
+    ]
+  },
+  {
     "version": "5.13.0",
     "date": "2026-12-28",
     "items": [

@@ -27,15 +27,21 @@ function canBuy(v, name) {
   const f = forecast(62, { skip: planFor(v, name)?.id }),
     s = stats(0),
     up = untilPay(f),
-    pace = f.day,
+    pace = f.pace?.v || 0,
     end = up ? up.days : s.roll ? 30 : s.dl || 30,
-    left = f.known && up ? up.left : s.rav,
+    // Le budget compte déjà les espèces, le solde du compte non
+    W = S.bal?.acct === 'cash' ? 0 : Math.max(0, wallet().bal),
+    left = f.known && up ? up.left + W : s.rav,
     before = left / end,
     after = (left - v) / end,
     // Sans rentrée d'argent connue, tout solde finit à zéro : on ne juge que jusqu'à la fin du mois
     n = up ? f.V.length : Math.min(f.V.length, end + 1),
     V = f.V.slice(0, n),
-    low = f.known ? Math.min(...V) - v : null,
+    // Les billets peuvent payer à la place de la carte, s'il en reste de quoi renflouer le compte
+    min0 = f.known ? Math.min(...V) : null,
+    fill = f.known ? Math.max(0, f.floor - min0) : 0,
+    byCash = f.known && v > 0 && min0 - v < f.floor && W - v >= fill,
+    low = f.known ? min0 - (byCash ? 0 : v) : null,
     lowAt = f.K[V.indexOf(Math.min(...V))],
     under = f.known ? V.findIndex(x => x < f.floor) : -1,
     base = under >= 0;
@@ -52,7 +58,7 @@ function canBuy(v, name) {
   const g = S.goals.filter(x => x.s < x.t).sort((a, b) => a.d.localeCompare(b.d))[0],
     rate = g ? goalRate(g) : 0,
     k =
-      left - v < 0 || (low != null && low < f.floor)
+      left - v < 0 || (low != null && low < f.floor && !byCash)
         ? 'non'
         : after < Math.min(pace * 0.6, before * 0.6)
           ? 'serre'
@@ -62,6 +68,9 @@ function canBuy(v, name) {
     v,
     known: f.known,
     before: Math.max(0, before),
+    byCash,
+    fill,
+    cash: W,
     // Le seuil entre « oui » et « serré », et les jours jugés
     tight: Math.min(pace * 0.6, before * 0.6),
     n,
@@ -74,12 +83,12 @@ function canBuy(v, name) {
     floor: f.floor,
     base,
     under: base ? f.K[under] : null,
-    short: Math.max(0, v - left, low == null ? 0 : f.floor - low),
+    short: Math.max(0, v - left, low == null || byCash ? 0 : f.floor - low),
     when: k === 'non' && ok > 0 ? f.K[ok] : null,
     hours: S.taux > 0 ? v / S.taux : null,
     goal: g && rate > 0 ? { n: g.n, days: Math.round((v / rate) * 30.44) } : null,
     V: f.V,
-    W: f.V.map(x => x - v),
+    W: f.V.map(x => x - (byCash ? 0 : v)),
     K: f.K,
   };
 }
