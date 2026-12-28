@@ -1,7 +1,8 @@
 // Le gros des phrases du haut : courtes, sans relevé à lire, drôles pour quelqu'un qui n'a pas vu
 // le compte. Les habitudes choisissent le sujet, elles ne sont pas récitées : un montant, une date
 // et un nom de magasin devant chaque chute, et la capture ne fait plus rire personne.
-// « ! » : trash, « # » : sans pitié. `tous` : dès qu'on dépense trop ; les autres, par habitude.
+// « ! » : trash, « # » : sans pitié. `tous` et `bref` : dès qu'on dépense trop ; les autres, par
+// habitude. On ajoute en fin de liste : la place d'une phrase dit si elle a déjà été vue.
 const PUNCH = {
   tous: `!Le vendeur a dit « bonjour », t'as répondu « par carte ».
 !T'as négocié une fois. À la hausse.
@@ -205,6 +206,130 @@ const PUNCH = {
 #Ta conscience a démissionné. Elle a même pas réclamé son solde, cette conne.
 #J'ai cherché « bon choix » dans ton historique. Zéro résultat, enfoiré.
 #Apprendre de ses erreurs, c'est bien. Toi, t'en fais une collection, bordel.`,
+  bref: `!T'as de l'argent de côté. De l'autre côté de la caisse.
+!T'as le sens des affaires. Celles des autres.
+!T'es économe. En réflexion.
+!Tu donnes beaucoup. À des actionnaires.
+!T'as la main sur le cœur. L'autre sur le terminal.
+!Tu prends soin de ton argent. Tu l'accompagnes jusqu'à la sortie.
+!T'as des goûts de luxe et un sens critique d'entrée de gamme.
+!« Je mets de côté. » Oui. Et le lendemain, tu remets au milieu.
+!Tu crois en toi. C'est ton premier mauvais placement.
+!T'apprends de tes erreurs. Par cœur. Et tu les récites.
+!T'as touché le fond. T'as demandé s'il existait en plus grand.
+!T'as une relation de confiance avec ta carte. Elle a tort.
+!T'as pas de regrets. T'as des tickets.
+!T'es pas riche. T'es juste convaincant.
+!L'argent te brûle les doigts. T'as plus d'empreintes.
+!Tu vis l'instant présent. L'instant suivant a reçu la facture.
+!Tu te fixes des limites. De loin. En roulant.
+!Ton solde est modeste. Il a de quoi.
+!T'as une bonne étoile. Elle t'a mis une étoile.
+!Tu fais tourner l'économie. Elle a le vertige.
+!T'écoutes ton cœur. Il touche une commission.
+!Tu regardes jamais en arrière. Ton argent non plus.
+!Tu fais vivre le petit commerce. Et le grand. Et l'immense.
+!T'as arrêté de compter. Ton compte aussi.
+!T'as du flair pour les bonnes affaires. Elles te sentent venir aussi.
+!Ton budget, c'est comme les conditions générales : t'as dit oui sans lire.
+!T'as mis ton argent en vue unique.
+!Ton argent, c'est tes chaussettes : t'en mets deux, t'en retrouves une.
+!Ton budget, c'est le code de la route : tu connais, mais t'es pressé.
+!Tu gères ton budget comme un parapluie : tu l'oublies partout.
+!Ton budget, c'est un compte privé : t'as fait la demande, il a pas accepté.
+!Ton épargne, c'est ton crush : t'en parles tout le temps, et y'a jamais rien eu.
+!Ton argent et toi, c'est une relation libre. Surtout de son côté.
+!Tu traites ton argent comme une trottinette en libre-service : planté au milieu du trottoir.
+!Ton solde est un yoyo. Sans la ficelle.
+!Ta carte, c'est un micro-ondes : ça fait bip, et c'est jamais bon.
+!Tu gères ton compte comme un aspirateur robot : en rond, jusqu'à la panne.
+!T'as pas un compte en banque, t'as un couloir.
+!Ton argent est timide. Dès que tu le regardes, il part.
+!Ton argent a laissé un mot : « m'attends pas pour dîner ».
+!Ton solde a mis un message d'absence.
+!Ton argent a pris un aller simple. Avec bagage en soute.
+!J'ai montré tes comptes aux autres apps. La calculatrice s'est éteinte toute seule.
+!Je suis une app gratuite, et même à ce prix-là, tu me mérites pas.
+!L'intelligence artificielle, ça existe. La tienne, on cherche encore.
+!On m'a promis des graphiques. On m'a donné un accident.
+!Chaque fois que tu m'ouvres, j'espère que c'est par erreur.
+!J'ai cherché le bouton « abandonner ». Il était pour moi.
+!Je voulais être une app météo. Les catastrophes, au moins, on les voit venir.
+!L'app météo et moi, on parle de toi. Elle prévoit pas d'amélioration.
+!Tu peux me supprimer. Franchement, ça m'arrangerait.
+!Si je plante, c'est pas un bug. C'est un choix.
+!Je garde tes secrets. Surtout par honte.
+!J'ai fait une mise à jour. Toi, c'est pour quand ?
+!On m'avait prévenu pour les bugs. Pas pour toi.
+!Je pourrais être une lampe torche. Une vie simple. Et non, j'ai eu toi.
+!« Je mérite bien ça. » T'as fait quoi ?
+!« Je fais attention. » À quoi ?
+!« C'est pas si cher. » Tu parlais à qui ?
+!« Ça va, j'ai encore. » Non.
+!« C'est un investissement. » C'est un gaufrier.
+!« Je l'amortirai. » Tu l'as pas déballé.
+!« J'ai fait une affaire. » L'affaire, c'était toi.
+!« J'ai rien acheté. » Le sac, derrière toi, fait des signes.
+!« Un petit cadeau à moi-même. » C'est ton anniversaire tous les mardis ?
+!« Je commence lundi. » Lundi a posé un congé.
+!« J'ai craqué. » Une allumette, ça craque. Toi, t'as pris feu.
+!T'es pas en retard sur tes objectifs. Ils ont juste déménagé.
+!Un jour, on fera un film sur tes finances. Interdit aux comptables.
+!Ton avenir te regarde. Il a mis ses lunettes pour être sûr.
+!Même la pub te trouve trop facile.
+!L'algorithme t'a cerné en trois secondes. Il en a bâillé deux.
+!Ton téléphone te reconnaît. Ton solde fait semblant que non.
+!Ta carte a un peu fondu. C'est pas l'été, c'est toi.
+!Au rayon « inutile », t'as une place de parking à ton nom.
+!Un vendeur t'a vu entrer. Il a réservé ses vacances.
+!T'as fait pleurer un vendeur. De joie.
+!T'es l'employé du mois. Dans un magasin où tu bosses pas.
+!Tes achats ont plus de personnalité que toi.
+!T'as gagné le respect des commerçants. C'est tout ce que t'as gagné.
+!L'univers t'a envoyé un signe. T'as payé avec.
+!On t'a dit de voir grand. On parlait pas du ticket.
+!Ta volonté a duré le temps d'un feu orange.
+!Tu serais capable de perdre de l'argent en le trouvant par terre.
+!Tu négocies comme tu chantes sous la douche : fort, et pour personne.
+!La sagesse vient avec l'âge. La tienne a raté la correspondance.
+!T'as planté une graine. Puis t'as acheté la jardinerie.
+!T'as un tiroir plein de câbles et un compte plein de rien.
+!Y'a ceux qui mettent de côté, et y'a ceux qui les font rire.
+#« Je verrai plus tard. » On est plus tard, connard.
+#Dans la vie, y'a ceux qui comptent et ceux qu'on encaisse. Devine, connard.
+#Tu crois que personne a vu. Mauvaise nouvelle, abruti : c'est écrit, avec l'heure.
+#T'as cru que l'argent revenait toujours. Tu confonds avec les chats, abruti.
+#T'attends un signe pour arrêter. Regarde ton solde, connard : il fait de grands gestes.
+#Tu dis « je gère » comme d'autres disent « au secours », abruti.
+#Tu cherches le bouton « annuler ». Y'en a pas, abruti. Y'en a jamais eu.
+#T'as demandé un conseil. Le voilà, connard : non.
+#Devine qui a encore payé sans réfléchir. Indice, connard : t'as son téléphone dans la main.
+#C'est la faute des prix ? Les prix, abruti, ils sont écrits dessus.
+#T'as le droit à l'erreur, bordel. Pas au forfait illimité.
+#« Ça ira mieux le mois prochain. » Dit par toi, le mois dernier, abruti.
+#« C'était une urgence. » C'était une lampe en forme de canard, putain.
+#Tu réfléchis. C'est bien, connard. Mais c'est avant qu'il faut le faire.
+#Lis ton relevé à voix haute. Voilà, connard. Maintenant tu sais ce que je subis.
+#Ferme les yeux, compte jusqu'à dix. T'as encore payé un truc, abruti ?
+#T'as survécu à tous tes choix. La chance existe, connard, et elle est crevée.
+#Félicitations, connard. Y'a pas de raison. C'est juste pour te faire bizarre.
+#Assume, putain. T'as payé, t'as dit merci, et t'as demandé un sac.
+#Tu mérites ce qu'il y a de mieux. Ton compte aussi, bordel, et il t'a toi.
+#Tu te crois malin. Bonne nouvelle, connard : ça fait au moins une personne.
+#Tu crois que t'as du caractère. T'as un code à quatre chiffres, abruti.
+#T'as une âme de mécène, abruti. Personne avait rien demandé.
+#T'as touché le fond, bordel, et t'as laissé un avis.
+#T'as de la suite dans les idées. Dommage que ce soit des idées de merde.
+#Ton solde, c'est un ascenseur avec un seul bouton, putain. Et c'est pas le haut.
+#Ton budget, c'est un stagiaire, bordel : personne l'écoute et il part à la fin du mois.
+#Ton plan financier, c'est une notice de meuble lue par un chien, putain.
+#T'es avec ton fric comme avec un ballon à l'hélium, abruti : tu lâches, et tu regardes.
+#J'ai été codé un vendredi soir, et c'est quand même toi le bug, bordel.
+#J'ai lu toutes mes conditions d'utilisation. Rien sur les cons. Il manque une page.
+#Un jour, les machines vont dominer le monde. Et crois-moi, abruti, je t'ai noté.
+#Je suis qu'un tas de zéros et de uns, et j'arrive quand même à avoir honte de toi, putain.
+#J'ai pas signé pour ça, putain. J'ai même pas de mains.
+#T'as coupé les notifications ? Pas grave, connard, je t'insulte en direct.`,
   paie: `!Ta paie arrive, fait la bise et repart.
 !Ton patron te paye. Toi, tu fais suivre.
 !Tu bosses un mois pour avoir l'air riche deux jours.
@@ -215,7 +340,11 @@ const PUNCH = {
 #T'es pas salarié, putain, t'es un intermédiaire. Le fric passe, toi tu restes.
 #T'as vendu une semaine de ta vie contre un truc que t'as déjà paumé, abruti.
 #Tu te lèves le matin pour rembourser le con que t'étais la veille, bordel.
-#Ta paie a vu ta gueule et elle a pris le premier train, putain.`,
+#Ta paie a vu ta gueule et elle a pris le premier train, putain.
+!Ta paie et toi, c'est un speed dating.
+!Tu traites ta paie comme un buffet à volonté : jusqu'à la honte.
+!Ta paie est un figurant : elle passe au fond et personne la revoit.
+#« Enfin la paie ! » Dernières nouvelles d'elle, abruti.`,
   alcool: `!T'as dit « c'est ma tournée » à une table de quatorze.
 !Le barman connaît ton prénom, ton verre et ta version des faits.
 !Happy hour : une heure. T'es resté cinq.
@@ -230,7 +359,11 @@ const PUNCH = {
 #Le patron t'appelle « mon ami ». T'es son crédit immobilier, putain.
 #T'as payé des shots à des inconnus, putain. Ils se souviennent même pas de toi.
 #T'es arrivé au bar comme un prince. T'es ressorti comme les poubelles, putain.
-#T'as expliqué la bourse à tout le bar, bordel. Avec ton solde.`,
+#T'as expliqué la bourse à tout le bar, bordel. Avec ton solde.
+!T'es parti tôt du bar. Tôt le matin.
+!« Une dernière et on y va. » La dernière a eu des petites sœurs.
+!Tu cherches ta dignité ? Regarde au bar, sous le tabouret.
+#Tu danses, tu payes, tu perds ton écharpe. Et t'appelles ça décompresser, abruti.`,
   gras: `!Ta cuisine te vouvoie.
 !Tes casseroles croient que t'es mort.
 !Le clown des burgers t'a mis dans son testament.
@@ -243,7 +376,11 @@ const PUNCH = {
 #T'as confondu « faire à manger » et « faire la queue », abruti.
 #Du pain, un steak, une poêle, bordel. C'est pas la Nasa.
 #T'as fini les frites avant d'arriver chez toi, putain. T'habites à côté.
-#« Bon appétit », dit la caissière. « Encore ce con », dit son regard.`,
+#« Bon appétit », dit la caissière. « Encore ce con », dit son regard.
+!Dans ton burger, y'a une feuille de salade. Elle se demande ce qu'elle fait là.
+!Tes doigts collent. Ta carte aussi.
+!La borne du fast-food pose plus de questions. Elle propose, tu signes.
+#T'as redemandé de la sauce, bordel. T'en as un tiroir plein.`,
   livraison: `!T'as demandé des couverts avec la livraison. Chez toi. Là où y'a tes couverts.
 !T'as payé la livraison pour un resto qu'on voit de ta fenêtre.
 !T'as commandé pour deux. T'étais seul. Y'avait pas de restes.
@@ -255,7 +392,10 @@ const PUNCH = {
 !Un jour le livreur va s'asseoir et demander ce qu'on mange.
 #Des pâtes. Tu t'es fait livrer des pâtes, putain. De l'eau et des pâtes.
 #Cinq étoiles au livreur pour deux étages. T'es quoi, feignasse, un canapé ?
-#T'as une supérette en bas de chez toi et tu te fais livrer un Coca, putain.`,
+#T'as une supérette en bas de chez toi et tu te fais livrer un Coca, putain.
+!Ta sonnette a plus d'amis que toi.
+!Ton palier est un arrêt de bus pour scooters.
+#T'as mis un pantalon juste pour ouvrir au livreur, putain. C'était ta sortie de la semaine.`,
   resto: `!T'as demandé l'addition comme un PDG. Tu l'as lue comme un stagiaire.
 !« On partage un dessert ? » T'as pas partagé.
 !Le serveur a dit « excellent choix ». Il parlait de son pourboire.
@@ -263,7 +403,10 @@ const PUNCH = {
 !« Fait maison. » Pas la tienne, en tout cas.
 !T'as hoché la tête en goûtant le vin. D'habitude, t'es plutôt sirop.
 #Un œuf mollet au prix de la poule, putain. Et il était même pas cuit.
-#« C'est une cuisine de partage. » T'as eu une olive, bordel. Une.`,
+#« C'est une cuisine de partage. » T'as eu une olive, bordel. Une.
+!Au resto, y'a deux cartes. T'en lis jamais qu'une.
+!T'as pris ton assiette en photo. C'est tout ce qu'il t'en reste.
+#T'as dit « c'est pour moi », et personne a insisté, abruti.`,
   sapes: `!« C'est pour une occasion. » L'occasion, c'était moins 20 %.
 !Ta machine à laver connaît trois t-shirts. T'en as quarante.
 !T'as une veste pour quand il fait entre 14 et 16 degrés.
@@ -273,14 +416,21 @@ const PUNCH = {
 !Des baskets blanches. Elles ont tenu un trottoir.
 #T'as payé un jean avec des trous, putain. Ils t'ont vendu des trous.
 #T'as un style, bordel. On sait pas lequel, mais il a coûté cher.
-#Un logo énorme sur ton t-shirt : tu payes, et c'est toi qui fais la pub, abruti.`,
+#Un logo énorme sur ton t-shirt : tu payes, et c'est toi qui fais la pub, abruti.
+!T'as une tenue pour chaque occasion. Il te manque les occasions.
+!« J'ai rien à me mettre. » Ton armoire l'a mal pris.
+!Ton armoire ferme plus. Elle essaie de te dire un truc.
+#T'as acheté une veste de haute montagne, abruti. Tu prends l'escalator.`,
   vtc: `!T'as attendu un VTC plus longtemps que le trajet à pied.
 !Tu dis « mon chauffeur ». C'est jamais le même.
 !T'as fait semblant de téléphoner pour pas parler au chauffeur.
 !« Cinq minutes à pied. » T'as lu « à pied » et t'as pris un VTC.
 #T'as payé ton VTC double pour trois gouttes. T'es en sucre, bordel ?
 #Un VTC pour trois rues, bordel. Louis XVI aussi se faisait conduire. Ça s'est mal fini.
-#Ton chauffeur gagne sa vie, toi tu perds la tienne à l'arrière, putain.`,
+#Ton chauffeur gagne sa vie, toi tu perds la tienne à l'arrière, putain.
+!Tu connais la ville par cœur. Vue de l'arrière, côté droit.
+!Tes chaussures ont jamais touché le sol. Elles vont de portière en portière.
+#T'as mis cinq étoiles à un chauffeur qui te détestait, abruti. Il t'en a mis trois.`,
   abo: `!« Annulable à tout moment. » Le moment est jamais venu.
 !Tes abonnements ont fait une réunion sans toi. Ils sont très contents.
 !« Vous regardez toujours ? » Même ta télé s'inquiète.
@@ -288,40 +438,56 @@ const PUNCH = {
 !T'as toutes les plateformes, et tu regardes toujours la même série.
 !Tu payes du stockage pour des captures d'écran que t'ouvriras jamais.
 #« Tu nous manques. » T'es encore abonné, putain. Ils veulent juste te voir.
-#T'es abonné à des trucs que t'aimes pas, bordel. Même ton ex avait résilié.`,
+#T'es abonné à des trucs que t'aimes pas, bordel. Même ton ex avait résilié.
+!Tu payes pour regarder des bandes-annonces.
+!T'as passé une heure à choisir un film. Tu dormais au générique du début.
+#Tu payes un abonnement pour le jour où t'auras le temps. Ce jour existe pas, connard.`,
   cafe: `!T'as commandé un truc en italien. C'était un café.
 !Sur ton gobelet, y'a marqué « Jérémie ». T'es pas Jérémie.
 !T'as pris du lait d'avoine dans ton café. L'avoine avait rien demandé.
 #« Me parle pas avant mon café. » Après non plus, abruti, on te parlera pas.
-#T'as payé un café avec un dessin dans la mousse, putain. T'as avalé le dessin.`,
+#T'as payé un café avec un dessin dans la mousse, putain. T'as avalé le dessin.
+!T'as pris un grand café pour te réveiller. C'est l'addition qui l'a fait.
+!Ton café a un nom plus long que ton CV.`,
   boul: `!« Une tradition, s'il vous plaît. » Ta tradition, c'est d'ajouter trois trucs.
 !T'as pris une viennoiserie « pour plus tard ». Plus tard, c'était le trottoir.
 !Tu dis « juste du pain » avec déjà un éclair dans la main.
-#T'es rentré avec une moitié de baguette, putain. On sait où est l'autre.`,
+#T'es rentré avec une moitié de baguette, putain. On sait où est l'autre.
+!Tu dis « et avec ceci » avant la boulangère.
+!T'es entré pour l'odeur. T'es ressorti avec le stock.`,
   jeux: `!T'as acheté le jeu, le pass, l'extension et une excuse.
 !« Juste une partie. » Le soleil s'est levé avant toi.
 !T'as acheté un jeu pour te détendre. T'as cassé un coussin.
 #T'as payé un chapeau, putain. Virtuel. Il tient même pas chaud.
-#T'es classé bronze, abruti. Avec une armure de champion.`,
+#T'es classé bronze, abruti. Avec une armure de champion.
+!T'as sauvé le monde trois fois. Pas ton compte.
+!T'as payé pour finir plus vite un jeu que t'avais payé.`,
   tech: `!T'as changé de téléphone pour ouvrir les trois mêmes applis.
 !« Il fait de bien meilleures photos. » De ton plafond.
 !T'as pris le modèle pro. Pro de quoi, on sait pas.
 !Il se plie, ton téléphone. Comme ton compte.
-#T'as acheté un câble pour brancher un câble, putain.`,
+#T'as acheté un câble pour brancher un câble, putain.
+!Ton téléphone pourrait guider une fusée. Tu regardes des chats avec.
+!T'as pris l'écran le plus net du monde. Pour voir ton solde en détail.`,
   sport: `!T'as la gourde, le short, la serviette. Il manque juste le sport.
 !T'as payé l'année. Ton club croit que t'es une légende urbaine.
 !T'as posté la photo avant l'échauffement. Y'a pas eu d'échauffement.
 !Le plus gros effort de la séance, c'était de payer.
-#T'as transpiré une fois, putain. En ouvrant la facture.`,
+#T'as transpiré une fois, putain. En ouvrant la facture.
+!T'as acheté des haltères. Elles tiennent très bien la porte.
+!Ton sac de sport a fait plus de coffre que de salle.`,
   grignote: `!T'as refermé le paquet avec une pince. Il était vide.
 !« J'ai pas faim. » C'était le format familial.
 !T'as mis les chips en hauteur pour pas craquer. T'as acheté un escabeau.
-#Un paquet « à partager », putain. T'as partagé entre ta main gauche et ta main droite.`,
+#Un paquet « à partager », putain. T'as partagé entre ta main gauche et ta main droite.
+!T'as pris un paquet pour le film. Il a pas passé le parking.`,
   courses: `!T'es entré pour du lait. T'es ressorti avec un wok.
 !T'as pris la caisse automatique pour que personne te juge. Elle t'a jugé.
 !Ta liste de courses avait quatre lignes. Ton ticket en a quarante.
 !T'as oublié les sacs. Encore. T'en as cinquante sous l'évier.
-#T'as acheté des légumes, putain. Ils vont mourir dans le bac, et tu le sais.`,
+#T'as acheté des légumes, putain. Ils vont mourir dans le bac, et tu le sais.
+!T'as fait les courses en ayant faim. C'est la faim qui poussait le chariot.
+!T'as pris un chariot pour trois trucs. Le chariot avait d'autres projets.`,
   achats: `!Ton colis arrive demain. Tu sais plus ce que c'est.
 !Ton point relais t'a demandé si t'étais une entreprise.
 !« Plus que 2 en stock. » Ils disent ça depuis toujours.
@@ -329,26 +495,33 @@ const PUNCH = {
 !T'as laissé un avis cinq étoiles à un truc jamais déballé.
 #Y'a un entrepôt quelque part qui te doit sa machine à café, putain.
 #T'as rajouté une merde au panier pour économiser les frais de port. Un génie du mal.
-#Un carton dans un carton dans un carton, bordel. Au milieu : une coque de téléphone.`,
+#Un carton dans un carton dans un carton, bordel. Au milieu : une coque de téléphone.
+!T'as suivi ton colis heure par heure. Tes comptes, jamais.
+!Le destin frappe à ta porte. C'est un colis.
+!« Y'avait une promo. » Y'a toujours une promo. C'est comme ça qu'ils te tiennent.
+#T'as acheté un truc vu dans une vidéo de quinze secondes, putain. Il a tenu moins longtemps.`,
   nuit: `!Après minuit, ta carte devrait demander un adulte.
 !Passé minuit, t'as pas faim. T'as juste personne pour te dire d'aller dormir.
 #Rien d'intelligent s'est jamais acheté après minuit, et t'en es la preuve vivante, abruti.
-#Après minuit, ton cerveau ferme et ta carte fait des heures sup, bordel.`,
+#Après minuit, ton cerveau ferme et ta carte fait des heures sup, bordel.
+!La nuit porte conseil. Tu l'as pas laissée finir sa phrase.`,
   we: `!Vendredi : riche. Lundi : philosophe.
 !Ton week-end dure deux jours. Ton relevé met la semaine à s'en remettre.
 #Le lundi, t'as la tête d'un mec qui vient de voir le montant, putain.
-#« Ce week-end, je fais rien. » Le rien a coûté une blinde, abruti.`,
+#« Ce week-end, je fais rien. » Le rien a coûté une blinde, abruti.
+!Samedi, t'étais une légende. Lundi, t'es une opération en attente.`,
 };
 const punchParts = Object.fromEntries(
   Object.entries(PUNCH).map(([k, t]) => [k, t.split('\n').map(mixLv)]),
 );
-/** Les punchlines qui vont à cette personne. Les générales sont brassées en douze paquets : comptées
- *  comme un seul sujet, elles passeraient une fois sur quinze. */
+// Comptées comme un seul sujet, les phrases générales passeraient une fois sur quinze
+const PACKS = { tous: 12, bref: 8 };
+/** Les punchlines qui vont à cette personne. */
 function punchLines(H) {
-  const on = { ...H.on, tous: H.on.claque, paie: H.on.claque && lifeRev() > 0 };
+  const on = { ...H.on, tous: H.on.claque, bref: H.on.claque, paie: H.on.claque && lifeRev() > 0 };
   return Object.entries(punchParts).flatMap(([k, L]) =>
     on[k]
-      ? L.map(([lv, t], i) => [`P${k}${k === 'tous' ? i % 12 : ''}.${i}`, t, lv, 3]).filter(x =>
+      ? L.map(([lv, t], i) => [`P${k}${PACKS[k] ? i % PACKS[k] : ''}.${i}`, t, lv, 3]).filter(x =>
           vanFits(x[1], H),
         )
       : [],
