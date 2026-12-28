@@ -314,6 +314,7 @@ function wrRun(q) {
 function budSet(g, v) {
   const snap = JSON.stringify([S.bud, S.budLock, S.budget, S.autoBud]);
   if (g) (S.autoBud?.on ? S.budLock || (S.budLock = {}) : S.bud)[g] = v;
+  else if (mtK() === 'conseil') S.autoBud = { ...S.autoBud, o: { ...S.autoBud.o, conseil: v } };
   else {
     // Le budget auto calcule son propre total : un montant fixé le remplace, avec les mêmes parts
     if (S.autoBud?.on) {

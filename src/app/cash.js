@@ -251,11 +251,13 @@ function renderDash0() {
     nChk = TX.filter(t => toCheck(t) && !t.userCat).length,
     mon = E.pYMD(s.as).toLocaleDateString('fr-FR', { month: 'long' }),
     over = s.rav < 0;
+  const F = past ? null : mtFace(s),
+    rest = F ? F.left : s.rav;
   // Le budget peut promettre plus que ce qu'il y a en banque
-  const bk = past || over || demo ? null : balNow(),
+  const bk = past || rest < 0 || demo || F?.still ? null : balNow(),
     pk = bk && S.bal.acct !== 'cash' ? Math.max(0, wallet().bal) : 0,
     low =
-      bk && bk.v + pk < s.rav
+      bk && bk.v + pk < rest
         ? `<div class="hs">mais <b>${esc(f0(bk.v))}</b> sur ton compte${pk >= 100 ? ` et <b>${esc(f0(pk))}</b> en espèces` : ''}</div>`
         : '';
   const dv = s.sp.tot - s.psp.tot,
@@ -274,10 +276,14 @@ function renderDash0() {
     delta = /^vs /.test(cmp)
       ? `<span class="dlt ${dv > 0 ? 'bad' : 'good'}">${esc(pctS(dv, s.psp.tot))}</span>`
       : '';
-  d.innerHTML = `<div class="mnav${s.roll ? ' solo' : ''}">${s.roll ? '' : `<button class="ib" data-mo="-1" aria-label="Mois précédent" ${homeCan(-1) ? '' : 'disabled'}><svg class="i"><use href="#i-l"/></svg></button>`}<button class="pchip" data-act="period"><svg class="i"><use href="#i-cal"/></svg><b>${esc(s.roll || s.a.getDate() === 1 ? periodName(s) : dShort(s.as) + ' → ' + dShort(dkey(addD(s.b, -1))))}</b>${s.roll ? `<span>${esc(dShort(s.as))} → ${esc(dShort(dkey(addD(s.b, -1))))}</span>` : ''}<svg class="i" style="width:14px;height:14px;opacity:.6"><use href="#i-down"/></svg></button>${s.roll ? '' : `<button class="ib" data-mo="1" aria-label="Mois suivant" ${past ? '' : 'disabled'}><svg class="i"><use href="#i-r"/></svg></button>`}</div><button class="hero${past ? ' past' : ''}" data-kpi="rav"><span class="orb"></span><div class="hl">${over ? 'Dépassement' : past ? "Il t'est resté" : 'Il te reste'}<svg class="i"><use href="#i-r"/></svg></div>
+  d.innerHTML = `<div class="mnav${s.roll ? ' solo' : ''}">${s.roll ? '' : `<button class="ib" data-mo="-1" aria-label="Mois précédent" ${homeCan(-1) ? '' : 'disabled'}><svg class="i"><use href="#i-l"/></svg></button>`}<button class="pchip" data-act="period"><svg class="i"><use href="#i-cal"/></svg><b>${esc(s.roll || s.a.getDate() === 1 ? periodName(s) : dShort(s.as) + ' → ' + dShort(dkey(addD(s.b, -1))))}</b>${s.roll ? `<span>${esc(dShort(s.as))} → ${esc(dShort(dkey(addD(s.b, -1))))}</span>` : ''}<svg class="i" style="width:14px;height:14px;opacity:.6"><use href="#i-down"/></svg></button>${s.roll ? '' : `<button class="ib" data-mo="1" aria-label="Mois suivant" ${past ? '' : 'disabled'}><svg class="i"><use href="#i-r"/></svg></button>`}</div><button class="hero${past ? ' past' : ''}" data-kpi="rav"><span class="orb"></span>${
+    F
+      ? mtHero(F, low)
+      : `<div class="hl">${over ? 'Dépassement' : past ? "Il t'est resté" : 'Il te reste'}<svg class="i"><use href="#i-r"/></svg></div>
      <div class="hv">${esc(f0(Math.abs(s.rav)))}</div><div class="hs">${over ? 'au-dessus de ton budget' : past ? 'sur ton budget du mois' : s.roll ? 'sur ton dernier mois' : `soit <b>${esc(f0(s.perDay))} par jour</b> · ${s.dl} jour${s.dl > 1 ? 's' : ''} restant${s.dl > 1 ? 's' : ''}`}</div>${low}
      <div class="hbar"><i class="${s.sp.tot > (lim * dayPct) / 100 ? 'over' : ''}" style="width:${spentPct}%"></i><b style="left:calc(${dayPct}% - 1px)"></b></div>
-     <div class="hrow"><span>${esc(fm(s.sp.tot))} dépensés sur ${esc(f0(lim))}</span><span>${s.roll ? days + ' jours' : 'jour ' + s.elapsed + ' sur ' + days}</span></div></button>
+     <div class="hrow"><span>${esc(fm(s.sp.tot))} dépensés sur ${esc(f0(lim))}</span><span>${s.roll ? days + ' jours' : 'jour ' + s.elapsed + ' sur ' + days}</span></div>`
+  }</button>${!past && mtK() === 'fois' ? mtStrip(s) : ''}
    <div class="tiles">${[
      [
        'spent',

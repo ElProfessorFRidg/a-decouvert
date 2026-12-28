@@ -146,7 +146,7 @@ document.addEventListener('click', e => {
 // Configuration de départ : période, revenu, budget, épargne (relançable depuis Réglages)
 // Configuration par étapes nommées : une étape ajoutée dans une mise à jour est proposée seule
 // à ceux qui avaient déjà tout fait
-const ONB_STEPS = ['profil', 'periode', 'revenu', 'budget', 'auto', 'recap'],
+const ONB_STEPS = ['profil', 'periode', 'revenu', 'budget', 'recap'],
   ONB_V1 = ['periode', 'revenu', 'budget', 'recap'];
 const onbDone = () => S.onbSteps || (S.onb ? ONB_V1 : []);
 const onbMissing = () => ONB_STEPS.filter(k => !onbDone().includes(k));
@@ -206,25 +206,27 @@ function onboard(step = 0) {
   } else if (step === 2)
     body = `<h2>Ce qui rentre par mois</h2>${ri.length ? `<div style="margin-top:10px">${ri.map(x => `<div class="ri2"><span>${esc(x.name)}</span><b class="tn pos">+${esc(fm(x.mon))}</b></div>`).join('')}</div>` : ''}<label class="f" for="obRev" style="margin-top:14px">Revenu par mois (€)</label><input id="obRev" inputmode="decimal" value="${eur(S.revSet ? S.rev : auto)}">${nav(true)}`;
   else if (step === 3) {
-    const rev = S.revSet ? S.rev : auto,
-      mode = S.budget != null ? 'fix' : 'auto';
-    body = `<h2>Ton budget</h2><label class="f" for="obEp" style="margin-top:12px">Épargne par mois (€)</label><input id="obEp" inputmode="decimal" value="${eur(S.epargne)}">
-    <div style="margin-top:12px"><button class="pmo" data-bm="auto" aria-pressed="${mode === 'auto'}"><span class="sp"><b>Revenu − épargne</b><small id="obAuto">${esc(fm(Math.max(0, rev - S.epargne)))}</small></span></button><button class="pmo" data-bm="fix" aria-pressed="${mode === 'fix'}"><span class="sp"><b>Montant fixe</b></span><input id="obBud" inputmode="decimal" value="${eur(S.budget != null ? S.budget : Math.max(0, rev - S.epargne))}" aria-label="Budget fixe (€)" style="width:6.5em;text-align:right"></button></div>${nav(true)}`;
+    const own = S.autoBud || S.budget != null,
+      cur = own ? mtK() : 'conseil',
+      top = ['conseil', 'semaine', 'jour', 'fois', 'libre', 'habits', 'moi'],
+      row = k => mtRow(k, cur);
+    body = `<h2>Ta façon de gérer</h2><div style="margin-top:12px">${drawOnce(
+      () =>
+        `${top.map(row).join('')}<details class="addf"${top.includes(cur) ? '' : ' open'}><summary class="soft">Les autres</summary>${MT_LIST.flatMap(
+          x => x[1],
+        )
+          .filter(k => !top.includes(k))
+          .map(row)
+          .join('')}</details>`,
+    )}</div><div id="obM" ${cur === 'moi' ? '' : 'hidden'}><label class="f" for="obBud">Ton budget par mois (€)</label><input id="obBud" inputmode="decimal" value="${eur(S.budget ?? mtAdvice(S.revSet ? S.rev : auto).v)}"></div>${nav(true)}`;
   } else if (step === 4) {
-    const A = S.autoBud || {},
-      cur = A.on ? A.style || 'habits' : 'off',
-      pc = A.t === 'pct' && A.v ? +A.v : 20;
-    body = `<h2>Budget auto</h2><div style="margin-top:12px"><button class="pmo" data-oa="habits" aria-pressed="${cur === 'habits'}"><span class="sp"><b>Selon mes habitudes</b></span></button><button class="pmo" data-oa="503020" aria-pressed="${cur === '503020'}"><span class="sp"><b>50 / 30 / 20</b><small>besoins · envies · épargne</small></span></button><button class="pmo" data-oa="off" aria-pressed="${cur === 'off'}"><span class="sp"><b>Je gère moi-même</b></span></button></div>
-    <div id="oaP" ${cur === 'habits' ? '' : 'hidden'}><div class="pg">Mettre de côté</div><div class="chs2">${[10, 20, 30].map(x => `<button data-oap="${x}" aria-pressed="${pc === x}">${x} %</button>`).join('')}</div></div>${nav(true)}`;
-  } else if (step === 5) {
     const s2 = stats(0);
-    body = `<h2>C'est prêt</h2><div style="margin-top:12px"><div class="ri2"><span>Période</span><b>${esc(periodName(s2).replace(/^./, c => c.toUpperCase()))}</b></div><div class="ri2"><span>Revenu</span><b class="tn">${esc(fm(S.revSet ? S.rev : auto))}</b></div><div class="ri2"><span>Épargne</span><b class="tn">${esc(fm(S.epargne))}</b></div><div class="ri2"><span>Budget dépenses</span><b class="tn">${esc(fm(s2.dispo))}</b></div><div class="ri2"><span>Il te reste</span><b class="tn ${s2.rav < 0 ? 'neg' : 'pos'}">${esc(fm(s2.rav))}</b></div></div>${nav(true, 'Terminer')}`;
+    body = `<h2>C'est prêt</h2><div style="margin-top:12px"><div class="ri2"><span>Période</span><b>${esc(periodName(s2).replace(/^./, c => c.toUpperCase()))}</b></div><div class="ri2"><span>Revenu</span><b class="tn">${esc(fm(S.revSet ? S.rev : auto))}</b></div><div class="ri2"><span>Façon de gérer</span><b>${esc(MT[mtK()])}</b></div><div class="ri2"><span>Budget dépenses</span><b class="tn">${esc(fm(s2.dispo))}</b></div><div class="ri2"><span>Il te reste</span><b class="tn ${s2.rav < 0 ? 'neg' : 'pos'}">${esc(fm(s2.rav))}</b></div></div>${nav(true, 'Terminer')}`;
   }
   openSheet(
     `<div class="onb">${HEAD('', `<span class="sm mut">${N > 1 ? pos + 1 + '/' + N : 'Nouveau'}</span>`)}${dots}${body}</div>`,
     'Configuration',
   );
-  let bm = S.budget != null ? 'fix' : 'auto';
   const pmD = $('pmDay');
   if (pmD) {
     pmD.onclick = e => e.stopPropagation();
@@ -248,36 +250,12 @@ function onboard(step = 0) {
       (b.onclick = () =>
         sh.querySelectorAll('[data-pm]').forEach(x => x.setAttribute('aria-pressed', x === b))),
   );
-  sh.querySelectorAll('[data-bm]').forEach(
+  sh.querySelectorAll('[data-mt]').forEach(
     b =>
       (b.onclick = () => {
-        bm = b.dataset.bm;
-        sh.querySelectorAll('[data-bm]').forEach(x => x.setAttribute('aria-pressed', x === b));
+        sh.querySelectorAll('[data-mt]').forEach(x => x.setAttribute('aria-pressed', x === b));
+        $('obM').hidden = b.dataset.mt !== 'moi';
       }),
-  );
-  $('obBud')?.addEventListener('click', e => {
-    e.stopPropagation();
-    bm = 'fix';
-    sh.querySelectorAll('[data-bm]').forEach(x =>
-      x.setAttribute('aria-pressed', x.dataset.bm === 'fix'),
-    );
-  });
-  $('obEp')?.addEventListener('input', () => {
-    const c = cents($('obEp').value || '0');
-    if (c != null)
-      $('obAuto').textContent = fm(Math.max(0, (S.revSet ? S.rev : auto) - Math.abs(c)));
-  });
-  sh.querySelectorAll('[data-oa]').forEach(
-    b =>
-      (b.onclick = () => {
-        sh.querySelectorAll('[data-oa]').forEach(x => x.setAttribute('aria-pressed', x === b));
-        $('oaP').hidden = b.dataset.oa !== 'habits';
-      }),
-  );
-  sh.querySelectorAll('[data-oap]').forEach(
-    b =>
-      (b.onclick = () =>
-        sh.querySelectorAll('[data-oap]').forEach(x => x.setAttribute('aria-pressed', x === b))),
   );
   sh.querySelectorAll('[data-pf]').forEach(
     b =>
@@ -285,18 +263,6 @@ function onboard(step = 0) {
         sh.querySelectorAll('[data-pf]').forEach(x => x.setAttribute('aria-pressed', x === b))),
   );
   const apply = () => {
-    if (step === 4) {
-      const m = sh.querySelector('[data-oa][aria-pressed="true"]')?.dataset.oa || 'off';
-      if (m === 'off') S.autoBud = { ...(S.autoBud || {}), on: false };
-      else
-        S.autoBud = {
-          on: true,
-          style: m,
-          t: 'pct',
-          v: +(sh.querySelector('[data-oap][aria-pressed="true"]')?.dataset.oap || 20),
-        };
-      _ba = null;
-    }
     if (step === 0) {
       S.profile = sh.querySelector('[data-pf][aria-pressed="true"]')?.dataset.pf || 'lyceen';
     }
@@ -320,14 +286,11 @@ function onboard(step = 0) {
       }
     }
     if (step === 3) {
-      const e = cents($('obEp').value || '0');
-      if (wrong(['obEp', e == null, NOAMT])) return false;
-      S.epargne = Math.abs(e);
-      if (bm === 'fix') {
-        const b = cents($('obBud').value || '');
-        if (wrong(['obBud', b == null, NOAMT])) return false;
-        S.budget = Math.abs(b);
-      } else S.budget = null;
+      const k = sh.querySelector('[data-mt][aria-pressed="true"]').dataset.mt,
+        c = k === 'moi' ? cents($('obBud').value || '') : null;
+      if (k === 'moi' && wrong(['obBud', c == null, NOAMT])) return false;
+      if (k !== mtK() || k === 'moi')
+        mtSet(k, mtDraft(k), { ...mtBase(k), budget: c && Math.abs(c) });
     }
     return true;
   };

@@ -154,7 +154,7 @@ function nightClassic(v, n, last) {
     top = Math.max(5000, usual * 2, ...P.map(r => r.v)),
     max = Math.ceil(top / 1000) * 1000,
     H = 84;
-  nightAmt = nightAmt || Math.max(500, Math.round((usual || 2500) / 500) * 500);
+  nightAmt = nightAmt || mtNight() || Math.max(500, Math.round((usual || 2500) / 500) * 500);
   v.innerHTML = `${heroC({ over: 'Ta limite pour ce soir', num: '', id: 'ntB', tone: 'nuit', foot: '<div class="hs" id="ntS"></div>' })}
     ${sect(
       '',

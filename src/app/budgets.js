@@ -4,6 +4,7 @@ const budOpen = new Set();
 function respectCard() {
   const P = budPlan(),
     s = P.s,
+    F = mtFace(s),
     days = Math.max(1, Math.round((s.b - s.a) / DAY)),
     done = s.roll ? 1 : s.elapsed / days,
     over = s.rav < 0,
@@ -57,7 +58,11 @@ function respectCard() {
     `<details class="how rsd" data-h="${id}"${budOpen.has(id) ? ' open' : ''}><summary>${head}</summary><div>${body}</div></details>`;
   if (fresh())
     return `<div class="card"><h2>Ton budget</h2><button class="pri" id="bSet" style="width:100%;min-height:50px;margin-top:4px">Le fixer</button></div>`;
-  return `<div class="card"><h2>${over ? 'Dépassement' : 'Encore à dépenser'}</h2><div class="rsv tn${over ? ' bad' : ''}">${esc(f0(Math.abs(s.rav)))}</div>${s.perDay > 0 ? `<p class="rsn">soit <b>${esc(f0(s.perDay))} par jour</b> jusqu'au ${esc(end)}</p>` : ''}${bar(s.sp.tot, s.dispo, over ? 'var(--dan)' : 'var(--acc)')}<p class="sm mut">${esc(f0(s.sp.tot))} dépensés sur ${esc(f0(s.dispo))}${s.up ? ` · ${esc(f0(s.up))} à venir` : ''}</p>${state ? `<p class="rsm ${state[0]}">${esc(state[1])}</p>` : ''}${tight && odd && odd.d > s.dispo * 0.05 ? `<p class="sm mut">Ce qui change le plus : ${esc(GROUPS[odd.g][0])}, ${esc(f0(odd.d))} de plus que d'habitude</p>` : ''}<button class="howb" id="abHow">Comment c'est calculé<svg class="i"><use href="#i-r"/></svg></button></div>
+  const top = F
+    ? `<h2>${esc(F.t)}</h2><div class="rsv tn${F.over ? ' bad' : ''}">${esc(f0(Math.abs(F.left)))}</div><p class="rsn">${F.sub}</p>${F.r == null ? '' : `<span class="tr rs"><i style="width:${(100 * clamp01(F.r)).toFixed(1)}%;background:${F.over ? 'var(--dan)' : 'var(--acc)'}"></i>${F.mark == null ? '' : `<b style="left:${(100 * clamp01(F.mark)).toFixed(1)}%"></b>`}</span>`}<p class="sm mut">${esc(F.l)}${F.rr ? ` · ${esc(F.rr)}` : ''}</p>${F.note ? `<p class="sm mut">${esc(cap(F.note))}</p>` : ''}`
+    : `<h2>${over ? 'Dépassement' : 'Encore à dépenser'}</h2><div class="rsv tn${over ? ' bad' : ''}">${esc(f0(Math.abs(s.rav)))}</div>${s.perDay > 0 ? `<p class="rsn">soit <b>${esc(f0(s.perDay))} par jour</b> jusqu'au ${esc(end)}</p>` : ''}${bar(s.sp.tot, s.dispo, over ? 'var(--dan)' : 'var(--acc)')}<p class="sm mut">${esc(f0(s.sp.tot))} dépensés sur ${esc(f0(s.dispo))}${s.up ? ` · ${esc(f0(s.up))} à venir` : ''}</p>${state ? `<p class="rsm ${state[0]}">${esc(state[1])}</p>` : ''}${tight && odd && odd.d > s.dispo * 0.05 ? `<p class="sm mut">Ce qui change le plus : ${esc(GROUPS[odd.g][0])}, ${esc(f0(odd.d))} de plus que d'habitude</p>` : ''}`;
+  return `<div class="card">${top}<button class="howb" id="abHow">Comment c'est calculé<svg class="i"><use href="#i-r"/></svg></button></div>
+  ${mtK() === 'fois' ? mtStrip(s) : ''}${mtCard(s)}
   <div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Tes ${esc(f0(s.dispo))}</h2><button class="soft" id="bProp" ${S.autoBud?.on ? 'hidden' : ''}><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> Proposer</button></div>
   ${
     P.fix.length
@@ -97,9 +102,8 @@ function renderBud() {
   const rd = s.cur
     .filter(t => t.amt < 0 && !isTr(t.cat))
     .reduce((a, t) => a + ((100 - (-t.amt % 100)) % 100), 0);
-  const AB = !!S.autoBud?.on;
-  v.innerHTML = `${respectCard()}${fresh() ? '' : autoCard()}
-   <div class="card" style="margin-top:12px"><h2>Objectifs</h2><p class="sm mut" ${S.goals.length ? '' : 'hidden'}>Épargne prévue : ${esc(fm(saved))} par période. Objectifs : ${esc(fm(needT))} nécessaires par mois au total.${needT > saved ? ` <b style="color:var(--warn)">Dépasse ton épargne prévue</b>` : ''}</p>
+  v.innerHTML = `${respectCard()}
+   <div class="card" style="margin-top:12px"><h2>Objectifs</h2><p class="sm mut" ${S.goals.length ? '' : 'hidden'}>${saved ? `Épargne prévue : ${esc(fm(saved))} par période. ` : ''}Objectifs : ${esc(fm(needT))} nécessaires par mois au total.${saved && needT > saved ? ` <b style="color:var(--warn)">Dépasse ton épargne prévue</b>` : ''}</p>
    ${
      need
        .map(
@@ -129,7 +133,7 @@ function renderBud() {
     goalBind(v);
     return;
   }
-  autoBind(v);
+  mtBind();
   $('abHow').onclick = () => budHow(0);
   $('bAll').onclick = () => {
     showAllBud = !showAllBud;

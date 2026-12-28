@@ -1,5 +1,19 @@
 [
   {
+    "version": "5.15.0",
+    "date": "2026-12-28",
+    "items": [
+      "Choisis ta façon de gérer dans Budgets : quatorze méthodes, chacune avec tes vrais montants",
+      "Conseillé pour toi : un budget calculé sur ce qui rentre et sur ce que tu vis déjà, sans épargne obligée",
+      "À la semaine, semaine et week-end, cagnotte du jour ou jusqu'à la paie : l'accueil dit combien il te reste maintenant",
+      "Par sortie : tant de sorties, de fast-foods ou de restos par mois, à tel prix, et ce qu'il en reste",
+      "Des maximums là où ça dérape, ou un peu plus pour ce que tu aimes, pris sur le reste",
+      "Pas envie de budget ? Juste une alerte si ton compte risque de descendre trop bas",
+      "Les widgets et l'écran verrouillé suivent la méthode choisie",
+      "Comment c'est calculé montre le détail de chaque méthode"
+    ]
+  },
+  {
     "version": "5.14.0",
     "date": "2026-12-28",
     "items": [

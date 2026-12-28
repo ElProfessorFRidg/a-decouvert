@@ -137,24 +137,39 @@ function wDaily(from, n) {
 }
 
 // Un paiement reçu app fermée baisse ce compteur : le widget suit sans attendre la page.
-let wLive = false;
+let wLive = false,
+  wUnits = {};
 function wLeft(s, i, ups) {
-  const days = s.dl - i,
-    over = s.rav < 0,
-    part = s.sp.tot / Math.max(1, s.dispo),
-    each =
-      over || s.roll
+  const F = mtFace(s, i),
+    days = F?.days || s.dl - i,
+    over = F ? F.over : s.rav < 0,
+    bare = F && F.r == null,
+    part = bare ? 0 : (F?.r ?? s.sp.tot / Math.max(1, s.dispo)),
+    // Un compteur par jour : demain la cagnotte est plus haute, la semaine d'après ne baisse pas
+    unit = F && wLive && !over && i < 26 && F.seg === (wLeft.seg = i ? wLeft.seg : F.seg);
+  if (unit) wUnits['u' + String.fromCharCode(97 + i)] = F.left;
+  const each = F
+      ? F.each
+      : over || s.roll
         ? `${f0(s.sp.tot)} dépensés`
         : wLive
           ? `{reste/${Math.max(1, days)}} par jour`
           : `${f0(Math.round(s.rav / Math.max(1, days)))} par jour`,
     left = days > 1 ? `encore ${days} jours` : 'dernier jour',
-    title = over ? 'Au-dessus du budget' : 'Il te reste',
-    value = wLive && !over ? '{reste}' : f0(Math.abs(s.rav));
+    title = F ? F.w : over ? 'Au-dessus du budget' : 'Il te reste',
+    value = unit
+      ? `{u${String.fromCharCode(97 + i)}}`
+      : F
+        ? f0(Math.abs(F.left))
+        : wLive && !over
+          ? '{reste}'
+          : f0(Math.abs(s.rav));
   const face = size => [
     wText(title, 13, { weight: 'semibold', color: W_SOFT }),
     wText(value, size, { weight: 'heavy', color: 'white', secret: true }),
-    { type: 'bar', value: part, size: 6, color: over ? '#ff8a80' : 'white', secret: true },
+    bare
+      ? null
+      : { type: 'bar', value: part, size: 6, color: over ? '#ff8a80' : 'white', secret: true },
     wText(each, 13, { weight: 'semibold', color: 'white', secret: true }),
   ];
   const box = { open: 'accueil', fill: W_BLUE, pad: [16], grow: true, tall: true, gap: 6 };
@@ -442,19 +457,27 @@ function wCompare(s) {
   };
 }
 function wBudgets(s) {
-  const L = expG()
-    .map(g => ({ g, b: envOf(g), v: s.sp.m[g] || 0 }))
+  const L = (
+    mtK() === 'fois'
+      ? mtLeft(s).map(r => ({
+          n: `${mtOne(r.c)}, encore ${r.left}`,
+          col: GROUPS[r.c === 'sortie' ? 'soiree' : grp(r.c)][1],
+          b: r.v * r.n,
+          v: r.x,
+        }))
+      : expG().map(g => ({ n: GROUPS[g][0], col: GROUPS[g][1], b: envOf(g), v: s.sp.m[g] || 0 }))
+  )
     .filter(x => x.b)
     .sort((a, b) => b.v / b.b - a.v / a.b);
   if (!L.length) return wEmpty('budgets', 'Budgets', "Fixe tes enveloppes dans l'app");
-  const one = ({ g, b, v }) =>
+  const one = ({ n, col, b, v }) =>
     w$(
       'column',
       { gap: 4 },
       w$(
         'row',
         { gap: 6 },
-        wText(GROUPS[g][0], 12, { weight: 'medium' }),
+        wText(n, 12, { weight: 'medium' }),
         { type: 'space' },
         wText(v > b ? '+' + f0(v - b) : f0(b - v), 12, {
           weight: 'semibold',
@@ -466,7 +489,7 @@ function wBudgets(s) {
         type: 'bar',
         value: Math.min(1, v / b),
         size: 6,
-        color: v > b ? W_NEG : GROUPS[g][1],
+        color: v > b ? W_NEG : col,
         secret: true,
       },
     );
@@ -495,8 +518,8 @@ function wBudgets(s) {
       { type: 'space' },
     ),
     circular: wDial('budgets', x.v / x.b, pct(x.v, x.b) + ' %'),
-    rectangular: wLock('budgets', GROUPS[x.g][0], pct(x.v, x.b) + ' %', note),
-    inline: wText(`${GROUPS[x.g][0]} ${pct(x.v, x.b)} %`, 13, { secret: true }),
+    rectangular: wLock('budgets', x.n, pct(x.v, x.b) + ' %', note),
+    inline: wText(`${x.n} ${pct(x.v, x.b)} %`, 13, { secret: true }),
   };
 }
 function wRecent() {
@@ -1277,13 +1300,15 @@ function widgetsDraw() {
       .sort((a, b) => shiftTime(a, a.a) - shiftTime(b, b.a)),
     paid = new Map(jobsOf().map(j => [j, payNext(j)]));
   wLive = liveOn() && s.dispo > 0;
+  wUnits = {};
+  const left = daily(days, (now, i) => wLeft(s, i, upAt(now)));
   return {
-    ...(wLive && { counters: { reste: Math.round(s.rav) } }),
+    ...(wLive && { counters: { reste: Math.round(s.rav), ...wUnits } }),
     widgets: [
       {
         id: 'reste',
         name: 'Il te reste',
-        entries: [...daily(days, (now, i) => wLeft(s, i, upAt(now))), ...end],
+        entries: [...left, ...end],
       },
       { id: 'depense', name: 'Dépensé', entries: once(wSpent) },
       {

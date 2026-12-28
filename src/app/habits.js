@@ -57,6 +57,7 @@ function moneyCtx() {
         .slice(0, 6)
         .map(([g, v]) => GROUPS[g][0] + ' ' + fm(v))
         .join(', ')})`,
+      `façon de gérer choisie : ${MT[mtK()]} (${mtSay(s).join(' ').trim()})`,
       `épargne prévue par mois : ${fm(saveAmt(s.rev))}`,
       `budget dépenses : ${fm(s.dispo)} · dépensé cette période : ${fm(s.sp.tot)} · reste : ${fm(s.rav)}`,
       n

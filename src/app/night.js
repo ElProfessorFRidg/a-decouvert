@@ -228,13 +228,12 @@ const nightLeave = () => {
 };
 const nightSay = () => {
   const s = stats(0);
-  if (s.dispo > 0 && s.rav <= 0)
-    return `Ton budget est déjà ${s.rav < 0 ? `dépassé de ${f0(-s.rav)}` : 'fini'}.`;
-  return s.dispo > 0
-    ? s.rav - nightAmt >= 0
-      ? `Il te restera ${f0(s.rav - nightAmt)} jusqu'au ${dSay(dkey(addD(s.b, -1)))}.`
-      : `C'est ${f0(nightAmt - s.rav)} de plus que ce qu'il te reste.`
-    : '';
+  if (!(s.dispo > 0)) return '';
+  const { left, to } = mtRest(s);
+  if (left <= 0) return `Ton budget est déjà ${left < 0 ? `dépassé de ${f0(-left)}` : 'fini'}.`;
+  return left >= nightAmt
+    ? `Il te restera ${f0(left - nightAmt)} ${to}.`
+    : `C'est ${f0(nightAmt - left)} de plus que ce qu'il te reste ${to}.`;
 };
 const nightRows = L =>
   L.map(
@@ -295,7 +294,7 @@ function renderNight() {
     top = Math.max(5000, usual * 2, ...P.map(r => r.v)),
     max = Math.ceil(top / 1000) * 1000,
     H = 96;
-  nightAmt = nightAmt || Math.max(500, Math.round((usual || 2500) / 500) * 500);
+  nightAmt = nightAmt || mtNight() || Math.max(500, Math.round((usual || 2500) / 500) * 500);
   v.innerHTML = `${headB(backB('Fermer'))}<p class="cnw">Ce soir</p>${big(nightAmt)}<p class="cns" id="ntS"></p>
     ${P.length > 1 ? `<div class="ntp" style="height:${H}px" role="img" aria-label="Tes dernières sorties, ${esc(f0(usual))} d'habitude">${P.map(r => `<i data-v="${r.v}" style="height:${Math.max(3, Math.round((H * r.v) / max))}px"></i>`).join('')}<u id="ntU"></u></div><p class="ntc" id="ntC"></p>` : ''}
     <input class="ntg" id="ntG" type="range" min="5" max="${max / 100}" step="5" value="${nightAmt / 100}" aria-label="Somme pour ce soir, en euros">
@@ -335,7 +334,7 @@ $('v-sortie').addEventListener('click', e => {
     nightStop();
     render();
   } else if ('ntn' in b.dataset) {
-    nightAmt = Math.max(500, Math.round((nightUsual() || 2500) / 500) * 500);
+    nightAmt = mtNight() || Math.max(500, Math.round((nightUsual() || 2500) / 500) * 500);
     render();
   }
 });

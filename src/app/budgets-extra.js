@@ -287,6 +287,7 @@ function goalsNeed() {
 function saveAmt(rev) {
   const A = S.autoBud;
   if (!A?.on) return S.epargne;
+  if (!MT_SAVE.includes(mtK())) return 0;
   const v = +A.v || 0;
   if (A.style === '503020') return Math.round(rev * 0.2);
   return A.t === 'eur'
@@ -295,8 +296,9 @@ function saveAmt(rev) {
       ? goalsNeed()
       : Math.round((rev * v) / 100);
 }
-function budTotal(rev) {
-  if (S.autoBud?.on) return Math.max(0, rev - saveAmt(rev));
+function budTotal(rev, x) {
+  if (S.autoBud?.on)
+    return MT_SAVE.includes(mtK()) ? Math.max(0, rev - saveAmt(rev)) : Math.max(0, mtTotal(rev, x));
   return S.budget != null ? S.budget : rev - S.epargne;
 }
 const epEff = () => (S.autoBud?.on ? saveAmt(stats(0).rev) : S.epargne);
@@ -323,11 +325,11 @@ let _ba = null;
 // Gardé le temps d'un affichage : une opération corrigée doit se voir au suivant
 function budAuto() {
   if (_ba) return _ba;
-  const A = S.autoBud || {},
+  const st = mtK(),
     s = stats(0),
     rev = s.rev,
     save = saveAmt(rev),
-    total = Math.max(0, rev - save),
+    total = S.autoBud?.on ? s.dispo : Math.max(0, rev - save),
     ma = monthlyAvg(),
     avg = { ...ma.m },
     L = S.budLock || {},
@@ -363,7 +365,8 @@ function budAuto() {
     env[g] = Math.ceil(Math.max(x.avg, x.subs, x.now) / 100) * 100;
     why[g] = { how: 'fix', ...x, k: 1 };
   });
-  if (A.style === '503020') {
+  let joy = 0;
+  if (st === '503020') {
     const need = g => NEEDS.includes(g),
       want = g => !need(g),
       vary = f => free.filter(g => f(g) && !fixed[g] && avg[g]),
@@ -380,7 +383,7 @@ function budAuto() {
     n = Math.min(n + Math.min(spare, Math.max(0, usual(N) - n)), usual(N) * 2);
     share(N, n, 'need', true);
     share(W, w, 'want', true);
-  } else {
+  } else if (['habits', 'conseil', 'battre', 'plaisir', 'moi'].includes(st)) {
     // Seules les catégories qui pèsent chez cette personne ont une enveloppe : les plus grosses,
     // jusqu'à couvrir 85 % de ses dépenses courantes. Le reste est libre.
     const vr = free.filter(g => !fixed[g] && avg[g]).sort((a, b) => avg[b] - avg[a]),
@@ -392,8 +395,19 @@ function budAuto() {
       cum += avg[g];
       return keep;
     });
-    const sum = own.reduce((x, g) => x + avg[g], 0);
-    share(own, all ? Math.floor((left * sum) / all) : 0, 'var');
+    if (st === 'plaisir') {
+      vr.forEach(g => mtLoved().includes(g) && !own.includes(g) && own.push(g));
+      const sum = own.reduce((x, g) => x + avg[g], 0),
+        j = mtJoy(own, all ? Math.floor((left * sum) / all) : 0);
+      joy = j.more;
+      for (const g in j.out) {
+        env[g] = j.out[g][0];
+        why[g] = { how: j.out[g][1], avg: avg[g], k: j.out[g][2] };
+      }
+    } else {
+      const sum = own.reduce((x, g) => x + avg[g], 0);
+      share(own, all ? Math.floor((left * sum) / all) : 0, 'var');
+    }
   }
   for (const g in env) if (!env[g] && L[g] == null) delete env[g];
   _ba = {
@@ -405,6 +419,7 @@ function budAuto() {
     why,
     ma,
     fixed,
+    joy,
     sum: Object.values(env).reduce((a, b) => a + b, 0),
     hist: ma.n > 0,
   };
@@ -437,72 +452,4 @@ function budPlan() {
     free = s.dispo - sum(rows),
     left = s.rav - rows.reduce((x, r) => x + r.left, 0);
   return { s, fix, env, small, over: rows.filter(r => r.over), free, left, sum: sum(rows) };
-}
-function autoCard() {
-  const A = S.autoBud || {},
-    on = !!A.on,
-    sv = A.t || 'pct',
-    st = A.style || 'habits';
-  const chip = (k, v, lab, cur) =>
-    `<button data-ab="${k}|${v}" aria-pressed="${cur}">${lab}</button>`;
-  return `<div class="card abox" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Budget auto</h2><label class="sw"><input type="checkbox" id="abOn" ${on ? 'checked' : ''}><i></i><span class="sr">Budget auto</span></label></div>
-   ${
-     on
-       ? `<div class="pg">Mettre de côté</div><div class="chs2">${
-           st === '503020'
-             ? chip('t', 'pct', '20 %', true)
-             : [
-                 [10, '10 %'],
-                 [20, '20 %'],
-                 [30, '30 %'],
-               ]
-                 .map(([x, l]) => chip('p', x, l, sv === 'pct' && +A.v === x))
-                 .join('') +
-               chip('t', 'eur', 'Montant', sv === 'eur') +
-               (S.goals.length ? chip('t', 'goals', 'Mes objectifs', sv === 'goals') : '')
-         }</div>
-   ${sv === 'eur' && st !== '503020' ? `<div class="row" style="flex-wrap:nowrap;margin-top:8px"><input id="abV" inputmode="decimal" value="${esc(String((+A.v || 0) / 100).replace('.', ','))}" aria-label="Montant à mettre de côté (€)"><span class="mut">€ / mois</span></div>` : ''}
-   <div class="pg">Répartir</div><div class="chs2">${chip('s', 'habits', 'Selon mes habitudes', st === 'habits')}${chip('s', '503020', '50 / 30 / 20', st === '503020')}</div>`
-       : ''
-   }</div>`;
-}
-function autoBind(v) {
-  const re = () => {
-    _ba = null;
-    save();
-    render();
-  };
-  $('abOn').onchange = e => {
-    const old = JSON.stringify(S.autoBud || null);
-    S.autoBud = { ...(S.autoBud || { t: 'pct', v: 20, style: 'habits' }), on: e.target.checked };
-    re();
-    toast(e.target.checked ? 'Budget auto activé' : 'Budget auto coupé', {
-      label: 'Annuler',
-      fn: () => {
-        S.autoBud = JSON.parse(old);
-        re();
-      },
-    });
-  };
-  v.querySelectorAll('[data-ab]').forEach(
-    b =>
-      (b.onclick = () => {
-        const [k, x] = b.dataset.ab.split('|'),
-          A = S.autoBud;
-        if (k === 'p') {
-          A.t = 'pct';
-          A.v = +x;
-        } else if (k === 't') {
-          A.t = x;
-          if (x === 'eur') A.v = Math.round((stats(0).rev * 0.15) / 500) * 500;
-        } else if (k === 's') A.style = x;
-        re();
-      }),
-  );
-  $('abV')?.addEventListener('change', e => {
-    const c = cents(e.target.value || '');
-    if (wrong(['abV', c == null, NOAMT])) return;
-    S.autoBud.v = Math.abs(c);
-    re();
-  });
 }

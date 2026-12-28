@@ -250,7 +250,9 @@ function renderCan() {
           : `Il te manque ${f0(-c.left)}${c.pay ? ` d'ici le ${dNear(c.pay.k)}` : ' sur ton budget'}.`
         : c.k === 'serre'
           ? c.over
-            ? `Ton compte suit, mais ${c.spent ? 'ton budget est déjà dépassé' : `tu dépasses ton budget de ${f0(c.over)}`}.`
+            ? `${cap(
+                `${c.known ? 'ton compte suit, mais ' : ''}${c.spent ? (c.of || ['ton budget', 'dépassé']).join(' est déjà ') : `tu dépasses ${c.of?.[0] || 'ton budget'} de ${f0(c.over)}`}`,
+              )}.`
             : `${c.byCash ? cashHow(c) : ''}Il te restera ${f0(Math.max(0, c.after))} par jour${c.pay ? ` jusqu'au ${dSay(c.pay.k)}` : ''}.`
           : c.byCash
             ? cashHow(c)
@@ -260,6 +262,7 @@ function renderCan() {
     row = (n, was, now) => ({ n, was, now });
   const L = a.v
     ? [
+        c.face && row(c.face.n, m0(c.face.was), m0(c.face.now)),
         row('Par jour', f0(c.before), f0(Math.max(0, c.after))),
         c.low != null &&
           !c.byCash &&

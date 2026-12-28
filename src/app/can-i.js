@@ -93,8 +93,17 @@ function canBuy(v, name) {
   };
 }
 /** L'accueil classique parle de budget : quand il est plus court que le compte, c'est lui qui limite. */
-function budgetCaps(c) {
-  const s = stats(0);
+function budgetCaps(c0) {
+  const s = stats(0),
+    F = mtFace(s),
+    c = monthCaps(c0, s);
+  if (!F?.nm) return c;
+  const face = { n: F.nm, was: F.left, now: F.left - c.v };
+  return c.k === 'non' || face.now >= 0
+    ? { ...c, face }
+    : { ...c, face, k: 'serre', over: c.v - Math.max(0, F.left), spent: F.left < 0, of: F.of };
+}
+function monthCaps(c, s) {
   if (!c.known || !c.pay || !(s.dispo > 0) || s.rav >= c.left + c.v) return c;
   const end = s.roll ? 30 : s.dl || 1,
     before = Math.max(0, s.rav) / end,

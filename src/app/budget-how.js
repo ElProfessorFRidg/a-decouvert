@@ -71,7 +71,7 @@ function howIncome(s) {
 function howSave(s) {
   const A = S.autoBud || {};
   if (!A.on) return howRow('Épargne que tu as fixée', esc(fm(S.epargne)));
-  if (A.style === '503020')
+  if (mtK() === '503020')
     return howRow('20 % de ce qui rentre', esc(fm(saveAmt(s.rev))), 'Règle 50 / 30 / 20');
   if (A.t === 'eur') return howRow('Montant que tu as fixé', esc(fm(saveAmt(s.rev))));
   if (A.t === 'goals')
@@ -137,7 +137,9 @@ function howHTML(off, open) {
   const cats = Object.entries(s.sp.m)
     .filter(x => x[1])
     .sort((a, b) => b[1] - a[1]);
+  const F = mtFace(s);
   return (
+    (F ? mtWhy(F) : '') +
     (fix
       ? howSec(
           'bud',
@@ -151,9 +153,11 @@ function howHTML(off, open) {
           ) + '<button class="soft" data-hauto="budget">Calculer avec mes revenus</button>',
           open,
         )
-      : howSec('inc', '', 'Ce qui rentre', esc(fm(s.rev)), howIncome(s), open) +
-        howSec('save', '−', 'Mis de côté', esc(fm(saveAmt(s.rev))), howSave(s), open) +
-        howSum('Budget', esc(fm(s.dispo)))) +
+      : !MT_SAVE.includes(mtK())
+        ? mtHow(s, open)
+        : howSec('inc', '', 'Ce qui rentre', esc(fm(s.rev)), howIncome(s), open) +
+          howSec('save', '−', 'Mis de côté', esc(fm(saveAmt(s.rev))), howSave(s), open) +
+          howSum('Budget', esc(fm(s.dispo)))) +
     howSec(
       'spent',
       '−',
@@ -227,6 +231,7 @@ function budHow(off = 0) {
     if (!b) return;
     if (b.dataset.hauto) {
       if (b.dataset.hauto === 'rev') S.revSet = false;
+      else if (b.dataset.hauto === 'meth') delete S.autoBud.o[mtK()];
       else S.budget = null;
       again();
     } else if (b.dataset.hop) {
@@ -287,9 +292,17 @@ function envHow(g) {
                 : 'Ta moyenne'
             : w.how === 'need' || w.how === 'want'
               ? `Sa part des ${w.how === 'need' ? 'besoins (50 %)' : 'envies (30 %)'} une fois les charges payées : ${pc} % de ta moyenne`
-              : pc < 100
-                ? `${pc} % de ta moyenne, pour tenir dans ton budget`
-                : 'Ta moyenne, arrondie au-dessus';
+              : w.how === 'fun'
+                ? pc > 100
+                  ? `Ce que tu aimes : ta moyenne et ${pc - 100} % de plus`
+                  : 'Ce que tu aimes : ta moyenne, sans baisse'
+                : w.how === 'less'
+                  ? pc < 100
+                    ? `${pc} % de ta moyenne, pour garder tes plaisirs`
+                    : 'Ta moyenne'
+                  : pc < 100
+                    ? `${pc} % de ta moyenne, pour tenir dans ton budget`
+                    : 'Ta moyenne, arrondie au-dessus';
   const mine = auto ? S.budLock?.[g] != null : !!S.bud[g];
   openSheet(
     `${HEAD(esc(GROUPS[g][0]))}<div id="how">${rows.length ? `<div class="pg">Tes mois d'avant</div>${rows.join('')}` : ''}<div class="pg">Ce mois</div>${env || auto ? howRow('Enveloppe', env ? esc(fm(env)) : '', esc(how)) : ''}${howRow('Dépensé', esc(fm(x)))}${env ? howSum(x > env ? 'Dépassement' : 'Reste', esc(fm(Math.abs(env - x))), x > env ? 'neg' : '') : ''}<label class="f" for="envV">Fixer moi-même (€)</label><div class="row" style="flex-wrap:nowrap"><input id="envV" inputmode="decimal" value="${mine ? esc(String(env / 100).replace('.', ',')) : ''}" placeholder="${env ? esc(String(env / 100).replace('.', ',')) : ''}">${mine ? `<button id="envX">${auto ? 'Remettre en auto' : 'Enlever'}</button>` : ''}</div><button class="soft" id="envL" style="margin-top:12px">Voir les opérations</button></div>`,

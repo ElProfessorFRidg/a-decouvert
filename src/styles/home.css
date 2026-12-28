@@ -782,7 +782,7 @@ details.addf[open] > summary {
 .hrow {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
+  gap: 2px 10px;
   font-size: 13px;
   opacity: 0.9;
   flex-wrap: wrap;
@@ -1550,4 +1550,148 @@ body::before {
 .rsd summary small {
   color: var(--mut);
   font-size: 13.5px;
+}
+/* Façons de gérer */
+.mtr {
+  min-height: 64px;
+}
+.mtr small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.mtr .mtw {
+  color: var(--pos);
+  font-weight: 600;
+}
+.mtv {
+  flex: 0 0 auto;
+  max-width: 38%;
+  text-align: right;
+}
+.mtv b {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.mtv small {
+  margin-top: 0;
+  font-size: 12.5px;
+}
+.mtr.top {
+  padding: 16px 14px;
+}
+.mtr.top > .sp > b {
+  font-size: 18px;
+}
+.mtr.top .mtv b {
+  font-size: 26px;
+}
+.mtp {
+  margin: 0 0 12px;
+  color: var(--mut);
+}
+#mtO {
+  margin-top: 14px;
+}
+#mtO .pg:first-child {
+  margin-top: 0;
+}
+.hbar.no {
+  height: 0;
+  margin: 14px 0 0;
+}
+.mto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.mto > label {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+}
+.mto > label b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.mto > label small {
+  color: var(--mut);
+}
+.mto > input {
+  flex: 0 0 auto;
+  width: 84px;
+  text-align: right;
+}
+.mto.off > label > :not(input),
+.mto.off > .mtn b {
+  opacity: 0.6;
+}
+.mtn {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+.mtn b {
+  min-width: 1.6em;
+  text-align: center;
+}
+.mtn .ib {
+  min-width: 44px;
+  min-height: 44px;
+  background: none;
+  font-size: 22px;
+}
+.mts {
+  margin-top: 12px;
+}
+.mtf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.mtf:first-child {
+  padding-top: 0;
+}
+.mtf:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.mtf .row {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.mtf .bad {
+  color: var(--dan);
+}
+.mtf small {
+  color: var(--mut);
+  font-size: 13.5px;
+}
+.mtd {
+  display: flex;
+  gap: 5px;
+  margin: 6px 0 4px;
+}
+.mtd i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surf3);
+}
+.mtd i.on {
+  background: var(--acc);
+}
+.rsv + .tr {
+  margin-top: 12px;
 }

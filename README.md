@@ -8,7 +8,7 @@ Une app de budget pour téléphone. Tu importes ton relevé bancaire, elle trie 
 
 - Import CSV, Excel, OFX, QIF ou ZIP, sans doublon même si les périodes se chevauchent ou si le même mois arrive dans deux formats
 - Contrôle au centime avec le solde de chaque jour quand la banque le donne
-- Remboursements liés aux achats, abonnements détectés, essais gratuits, paiements en plusieurs fois, budgets, comptes, espèces, voyages
+- Remboursements liés aux achats, abonnements détectés, essais gratuits, paiements en plusieurs fois, budgets au choix (par mois, à la semaine, par jour, par sortie), comptes, espèces, voyages
 - « Devine tes dépenses », un jeu sur tes propres chiffres
 - Cartes à partager au format story, faites avec tes chiffres, montants et noms masquables
 - Un bilan animé par année

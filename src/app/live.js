@@ -172,20 +172,30 @@ function liveBook() {
     c = has ? canBuy(0) : null,
     end = dSay(dkey(addD(s.b, -1))),
     old = "Ouvre l'app, mes chiffres datent.",
+    F = has ? mtFace(s) : null,
+    face = F?.live,
     after = [
       { when: 'soir', min: 0, text: 'Encore {soir} pour ce soir.' },
       { when: 'soir', text: 'Soirée dépassée de {-soir}.' },
-      { when: 'reste', min: 0, text: `Il te reste {reste} jusqu'au ${end}.` },
-      { when: 'reste', text: 'Budget dépassé de {-reste}.' },
+      ...(face
+        ? [
+            { when: 'face', min: 0, text: face[0] + '.' },
+            { when: 'face', text: face[1] + '.' },
+          ]
+        : [
+            { when: 'reste', min: 0, text: `Il te reste {reste} jusqu'au ${end}.` },
+            { when: 'reste', text: 'Budget dépassé de {-reste}.' },
+          ]),
       { text: '' },
     ],
     lack = [{ text: 'Le montant manque, touche pour le mettre.' }];
   return {
     counters: {
       ...(has && { reste: Math.round(s.rav), libre: Math.round(c.left) }),
+      ...(face && { face: F.left }),
       ...(n && { soir: n.amt - nightSpent(n) }),
     },
-    until: s.b.getTime(),
+    until: Math.min(s.b.getTime(), F?.until || Infinity),
     open: n ? 'sortie' : 'act:live',
     lines: {
       paye: [{ text: '{montant} chez {commerce}' }],
@@ -198,6 +208,16 @@ function liveBook() {
       'inconnu.nu.suite': lack,
       note: [{ text: "C'est noté." }],
       reste: [
+        ...(face
+          ? [
+              {
+                when: 'face',
+                min: 0,
+                text: `${face[0]}${F.days > 1 ? `, soit {face/${F.days}} par jour` : ''}.`,
+              },
+              { when: 'face', text: face[1] + '.' },
+            ]
+          : []),
         {
           when: 'reste',
           min: 0,
