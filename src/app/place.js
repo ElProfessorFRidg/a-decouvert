@@ -112,7 +112,7 @@ function placeRow(t) {
   const near = (unnamed(t) || (toCheck(t) && !t.userCat)) && !t.mer ? g.near || [] : [],
     text = [g.place, g.city].filter(Boolean).join(', ') || 'Voir le lieu',
     can = placeCan();
-  return `<div class="dsec"><button class="row plr" data-where ${can ? '' : 'disabled'}>${svgI('i-pin', 20)}<span class="sp">${esc(text)}</span>${can ? svgI('i-r', 18) : ''}</button>${near.length ? `<h3>C'était ici ?</h3><div class="qcs">${near.map((s, i) => `<button data-near="${i}">${esc(s.name)}</button>`).join('')}</div>` : ''}</div>`;
+  return `<div class="dsec"><button class="row plr" data-where ${can ? '' : 'disabled'}>${svgI('i-pin', 20)}<span class="sp">${esc(text)}</span>${can ? svgI('i-r', 18) : ''}</button>${near.length ? `<h3 style="margin-top:14px">C'était ici ?</h3><div class="qcs">${near.map((s, i) => `<button data-near="${i}">${esc(s.name)}</button>`).join('')}</div>` : ''}</div>`;
 }
 function placeOpen(t) {
   nativeApp
@@ -168,6 +168,7 @@ function placeWire(again) {
       toast("L'iPhone n'a pas pu l'activer");
     }
     if (!phoneSet.place) again();
+    else $('lvPx')?.remove();
   };
   more.onclick = () => nativeApp.tell('go', 'app-settings:').catch(() => {});
   if ($('lvPx'))
