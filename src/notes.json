@@ -2,7 +2,9 @@
   {
     "version": "5.17.1",
     "date": "2026-12-29",
-    "items": ["Lieu des paiements : fiche plus aérée, « Effacer les lieux gardés » seulement quand c'est éteint"]
+    "items": [
+      "Lieu des paiements : fiche plus aérée, « Effacer les lieux gardés » seulement quand c'est éteint"
+    ]
   },
   {
     "version": "5.17.0",
