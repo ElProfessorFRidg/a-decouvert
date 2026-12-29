@@ -423,6 +423,35 @@ test('devine : Claude relit son texte, et une relecture ratée garde le brouillo
   );
 });
 
+test('paiement : une phrase, aucun nombre inventé, rien sur la santé', async t => {
+  const data = {
+    ton: 'cru',
+    commerce: 'LE COMPTOIR',
+    genre: 'bar',
+    ville: 'Lille',
+    montant: 18.5,
+    heure: 23,
+    jour: 'mardi',
+    fois: 3,
+    deja: [],
+  };
+  const { ask, sent } = await start(t, [
+    { phrase: '« 18,50 € un mardi à 23 h, espèce de lampadaire. »', muet: false },
+    { phrase: 'Ça fait 412 € ce mois-ci, abruti.', muet: false },
+    { phrase: 'La pharmacie te remercie, bouffon.', muet: true },
+  ]);
+  const said = async more => (await ask({ task: 'paiement', data: { ...data, ...more } })).value;
+  assert.deepEqual(await said(), {
+    phrase: '18,50 € un mardi à 23 h, espèce de lampadaire.',
+    muet: false,
+  });
+  assert.match(sent[0].system, /Insulte-le franchement/);
+  assert.equal((await said()).phrase, '');
+  assert.deepEqual(await said(), { phrase: '', muet: true });
+  for (const faux of [{ ton: 'libre' }, { jour: 'férié' }, { montant: 'dix' }])
+    assert.equal((await ask({ task: 'paiement', data: { ...data, ...faux } })).status, 400);
+});
+
 test('accueil : des faits en mots, ton fermé, phrases relues', async t => {
   const { ask, sent } = await start(t, [{ phrases: ['Molle.'] }, { phrases: ['Qui pique.'] }]);
   const data = { ton: 'cru', faits: ['Il gagne un mi-temps'], deja: [] };

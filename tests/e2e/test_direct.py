@@ -21,7 +21,7 @@ FAKE = """(() => {
   window.nativeUsable = async () => { while (document.getElementById('boot')) await new Promise(r => setTimeout(r, 50)); };
   window.nativeVault = window.nativeClaude = { linked: false, address: '' };
   window.nativeApp = {
-    version: '1', build: '1', system: '18.5', can: n => ['live', 'night', 'go', 'widgets', 'reminders', 'place'].includes(n),
+    version: '1', build: '1', system: '18.5', can: n => ['live', 'night', 'go', 'widgets', 'reminders', 'place', 'roast'].includes(n),
     check: async () => ({}), restart() {}, copy() {},
     tell: async (action, value) => {
       sent.push([action, JSON.parse(JSON.stringify(value ?? null))]);
@@ -222,7 +222,25 @@ with sync_playwright() as p:
     back = T("(()=>{const c=structuredClone(TX.filter(t=>t.geo));c[1].geo={lat:'x'};const r=E.checkBackup({app:'budget-perso',S:{},TX:c},DEF);return [c.length,r.TX.filter(t=>t.geo).length]})()")
     ok('une sauvegarde garde les lieux, sauf les abîmés', back[0] == back[1] + 1, back)
 
+    # Les vannes d'un paiement
+    T("(()=>{S.vannes='trash';liveSend()})()"); g.wait_for_timeout(200)
+    r = g.evaluate(LAST, 'live')['roast']
+    ok('un commerce connu part avec son thème et ses passages', r['shops']['le comptoir']['c'] == 'bar' and r['shops']['le comptoir']['n'] >= 2, r['shops'])
+    ok('la pharmacie se tait', r['shops']['zigzag kub'].get('c') == '' and r['kinds']['MKPOICategoryPharmacy'] == '', r['shops'])
+    ok('trash : aucun gros mot de Sans pitié', not any('putain' in l['text'] or 'abruti' in l['text'] for l in r['lines']))
+    hard = T("payLines('hard')")
+    ok('sans pitié : ça insulte, sans phrase gentille', sum('w' in l for l in hard) > 80 and not any(l['text'].startswith('Ta cuisine appelle ça') for l in hard), len(hard))
+    ok('phrases courtes, seulement les repères connus', all(len(l['text']) <= 125 and not (set(__import__('re').findall(r'{(.*?)}', l['text'])) - {'montant', 'heure', 'n'}) and '—' not in l['text'] for l in hard + r['lines']), [l['text'] for l in hard if len(l['text']) > 125])
+    ok('jamais deux fois la même', len({l['text'] for l in hard}) == len(hard))
+    ok('« {n} fois » attend le bon passage, « {heure} » une heure ou non', all('n' in l for l in hard if '{n}' in l['text']))
+    ok('chaque thème a une phrase à toute heure, toute somme', all(any(l['c'] == c and not {'from', 'min', 'max', 'n'} & set(l) for l in L) for L in (hard, T("payLines('soft')") or hard) for c in ('bar', 'resto', 'courses', 'rien') if any(l['c'] == c for l in L)))
+    T("(()=>{S.vannes='non';liveSend()})()"); g.wait_for_timeout(200)
+    ok('« Aucune » : pas de vanne', 'roast' not in g.evaluate(LAST, 'live'))
+    T("(()=>{S.vannes='hard';liveSend()})()"); g.wait_for_timeout(200)
+
     T('liveSheet()'); g.wait_for_timeout(200)
+    g.click('#lvV')
+    ok('un essai sans payer', g.evaluate("sent.some(x=>x[0]==='roast')"))
     ok('éteint au départ', not g.is_checked('#lvP') and not g.is_visible('#lvPs'))
     g.evaluate("geoOk='ouverte'")
     g.evaluate("document.getElementById('lvP').click()"); g.wait_for_timeout(200)

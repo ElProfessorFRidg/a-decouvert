@@ -23,6 +23,9 @@ final class Relay {
         return nil
     }
 
+    /// Un paiement arrive souvent écran verrouillé.
+    func readableLocked() { keychain.readableLocked() }
+
     func unlink() {
         if let access { Server.unpair(access, by: send) }
         keychain.delete()
@@ -39,11 +42,11 @@ final class Relay {
     }
 
     /// Réponse du relais telle quelle, ou `{"code": …}`.
-    func ask(_ body: String) async -> String {
+    func ask(_ body: String, timeout: TimeInterval = 220) async -> String {
         guard let access else { return #"{"code":"not_granted"}"# }
         guard
             let (_, data) = try? await Server.post(
-                "/task", Data(body.utf8), to: access, timeout: 220, by: send),
+                "/task", Data(body.utf8), to: access, timeout: timeout, by: send),
             data.first == UInt8(ascii: "{")
         else { return #"{"code":"upstream"}"# }
         return String(decoding: data, as: UTF8.self)

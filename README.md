@@ -48,6 +48,8 @@ Ce qu'Apple impose : seulement les paiements sans contact en magasin, pas ceux s
 
 « Lieu des paiements », éteint au départ, note où tu as payé. L'iPhone relève sa position au moment d'un paiement, jamais entre deux, et Plans donne l'adresse et les commerces autour : Apple reçoit donc l'endroit. L'app en tire la catégorie, un nom quand il manque, et les voyages. Il faut autoriser la position sur « Toujours », puisque l'app est fermée quand tu paies.
 
+La notification te chambre selon l'endroit, l'heure, la somme et le nombre de passages, au niveau réglé dans « Vannes ». Les phrases sont dans l'app et marchent sans réseau. Si ton relais Claude est connecté, il en écrit une sur mesure : il reçoit le nom et le type du commerce, la ville, la somme, le jour et l'heure. Rien sur la santé.
+
 Siri et Raccourcis ont aussi « Noter une dépense », « Combien il me reste » et « Je peux me l'acheter ? ». Sur iOS 18, « Écrire » et « Je peux ? » vont dans le Centre de contrôle.
 
 Pour répondre app fermée, le budget restant est gardé hors du chiffrement, comme pour les widgets. Éteindre le réglage l'efface.

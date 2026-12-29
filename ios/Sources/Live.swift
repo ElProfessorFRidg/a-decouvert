@@ -39,9 +39,11 @@ enum Live {
         let until: Double?
         let lines: [String: [Line]]
         let open: String?
+        var roast: Roast?
+
+        var fresh: Bool { until.map { $0 / 1000 > Date().timeIntervalSince1970 } ?? true }
 
         func say(_ name: String, cents: Int? = nil, merchant: String = "") -> String? {
-            let fresh = until.map { $0 / 1000 > Date().timeIntervalSince1970 } ?? true
             var known = fresh ? counters : [:]
             known["montant"] = cents
             if let cents, let free = known["libre"] { known["apres"] = free - cents }
@@ -77,6 +79,7 @@ enum Live {
         }
         guard let value = try? JSONDecoder().decode(Book.self, from: data) else { return false }
         book = value
+        if value.roast?.ask != nil { Relay().readableLocked() }
         return save(value, "direct.json")
     }
 
@@ -108,13 +111,93 @@ enum Live {
             card: String(card.prefix(60)))
         item.early = on ? nil : true
         lastPay = item
+        let scene = Roast.Scene(
+            merchant: clean, cents: cents ?? 0,
+            times: 1 + (book?.fresh == true ? book?.roast?.shops[Roast.key(clean)]?.n ?? 0 : 0)
+                + waiting.filter { $0.kind == "pay" && !clean.isEmpty && $0.merchant == clean }.count)
         add(item)
         guard on else { return false }
         await spend(cents ?? 0)
-        await notify(cents == nil ? "inconnu" : "paye", cents, clean)
-        // En dernier : ni le paiement ni sa notification n'attendent la position.
-        if let spot = await Place.shared.here() { attach(spot, to: item.id) }
+        var spot: Place.Spot?
+        var located = false
+        Task {
+            spot = await Place.shared.here()
+            located = true
+        }
+        if cents == nil {
+            await notify("inconnu", nil, clean)
+        } else {
+            await tell(scene) { limit in
+                await wait(limit) { located }
+                return spot
+            }
+        }
+        await wait(20) { located }
+        if let spot { attach(spot, to: item.id) }
         return true
+    }
+
+    /// Un exemple, demandé depuis les réglages.
+    static func sample() async {
+        await tell(Roast.Scene(merchant: "Le Comptoir", cents: 1800), theme: "bar") { _ in nil }
+    }
+
+    /// La notification attend au plus treize secondes un mot de Claude ou le lieu. Elle est déjà
+    /// confiée à iOS avec une phrase d'ici : si l'app est coupée entre-temps, elle part quand même.
+    private static func tell(
+        _ scene: Roast.Scene, theme known: String? = nil,
+        spot: @MainActor (Double) async -> Place.Spot?
+    ) async {
+        let start = Date()
+        guard let roast = book?.roast else { return await notify("paye", scene.cents, scene.merchant) }
+        let seen = UserDefaults.standard.stringArray(forKey: seenKey) ?? []
+        var theme = known ?? roast.theme(scene.merchant)
+        var line = roast.pick(theme, scene, seen: seen)
+        let relay = Relay()
+        let ask = relay.isLinked ? roast.ask : nil
+        let id = UUID().uuidString
+        func send(_ joke: String?, after: Double? = nil) async {
+            await notify("paye", scene.cents, scene.merchant, joke: joke, id: id, after: after)
+        }
+        func remember(_ text: String) {
+            UserDefaults.standard.set(Array((seen + [text]).suffix(60)), forKey: seenKey)
+        }
+        guard theme != "", ask != nil || (theme == nil && Place.shared.ready) else {
+            if let line { remember(line.text) }
+            return await send(line.map { Roast.fill($0, scene) })
+        }
+        await send(line.map { Roast.fill($0, scene) }, after: 13)
+        let place = await spot(theme == nil ? 5 : 2)
+        let shop = place.flatMap { Roast.shop(scene.merchant, $0.shops) }
+        if theme == nil, let kind = shop?.kind, let found = roast.kinds[kind] {
+            theme = found
+            line = roast.pick(theme, scene, seen: seen)
+        }
+        var joke = line.map { Roast.fill($0, scene) }
+        var told = line?.text
+        if theme != "", let ask,
+            let body = Roast.question(
+                ask, scene, shop: shop, kind: theme == "rien" ? "" : theme ?? "",
+                city: place?.city ?? "", seen: seen)
+        {
+            let left = max(3, 11.5 - Date().timeIntervalSince(start))
+            switch Roast.read(await relay.ask(body, timeout: left)) {
+            case .line(let text): (joke, told) = (text, text)
+            case .hush: (joke, told) = (nil, nil)
+            case .nothing: break
+            }
+        }
+        // Trop tard : celle d'iOS est partie ou part, une deuxième ferait doublon
+        guard Date().timeIntervalSince(start) < 12.5 else { return }
+        if let told { remember(told) }
+        await send(joke)
+    }
+
+    private static let seenKey = "vannes"
+
+    private static func wait(_ seconds: Double, until done: () -> Bool) async {
+        let end = Date().addingTimeInterval(seconds)
+        while !done(), Date() < end { try? await Task.sleep(nanoseconds: 100_000_000) }
     }
 
     static func attach(_ spot: Place.Spot, to id: String) {
@@ -181,17 +264,24 @@ enum Live {
         if #available(iOS 16.2, *) { await Night.spend(cents) }
     }
 
-    private static func notify(_ name: String, _ cents: Int?, _ merchant: String) async {
+    private static func notify(
+        _ name: String, _ cents: Int?, _ merchant: String, joke: String? = nil,
+        id: String = UUID().uuidString, after: Double? = nil
+    ) async {
         let name = merchant.isEmpty ? name + ".nu" : name
         guard let book, let title = book.say(name, cents: cents, merchant: merchant) else { return }
         let content = UNMutableNotificationContent()
         content.title = title
-        content.body = book.say(name + ".suite", cents: cents, merchant: merchant) ?? ""
+        content.body = [joke, book.say(name + ".suite", cents: cents, merchant: merchant)]
+            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
         content.sound = .default
         content.userInfo = ["open": book.open ?? ""]
         try? await UNUserNotificationCenter.current().add(
             UNNotificationRequest(
-                identifier: UUID().uuidString, content: content, trigger: nil))
+                identifier: id, content: content,
+                trigger: after.map {
+                    UNTimeIntervalNotificationTrigger(timeInterval: $0, repeats: false)
+                }))
     }
 
     // MARK: Fichiers

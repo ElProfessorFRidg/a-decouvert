@@ -43,6 +43,8 @@ final class Place: NSObject, CLLocationManagerDelegate {
         }
     }
 
+    var ready: Bool { UserDefaults.standard.bool(forKey: Self.key) && allowed != "non" }
+
     func set(on: Bool, ask: Bool) async -> String {
         UserDefaults.standard.set(on, forKey: Self.key)
         guard on, ask else { return allowed }
@@ -69,9 +71,7 @@ final class Place: NSObject, CLLocationManagerDelegate {
 
     /// Une quinzaine de secondes au pire : Raccourcis coupe une action trop longue.
     func here() async -> Spot? {
-        guard UserDefaults.standard.bool(forKey: Self.key), allowed != "non",
-            let found = await locate()
-        else { return nil }
+        guard ready, let found = await locate() else { return nil }
         var spot = Spot(
             lat: (found.coordinate.latitude * 1e5).rounded() / 1e5,
             lon: (found.coordinate.longitude * 1e5).rounded() / 1e5,

@@ -10,7 +10,7 @@ final class Native: NSObject, UITabBarDelegate {
     /// Donné à la page, qui n'utilise que ce que cet IPA connaît.
     static let abilities = [
         "bar", "menu", "widgets", "reminders", "shortcuts", "badge", "owner", "live", "night", "go",
-        "place",
+        "place", "roast",
     ]
 
     struct Bar: Decodable {
@@ -124,6 +124,9 @@ final class Native: NSObject, UITabBarDelegate {
         case "arrived":
             guard let ids = read([String].self) else { return nil }
             Live.forget(ids)
+            return [:]
+        case "roast":
+            await Live.sample()
             return [:]
         case "place":
             guard let value = read([String: Bool].self) else { return nil }

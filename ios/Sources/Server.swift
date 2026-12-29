@@ -127,4 +127,11 @@ struct Keychain<Value: Codable> {
     }
 
     func delete() { SecItemDelete(query as CFDictionary) }
+
+    /// Lisible aussi écran verrouillé, une fois l'iPhone déverrouillé depuis son démarrage.
+    func readableLocked() {
+        SecItemUpdate(
+            query as CFDictionary,
+            [kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly] as CFDictionary)
+    }
 }

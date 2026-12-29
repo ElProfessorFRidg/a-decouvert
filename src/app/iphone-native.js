@@ -317,6 +317,8 @@ function nativeStart() {
     barSend();
   }
   if (phoneCan('shortcuts')) nativeApp.tell('shortcuts', QUICK).catch(() => {});
+  // Les phrases telles que l'iPhone les reçoit, pour ses tests
+  window.nativeRoast = level => ({ ...payParts(level), shops: {} });
   window.nativeArrival = () => liveDrain();
   phoneData();
 }

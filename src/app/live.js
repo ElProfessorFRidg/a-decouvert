@@ -195,6 +195,7 @@ function liveBook() {
           ]),
       { text: '' },
     ],
+    roast = payBook(),
     lack = [{ text: 'Le montant manque, touche pour le mettre.' }];
   return {
     counters: {
@@ -202,6 +203,7 @@ function liveBook() {
       ...(face && { face: F.left }),
       ...(n && { soir: Math.round(n.amt - nightSpent(n)) }),
     },
+    ...(roast && { roast }),
     until: Math.min(s.b.getTime(), F?.until || Infinity),
     open: n ? 'sortie' : 'act:live',
     lines: {
@@ -341,8 +343,9 @@ function liveSheet() {
       `<div class="lvr"><button class="lvd" data-lvd="${esc(t.id)}">${catI(t.cat, 24)}<span class="sp"><b>${esc(disp(t))}</b><small>${esc(cap(dRel(t.live.at)))}, ${esc(t.live.kept ? 'gardé' : LIVEW[liveState(t)])}</small></span><b class="num">${esc(fms(t.amt))}</b></button>${more}</div>`;
   openSheet(
     `${HEAD('Paiements en direct')}
-    ${liveCan() ? `<label class="row lvsw"><span class="sp"><b>Recevoir mes paiements</b><small class="sm mut">Ton budget restant se lira sans ton code, pour répondre app fermée</small></span><span class="sw"><input type="checkbox" id="lvT" ${on ? 'checked' : ''} aria-label="Recevoir mes paiements"><i></i></span></label>` : ''}
+    ${liveCan() ? `<label class="row lvsw"><span class="sp"><b>Recevoir mes paiements</b><small class="sm mut">Ton budget restant et tes commerces se liront sans ton code, pour répondre app fermée</small></span><span class="sw"><input type="checkbox" id="lvT" ${on ? 'checked' : ''} aria-label="Recevoir mes paiements"><i></i></span></label>` : ''}
     ${placeSwitch()}
+    ${on && phoneCan('roast') && vanOn() && !demo ? `<button class="soft wide" id="lvV" style="margin-bottom:14px">Voir une vanne en notification</button>` : ''}
     ${todo.map((a, i) => `<form class="lvr lvq" data-i="${i}"><label><b>${esc(a.merchant || a.text || 'Paiement')}</b><small>${esc(cap(dRel(a.at)))}${a.amount ? `, ${esc(a.amount)}` : ''}</small></label><span class="cni cnp"><input inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Montant en euros"><b>€</b></span><button class="nb box">OK</button><button type="button" class="nb box ic1" data-lvn="${i}" aria-label="Jeter">${svgI('i-trash', 18)}</button></form>`).join('')}
     ${lost.map(t => op(t, `<div class="acts"><button class="cta alt" data-lvk="${esc(t.id)}">Garder</button><button class="cta alt" data-lvx="${esc(t.id)}">Supprimer</button></div>`)).join('')}
     ${rest.map(t => op(t)).join('')}
@@ -360,6 +363,11 @@ function liveSheet() {
       if (view === 'reglages') renderSet();
     };
   placeWire(again);
+  if ($('lvV'))
+    $('lvV').onclick = () => {
+      toast('Regarde en haut de ton écran');
+      nativeApp.tell('roast').catch(() => {});
+    };
   if ($('lvO')) $('lvO').onclick = () => nativeApp.tell('go', 'shortcuts://').catch(() => {});
   sh.querySelectorAll('.lvq').forEach(
     f =>

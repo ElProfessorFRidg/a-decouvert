@@ -289,6 +289,48 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(Live.answer("reste"), "Ouvre l'app et active les paiements en direct.")
     }
 
+    func testRoast() async throws {
+        let json = try await js("return JSON.stringify(window.nativeRoast('hard'))") as? String
+        let roast = try JSONDecoder().decode(Roast.self, from: Data(try XCTUnwrap(json).utf8))
+        XCTAssertGreaterThan(roast.lines.count, 150)
+        for word in roast.words {
+            XCTAssertNoThrow(try NSRegularExpression(pattern: word[0]), word[0])
+        }
+        XCTAssertEqual(roast.theme("CARREFOUR CITY"), "courses")
+        XCTAssertEqual(roast.theme("Pharmacie du Port"), "", "santé : rien à dire")
+        XCTAssertNil(roast.theme("Zzyx"))
+        XCTAssertEqual(Roast.key("L'Étoile & Cie"), "l etoile cie")
+        let shops = [
+            Place.Shop(name: "Chez Zoé", kind: "MKPOICategoryRestaurant", meters: 3),
+            Place.Shop(name: "Zorbak", kind: "MKPOICategoryBakery", meters: 20),
+        ]
+        XCTAssertEqual(Roast.shop("ZORBAK SARL", shops)?.name, "Zorbak")
+        XCTAssertNil(Roast.shop("Inconnu", shops))
+
+        for hour in 0..<24 {
+            for cents in [90, 700, 2500, 9000] {
+                let scene = Roast.Scene(merchant: "x", cents: cents, hour: hour, times: 1)
+                for theme in Set(roast.lines.map(\.c)) {
+                    let line = try XCTUnwrap(roast.pick(theme, scene, seen: []), "\(theme) \(hour)")
+                    XCTAssertNil(line.n)
+                    XCTAssertFalse(Roast.fill(line, scene).contains("{"))
+                }
+            }
+        }
+        let late = Roast.Scene(merchant: "x", cents: 1800, hour: 23, times: 4)
+        for _ in 0..<5 {
+            let line = roast.pick("bar", late, seen: [])
+            print("VANNE \(line.map { Roast.fill($0, late) } ?? "rien")")
+        }
+        XCTAssertNil(roast.pick("", late, seen: []))
+        XCTAssertEqual(
+            Roast.read(#"{"text":"{\"phrase\":\"Bien joué.\",\"muet\":false}"}"#), .line("Bien joué."))
+        XCTAssertEqual(Roast.read(#"{"text":"{\"phrase\":\"\",\"muet\":true}"}"#), .hush)
+        XCTAssertEqual(Roast.read(#"{"code":"upstream"}"#), .nothing)
+        XCTAssertEqual(Roast.merchant("SumUp *Jean Dupont"), "", "un nom de personne ne part pas")
+        XCTAssertEqual(Roast.merchant("Le Comptoir"), "Le Comptoir")
+    }
+
     func testPlace() async throws {
         // La page lit ces noms
         XCTAssertEqual(MKPointOfInterestCategory.bakery.rawValue, "MKPOICategoryBakery")
