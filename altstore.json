@@ -1,7 +1,7 @@
 {
   "name": "Budget perso",
   "subtitle": "Ton budget, sur ton iPhone et nulle part ailleurs",
-  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-85/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-86/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
   "website": "https://github.com/ElProfessorFRidg/a-decouvert",
   "tintColor": "#2f5bff",
   "apps": [
@@ -11,23 +11,23 @@
       "developerName": "ElProfessorFRidg",
       "subtitle": "Importe tes relevés, vois où part ton argent",
       "localizedDescription": "Tu importes ton relevé bancaire, elle trie tes dépenses et te chambre dessus.\n\nImport CSV ou ZIP sans doublon, abonnements détectés, budgets, espèces, voyages, un jeu sur tes propres chiffres et un bilan par année.\n\nTout reste sur ton iPhone, chiffré si tu crées un code. L'app marche sans réseau.",
-      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-85/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-86/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
       "tintColor": "#2f5bff",
       "category": "utilities",
       "screenshots": [
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-85/docs/iphone/accueil.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-85/docs/iphone/operations.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-85/docs/iphone/devine.jpg"
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-86/docs/iphone/accueil.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-86/docs/iphone/operations.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-86/docs/iphone/devine.jpg"
       ],
       "versions": [
         {
-          "version": "0.1.85",
-          "buildVersion": "85",
-          "date": "2026-12-29T19:44:01Z",
-          "localizedDescription": "Version 5.18.0\n\n- Chaque paiement Apple Pay te vaut une vanne en notification, selon l'endroit, l'heure, la somme et tes habitudes (nouvel IPA à installer)\n- En « Sans pitié », elle t'insulte pour de vrai\n- Avec Claude connecté, elle est écrite exprès pour ce paiement\n- « Voir une vanne en notification » dans Paiements en direct, pour essayer sans payer\n\nPR 1, commit adad9e5",
-          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-85/BudgetPerso-0.1.85.ipa",
-          "size": 1444312,
-          "sha256": "368e8377855415d47c370706b45423bd9d7f31d8a1c373b13180cd5f773fb3bd",
+          "version": "0.1.86",
+          "buildVersion": "86",
+          "date": "2026-12-29T21:05:01Z",
+          "localizedDescription": "Version 5.19.0\n\n- Nom de terminal obscur (« AM CARD ») : l'app cherche le bon commerce parmi ceux autour de toi, et tu corriges d'un appui (Lieu des paiements, nouvel IPA à installer)\n- Claude reçoit ces commerces quand le nom ne dit rien, jamais ta position\n- Un paiement que Raccourcis envoie vide à côté du vrai ne réclame plus de montant\n\nPR 1, commit f521d16",
+          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-86/BudgetPerso-0.1.86.ipa",
+          "size": 1453885,
+          "sha256": "ba7a8134457fb83ac88da33465f97cff8d7c29e4eade7474c7aad1184f2e3e96",
           "minOSVersion": "16.0"
         }
       ],
