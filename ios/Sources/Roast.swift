@@ -57,8 +57,10 @@ struct Roast: Codable {
 
     /// Le commerce de Plans qui porte un des mots du nom, sinon rien : le plus proche n'est pas
     /// forcément le bon.
-    static func shop(_ merchant: String, _ shops: [Place.Shop]) -> Place.Shop? {
+    static func shop(_ merchant: String, _ shops: [Place.Shop], city: String = "") -> Place.Shop? {
+        let town = Set(key(city).split(separator: " "))
         let said = Set(key(merchant).split(separator: " ").filter { $0.count > 3 })
+            .subtracting(town).subtracting(["card", "carte", "sarl", "paris", "france"])
         return shops.first { !said.isDisjoint(with: key($0.name).split(separator: " ")) }
     }
 
@@ -93,7 +95,7 @@ struct Roast: Codable {
     }
 
     enum Answer: Equatable {
-        case line(String)
+        case line(String, Int?)
         case hush
         case nothing
     }
@@ -103,26 +105,40 @@ struct Roast: Codable {
         struct Said: Decodable {
             let phrase: String
             let muet: Bool
+            let lieu: Int?
         }
         guard let reply = try? JSONDecoder().decode(Reply.self, from: Data(reply.utf8)),
             let said = try? JSONDecoder().decode(Said.self, from: Data(reply.text.utf8))
         else { return .nothing }
         if said.muet { return .hush }
-        return said.phrase.isEmpty ? .nothing : .line(String(said.phrase.prefix(180)))
+        return said.phrase.isEmpty && said.lieu == nil
+            ? .nothing : .line(String(said.phrase.prefix(180)), said.lieu)
     }
 
-    /// Le relais ne reçoit ni adresse, ni position, ni carte, ni solde.
+    /// Le relais ne reçoit ni adresse, ni position, ni carte, ni solde. `around` : les commerces
+    /// proches, seulement quand le nom du terminal ne dit rien.
     static func question(
-        _ ask: Ask, _ scene: Scene, shop: Place.Shop?, kind: String, city: String, seen: [String]
+        _ ask: Ask, _ scene: Scene, shop: Place.Shop?, kind: String, city: String, seen: [String],
+        around: [Place.Shop] = []
     ) -> String? {
         let days = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
-        let data: [String: Any] = [
+        var data: [String: Any] = [
             "ton": ask.ton, "commerce": shop?.name ?? merchant(scene.merchant),
             "genre": kind, "ville": city, "montant": Double(scene.cents) / 100,
             "heure": scene.hour,
             "jour": days[Calendar.current.component(.weekday, from: Date()) - 1],
             "fois": Swift.min(scene.times, 400), "deja": seen.suffix(8).map { String($0.prefix(160)) },
         ]
+        // Un relais pas encore mis à jour refuserait un champ de trop
+        if !around.isEmpty {
+            data["autour"] = around.prefix(12).map {
+                [
+                    "nom": $0.name,
+                    "genre": $0.kind.replacingOccurrences(of: "MKPOICategory", with: ""),
+                    "metres": $0.meters,
+                ] as [String: Any]
+            }
+        }
         let body: [String: Any] = ["task": "paiement", "modelTier": ask.tier, "data": data]
         return (try? JSONSerialization.data(withJSONObject: body)).map {
             String(decoding: $0, as: UTF8.self)

@@ -417,8 +417,12 @@ Exemples du ton : « Tu pensais 50 €, c'est 23. T'es moins fêtard que tu le r
       jour: oneOf(() => JOURS_NOMS),
       fois: number(1, 400),
       deja: list(text(160), 12),
+      autour: spare(
+        list(object({ nom: text(80), genre: text(40), metres: number(0, 1000) }), 12),
+        [],
+      ),
     }),
-    rules: (web, { ton }) =>
+    rules: (web, { ton, autour }) =>
       `Un jeune en France vient de payer sans contact. Il a demandé à se faire démonter par une notification à chaque paiement. Écris LA phrase qui s'affiche sur son écran. Ton : ${TON_VANNES[ton]}. Tutoiement, français parlé.
 D'abord, comprends où il est : commerce est le nom au terminal ou sur le plan, genre et ville aident. Reconnais l'enseigne, ce qu'on y vend, sa réputation, le genre de gens qu'on y croise. Puis attrape LE détail qui fait mal : cet endroit à cette heure-là, cette somme pour ça, ce jour-là, la énième fois du mois (fois compte celle-ci). Un détail, pas trois.
 Une ou deux phrases, 110 caractères max. On comprend en une seconde, sur le trottoir. Le mot drôle arrive en dernier et ça s'arrête dessus.
@@ -426,17 +430,23 @@ Ce qui fait rire : une image très précise et absurde (le banquier qui essaie u
 Ce qui est raté : répéter le montant et l'endroit sans blaguer (le titre les donne déjà), un conseil, une morale, une métaphore qu'il faut relire.
 N'affirme pas ce que tu ne sais pas : ni ce qu'il a acheté, ni avec qui, ni son solde. Aucun autre nombre que montant, heure et fois. Rien qui ressemble à deja.
 Moque-toi de ses choix, de sa flemme et de sa mauvaise foi, jamais de son physique, sa santé, sa famille, ses origines, sa religion, sa sexualité ou sa pauvreté. Rien de sexuel. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de guillemets autour de la phrase.
-muet : true si l'endroit touche à la santé, aux obsèques, à la religion, à la justice, aux dettes, à l'aide sociale ou aux enfants. phrase est alors vide. Si commerce ne te dit rien, muet reste false : joue sur l'heure, la somme ou le jour, sans inventer l'endroit.`,
-    output: object({ phrase: text(180), muet: bool }),
-    finish({ phrase, muet }, { montant, heure, fois }) {
+muet : true si l'endroit touche à la santé, aux obsèques, à la religion, à la justice, aux dettes, à l'aide sociale ou aux enfants. phrase est alors vide. Si commerce ne te dit rien, muet reste false : joue sur l'heure, la somme ou le jour, sans inventer l'endroit.
+${
+  autour.length
+    ? `lieu : le nom au terminal ne dit rien, ou manque. autour liste les commerces proches selon le plan, numérotés à partir de 0. Trouve d'abord où il a payé. Croise : un nom coupé, collé, abrégé ou réduit à des initiales ; la raison sociale que tu connais derrière une enseigne ; une somme et une heure normales pour ce genre d'endroit ; la distance, imprécise de 30 m environ. lieu = son numéro si un seul se détache nettement, et la phrase parle alors de cet endroit. Deux possibles, ou rien qui colle : lieu = null, un faux lieu est pire qu'aucun.`
+    : 'lieu : null.'
+}`,
+    output: object({ phrase: text(180), muet: bool, lieu: maybe(line('autour')) }),
+    finish({ phrase, muet, lieu }, { montant, heure, fois, commerce, autour }) {
       const euros = Math.floor(montant);
       const known = new Set([montant, euros, heure, fois].map(String));
       const cents = Math.round(montant * 100) % 100;
       if (cents) known.add(String(cents).padStart(2, '0'));
+      for (const n of `${commerce} ${autour[lieu]?.nom ?? ''}`.match(/\d+/g) || []) known.add(n);
       const said = phrase.replace(/\s*[—–]\s*/g, ', ').replace(/^[«"\s]+|["»\s]+$/g, '');
       const numbers = said.replace(/(\d)\s(?=\d{3})/g, '$1').match(/\d+/g) || [];
       const fine = said.length >= 12 && said.length <= 150 && numbers.every(n => known.has(n));
-      return { phrase: fine && !muet ? said : '', muet };
+      return { phrase: fine && !muet ? said : '', muet, lieu };
     },
   },
 

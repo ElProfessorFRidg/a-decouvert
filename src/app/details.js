@@ -839,6 +839,7 @@ function saveEdit(t) {
   if (mer !== m0) {
     delete t.merOne;
     delete t.merNo;
+    delete t.geo?.guess;
     if (mer) t.mer = mer;
     else {
       if (!t.mer) t.merNo = 1;

@@ -238,6 +238,14 @@ final class PageTests: XCTestCase {
         _ = Live.keep(nil)
         XCTAssertEqual(Live.waiting.count, 1, "une page éteinte ne l'efface pas")
 
+        _ = await Live.pay(amount: "", merchant: "", card: "")
+        XCTAssertEqual(Live.waiting.count, 1, "une relance vide à côté d'un vrai paiement")
+        _ = await Live.pay(amount: "", merchant: "Vide d'abord", card: "")
+        XCTAssertEqual(Live.waiting.count, 2, "un autre commerçant : on garde")
+        _ = await Live.pay(amount: "3,00 €", merchant: "Vide d'abord", card: "")
+        XCTAssertEqual(Live.waiting.map(\.amount), ["5,00 €", "3,00 €"], "le vrai remplace le vide")
+        Live.forget([Live.waiting[1].id])
+
         let spot = Place.Spot(lat: 50.63, lon: 3.06, r: 10, city: "Lille")
         Live.attach(spot, to: Live.waiting[0].id)
         XCTAssertEqual(Live.waiting.map(\.spot?.city), ["Lille"], "le lieu rejoint son paiement")
@@ -324,7 +332,17 @@ final class PageTests: XCTestCase {
         }
         XCTAssertNil(roast.pick("", late, seen: []))
         XCTAssertEqual(
-            Roast.read(#"{"text":"{\"phrase\":\"Bien joué.\",\"muet\":false}"}"#), .line("Bien joué."))
+            Roast.read(#"{"text":"{\"phrase\":\"Bien joué.\",\"muet\":false}"}"#), .line("Bien joué.", nil))
+        XCTAssertEqual(
+            Roast.read(#"{"text":"{\"phrase\":\"\",\"muet\":false,\"lieu\":1}"}"#), .line("", 1))
+        let asked = try XCTUnwrap(
+            Roast.question(
+                Roast.Ask(ton: "cru", tier: "default"), Roast.Scene(merchant: "AM CARD", cents: 500),
+                shop: nil, kind: "", city: "Lille", seen: [], around: shops))
+        XCTAssertTrue(asked.contains("Zorbak") && asked.contains("Bakery"), asked)
+        XCTAssertNil(Roast.shop("CARD LILLE", [
+            Place.Shop(name: "Office de Lille", kind: "", meters: 2)
+        ], city: "Lille"))
         XCTAssertEqual(Roast.read(#"{"text":"{\"phrase\":\"\",\"muet\":true}"}"#), .hush)
         XCTAssertEqual(Roast.read(#"{"code":"upstream"}"#), .nothing)
         XCTAssertEqual(Roast.merchant("SumUp *Jean Dupont"), "", "un nom de personne ne part pas")

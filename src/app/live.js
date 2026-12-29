@@ -16,11 +16,12 @@ const isoAt = at => {
   return `${dkey(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 // Déjà venu ici : la catégorie que ce commerçant a le plus souvent chez cette personne.
-function liveCat(lbl) {
+function liveCat(lbl, but) {
   const k = plain(lbl),
     n = {};
   TX.forEach(t => {
-    if (t.amt < 0 && !toCheck(t) && plain(disp(t)) === k) n[t.cat] = (n[t.cat] || 0) + 1;
+    if (t !== but && t.amt < 0 && !toCheck(t) && plain(disp(t)) === k)
+      n[t.cat] = (n[t.cat] || 0) + 1;
   });
   return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0];
 }
@@ -69,6 +70,21 @@ function liveSaid(a, r) {
 }
 const liveTwin = (o, t) =>
   o.live && o.amt === t.amt && o.lbl === t.lbl && Math.abs(o.live.at - t.live.at) < 1e4;
+// Raccourcis relance parfois l'automatisation sans rien lui passer : ni somme, ni commerçant. À côté
+// d'un paiement complet de la même minute, ce n'en est pas un autre.
+const liveGhost = a =>
+  a.kind === 'pay' &&
+  !/\d/.test(a.amount || '') &&
+  liveList().some(
+    t => Math.abs(t.live.at - a.at) < 6e4 && (!a.merchant || plain(a.merchant) === plain(t.lbl)),
+  );
+function liveSweep() {
+  const L = S.liveTodo || [],
+    kept = L.filter(a => !liveGhost(a));
+  if (kept.length === L.length) return false;
+  S.liveTodo = kept;
+  return true;
+}
 let liveBusy = false,
   // Arrivés depuis la dernière fois que la personne a regardé
   liveNew = 0;
@@ -78,7 +94,13 @@ async function liveDrain() {
   liveBusy = true;
   try {
     const { items } = await nativeApp.tell('arrivals');
-    if (!items?.length) return;
+    if (!items?.length) {
+      if (liveSweep()) {
+        await save(true);
+        render();
+      }
+      return;
+    }
     const seen = new Set([...(S.liveSeen || []), ...TX.map(t => t.id.slice(1))]),
       fresh = items.filter(a => !seen.has(a.id)),
       made = [],
@@ -97,6 +119,7 @@ async function liveDrain() {
         else S.liveTodo = [...(S.liveTodo || []), a].slice(-30);
       }
       TX.push(...made);
+      liveSweep();
       late.forEach(placeLate);
       S.wiped = false;
       reindex();

@@ -1,5 +1,14 @@
 [
   {
+    "version": "5.19.0",
+    "date": "2026-12-29",
+    "items": [
+      "Nom de terminal obscur (« AM CARD ») : l'app cherche le bon commerce parmi ceux autour de toi, et tu corriges d'un appui (Lieu des paiements, nouvel IPA à installer)",
+      "Claude reçoit ces commerces quand le nom ne dit rien, jamais ta position",
+      "Un paiement que Raccourcis envoie vide à côté du vrai ne réclame plus de montant"
+    ]
+  },
+  {
     "version": "5.18.0",
     "date": "2026-12-29",
     "items": [

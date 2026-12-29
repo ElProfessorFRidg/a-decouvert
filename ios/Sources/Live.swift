@@ -61,6 +61,8 @@ enum Live {
     static private(set) var waiting: [Arrival] = load("arrivees.json") ?? []
     private static var book: Book? = load("direct.json")
     private static var lastPay: Arrival?
+    private static var lastFull: Arrival?
+    private static let emptyID = "sans-montant"
 
     // MARK: Côté page
 
@@ -100,6 +102,20 @@ enum Live {
         // Raccourcis lance parfois deux fois la même automatisation. Le premier paiement a pu être
         // rangé entre-temps par la page : l'attente ne suffit pas à reconnaître le second.
         let now = Date().timeIntervalSince1970 * 1000
+        // Ou la lance sans rien lui passer, à côté du vrai paiement
+        let empty = { (text: String) in !text.contains(where: \.isNumber) }
+        let near = { (item: Arrival) in
+            item.kind == "pay" && now - item.at < 60_000
+                && (clean.isEmpty || item.merchant.isEmpty || item.merchant == clean)
+        }
+        if empty(amount) {
+            let full = { (item: Arrival) in near(item) && !empty(item.amount) }
+            guard !waiting.contains(where: full), lastFull.map(full) != true else { return on }
+        } else {
+            waiting.removeAll { near($0) && empty($0.amount) }
+            UNUserNotificationCenter.current().removePendingNotificationRequests(
+                withIdentifiers: [emptyID])
+        }
         let same = { (item: Arrival) in
             item.kind == "pay" && item.amount == amount && item.merchant == clean
                 && now - item.at < 10_000
@@ -111,6 +127,7 @@ enum Live {
             card: String(card.prefix(60)))
         item.early = on ? nil : true
         lastPay = item
+        if !empty(amount) { lastFull = item }
         let scene = Roast.Scene(
             merchant: clean, cents: cents ?? 0,
             times: 1 + (book?.fresh == true ? book?.roast?.shops[Roast.key(clean)]?.n ?? 0 : 0)
@@ -120,19 +137,26 @@ enum Live {
         await spend(cents ?? 0)
         var spot: Place.Spot?
         var located = false
+        var pick: Int?
         Task {
             spot = await Place.shared.here()
             located = true
         }
         if cents == nil {
-            await notify("inconnu", nil, clean)
+            // Le vrai paiement suit parfois de quelques secondes : il annule celle-ci
+            if empty(amount) {
+                await notify("inconnu", nil, clean, id: emptyID, after: 10)
+            } else {
+                await notify("inconnu", nil, clean)
+            }
         } else {
-            await tell(scene) { limit in
+            pick = await tell(scene) { limit in
                 await wait(limit) { located }
                 return spot
             }
         }
-        await wait(20) { located }
+        await wait(15) { located }
+        spot?.pick = pick
         if let spot { attach(spot, to: item.id) }
         return true
     }
@@ -142,33 +166,43 @@ enum Live {
         await tell(Roast.Scene(merchant: "Le Comptoir", cents: 1800), theme: "bar") { _ in nil }
     }
 
-    /// La notification attend au plus treize secondes un mot de Claude ou le lieu. Elle est déjà
+    /// Rend le numéro du commerce deviné, si le nom du terminal ne disait rien. La notification
+    /// attend au plus treize secondes, dix-sept s'il faut chercher le lieu. Elle est déjà
     /// confiée à iOS avec une phrase d'ici : si l'app est coupée entre-temps, elle part quand même.
+    @discardableResult
     private static func tell(
         _ scene: Roast.Scene, theme known: String? = nil,
         spot: @MainActor (Double) async -> Place.Spot?
-    ) async {
+    ) async -> Int? {
         let start = Date()
-        guard let roast = book?.roast else { return await notify("paye", scene.cents, scene.merchant) }
+        guard let roast = book?.roast else {
+            await notify("paye", scene.cents, scene.merchant)
+            return nil
+        }
         let seen = UserDefaults.standard.stringArray(forKey: seenKey) ?? []
         var theme = known ?? roast.theme(scene.merchant)
         var line = roast.pick(theme, scene, seen: seen)
         let relay = Relay()
         let ask = relay.isLinked ? roast.ask : nil
         let id = UUID().uuidString
+        var merchant = scene.merchant
         func send(_ joke: String?, after: Double? = nil) async {
-            await notify("paye", scene.cents, scene.merchant, joke: joke, id: id, after: after)
+            await notify("paye", scene.cents, merchant, joke: joke, id: id, after: after)
         }
         func remember(_ text: String) {
             UserDefaults.standard.set(Array((seen + [text]).suffix(60)), forKey: seenKey)
         }
         guard theme != "", ask != nil || (theme == nil && Place.shared.ready) else {
             if let line { remember(line.text) }
-            return await send(line.map { Roast.fill($0, scene) })
+            await send(line.map { Roast.fill($0, scene) })
+            return nil
         }
-        await send(line.map { Roast.fill($0, scene) }, after: 13)
-        let place = await spot(theme == nil ? 5 : 2)
-        let shop = place.flatMap { Roast.shop(scene.merchant, $0.shops) }
+        let limit: Double = theme == nil ? 17 : 13
+        await send(line.map { Roast.fill($0, scene) }, after: limit)
+        let place = await spot(theme == nil ? 8 : 2)
+        let shop = place.flatMap { Roast.shop(scene.merchant, $0.shops, city: $0.city) }
+        let around = theme == nil && shop == nil ? place?.shops ?? [] : []
+        var pick: Int?
         if theme == nil, let kind = shop?.kind, let found = roast.kinds[kind] {
             theme = found
             line = roast.pick(theme, scene, seen: seen)
@@ -178,19 +212,28 @@ enum Live {
         if theme != "", let ask,
             let body = Roast.question(
                 ask, scene, shop: shop, kind: theme == "rien" ? "" : theme ?? "",
-                city: place?.city ?? "", seen: seen)
+                city: place?.city ?? "", seen: seen, around: around)
         {
-            let left = max(3, 11.5 - Date().timeIntervalSince(start))
+            let left = max(3, limit - 1.5 - Date().timeIntervalSince(start))
             switch Roast.read(await relay.ask(body, timeout: left)) {
-            case .line(let text): (joke, told) = (text, text)
+            case .line(let text, let index):
+                if let index, around.indices.contains(index) {
+                    pick = index
+                    merchant = around[index].name
+                    let found = roast.kinds[around[index].kind]
+                    line = roast.pick(found, scene, seen: seen)
+                    (joke, told) = (line.map { Roast.fill($0, scene) }, line?.text)
+                }
+                if !text.isEmpty { (joke, told) = (text, text) }
             case .hush: (joke, told) = (nil, nil)
             case .nothing: break
             }
         }
         // Trop tard : celle d'iOS est partie ou part, une deuxième ferait doublon
-        guard Date().timeIntervalSince(start) < 12.5 else { return }
+        guard Date().timeIntervalSince(start) < limit - 0.5 else { return pick }
         if let told { remember(told) }
         await send(joke)
+        return pick
     }
 
     private static let seenKey = "vannes"

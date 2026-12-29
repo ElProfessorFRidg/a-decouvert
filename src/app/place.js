@@ -1,5 +1,6 @@
 // Le lieu d'un paiement en direct. Swift donne la position et les commerces autour ; choisir le bon,
-// en tirer un nom et une catégorie se fait ici. Ni l'adresse ni la position ne partent vers Claude.
+// en tirer un nom et une catégorie se fait ici. Ni l'adresse ni la position ne partent vers Claude ;
+// les noms des commerces autour, si, quand celui du terminal ne dit rien.
 const PLACE_CAT = {
   Bakery: ['boulangerie', 0.88],
   Cafe: ['cafe', 0.86],
@@ -58,6 +59,33 @@ function placeKnown(t) {
     one = new Set(L.map(plain));
   return L.length > 1 && one.size === 1 ? L[0] : '';
 }
+const NOTSHOP = new Set(
+  'sarl sasu societe etablissement etablissements magasin boutique restaurant paris france centre ville card carte paiement apple'.split(
+    ' ',
+  ),
+);
+/** « OPERACORN 75 » et « Opéra Corner » : le terminal coupe, colle ou réduit le nom à ses initiales. */
+function placeLike(shops, lbl, city) {
+  const words = s => payKey(s).split(' ').filter(Boolean),
+    town = new Set(words(city)),
+    said = words(lbl).filter(w => !NOTSHOP.has(w) && !town.has(w) && !/^\d+$/.test(w)),
+    glued = said.join(''),
+    L = shops.filter(s => {
+      const W = words(s.name),
+        all = W.join('');
+      return (
+        said.some(w => w.length >= 5 && all.includes(w)) ||
+        (all.length >= 5 && glued.includes(all)) ||
+        said.some(w => w.length >= 3 && w === W.map(x => x[0]).join(''))
+      );
+    });
+  return L.length === 1 ? L[0] : null;
+}
+// Le même nom obscur, au même endroit, que la personne a déjà corrigé
+const placeSame = t =>
+  TX.find(
+    o => o !== t && o.geo && !o.geo.guess && o.mer && o.lbl === t.lbl && meters(o.geo, t.geo) <= 80,
+  )?.mer;
 function placeSet(t, spot) {
   if (!spot || !Number.isFinite(spot.lat) || !Number.isFinite(spot.lon)) return;
   const shops = (spot.shops || []).map(s => ({
@@ -66,13 +94,24 @@ function placeSet(t, spot) {
       m: s.meters,
     })),
     nameless = unnamed(t),
-    hit = nameless
-      ? null
-      : shops
-          .map(s => ({ s, v: E.sim(s.name, t.mer || t.lbl) }))
-          .filter(x => x.v >= 0.5)
-          .sort((a, b) => b.v - a.v || a.s.m - b.s.m)[0]?.s;
+    obscure = nameless || (!merName(t) && !t.userCat && toCheck(t));
+  let hit = nameless
+    ? null
+    : shops
+        .map(s => ({ s, v: E.sim(s.name, t.mer || t.lbl) }))
+        .filter(x => x.v >= 0.5)
+        .sort((a, b) => b.v - a.v || a.s.m - b.s.m)[0]?.s;
   t.geo = { lat: spot.lat, lon: spot.lon, r: spot.r || 0 };
+  const same = !hit && !nameless && obscure && placeSame(t);
+  if (same) t.mer = same;
+  else if (!hit && obscure) {
+    // Claude a pu répondre pendant la notification
+    hit = placeLike(shops, nameless ? '' : t.lbl, spot.city) || shops[spot.pick];
+    if (hit) {
+      t.mer = hit.name;
+      t.geo.guess = 1;
+    }
+  }
   for (const [k, v] of [
     ['city', spot.city],
     ['country', spot.country],
@@ -80,15 +119,18 @@ function placeSet(t, spot) {
     ['k', hit?.k],
   ])
     if (v) t.geo[k] = v;
-  if (!hit && spot.r <= 65)
+  if ((!hit || t.geo.guess) && !same && spot.r <= 65)
     t.geo.near = shops
-      .filter(s => s.m <= 60 + spot.r)
-      .slice(0, 4)
-      .map(s => ({ name: s.name, k: s.k }));
-  const known = nameless && placeKnown(t);
-  if (known) t.mer = known;
+      .filter(s => s !== hit && s.m <= 60 + spot.r)
+      .slice(0, 8)
+      .map(s => ({ name: s.name, k: s.k, m: s.m }));
+  const known = same || (nameless && placeKnown(t));
+  if (known) {
+    t.mer = known;
+    delete t.geo.guess;
+  }
   if (t.userCat || t.csrc === 'toi') return;
-  const cat = known && liveCat(known);
+  const cat = known && liveCat(known, t);
   if (cat) Object.assign(t, { cat, csrc: 'mémoire', conf: 0.9, sugCat: null });
   else if (toCheck(t)) classify(t);
 }
@@ -106,13 +148,23 @@ function placeLbl(t) {
   const s = `achat ${g.city}${g.country && g.country !== 'France' ? ' ' + g.country : ''}`;
   return E.placeOf(s) ? s : t.lbl;
 }
+// Pour Claude, quand le nom ne dit rien : des noms et des distances, jamais l'adresse
+const placeCtx = t =>
+  t.geo?.near?.length && toCheck(t)
+    ? `commerces autour selon Plans : ${t.geo.near.map(s => `${String(s.name).slice(0, 40)}${s.k ? ' (' + s.k + ')' : ''}${s.m != null ? ' à ' + s.m + ' m' : ''}`).join(', ')}`.slice(
+        0,
+        380,
+      )
+    : '';
 function placeRow(t) {
   const g = t.geo;
   if (!g) return '';
-  const near = (unnamed(t) || (toCheck(t) && !t.userCat)) && !t.mer ? g.near || [] : [],
+  const near = (g.guess ? t.mer : (unnamed(t) || (toCheck(t) && !t.userCat)) && !t.mer)
+      ? (g.near || []).slice(0, 4)
+      : [],
     text = [g.place, g.city].filter(Boolean).join(', ') || 'Voir le lieu',
     can = placeCan();
-  return `<div class="dsec"><button class="row plr" data-where ${can ? '' : 'disabled'}>${svgI('i-pin', 20)}<span class="sp">${esc(text)}</span>${can ? svgI('i-r', 18) : ''}</button>${near.length ? `<h3 style="margin-top:14px">C'était ici ?</h3><div class="qcs">${near.map((s, i) => `<button data-near="${i}">${esc(s.name)}</button>`).join('')}</div>` : ''}</div>`;
+  return `<div class="dsec"><button class="row plr" data-where ${can ? '' : 'disabled'}>${svgI('i-pin', 20)}<span class="sp">${esc(text)}</span>${can ? svgI('i-r', 18) : ''}</button>${near.length ? `<h3 style="margin-top:14px">${g.guess ? 'Plutôt ici ?' : "C'était ici ?"}</h3><div class="qcs">${near.map((s, i) => `<button data-near="${i}">${esc(s.name)}</button>`).join('')}</div>` : ''}</div>`;
 }
 function placeOpen(t) {
   nativeApp
@@ -127,9 +179,11 @@ function placePick(t, i) {
   if (!s) return;
   t.mer = s.name;
   if (s.k) t.geo.k = s.k;
+  else delete t.geo.k;
   delete t.geo.near;
+  delete t.geo.guess;
   if (!t.userCat) {
-    const cat = liveCat(s.name);
+    const cat = liveCat(s.name, t);
     if (cat) Object.assign(t, { cat, csrc: 'mémoire', conf: 0.9, sugCat: null });
     else classify(t);
   }
@@ -145,7 +199,7 @@ function placeForget() {
 }
 function placeSwitch() {
   if (!placeCan() || !liveOn()) return '';
-  return `<label class="row lvsw"><span class="sp"><b>Lieu des paiements</b><small class="sm mut">Pour l'adresse et la catégorie. Plans, d'Apple, reçoit l'endroit</small></span><span class="sw"><input type="checkbox" id="lvP" ${phoneSet.place ? 'checked' : ''} aria-label="Lieu des paiements"><i></i></span></label>
+  return `<label class="row lvsw"><span class="sp"><b>Lieu des paiements</b><small class="sm mut">Pour deviner le commerce. Plans, d'Apple, reçoit l'endroit</small></span><span class="sw"><input type="checkbox" id="lvP" ${phoneSet.place ? 'checked' : ''} aria-label="Lieu des paiements"><i></i></span></label>
     <button class="soft wide" id="lvPs" hidden>Position : choisir « Toujours »</button>
     ${!phoneSet.place && placeAny() ? '<button class="ghost" id="lvPx">Effacer les lieux gardés</button>' : ''}`;
 }

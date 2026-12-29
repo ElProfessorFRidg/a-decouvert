@@ -21,6 +21,8 @@ final class Place: NSObject, CLLocationManagerDelegate {
         var country = ""
         var street = ""
         var shops: [Shop] = []
+        /// Le commerce de `shops` où le paiement a sans doute eu lieu, quand son nom ne le dit pas.
+        var pick: Int?
     }
 
     static let shared = Place()

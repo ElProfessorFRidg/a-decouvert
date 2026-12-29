@@ -439,16 +439,25 @@ test('paiement : une phrase, aucun nombre inventé, rien sur la santé', async t
     { phrase: '« 18,50 € un mardi à 23 h, espèce de lampadaire. »', muet: false },
     { phrase: 'Ça fait 412 € ce mois-ci, abruti.', muet: false },
     { phrase: 'La pharmacie te remercie, bouffon.', muet: true },
+    { phrase: 'Le Bar 21 te garde une chaise, abruti.', muet: false, lieu: 1 },
   ]);
   const said = async more => (await ask({ task: 'paiement', data: { ...data, ...more } })).value;
   assert.deepEqual(await said(), {
     phrase: '18,50 € un mardi à 23 h, espèce de lampadaire.',
     muet: false,
+    lieu: null,
   });
   assert.match(sent[0].system, /Insulte-le franchement/);
   assert.equal((await said()).phrase, '');
-  assert.deepEqual(await said(), { phrase: '', muet: true });
-  for (const faux of [{ ton: 'libre' }, { jour: 'férié' }, { montant: 'dix' }])
+  assert.deepEqual(await said(), { phrase: '', muet: true, lieu: null });
+  const autour = ['Tabac', 'Bar 21'].map(nom => ({ nom, genre: 'Nightlife', metres: 12 }));
+  assert.deepEqual(await said({ commerce: 'AM CARD', autour }), {
+    phrase: 'Le Bar 21 te garde une chaise, abruti.',
+    muet: false,
+    lieu: 1,
+  });
+  assert.match(sent[3].system, /un faux lieu est pire/);
+  for (const faux of [{ ton: 'libre' }, { jour: 'férié' }, { montant: 'dix' }, { autour: 'ici' }])
     assert.equal((await ask({ task: 'paiement', data: { ...data, ...faux } })).status, 400);
 });
 

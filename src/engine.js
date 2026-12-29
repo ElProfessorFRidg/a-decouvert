@@ -1228,7 +1228,11 @@ const Engine = (() => {
         const d = dayDiff(l.pdate || l.bd, effDate(t));
         return l.pdate ? Math.abs(d) <= 1 : d >= -1 && d <= T.LIVE_BANK_DAYS;
       },
-      liveSim = (t, l) => sim(t.mer || t.lbl, (l.sug || '') + ' ' + l.lbl);
+      // Le nom deviné sur le plan n'est pas toujours celui que la banque écrit
+      liveSim = (t, l) => {
+        const said = (l.sug || '') + ' ' + l.lbl;
+        return Math.max(sim(t.lbl, said), t.mer ? sim(t.mer, said) : 0);
+      };
     function liveFor(f, l, free) {
       const L = (idx.man.get(l.amt) || []).filter(
         t => t.live && free(t) && !t.linked && liveGap(t, l),

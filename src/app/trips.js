@@ -341,6 +341,7 @@ function ctxOf(t) {
   }
   return [
     s,
+    placeCtx(t),
     tripCtx(t),
     t.hint ? "précision de l'utilisateur : " + hintSan(t) : '',
     same.length ? 'même jour : ' + same.join(', ') : '',
