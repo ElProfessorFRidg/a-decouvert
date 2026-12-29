@@ -1,7 +1,7 @@
 {
   "name": "Budget perso",
   "subtitle": "Ton budget, sur ton iPhone et nulle part ailleurs",
-  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-80/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-81/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
   "website": "https://github.com/ElProfessorFRidg/a-decouvert",
   "tintColor": "#2f5bff",
   "apps": [
@@ -11,23 +11,23 @@
       "developerName": "ElProfessorFRidg",
       "subtitle": "Importe tes relevés, vois où part ton argent",
       "localizedDescription": "Tu importes ton relevé bancaire, elle trie tes dépenses et te chambre dessus.\n\nImport CSV ou ZIP sans doublon, abonnements détectés, budgets, espèces, voyages, un jeu sur tes propres chiffres et un bilan par année.\n\nTout reste sur ton iPhone, chiffré si tu crées un code. L'app marche sans réseau.",
-      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-80/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-81/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
       "tintColor": "#2f5bff",
       "category": "utilities",
       "screenshots": [
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-80/docs/iphone/accueil.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-80/docs/iphone/operations.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-80/docs/iphone/devine.jpg"
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-81/docs/iphone/accueil.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-81/docs/iphone/operations.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-81/docs/iphone/devine.jpg"
       ],
       "versions": [
         {
-          "version": "0.1.80",
-          "buildVersion": "80",
-          "date": "2026-12-29T14:07:01Z",
-          "localizedDescription": "Version 5.16.2\n\n- Apple Pay : un paiement reçu n'est plus jamais perdu, il attend même si Paiements en direct est éteint (nouvel IPA à installer)\n\nPR 1, commit 9db8651",
-          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-80/BudgetPerso-0.1.80.ipa",
-          "size": 1369370,
-          "sha256": "216dc1450559cec4054c0c2152c14f301fe8eaf0521d78fde2f413f18cceabff",
+          "version": "0.1.81",
+          "buildVersion": "81",
+          "date": "2026-12-29T14:17:37Z",
+          "localizedDescription": "Version 5.17.0\n\n- Lieu des paiements : allume-le dans Paiements en direct, et chaque paiement Apple Pay garde son adresse (nouvel IPA à installer)\n- Le type de commerce, donné par Plans, range le paiement tout seul\n- Quand Apple Pay oublie le nom, l'app reconnaît un endroit où tu vas souvent, ou te propose les commerces autour\n- Tes voyages se repèrent aussi avec les villes où tu as payé\n\nPR 1, commit 6b50728",
+          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-81/BudgetPerso-0.1.81.ipa",
+          "size": 1394993,
+          "sha256": "f0876a94b2d80b81237a801a6812f31f945429c2eaed9edb81b59f3ef39087fa",
           "minOSVersion": "16.0"
         }
       ],
@@ -38,6 +38,8 @@
         "privacy": {
           "NSCameraUsageDescription": "Pour lire un ticket de caisse en photo.",
           "NSFaceIDUsageDescription": "Pour montrer la clé de tes données.",
+          "NSLocationAlwaysAndWhenInUseUsageDescription": "Pour noter où tu as payé quand un paiement Apple Pay arrive, app fermée. Jamais entre deux paiements.",
+          "NSLocationWhenInUseUsageDescription": "Pour noter où tu as payé.",
           "NSPhotoLibraryAddUsageDescription": "Pour enregistrer ton récap dans Photos."
         }
       }
