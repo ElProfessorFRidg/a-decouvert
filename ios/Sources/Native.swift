@@ -10,6 +10,7 @@ final class Native: NSObject, UITabBarDelegate {
     /// Donné à la page, qui n'utilise que ce que cet IPA connaît.
     static let abilities = [
         "bar", "menu", "widgets", "reminders", "shortcuts", "badge", "owner", "live", "night", "go",
+        "place",
     ]
 
     struct Bar: Decodable {
@@ -124,13 +125,20 @@ final class Native: NSObject, UITabBarDelegate {
             guard let ids = read([String].self) else { return nil }
             Live.forget(ids)
             return [:]
+        case "place":
+            guard let value = read([String: Bool].self) else { return nil }
+            return [
+                "allowed": await Place.shared.set(
+                    on: value["on"] ?? false, ask: value["ask"] ?? false)
+            ]
         case "night":
             guard #available(iOS 16.2, *) else { return ["on": false] }
             return ["on": await Night.show(read(Night.Plan.self))]
         case "go":
-            // Seulement Raccourcis : la page ne doit pouvoir lancer aucune autre app.
+            // Raccourcis, Plans et ses propres réglages : la page ne doit pouvoir lancer rien d'autre.
             guard let text = read(String.self), let url = URL(string: text),
-                url.scheme == "shortcuts"
+                url.scheme == "shortcuts" || text == UIApplication.openSettingsURLString
+                    || (url.scheme == "https" && url.host == "maps.apple.com")
             else { return nil }
             return ["opened": await UIApplication.shared.open(url)]
         case "owner":

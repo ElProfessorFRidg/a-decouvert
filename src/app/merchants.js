@@ -700,6 +700,8 @@ function guess(t) {
         why: [`choisi par ${cm.n} utilisateurs`, cm.what, cm.city].filter(Boolean).join(' · '),
       };
   }
+  const spot = neg && placeGuess(t);
+  if (spot) return spot;
   {
     const I = neg && interOf(t);
     if (I?.blind && I.k === 'asso') {

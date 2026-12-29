@@ -14,7 +14,7 @@ enum Live {
     struct Arrival: Codable {
         var id = UUID().uuidString
         var at = (Date().timeIntervalSince1970 * 1000).rounded()
-        /// `pay` ou `note`.
+        /// `pay`, `note`, ou `spot` : le lieu, dans `spot`, du paiement dont `text` est l'id.
         let kind: String
         var amount = ""
         var merchant = ""
@@ -22,6 +22,7 @@ enum Live {
         var text = ""
         /// Reçu sans réglage actif : éteindre, que la page redit à chaque départ, ne l'efface pas.
         var early: Bool?
+        var spot: Place.Spot?
     }
 
     /// Une phrase de la page, valable quand son compteur est entre ses bornes. La première gagne.
@@ -111,7 +112,19 @@ enum Live {
         guard on else { return false }
         await spend(cents ?? 0)
         await notify(cents == nil ? "inconnu" : "paye", cents, clean)
+        // En dernier : ni le paiement ni sa notification n'attendent la position.
+        if let spot = await Place.shared.here() { attach(spot, to: item.id) }
         return true
+    }
+
+    static func attach(_ spot: Place.Spot, to id: String) {
+        guard let index = waiting.firstIndex(where: { $0.id == id }) else {
+            // Éteint entre-temps : la page n'en veut plus.
+            if book != nil { add(Arrival(kind: "spot", text: id, spot: spot)) }
+            return
+        }
+        waiting[index].spot = spot
+        _ = save(waiting, "arrivees.json")
     }
 
     /// `cents` est connu quand la page a écrit elle-même la dépense.

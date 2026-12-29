@@ -2075,6 +2075,16 @@ const Engine = (() => {
         !DAYS.concat('d').every(k => t[k] == null || /^\d{4}-\d\d-\d\d/.test(t[k]))
       )
         bad('Sauvegarde abîmée : une opération est illisible');
+      const g = t.geo;
+      if (
+        g &&
+        !(
+          plainObj(g) &&
+          ['lat', 'lon', 'r'].every(k => Number.isFinite(g[k])) &&
+          (g.near == null || (Array.isArray(g.near) && g.near.every(plainObj)))
+        )
+      )
+        delete t.geo;
       ids.add(t.id);
     }
     return { S, TX, exportedAt: strip(String(o.exportedAt || '')) };

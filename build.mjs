@@ -69,6 +69,7 @@ const scripts = [
   'bill-plan',
   'bill-you',
   'live',
+  'place',
   'night',
   'work',
   'dues',

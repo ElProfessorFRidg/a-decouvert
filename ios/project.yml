@@ -67,6 +67,10 @@ targets:
         WKAppBoundDomains: [budgetperso.invalid]
         # Exigé par iOS pour « Enregistrer l'image » dans la feuille de partage.
         NSPhotoLibraryAddUsageDescription: Pour enregistrer ton récap dans Photos.
+        NSLocationWhenInUseUsageDescription: Pour noter où tu as payé.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Pour noter où tu as payé quand un paiement Apple Pay arrive, app fermée. Jamais entre deux paiements.
+        # Sans lui, iOS refuse la position à une app réveillée par Raccourcis.
+        UIBackgroundModes: [location]
         NSFaceIDUsageDescription: Pour montrer la clé de tes données.
         NSCameraUsageDescription: Pour lire un ticket de caisse en photo.
         LSSupportsOpeningDocumentsInPlace: false

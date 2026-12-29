@@ -21,12 +21,13 @@ FAKE = """(() => {
   window.nativeUsable = async () => { while (document.getElementById('boot')) await new Promise(r => setTimeout(r, 50)); };
   window.nativeVault = window.nativeClaude = { linked: false, address: '' };
   window.nativeApp = {
-    version: '1', build: '1', system: '18.5', can: n => ['live', 'night', 'go', 'widgets', 'reminders'].includes(n),
+    version: '1', build: '1', system: '18.5', can: n => ['live', 'night', 'go', 'widgets', 'reminders', 'place'].includes(n),
     check: async () => ({}), restart() {}, copy() {},
     tell: async (action, value) => {
       sent.push([action, JSON.parse(JSON.stringify(value ?? null))]);
       if (action === 'arrivals') return { items: JSON.parse(JSON.stringify(phone)) };
       if (action === 'arrived') { if (window.cut) throw new Error('coupé'); phone = phone.filter(a => !value.includes(a.id)); }
+      if (action === 'place') return { allowed: window.geoOk || 'non' };
       return { saved: true, allowed: true, on: true, opened: true };
     },
   };
@@ -181,6 +182,60 @@ with sync_playwright() as p:
     ok('la couleur de la soirée ne reste pas', not g.evaluate("document.documentElement.dataset.tone || document.getElementById('nlv')"))
 
     ok('« sortie 40 » se comprend, « sortie ciné 12 » reste une dépense', T("readBar('sortie 40').k+readBar('sortie ciné 12').k") == 'nightadd', T("readBar('sortie ciné 12').k"))
+
+    # Le lieu
+    def spot(lat, shops=(), city='Lille', country='France', r=10):
+        return {'lat': lat, 'lon': 3.06, 'r': r, 'city': city, 'country': country, 'street': '4 rue <b>Neuve', 'shops': [{'name': n, 'kind': 'MKPOICategory' + k, 'meters': m} for n, k, m in shops]}
+
+    def paid(i, who, s, ago=60, amount='6,10 €'):
+        return dict(pay(i, amount, who, ago), spot=s)
+
+    op = lambda i: T(f"(t=>t&&({{cat:t.cat,csrc:t.csrc,name:disp(t),geo:t.geo,check:toCheck(t)}}))(BYID.get('d{i}'))")
+    around = [('Chez Zoé', 'Restaurant', 5), ('Zorbak', 'Bakery', 20)]
+    arrive(paid('P1', 'ZORBAK SARL', spot(50.63, around)))
+    ok('le bon commerce, pas le plus proche, donne la catégorie', op('P1')['cat'] == 'boulangerie' and op('P1')['csrc'] == 'lieu' and not op('P1')['check'], op('P1'))
+    arrive(pay('P2', '7,30 €', 'Zigzag Kub'))
+    before = op('P2')
+    arrive({'id': 'P2s', 'kind': 'spot', 'at': now, 'amount': '', 'merchant': '', 'card': '', 'text': 'P2', 'spot': spot(50.64, [('Zigzag Kub', 'Pharmacy', 8)])})
+    ok('la position arrivée après rejoint son paiement', before['cat'] != 'sante' and op('P2')['cat'] == 'sante' and g.evaluate('phone.length') == 0 and not T("BYID.has('dP2s')"), (before, op('P2')))
+    arrive({'id': 'P9s', 'kind': 'spot', 'at': now, 'amount': '', 'merchant': '', 'card': '', 'text': 'inconnu', 'spot': spot(50.64)})
+    ok('un lieu sans paiement ne crée rien', g.evaluate('phone.length') == 0 and not T("(S.liveTodo||[]).some(a=>a.kind==='spot')"))
+    arrive(paid('P3', 'ZORBAK SARL', spot(50.63, around), 4000))
+    arrive(paid('P4', '', spot(50.6301, around)))
+    ok('sans nom, un endroit habituel est reconnu', 'zorbak' in op('P4')['name'].lower() and op('P4')['cat'] == 'boulangerie', op('P4'))
+    arrive(paid('P5', '', spot(50.70, around), amount='9,90 €'))
+    ok('sans nom ni habitude, rien n\'est inventé', T("unnamed(BYID.get('dP5'))") and len(op('P5')['geo']['near']) == 2, op('P5'))
+    T("openDetail('dP5')"); g.wait_for_timeout(300)
+    ok('l\'adresse s\'affiche, échappée', '4 rue <b>Neuve, Lille' in g.inner_text('[data-where]'), g.inner_text('[data-where]'))
+    ok('cible assez grande', g.evaluate("document.querySelector('[data-where]').getBoundingClientRect().height") >= 44)
+    g.screenshot(path='.tmp/lieu.png')
+    g.click('[data-where]')
+    ok('Plans s\'ouvre au bon endroit', g.evaluate(LAST, 'go').startswith('https://maps.apple.com/?ll=50.7,3.06&'), g.evaluate(LAST, 'go'))
+    g.click('[data-near="1"]'); g.wait_for_timeout(200)
+    ok('un appui donne nom et catégorie', op('P5')['name'] == 'Zorbak' and op('P5')['cat'] == 'boulangerie' and not g.query_selector('[data-near]'), op('P5'))
+    T('closeDetail(true)')
+    arrive(paid('P6', 'Le Comptoir', spot(50.63, [('Le Comptoir', 'Bakery', 3)])))
+    ok('ce que la personne a déjà classé passe avant', op('P6')['cat'] == 'bar', op('P6'))
+    ok('une ville étrangère compte pour les voyages', T("E.placeOf(placeLbl({lbl:'ZARZA CB*1234',geo:{city:'Barcelone',country:'Espagne'}}))?.cc") == 'ES')
+    ok('une ville inconnue laisse le libellé', T("placeLbl({lbl:'ZARZA',geo:{city:'Xyzville',country:'France'}})") == 'ZARZA')
+    ok('la position ne va jamais à Claude', not T("['dP1','dP5'].some(i=>/50\\.|Neuve/.test(aiLabel(BYID.get(i))+ctxOf(BYID.get(i))))"))
+    back = T("(()=>{const c=structuredClone(TX.filter(t=>t.geo));c[1].geo={lat:'x'};const r=E.checkBackup({app:'budget-perso',S:{},TX:c},DEF);return [c.length,r.TX.filter(t=>t.geo).length]})()")
+    ok('une sauvegarde garde les lieux, sauf les abîmés', back[0] == back[1] + 1, back)
+
+    T('liveSheet()'); g.wait_for_timeout(200)
+    ok('éteint au départ', not g.is_checked('#lvP') and not g.is_visible('#lvPs'))
+    g.evaluate("geoOk='ouverte'")
+    g.evaluate("document.getElementById('lvP').click()"); g.wait_for_timeout(200)
+    ok('la demande part, et « Toujours » est réclamé', g.evaluate(LAST, 'place') == {'on': True, 'ask': True} and g.is_visible('#lvPs'), g.evaluate(LAST, 'place'))
+    g.screenshot(path='.tmp/lieu2.png')
+    g.evaluate("geoOk='toujours'")
+    T('closeSheet(true);liveSheet()'); g.wait_for_timeout(200)
+    ok('accordé : plus rien à faire', g.is_checked('#lvP') and not g.is_visible('#lvPs'))
+    g.evaluate("document.getElementById('lvP').click()"); g.wait_for_timeout(200)
+    ok('éteint, l\'iPhone l\'apprend', g.evaluate(LAST, 'place') == {'on': False, 'ask': False}, g.evaluate(LAST, 'place'))
+    g.click('#lvPx'); g.wait_for_timeout(200)
+    ok('les lieux gardés s\'effacent', not T('placeAny()') and not g.query_selector('#lvPx'))
+    T('closeSheet(true)')
 
     # Éteint
     T('liveSheet()')

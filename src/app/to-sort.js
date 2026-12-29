@@ -13,6 +13,7 @@ const srcLbl = t =>
         Claude: 'Proposé par Claude',
         banque: 'Catégorie de ta banque',
         dictionnaire: 'Commerçant connu',
+        lieu: 'Selon le lieu',
         mémoire: 'Comme la dernière fois',
         heuristique: 'Supposition',
         aucun: 'Supposition',

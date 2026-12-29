@@ -41,13 +41,14 @@ function liveOp(a, amt, lbl, cat) {
   cat = cat || liveCat(lbl);
   if (cat && CAT[cat]) Object.assign(t, { cat, csrc: 'dictionnaire', conf: 0.9 });
   else classify(t);
+  if (a.spot) placeSet(t, a.spot);
   return t;
 }
 // Un appui sur l'écran verrouillé envoie « +700|Verre|bar », Siri une phrase.
 function liveRead(a) {
   if (a.kind === 'pay') {
     const v = liveCents(a.amount);
-    return v ? [liveOp(a, v, a.merchant || 'Paiement Apple Pay')] : [];
+    return v ? [liveOp(a, v, a.merchant || NONAME)] : [];
   }
   const m = String(a.text).match(/^\+(\d{1,7})\|([^|]{0,60})\|(\w*)$/);
   if (m) return [liveOp(a, +m[1], m[2] || 'Dépense', m[3])];
@@ -80,10 +81,15 @@ async function liveDrain() {
     if (!items?.length) return;
     const seen = new Set([...(S.liveSeen || []), ...TX.map(t => t.id.slice(1))]),
       fresh = items.filter(a => !seen.has(a.id)),
-      made = [];
+      made = [],
+      late = [];
     if (fresh.length) {
       demoEnd();
       for (const a of fresh) {
+        if (a.kind === 'spot') {
+          late.push(a);
+          continue;
+        }
         const L = liveRead(a);
         // Raccourcis lance parfois deux fois la même automatisation : un seul paiement
         if (L.length && a.kind === 'pay' && [...TX, ...made].some(o => liveTwin(o, L[0]))) continue;
@@ -91,6 +97,7 @@ async function liveDrain() {
         else S.liveTodo = [...(S.liveTodo || []), a].slice(-30);
       }
       TX.push(...made);
+      late.forEach(placeLate);
       S.wiped = false;
       reindex();
       made.forEach(t => {
@@ -335,6 +342,7 @@ function liveSheet() {
   openSheet(
     `${HEAD('Paiements en direct')}
     ${liveCan() ? `<label class="row lvsw"><span class="sp"><b>Recevoir mes paiements</b><small class="sm mut">Ton budget restant se lira sans ton code, pour répondre app fermée</small></span><span class="sw"><input type="checkbox" id="lvT" ${on ? 'checked' : ''} aria-label="Recevoir mes paiements"><i></i></span></label>` : ''}
+    ${placeSwitch()}
     ${todo.map((a, i) => `<form class="lvr lvq" data-i="${i}"><label><b>${esc(a.merchant || a.text || 'Paiement')}</b><small>${esc(cap(dRel(a.at)))}${a.amount ? `, ${esc(a.amount)}` : ''}</small></label><span class="cni cnp"><input inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Montant en euros"><b>€</b></span><button class="nb box">OK</button><button type="button" class="nb box ic1" data-lvn="${i}" aria-label="Jeter">${svgI('i-trash', 18)}</button></form>`).join('')}
     ${lost.map(t => op(t, `<div class="acts"><button class="cta alt" data-lvk="${esc(t.id)}">Garder</button><button class="cta alt" data-lvx="${esc(t.id)}">Supprimer</button></div>`)).join('')}
     ${rest.map(t => op(t)).join('')}
@@ -351,6 +359,7 @@ function liveSheet() {
       again();
       if (view === 'reglages') renderSet();
     };
+  placeWire(again);
   if ($('lvO')) $('lvO').onclick = () => nativeApp.tell('go', 'shortcuts://').catch(() => {});
   sh.querySelectorAll('.lvq').forEach(
     f =>
@@ -359,7 +368,7 @@ function liveSheet() {
         const v = Math.abs(cents(f.querySelector('input').value) || 0),
           a = todo[+f.dataset.i];
         if (!v) return f.querySelector('input').focus();
-        TX.push(liveOp(a, v, a.merchant || a.text || 'Paiement Apple Pay'));
+        TX.push(liveOp(a, v, a.merchant || a.text || NONAME));
         S.liveTodo = todo.filter(x => x !== a);
         liveDone();
         again();

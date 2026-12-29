@@ -42,9 +42,11 @@ Pour importer, partage ton relevé depuis l'app de ta banque ou Fichiers et choi
 
 ## Paiements en direct
 
-Facultatif, iOS 17 ou plus. Dans Réglages, iPhone, « Paiements en direct », l'app montre les étapes : une automatisation de l'app Raccourcis se déclenche à chaque paiement Apple Pay et passe le montant et le commerçant à l'action « Ajouter un paiement ». Rien ne sort du téléphone. L'app répond par une notification avec ce qu'il te reste, même fermée.
+Facultatif, iOS 17 ou plus. Dans Réglages, iPhone, « Paiements en direct », l'app montre les étapes : une automatisation de l'app Raccourcis se déclenche à chaque paiement Apple Pay et passe le montant et le commerçant à l'action « Ajouter un paiement ». Le paiement ne sort pas du téléphone. L'app répond par une notification avec ce qu'il te reste, même fermée.
 
 Ce qu'Apple impose : seulement les paiements sans contact en magasin, pas ceux sur internet, et le montant ou le nom manquent parfois. L'app demande alors de compléter, elle n'invente jamais une somme. À l'import, la ligne du relevé rejoint le paiement reçu : même montant, même jour d'achat. Un paiement que la banque ne montre jamais est signalé au bout de six jours.
+
+« Lieu des paiements », éteint au départ, note où tu as payé. L'iPhone relève sa position au moment d'un paiement, jamais entre deux, et Plans donne l'adresse et les commerces autour : Apple reçoit donc l'endroit. L'app en tire la catégorie, un nom quand il manque, et les voyages. Il faut autoriser la position sur « Toujours », puisque l'app est fermée quand tu paies.
 
 Siri et Raccourcis ont aussi « Noter une dépense », « Combien il me reste » et « Je peux me l'acheter ? ». Sur iOS 18, « Écrire » et « Je peux ? » vont dans le Centre de contrôle.
 

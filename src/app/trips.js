@@ -19,7 +19,7 @@ function trips() {
     TX.filter(t => !t.demo && !isCash(t) && t.amt < 0).map(t => ({
       id: t.id,
       d: E.effDate(t),
-      lbl: t.lbl,
+      lbl: placeLbl(t),
       amt: t.amt,
       m: mkey(t),
     })),
@@ -42,7 +42,7 @@ function tripOf(t) {
   const d = E.effDate(t),
     L = trips().filter(x => d >= x.from && d <= x.to);
   if (!L.length) return null;
-  const p = E.placeOf(t.lbl);
+  const p = E.placeOf(placeLbl(t));
   if (p) {
     const h = L.find(x => x.key === p.key);
     if (h) return h;
@@ -58,7 +58,7 @@ function homeKey() {
   if (_hk === k) return _hv;
   const c = {};
   TX.forEach(o => {
-    const p = o.amt < 0 && !o.demo && E.placeOf(o.lbl);
+    const p = o.amt < 0 && !o.demo && E.placeOf(placeLbl(o));
     if (p && p.key.startsWith('FR-')) c[p.key] = (c[p.key] || 0) + 1;
   });
   _hk = k;
@@ -85,7 +85,7 @@ function tripGuess(t) {
     if (o.amt >= 0 || isCash(o) || E.payKind(o.lbl) === 'other') return;
     const d = E.effDate(o);
     A.add(d);
-    if (home && E.placeOf(o.lbl)?.key === home) H.add(d);
+    if (home && E.placeOf(placeLbl(o))?.key === home) H.add(d);
   });
   const at = n => dkey(addD(E.pYMD(d0), n)),
     go = s => {

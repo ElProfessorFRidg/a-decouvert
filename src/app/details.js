@@ -241,7 +241,7 @@ function renderDetail() {
     <div class="sm mut" style="margin-top:4px">${esc(mtype(t))}${whereOf(t) ? ' · ' + esc(whereOf(t)) : ''} · ${esc(dFull(E.effDate(t)))}${t.noTime ? '' : ' à ' + esc(t.d.slice(11, 16))}</div>${status.trim() ? `<div class="row" style="justify-content:center;margin-top:10px">${status}</div>` : ''}</div>
    <button class="catbtn" data-pickcat>${cic(t.cat === 'a_classer' && t.sugCat ? t.sugCat : t.cat)}<span class="sp"><b>${esc(t.cat === 'a_classer' && t.sugCat ? 'Idée : ' + CAT[t.sugCat].n : c.n)}</b><small>${esc(GROUPS[g][0])} · ${esc(srcTxt)}</small></span><svg class="i"><use href="#i-r"/></svg></button><div id="recat">${recatHTML(t)}</div>
    ${chk && proposed(t) ? `<button class="pri" data-c="__ok" style="width:100%;margin-top:8px;min-height:48px"><svg class="i" style="vertical-align:-4px"><use href="#i-check"/></svg> C'est bien ${esc(CAT[proposed(t)].n)}</button>` : ''}
-   <div class="qcs" id="qc">${quick.map(q => `<button data-c="${q}">${cic(q, 's')}${esc(CAT[q].n)}</button>`).join('')}</div><div id="ruleBox"></div>${refSection(t)}
+   <div class="qcs" id="qc">${quick.map(q => `<button data-c="${q}">${cic(q, 's')}${esc(CAT[q].n)}</button>`).join('')}</div><div id="ruleBox"></div>${placeRow(t)}${refSection(t)}
    ${t.part != null || t.splits?.length ? `<div class="dsec"><h3>Montants</h3>${kv([['Montant de la banque', fms(t.amt)], t.part != null ? ['Ma part', fm(t.part)] : null, ['Pour moi', fm(Math.abs(my))], ...(t.splits || []).map(s => ['Dont ' + (CAT[s.c]?.n || ''), fm(s.v)])])}</div>` : ''}
    <div class="dsec"><h3>Note</h3><textarea id="dNote" aria-label="Note" placeholder="Ajouter une note (avec qui, pourquoi…)">${esc(t.note || '')}</textarea><div class="sm mut" id="noteState" aria-live="polite" style="margin:4px 4px 0"></div></div>
    <div class="dsec"><h3>Chez ${esc(disp(t))}</h3>${kv([['Opérations', String(merch.length)], ['Total', fms(mt)], merch.length > 1 ? ['En moyenne', fm(Math.abs(Math.round(mt / merch.length)))] : null, ['Dernière', lastM ? dFull(lastM.slice(0, 10)) : ''], sameName(t) ? ['Regroupe', sameOthers(t).join(', ')] : null])}${sameName(t) ? `<button class="ghost" data-unsame style="margin-top:4px">Séparer « ${esc(dispOwn(t))} »</button>` : ''}<button class="ghost" data-hist style="margin-top:4px">Voir tout l'historique</button></div>
@@ -464,6 +464,8 @@ $('dBody').addEventListener('click', e => {
   if (!t) return;
   const b = e.target.closest('button,a');
   if (!b) return;
+  if ('where' in b.dataset) return placeOpen(t);
+  if (b.dataset.near) return placePick(t, +b.dataset.near);
   if ('pickcat' in b.dataset) {
     catPick(t.cat, c => quickCat(c), { inc: t.amt > 0, title: disp(t) });
     return;

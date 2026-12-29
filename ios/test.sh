@@ -51,6 +51,11 @@ show() {
 }
 [ -z "${CI:-}" ] || trap show EXIT
 
+# Sans ces deux-là, le test du lieu est sauté.
+xcrun simctl install "$sim" "$new"
+xcrun simctl privacy "$sim" grant location-always $app || true
+xcrun simctl location "$sim" set 50.6366,3.0635 || true
+
 failed=0
 TEST_RUNNER_CAPTURES=$captures run BudgetPerso || failed=1
 

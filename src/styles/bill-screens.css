@@ -1389,6 +1389,17 @@
 .lvsw small {
   display: block;
 }
+.plr {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+}
+.plr:disabled {
+  opacity: 1;
+}
 .lvs {
   display: grid;
   gap: 2px;

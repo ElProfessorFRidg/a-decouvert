@@ -3,6 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import UserNotifications
 import WebKit
+import MapKit
 import XCTest
 
 @testable import BudgetPerso
@@ -237,6 +238,12 @@ final class PageTests: XCTestCase {
         _ = Live.keep(nil)
         XCTAssertEqual(Live.waiting.count, 1, "une page éteinte ne l'efface pas")
 
+        let spot = Place.Spot(lat: 50.63, lon: 3.06, r: 10, city: "Lille")
+        Live.attach(spot, to: Live.waiting[0].id)
+        XCTAssertEqual(Live.waiting.map(\.spot?.city), ["Lille"], "le lieu rejoint son paiement")
+        Live.attach(spot, to: "parti")
+        XCTAssertEqual(Live.waiting.count, 1, "éteint : aucun lieu gardé seul")
+
         let kept = try await js("return JSON.stringify(localStorage)") as? String ?? "{}"
         _ = try await js("localStorage.setItem('budget-perso-iphone', '{\"live\":true}')")
         page.loadPage()
@@ -280,6 +287,22 @@ final class PageTests: XCTestCase {
         _ = try await js(
             "await nativeApp.tell('night', null); await nativeApp.tell('live', null); return true")
         XCTAssertEqual(Live.answer("reste"), "Ouvre l'app et active les paiements en direct.")
+    }
+
+    func testPlace() async throws {
+        // La page lit ces noms
+        XCTAssertEqual(MKPointOfInterestCategory.bakery.rawValue, "MKPOICategoryBakery")
+        XCTAssertEqual(MKPointOfInterestCategory.foodMarket.rawValue, "MKPOICategoryFoodMarket")
+        let off = await Place.shared.here()
+        XCTAssertNil(off, "éteint : aucune position")
+        try await check("await nativeApp.tell('go', 'https://example.com/').then(() => false, () => true)")
+        let allowed = await Place.shared.set(on: true, ask: false)
+        defer { UserDefaults.standard.removeObject(forKey: "place") }
+        try XCTSkipIf(allowed == "non", "position non accordée au simulateur")
+        let found = await Place.shared.here()
+        let spot = try XCTUnwrap(found)
+        print("LIEU \(allowed) \(spot)")
+        XCTAssertEqual(spot.lat, 50.6366, accuracy: 0.01)
     }
 
     func testMenuShortcutsAndRefusals() async throws {

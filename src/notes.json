@@ -1,5 +1,15 @@
 [
   {
+    "version": "5.17.0",
+    "date": "2026-12-29",
+    "items": [
+      "Lieu des paiements : allume-le dans Paiements en direct, et chaque paiement Apple Pay garde son adresse (nouvel IPA à installer)",
+      "Le type de commerce, donné par Plans, range le paiement tout seul",
+      "Quand Apple Pay oublie le nom, l'app reconnaît un endroit où tu vas souvent, ou te propose les commerces autour",
+      "Tes voyages se repèrent aussi avec les villes où tu as payé"
+    ]
+  },
+  {
     "version": "5.16.2",
     "date": "2026-12-29",
     "items": [
