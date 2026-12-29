@@ -193,7 +193,7 @@ function liveBook() {
     counters: {
       ...(has && { reste: Math.round(s.rav), libre: Math.round(c.left) }),
       ...(face && { face: F.left }),
-      ...(n && { soir: n.amt - nightSpent(n) }),
+      ...(n && { soir: Math.round(n.amt - nightSpent(n)) }),
     },
     until: Math.min(s.b.getTime(), F?.until || Infinity),
     open: n ? 'sortie' : 'act:live',
@@ -329,7 +329,7 @@ function liveSheet() {
     old = parseInt(window.nativeApp?.system, 10) < 17,
     steps = `<ol class="lvs">${liveSteps()
       .map(x => `<li><span>${x}</span></li>`)
-      .join('')}</ol><button class="cta" id="lvO">Ouvrir Raccourcis</button>`,
+      .join('')}</ol><button class="pri wide" id="lvO">Ouvrir Raccourcis</button>`,
     op = (t, more = '') =>
       `<div class="lvr"><button class="lvd" data-lvd="${esc(t.id)}">${catI(t.cat, 24)}<span class="sp"><b>${esc(disp(t))}</b><small>${esc(cap(dRel(t.live.at)))}, ${esc(t.live.kept ? 'gardé' : LIVEW[liveState(t)])}</small></span><b class="num">${esc(fms(t.amt))}</b></button>${more}</div>`;
   openSheet(

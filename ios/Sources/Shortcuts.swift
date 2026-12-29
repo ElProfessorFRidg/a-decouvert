@@ -26,7 +26,7 @@ struct AddPayment: AppIntent {
 enum Off: Error, CustomLocalizedStringResourceConvertible {
     case off
     var localizedStringResource: LocalizedStringResource {
-        "Active d'abord les paiements en direct dans les réglages de l'app."
+        "Paiement gardé. Pour le voir, active Paiements en direct dans l'app : Réglages, Widgets et rappels."
     }
 }
 

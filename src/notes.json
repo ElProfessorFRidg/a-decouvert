@@ -1,5 +1,12 @@
 [
   {
+    "version": "5.16.2",
+    "date": "2026-12-29",
+    "items": [
+      "Apple Pay : un paiement reçu n'est plus jamais perdu, il attend même si Paiements en direct est éteint (nouvel IPA à installer)"
+    ]
+  },
+  {
     "version": "5.16.1",
     "date": "2026-12-28",
     "items": [

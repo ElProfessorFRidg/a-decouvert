@@ -4,8 +4,9 @@ import UserNotifications
 import WidgetKit
 
 /// Ce qui arrive sans que l'app soit ouverte : un paiement Apple Pay signalé par Raccourcis, une
-/// dépense dictée ou ajoutée d'un appui. La page reprend tout à son réveil. Rien n'est gardé tant
-/// que l'utilisateur ne l'a pas activé : comme les widgets, ces chiffres sortent du chiffrement.
+/// dépense dictée ou ajoutée d'un appui. La page reprend tout à son réveil. Comme les widgets, ces
+/// chiffres sortent du chiffrement : ils n'existent que si l'utilisateur l'a activé. Un paiement,
+/// lui, attend toujours : avoir créé l'automatisation, c'est l'avoir demandé.
 @MainActor
 enum Live {
     static let arrived = Notification.Name("arrived")
@@ -19,6 +20,8 @@ enum Live {
         var merchant = ""
         var card = ""
         var text = ""
+        /// Reçu sans réglage actif : éteindre, que la page redit à chaque départ, ne l'efface pas.
+        var early: Bool?
     }
 
     /// Une phrase de la page, valable quand son compteur est entre ses bornes. La première gagne.
@@ -62,9 +65,12 @@ enum Live {
     static func keep(_ data: Data?) -> Bool {
         guard let data else {
             book = nil
-            waiting = []
-            for name in ["direct.json", "arrivees.json"] {
-                try? FileManager.default.removeItem(at: file(name))
+            waiting.removeAll { $0.early != true }
+            try? FileManager.default.removeItem(at: file("direct.json"))
+            if waiting.isEmpty {
+                try? FileManager.default.removeItem(at: file("arrivees.json"))
+            } else {
+                _ = save(waiting, "arrivees.json")
             }
             return true
         }
@@ -81,8 +87,11 @@ enum Live {
 
     // MARK: Côté iPhone
 
+    /// Faux si les paiements en direct sont éteints : le paiement attend quand même.
     static func pay(amount: String, merchant: String, card: String) async -> Bool {
-        guard book != nil else { return false }
+        // La première lecture a pu tomber avant que l'iPhone soit déverrouillé
+        if book == nil { book = load("direct.json") }
+        let on = book != nil
         let clean = merchant.trimmingCharacters(in: .whitespacesAndNewlines)
         // Raccourcis lance parfois deux fois la même automatisation. Le premier paiement a pu être
         // rangé entre-temps par la page : l'attente ne suffit pas à reconnaître le second.
@@ -91,13 +100,15 @@ enum Live {
             item.kind == "pay" && item.amount == amount && item.merchant == clean
                 && now - item.at < 10_000
         }
-        guard !waiting.contains(where: same), lastPay.map(same) != true else { return true }
+        guard !waiting.contains(where: same), lastPay.map(same) != true else { return on }
         let cents = Self.cents(amount)
-        let item = Arrival(
+        var item = Arrival(
             kind: "pay", amount: String(amount.prefix(60)), merchant: String(clean.prefix(80)),
             card: String(card.prefix(60)))
+        item.early = on ? nil : true
         lastPay = item
         add(item)
+        guard on else { return false }
         await spend(cents ?? 0)
         await notify(cents == nil ? "inconnu" : "paye", cents, clean)
         return true

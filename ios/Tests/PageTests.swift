@@ -232,8 +232,10 @@ final class PageTests: XCTestCase {
                 .replacingOccurrences(of: "\u{202f}", with: " "), "41 € et 5 €, .")
 
         let off = await Live.pay(amount: "5,00 €", merchant: "Trop tôt", card: "")
-        XCTAssertFalse(off, "rien n'est gardé tant que ce n'est pas activé")
-        XCTAssertTrue(Live.waiting.isEmpty)
+        XCTAssertFalse(off, "l'utilisateur doit savoir que c'est éteint")
+        XCTAssertEqual(Live.waiting.map(\.merchant), ["Trop tôt"], "un paiement ne se perd pas")
+        _ = Live.keep(nil)
+        XCTAssertEqual(Live.waiting.count, 1, "une page éteinte ne l'efface pas")
 
         let kept = try await js("return JSON.stringify(localStorage)") as? String ?? "{}"
         _ = try await js("localStorage.setItem('budget-perso-iphone', '{\"live\":true}')")
@@ -258,6 +260,7 @@ final class PageTests: XCTestCase {
         let seen = try await js(
             "return [location.hash, document.hidden, \(list).replace(/\\s+/g, ' ')].join(' | ')")
             as? String ?? "rien"
+        XCTAssertTrue(seen.contains("Trop tôt"), "reçu avant l'activation : \(seen.prefix(600))")
         XCTAssertEqual(
             seen.components(separatedBy: "Le Comptoir").count, 2,
             "paiements en \(spent) s, écran : \(seen.prefix(600))")
