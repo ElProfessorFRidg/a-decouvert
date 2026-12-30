@@ -314,6 +314,26 @@ final class PageTests: XCTestCase {
         ]
         XCTAssertEqual(Roast.shop("ZORBAK SARL", shops)?.name, "Zorbak")
         XCTAssertNil(Roast.shop("Inconnu", shops))
+        let street = [
+            Place.Shop(name: "Opéra Corner", kind: "MKPOICategoryRestaurant", meters: 40),
+            Place.Shop(name: "Banque du Port", kind: "MKPOICategoryBank", meters: 4),
+            Place.Shop(name: "Le Petit Four", kind: "MKPOICategoryBakery", meters: 12),
+        ]
+        XCTAssertEqual(Roast.like("OPERACORN 75", street), 0, "nom coupé et collé")
+        XCTAssertEqual(Roast.like("LPF", street), 2, "initiales")
+        XCTAssertNil(Roast.like("AM CARD", street))
+        XCTAssertNil(Roast.like("", street))
+        XCTAssertNil(Roast.like("LILLE", [
+            Place.Shop(name: "Office de Lille", kind: "", meters: 2)
+        ], city: "Lille"))
+        var here = Place.Spot(lat: 0, lon: 0, r: 10)
+        here.shops = street
+        XCTAssertEqual(Roast.alone(here), 2, "seul à côté, la banque ne compte pas")
+        here.shops[0] = Place.Shop(name: "Opéra Corner", kind: "", meters: 20)
+        XCTAssertNil(Roast.alone(here), "deux voisins : on ne sait pas")
+        here.shops = street
+        let vague = Place.Spot(lat: 0, lon: 0, r: 60, shops: street)
+        XCTAssertNil(Roast.alone(vague), "position trop vague")
 
         for hour in 0..<24 {
             for cents in [90, 700, 2500, 9000] {

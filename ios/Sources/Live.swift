@@ -185,7 +185,7 @@ enum Live {
         let relay = Relay()
         let ask = relay.isLinked ? roast.ask : nil
         let id = UUID().uuidString
-        var merchant = scene.merchant
+        var merchant = roast.shops[Roast.key(scene.merchant)]?.m ?? scene.merchant
         func send(_ joke: String?, after: Double? = nil) async {
             await notify("paye", scene.cents, merchant, joke: joke, id: id, after: after)
         }
@@ -199,16 +199,21 @@ enum Live {
         }
         let limit: Double = theme == nil ? 17 : 13
         await send(line.map { Roast.fill($0, scene) }, after: limit)
-        let place = await spot(theme == nil ? 8 : 2)
-        let shop = place.flatMap { Roast.shop(scene.merchant, $0.shops, city: $0.city) }
+        // App fermée, le GPS part de zéro : on lui laisse tout le temps que la question ne prend pas
+        let place = await spot(theme != nil ? 2 : ask == nil ? 14 : 10)
+        var pick: Int? = theme != nil
+            ? nil : place.flatMap { Roast.like(scene.merchant, $0.shops, city: $0.city) }
+        let shop = pick.flatMap { place?.shops[$0] }
+            ?? place.flatMap { Roast.shop(scene.merchant, $0.shops, city: $0.city) }
+        if pick != nil, let shop { merchant = shop.name }
         let around = theme == nil && shop == nil ? place?.shops ?? [] : []
-        var pick: Int?
         if theme == nil, let kind = shop?.kind, let found = roast.kinds[kind] {
             theme = found
             line = roast.pick(theme, scene, seen: seen)
         }
         var joke = line.map { Roast.fill($0, scene) }
         var told = line?.text
+        var answered = false
         if theme != "", let ask,
             let body = Roast.question(
                 ask, scene, shop: shop, kind: theme == "rien" ? "" : theme ?? "",
@@ -224,9 +229,17 @@ enum Live {
                     line = roast.pick(found, scene, seen: seen)
                     (joke, told) = (line.map { Roast.fill($0, scene) }, line?.text)
                 }
-                if !text.isEmpty { (joke, told) = (text, text) }
-            case .hush: (joke, told) = (nil, nil)
+                if !text.isEmpty { (joke, told, answered) = (text, text, true) }
+            case .hush: (joke, told, answered) = (nil, nil, true)
             case .nothing: break
+            }
+        }
+        if theme == nil, shop == nil, pick == nil, let place, let index = Roast.alone(place) {
+            pick = index
+            merchant = place.shops[index].name
+            if !answered {
+                line = roast.pick(roast.kinds[place.shops[index].kind], scene, seen: seen)
+                (joke, told) = (line.map { Roast.fill($0, scene) }, line?.text)
             }
         }
         // Trop tard : celle d'iOS est partie ou part, une deuxième ferait doublon

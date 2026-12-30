@@ -17,6 +17,8 @@ struct Roast: Codable {
 
     struct Shop: Codable {
         var c: String?
+        /// Le vrai nom, quand la page le connaît déjà sous celui du terminal.
+        var m: String?
         /// Paiements déjà rangés ce mois-ci.
         var n: Int
     }
@@ -62,6 +64,51 @@ struct Roast: Codable {
         let said = Set(key(merchant).split(separator: " ").filter { $0.count > 3 })
             .subtracting(town).subtracting(["card", "carte", "sarl", "paris", "france"])
         return shops.first { !said.isDisjoint(with: key($0.name).split(separator: " ")) }
+    }
+
+    private static let filler: Set<String> = [
+        "sarl", "sasu", "societe", "etablissement", "etablissements", "magasin", "boutique",
+        "restaurant", "paris", "france", "centre", "ville", "card", "carte", "paiement", "apple",
+    ]
+
+    /// Le même jugement que `placeLike` dans la page : « OPERACORN 75 » est « Opéra Corner ». Le
+    /// terminal coupe, colle ou réduit le nom à ses initiales. Rien si deux commerces conviennent.
+    static func like(_ merchant: String, _ shops: [Place.Shop], city: String = "") -> Int? {
+        let words = { (text: String) -> [String] in key(text).split(separator: " ").map(String.init) }
+        let town = Set(words(city))
+        let said = words(merchant).filter {
+            !filler.contains($0) && !town.contains($0) && !$0.allSatisfy(\.isNumber)
+        }
+        let glued = said.joined()
+        let hits = shops.indices.filter { index in
+            let parts = words(shops[index].name)
+            let whole = parts.joined()
+            let initials = parts.map { String($0.prefix(1)) }.joined()
+            if whole.count >= 5, glued.contains(whole) { return true }
+            return said.contains { word in
+                (word.count >= 5 && whole.contains(word)) || (word.count >= 3 && word == initials)
+            }
+        }
+        return hits.count == 1 ? hits[0] : nil
+    }
+
+    private static let unpaid: Set<String> = [
+        "ATM", "Bank", "Beach", "FireStation", "Library", "Marina", "NationalPark", "Park", "Police",
+        "PublicTransport", "Restroom", "School", "University",
+    ]
+
+    /// Le nom ne dit rien, mais un seul commerce est vraiment à côté. Dans une rue serrée, on se tait.
+    static func alone(_ spot: Place.Spot) -> Int? {
+        guard spot.r <= 25 else { return nil }
+        let near = spot.shops.indices
+            .filter {
+                !unpaid.contains(
+                    spot.shops[$0].kind.replacingOccurrences(of: "MKPOICategory", with: ""))
+            }
+            .sorted { spot.shops[$0].meters < spot.shops[$1].meters }
+        guard let first = near.first, spot.shops[first].meters <= 30 else { return nil }
+        guard near.count > 1 else { return first }
+        return spot.shops[near[1]].meters >= spot.shops[first].meters + 25 ? first : nil
     }
 
     func pick(_ theme: String?, _ scene: Scene, seen: [String]) -> Line? {

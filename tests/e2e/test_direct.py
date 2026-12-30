@@ -261,6 +261,7 @@ with sync_playwright() as p:
     T("(()=>{S.vannes='trash';liveSend()})()"); g.wait_for_timeout(200)
     r = g.evaluate(LAST, 'live')['roast']
     ok('un commerce connu part avec son thème et ses passages', r['shops']['le comptoir']['c'] == 'bar' and r['shops']['le comptoir']['n'] >= 2, r['shops'])
+    ok('un nom corrigé deux fois part avec le commerce', r['shops']['am card'].get('m') == 'Au Marché' and 'm' not in r['shops']['le comptoir'], r['shops'])
     ok('la pharmacie se tait', r['shops']['zigzag kub'].get('c') == '' and r['kinds']['MKPOICategoryPharmacy'] == '', r['shops'])
     ok('trash : aucun gros mot de Sans pitié', not any('putain' in l['text'] or 'abruti' in l['text'] for l in r['lines']))
     hard = T("payLines('hard')")

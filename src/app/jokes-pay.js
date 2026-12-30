@@ -309,6 +309,7 @@ function payBook() {
     payV = payParts(k);
   }
   const shops = {},
+    names = {},
     m = mToday().slice(0, 7);
   for (const t of liveList().slice(0, 300)) {
     const n = payKey(t.lbl);
@@ -316,6 +317,17 @@ function payBook() {
     const s = (shops[n] ||= { n: 0 });
     if (t.d.slice(0, 7) === m) s.n++;
     if (s.c == null && !toCheck(t)) s.c = payTheme(t.cat);
+    if (t.mer && !t.geo?.guess) (names[n] ||= []).push(t.mer);
+  }
+  // Un nom obscur (« AM CARD ») peut servir à plusieurs terminaux : il faut deux fois le même
+  for (const n in names) {
+    const [x] = names[n];
+    if (
+      payKey(x) !== n &&
+      names[n].every(y => y === x) &&
+      (names[n].length > 1 || E.sim(x, n) >= 0.5)
+    )
+      shops[n].m = x.slice(0, 80);
   }
   return {
     ...payV,
