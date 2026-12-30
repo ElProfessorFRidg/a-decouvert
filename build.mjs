@@ -52,6 +52,8 @@ const scripts = [
   'cards',
   'quiz',
   'quiz-more',
+  'quiz-home',
+  'quiz-bet',
   'home',
   'swipe',
   'motion',

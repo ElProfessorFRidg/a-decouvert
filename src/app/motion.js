@@ -695,6 +695,7 @@ function renderDash() {
     return;
   }
   try {
+    d.querySelector('.chartc')?.insertAdjacentHTML('beforebegin', quizCard());
     dashExtras(d);
   } catch (e) {
     console.error(e);

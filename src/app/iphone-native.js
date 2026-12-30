@@ -218,7 +218,7 @@ async function phoneSend(ask) {
       const items = [
           ...(phoneSet.reminders ? phoneReminders() : []),
           ...(phoneSet.imports ? importReminders() : []),
-          ...(phoneSet.reminders && !demo ? payReminders() : []),
+          ...(phoneSet.reminders && !demo ? [...payReminders(), ...betReminders()] : []),
         ].sort((a, b) => a.at - b.at),
         text = JSON.stringify(items);
       if (ask || text !== remindSent) {

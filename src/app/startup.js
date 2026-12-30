@@ -19,7 +19,15 @@ document.addEventListener('click', e => {
     return;
   }
   if (k === 'quiz') {
-    quizOpen();
+    quizHome();
+    return;
+  }
+  if (k === 'quizday') {
+    quizOpen({ day: true });
+    return;
+  }
+  if (k === 'quizbet') {
+    betOpen();
     return;
   }
   if (k === 'month') {

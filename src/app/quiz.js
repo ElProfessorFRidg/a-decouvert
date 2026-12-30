@@ -15,7 +15,7 @@ function quizData() {
   const X = [],
     nm = new Map();
   TX.forEach(t => {
-    if (t.demo || t.amt >= 0 || isTr(t.cat)) return;
+    if ((t.demo && !demo) || t.amt >= 0 || isTr(t.cat)) return;
     const d = E.effDate(t),
       m = mkey(t),
       // Un commerçant n'est nommé que si on sait qui c'est : pas une personne, pas un intermédiaire
@@ -75,6 +75,7 @@ function quizPeriods(X) {
       f = k => dkey(addD(e, -k));
     add(f(6), dkey(addD(e, 1)), 'ces 7 derniers jours', 1.1);
     if (!roll) add(f(89), dkey(addD(e, 1)), 'ces 3 derniers mois', 0.9);
+    if (last >= dkey(addD(now, -1))) add(dkey(addD(now, -1)), dkey(now), 'hier', 0.6);
   }
   const y = now.getFullYear();
   add(y + '-01-01', y + 1 + '-01-01', 'cette année', 0.8);
@@ -107,6 +108,7 @@ const quizNice = v => {
 function quizAll(X, P) {
   const C = [],
     lvl = quizLvl(),
+    first = X.reduce((a, x) => (x.d < a ? x.d : a), '9999'),
     sum = L => L.reduce((a, x) => a + x.v, 0),
     push = (kind, key, topic, imp, w, make) =>
       C.push({
@@ -174,6 +176,7 @@ function quizAll(X, P) {
       H = cap(p.lab),
       aft = (q, k, v) => {
         q.lab = p.lab;
+        q.days = E.dayDiff(p.to, p.from > first ? p.from : first);
         if (k && p.to <= dkey(new Date())) {
           const A = X.filter(x => x[k] === v && x.d >= p.to);
           if (A.length)
@@ -622,16 +625,26 @@ const quizIdx = (T, v) => {
   }
   return a + Math.max(0, Math.min(1, (v - T[a]) / (T[b] - T[a])));
 };
-function quizOpen() {
-  if (QZ && !QZ.end && QZ.i < QN && QZ.n === TX.length && Date.now() - QZ.at < 36e5) {
+/** Une partie de huit, cinq questions sur un thème (`g`), ou la question du jour (`day`). */
+function quizOpen({ g = '', day = false } = {}) {
+  const old = QZ && !QZ.end && QZ.i < QZ.N && QZ.n === TX.length && Date.now() - QZ.at < 36e5;
+  if (old && QZ.g === g && QZ.day === day) {
     quizMount();
     quizDraw();
     return;
   }
-  const X = quizData(),
-    C = X.length >= 8 ? quizAll(X, quizPeriods(X)) : [];
-  QZ = {
+  const X = quizData();
+  let C = X.length >= 8 ? quizAll(X, quizPeriods(X)) : [];
+  if (g) {
+    const who = new Map(X.map(x => [x.m, x.g]));
+    C = C.filter(c => quizTheme(c.topic, who) === g);
+  }
+  if (day) C = quizDayPick(C);
+  const st = {
     C,
+    g,
+    day,
+    N: day ? 1 : g ? 5 : QN,
     n: TX.length,
     at: Date.now(),
     i: 0,
@@ -639,22 +652,27 @@ function quizOpen() {
     keys: new Set(),
     topics: new Set(),
     seen: new Set(),
+    k0: quizKnow(X).all,
+    // La question du jour n'interrompt pas une partie commencée, elle y revient
+    prev: day && old ? QZ : null,
   };
+  if (day) st.plan = ['est'];
+  if (g) st.plan = shuf(['est', 'est', ...shuf(['duel', 'hl', 'vf', 'op', 'qcm']).slice(0, 3)]);
   // Toute la partie est tirée d'avance : Claude a le temps de réécrire la suite
   const Q = [];
-  for (; QZ.i < QN; QZ.i++) {
-    const q = quizNext(QZ);
+  for (; st.i < st.N; st.i++) {
+    const q = quizNext(st);
     if (!q) break;
     Q.push(q);
   }
-  QZ.i = 0;
-  QZ.Q = Q;
-  if (!(QZ.q = Q[0])) {
-    QZ = null;
+  st.i = 0;
+  st.Q = Q;
+  if (!(st.q = Q[0])) {
     toast("Pas encore assez d'opérations");
     return;
   }
-  quizCustom(QZ).catch(() => {});
+  QZ = st;
+  if (!day) quizCustom(QZ).catch(() => {});
   quizMount();
   quizDraw();
 }
@@ -689,38 +707,73 @@ function quizMount() {
 function quizClose() {
   const el = $('qz');
   if (!el || el.hidden) return;
-  cancelAnimationFrame(QZ?.raf);
   el.hidden = true;
+  el._hub = false;
+  BT = null;
   $('app').inert = false;
   document.body.style.overflow = '';
   el.innerHTML = '';
   const f = el._on;
   el._on = null;
   f?.isConnected && f.focus({ preventScroll: true });
-  if (QZ && (QZ.end || QZ.done)) {
-    if (QZ.end) QZ = null;
-    else {
-      QZ.done = null;
-      quizStep(true);
-    }
+  quizPause();
+}
+/** Une question répondue est derrière toi : la partie reprendra à la suivante. */
+function quizPause() {
+  if (!QZ) return;
+  cancelAnimationFrame(QZ.raf);
+  if (QZ.done) {
+    QZ.done = null;
+    quizStep(true);
   }
+  if (QZ.end) QZ = QZ.prev || null;
+}
+function quizBack() {
+  const el = $('qz');
+  if (el._hub && el.className !== 'hub') quizHome();
+  else quizClose();
 }
 const quizBar = () =>
-  `<header><button class="qx" data-qz="x" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button><div class="qseg" role="progressbar" aria-valuemin="0" aria-valuemax="${QN}" aria-valuenow="${QZ.R.length}">${Array.from(
-    { length: QN },
-    (_, i) => {
-      const r = QZ.R[i];
-      return `<i class="${i === QZ.i && !r ? 'on' : ''}">${r ? `<b style="--s:${Math.max(6, r.p)}%"></b>` : ''}</i>`;
-    },
-  ).join('')}</div></header>`;
+  `<header><button class="qx" data-qz="x" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>${
+    QZ.day
+      ? '<b class="qttl">Question du jour</b>'
+      : `<div class="qseg" role="progressbar" aria-valuemin="0" aria-valuemax="${QZ.Q.length}" aria-valuenow="${QZ.R.length}">${QZ.Q.map(
+          (_, i) => {
+            const r = QZ.R[i];
+            return `<i class="${i === QZ.i && !r ? 'on' : ''}">${r ? `<b style="--s:${Math.max(6, r.p)}%"></b>` : ''}</i>`;
+          },
+        ).join('')}</div>`
+  }</header>`;
+/** La règle et son grand chiffre, pour une estimation comme pour un pari. */
+function quizRule(unit) {
+  const T = quizTicks(unit),
+    eur = unit === '€',
+    mj = v =>
+      eur
+        ? v < 5000
+          ? v % 1000 === 0
+          : v < 20000
+            ? v % 5000 === 0
+            : v < 100000
+              ? v % 10000 === 0
+              : v % 50000 === 0
+        : v % 10 === 0;
+  return `<div class="qv${qCnt(unit) ? ' w' : ''}"><label><span class="sr">Ta réponse</span><input id="qzI" inputmode="numeric" autocomplete="off" enterkeyhint="done"></label><span>${unit}</span></div><div class="qrw"><div class="qr" id="qzR" role="slider" tabindex="0" aria-label="Règle" aria-valuemin="0" aria-valuemax="${T[T.length - 1] / (eur ? 100 : 1)}"><div class="qt" style="width:${(T.length - 1) * QW}px">${T.map((v, i) => `<i style="left:${i * QW}px"${mj(v) ? ` class="m"><b>${(eur ? v / 100 : v).toLocaleString('fr-FR')}</b>` : '>'}</i>`).join('')}<u></u><em></em></div></div><b class="ndl"></b></div>`;
+}
+/** Où la règle commence : la durée et l'ampleur du sujet seulement, jamais la vraie réponse. */
+function quizFrom(topic, days) {
+  if (!days) return 3000;
+  const v = { tot: 2000, 'g:': 500 }[topic === 'tot' ? topic : topic.slice(0, 2)] || 150;
+  return quizNice(v * Math.min(days, 365));
+}
 function quizDraw() {
   const el = $('qz'),
     q = QZ.q;
   QZ.done = null;
   QZ.sel = [];
   el.className = '';
-  el.style.setProperty(
-    '--c',
+  quizPaint(
+    el,
     q.col && q.col !== QACC ? q.col : (bill() ? QBILL : QPAL)[(QZ.i + (QZ.at % 6)) % 6],
   );
   const h = q.t
@@ -732,21 +785,7 @@ function quizDraw() {
           `<button class="qo" data-qi="${i}">${o.ic || (q.k === 'hl' ? qIc('i-up') : '')}<span class="t">${esc(o.t)}</span><span class="n tn"></span><i></i></button>`,
       )
       .join('');
-  let m = '';
-  if (q.k === 'est') {
-    const T = quizTicks(q.unit),
-      mj = v =>
-        q.unit === '€'
-          ? v < 5000
-            ? v % 1000 === 0
-            : v < 20000
-              ? v % 5000 === 0
-              : v < 100000
-                ? v % 10000 === 0
-                : v % 50000 === 0
-          : v % 10 === 0;
-    m = `<div class="qv"><label><span class="sr">Ta réponse</span><input id="qzI" inputmode="numeric" autocomplete="off" enterkeyhint="done"></label><span>${q.unit}</span></div><div class="qrw"><div class="qr" id="qzR" role="slider" tabindex="0" aria-label="Règle" aria-valuemin="0" aria-valuemax="${T[T.length - 1] / (q.unit === '€' ? 100 : 1)}"><div class="qt" style="width:${(T.length - 1) * QW}px">${T.map((v, i) => `<i style="left:${i * QW}px"${mj(v) ? ` class="m"><b>${(q.unit === '€' ? v / 100 : v).toLocaleString('fr-FR')}</b>` : '>'}</i>`).join('')}<u></u><em></em></div></div><b class="ndl"></b></div>`;
-  }
+  const m = q.k === 'est' ? quizRule(q.unit) : '';
   el.innerHTML = `${quizBar()}<main><section class="qq">${h}${q.big ? `<strong class="qbig tn">${esc(q.big)}</strong>` : ''}<h2>${esc(q.q)}</h2></section>${quizStage(q)}${q.k === 'est' ? m : `<div class="qos k-${q.k}">${O}</div>`}<div class="qres" aria-live="polite"></div></main><footer>${q.k === 'est' ? '<button class="qgo" data-qz="ok">Valider</button>' : ''}</footer>`;
   if (!RM() && el.animate && QZ.i)
     el.querySelector('main').animate(
@@ -756,14 +795,17 @@ function quizDraw() {
       ],
       { duration: 360, easing: 'cubic-bezier(.16,1,.3,1)' },
     );
-  if (q.k === 'est') quizRuler(q);
+  if (q.k === 'est')
+    quizRuler({
+      ...q,
+      from: q.unit === '€' ? quizFrom(q.topic || '', q.days) : q.unit === '%' ? 25 : 5,
+    });
 }
-function quizRuler(q) {
+function quizRuler(q, st = QZ) {
   const R = $('qzR'),
     I = $('qzI'),
     T = quizTicks(q.unit),
-    u = q.unit === '€' ? 100 : 1,
-    st = QZ;
+    u = q.unit === '€' ? 100 : 1;
   let last = -1,
     typed = null,
     lock = false;
@@ -785,6 +827,7 @@ function quizRuler(q) {
     last = i;
     typed = null;
     st.val = T[i];
+    st.moved = true;
     show(T[i]);
     buzz(4);
   };
@@ -803,6 +846,7 @@ function quizRuler(q) {
     const v = Math.min(+n * u, T[T.length - 1]);
     typed = v;
     st.val = v;
+    st.moved = true;
     lock = true;
     R.scrollLeft = quizIdx(T, v) * QW;
     last = Math.round(quizIdx(T, v));
@@ -822,10 +866,13 @@ function quizRuler(q) {
     const i = Math.max(0, Math.min(T.length - 1, Math.round(R.scrollLeft / QW) + d));
     to(i);
   };
-  st.val = q.unit === '€' ? 3000 : q.unit === '%' ? 25 : 5;
-  last = T.indexOf(st.val);
-  R.scrollLeft = last * QW;
-  show(st.val);
+  const put = v => {
+    last = Math.round(quizIdx(T, v));
+    st.val = T[last];
+    R.scrollLeft = last * QW;
+    show(st.val);
+  };
+  put(q.from);
   st.reveal = (a, done) => {
     const A = quizIdx(T, a),
       B = quizIdx(T, q.real),
@@ -855,6 +902,7 @@ function quizRuler(q) {
       };
     st.raf = requestAnimationFrame(fr);
   };
+  return put;
 }
 // Ce que l'écart veut dire, en clair
 function quizSay(q, a, p) {
@@ -890,6 +938,8 @@ function quizAnswer(a) {
   const p = quizScore(q, a);
   st.done = { a, p };
   st.R.push({ q, a, p });
+  quizKeep(q, a);
+  if (st.day) quizDayDone(p);
   quizLearn(q, p, a);
   buzz(p >= 80 ? [12, 40, 18] : 14);
   const good = q.k === 'est' || q.k === 'order' ? p >= 55 : p === 100,
@@ -917,10 +967,12 @@ function quizAnswer(a) {
       });
   };
   el.querySelector('footer').innerHTML =
-    `<button class="qgo" data-qz="next">${st.i + 1 >= QN ? 'Voir le bilan' : 'Suivante'}</button>`;
+    `<button class="qgo" data-qz="next">${st.day ? 'Continuer' : st.i + 1 >= st.Q.length ? 'Voir le bilan' : 'Suivante'}</button>`;
   const s = el.querySelectorAll('.qseg i')[st.i];
-  s.className = '';
-  s.innerHTML = `<b style="--s:${Math.max(6, p)}%"></b>`;
+  if (s) {
+    s.className = '';
+    s.innerHTML = `<b style="--s:${Math.max(6, p)}%"></b>`;
+  }
   if (q.k === 'est') {
     st.reveal(a, fin);
     el.querySelector('.qgo').focus({ preventScroll: true });
@@ -970,21 +1022,39 @@ function quizStep(quiet) {
   const st = QZ;
   cancelAnimationFrame(st.raf);
   st.i++;
-  if (st.i < QN) {
-    const q = st.Q[st.i];
-    if (q) {
-      st.q = q;
-      if (!quiet) quizDraw();
-      return;
-    }
+  const q = st.Q[st.i];
+  if (q) {
+    st.q = q;
+    if (!quiet) quizDraw();
+    return;
   }
   st.end = true;
-  if (!quiet) quizEnd();
+  if (!st.day) quizTally(st);
+  if (!quiet) st.day ? quizHome() : quizEnd();
+}
+/** Le score est gardé dès la dernière réponse, même si on ferme sans lire le bilan. */
+function quizTally(st) {
+  const s = Math.round(st.R.reduce((a, r) => a + r.p, 0) / st.R.length),
+    H = S.quiz || (S.quiz = []),
+    same = H.filter(x => (x.g || '') === st.g);
+  st.tal = { s, prev: same.at(-1)?.s, best: Math.max(0, ...same.map(x => x.s)) };
+  H.push({ at: Date.now(), s, ...(st.g && { g: st.g }) });
+  if (H.length > 50) H.shift();
+  save();
 }
 function quizClick(e) {
   const o = e.target.closest('[data-qi]'),
     b = e.target.closest('[data-qz]'),
+    th = e.target.closest('[data-qt]'),
+    op = e.target.closest('[data-qop]'),
     st = QZ;
+  if (th) return quizOpen({ g: th.dataset.qt });
+  if (op) {
+    quizClose();
+    if (view !== 'operations' && view !== 'accueil') location.hash = '#operations';
+    setTimeout(() => openDetail(op.dataset.qop), 60);
+    return;
+  }
   if (o && !st.done) {
     const i = +o.dataset.qi;
     if (st.q.k !== 'order') {
@@ -1020,22 +1090,42 @@ function quizClick(e) {
   }
   if (!b) return;
   const k = b.dataset.qz;
-  if (k === 'x') quizClose();
-  else if (k === 'ok') quizAnswer(st.val);
-  else if (k === 'next') quizStep();
-  else if (k === 'again') {
-    QZ = null;
-    quizOpen();
-  }
+  const go = {
+    x: quizBack,
+    ok: () => quizAnswer(st.val),
+    next: () => quizStep(),
+    again: () => {
+      const g = st.g;
+      QZ = null;
+      quizOpen({ g });
+    },
+    play: () => quizOpen(QZ && !QZ.day ? { g: QZ.g } : {}),
+    day: () => quizOpen({ day: true }),
+    hub: quizHome,
+    bet: () => betOpen(),
+    betok: betPlace,
+    betx: betDrop,
+    betnew: () => betOpen(BT.b.g, true),
+    betg: () => betOpen(b.dataset.g),
+  };
+  go[k]?.();
 }
 function quizKey(e) {
   if (e.key === 'Escape') {
     e.stopPropagation();
-    quizClose();
+    quizBack();
     return;
   }
-  const st = QZ;
-  if (!st || st.end || e.target.id === 'qzI') return;
+  const st = $('qz').className === 'bet' ? BT : QZ;
+  if (!st || st.end || e.target.id === 'qzI' || $('qz').className === 'hub') return;
+  if (st.bet) {
+    const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    if (d && !st.done && e.target.id === 'qzR') {
+      e.preventDefault();
+      st.move(d);
+    }
+    return;
+  }
   if (!st.done && st.q.k === 'est') {
     const d = {
       ArrowRight: 1,
@@ -1065,13 +1155,9 @@ function quizEnd() {
   const st = QZ,
     el = $('qz'),
     R = st.R,
-    sc = Math.round(R.reduce((a, r) => a + r.p, 0) / R.length),
-    H = S.quiz || (S.quiz = []),
-    prev = H[H.length - 1]?.s,
-    best = H.reduce((a, x) => Math.max(a, x.s), 0);
-  H.push({ at: Date.now(), s: sc });
-  if (H.length > 50) H.shift();
-  save();
+    { s: sc, prev, best } = st.tal,
+    K = quizKnow(),
+    up = Math.round(K.all * 100) - Math.round(st.k0 * 100);
   const nm = r => r.q.t || r.q.sub,
     ES = R.filter(r => r.q.k === 'est' && r.q.unit === '€'),
     lg = r => Math.log(Math.max(100, r.a) / r.q.real),
@@ -1118,30 +1204,26 @@ function quizEnd() {
       .catch(() => end(vanEnd(sc)));
   }
   el.className = 'end';
-  el.style.setProperty(
-    '--c',
+  quizPaint(
+    el,
     w && Math.abs(lg(w)) >= 0.3 && w.q.col !== QACC ? w.q.col : bill() ? QBILL[0] : QACC,
   );
+  const wg = w ? quizTheme(w.q.topic, K.who) : '',
+    bet = !demo && !betNow() ? (betThemes().includes(wg) ? wg : betTot) : '';
   const row = r => {
     const q = r.q,
       g = r.p >= 55,
-      t =
-        (q.k !== 'qcm' && q.t) ||
-        (q.k === 'op' || q.k === 'qui'
-          ? q.opts[q.ans].t
-          : q.k === 'order'
-            ? 'Classement'
-            : q.opts[q.ans].t),
-      s =
-        q.k === 'est'
-          ? q.q.replace(/ \?$/, '')
-          : q.k === 'op'
-            ? q.big + ', ' + q.sub.toLowerCase()
-            : q.k === 'hl'
-              ? q.q.replace(/ \?$/, '')
-              : q.k === 'order'
-                ? q.sub
-                : q.q.replace(/ \?$/, '') + (q.sub ? ', ' + q.sub.toLowerCase() : '');
+      A = q.opts?.[q.ans]?.t,
+      ask = q.q.replace(/ \?$/, ''),
+      [t, s] =
+        {
+          vf: () => [q.q.replace(/\.$/, ''), `${A}. ${cap(q.say || '')}`],
+          est: () => [q.t, ask],
+          hl: () => [q.t, ask],
+          op: () => [A, `${q.big}, ${q.sub.toLowerCase()}`],
+          order: () => ['Classement', q.sub],
+        }[q.k]?.() ||
+        (q.t ? [q.t, `${A}. ${ask}`] : [A, ask + (q.sub ? ', ' + q.sub.toLowerCase() : '')]);
     let dm = '';
     if (q.k === 'est') {
       const m = Math.max(r.a, q.real) || 1;
@@ -1154,31 +1236,20 @@ function quizEnd() {
         ? `<ul class="qops">${top
             .map(([id, v]) => {
               const o = BYID.get(id);
-              return o
-                ? `<li><span>${esc(disp(o))}</span><small>${esc(dShort(E.effDate(o)))}</small><b class="tn">${esc(f0(v))}</b></li>`
-                : '';
+              return o ? quizOp(o, v) : '';
             })
             .join('')}</ul>`
         : '';
     const hd = `<div class="row1"><span class="sp"><b>${esc(t)}</b><small>${esc(s)}</small></span><span class="pt tn">${r.p}</span></div>${dm}`;
     return `<li class="${g ? 'ok' : 'ko'}">${lst ? `<details><summary>${hd}</summary>${lst}</details>` : hd}</li>`;
   };
-  el.innerHTML = `<header><button class="qx" data-qz="x" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>${
-    H.length > 1
-      ? `<div class="qhs" role="img" aria-label="Tes ${Math.min(10, H.length)} derniers scores">${H.slice(
-          -10,
-        )
-          .map(
-            (x, i, A) =>
-              `<i class="${i === A.length - 1 ? 'on' : ''}" style="height:${Math.max(8, x.s)}%"></i>`,
-          )
-          .join('')}</div>`
-      : ''
-  }</header>
-   <main><section class="qsc"><strong class="tn" id="qzS">${RM() ? sc : 0}</strong><span>${prev == null ? 'sur 100' : sc > best ? 'Nouveau record' : sc === prev ? 'Comme la dernière fois' : `${Math.abs(sc - prev)} de ${sc > prev ? 'mieux' : 'moins'} que la dernière fois`}</span></section>${hd ? `<h2>${hd}</h2>` : ''}${sub ? `<p class="qsub">${sub}</p>` : ''}${ai ? '<div class="qia wait" id="qzV" aria-live="polite"><svg class="i"><use href="#i-spark"/></svg><p><i></i><i></i></p></div>' : loc ? `<div class="qia"><p>${esc(loc)}</p></div>` : ''}<ul class="qrec">${R.slice()
+  el.innerHTML = `<header><button class="qx" data-qz="x" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>${quizScores(S.quiz)}</header>
+   <main><section class="qsc"><strong class="tn" id="qzS">${RM() ? sc : 0}</strong><span>${prev == null ? 'sur 100' : sc > best ? 'Nouveau record' : sc === prev ? 'Comme la dernière fois' : `${Math.abs(sc - prev)} de ${sc > prev ? 'mieux' : 'moins'} que la dernière fois`}</span></section>${hd ? `<h2>${hd}</h2>` : ''}${sub ? `<p class="qsub">${sub}</p>` : ''}<p class="qup"><span>Tu connais <b>${Math.round(K.all * 100)}\u00a0%</b> de tes dépenses</span>${up ? `<em class="tn">${up > 0 ? '+' : '−'}${Math.abs(up)}</em>` : ''}</p>${ai ? '<div class="qia wait" id="qzV" aria-live="polite"><svg class="i"><use href="#i-spark"/></svg><p><i></i><i></i></p></div>' : loc ? `<div class="qia"><p>${esc(loc)}</p></div>` : ''}<ul class="qrec">${R.slice()
      .sort((a, b) => a.p - b.p)
      .map(row)
-     .join('')}</ul></main><footer><button class="qgo" data-qz="again">Rejouer</button></footer>`;
+     .join(
+       '',
+     )}</ul></main><footer class="two">${bet ? `<button class="qgo alt" data-qz="betg" data-g="${esc(bet)}">Parier</button>` : ''}<button class="qgo" data-qz="again">Rejouer</button></footer>`;
   const n = $('qzS');
   if (!RM()) {
     let t0 = 0;

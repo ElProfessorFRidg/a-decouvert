@@ -1929,11 +1929,11 @@ const Engine = (() => {
     ),
   );
   const LISTS =
-      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz asks nights liveTodo jobs shifts dus fois'.split(
+      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz asks nights liveTodo jobs shifts dus fois paris qh'.split(
         ' ',
       ),
     MAPS =
-      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP vIPn vIC vICn revOff recat aud sim pals'.split(
+      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP vIPn vIC vICn revOff recat aud sim pals qday'.split(
         ' ',
       );
   const DAYS = ['bd', 'ud', 'pdate', 'vd', 'dOverride', 'legacyDate'];
@@ -2003,6 +2003,19 @@ const Engine = (() => {
       only('avis', x => str(x, ['k', 'q', 't']) && Number.isInteger(x.n) && x.n > 0 && x.n < 6);
       only('app', x => str(x, ['k', 't']));
     }
+    const num = (x, L) => L.every(k => Number.isFinite(x[k])),
+      ymdOk = x => /^\d{4}-\d\d-\d\d$/.test(x);
+    if (S.paris)
+      S.paris = S.paris.filter(
+        b =>
+          num(b, ['at', 'v']) &&
+          typeof b.g === 'string' &&
+          ymdOk(b.from) &&
+          ymdOk(b.to) &&
+          (!b.done || (plainObj(b.done) && num(b.done, ['real', 'p']))),
+      );
+    if (S.qh) S.qh = S.qh.filter(h => num(h, ['at', 'a', 'r']) && typeof h.k === 'string');
+    if (S.qday && !(ymdOk(S.qday.d) && num(S.qday, ['p', 'n']))) delete S.qday;
     if (S.nights)
       S.nights = S.nights.filter(
         n =>

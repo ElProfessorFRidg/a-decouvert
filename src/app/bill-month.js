@@ -497,6 +497,11 @@ function extraPaint(today) {
         `<button class="xp" data-defi="${esc(d.id)}"><b class="num">${st.k === 'raté' ? 'Perdu' : `${st.day}/${+d.n}`}</b><span>${esc(d.c ? 'sans ' + defiWho(d) : 'le défi')}</span></button>`,
       );
     }
+    const qn = quizNews();
+    if (qn)
+      L.push(
+        `<button class="xp" data-act="${qn.act}"><b class="num">${esc(qn.b)}</b><span>${esc(qn.x)}</span></button>`,
+      );
     if (g)
       L.push(
         `<a class="xp ghostf" href="#plan"><b class="num">${pct(g.s, g.t)} %</b><span>${esc(g.n)}</span></a>`,

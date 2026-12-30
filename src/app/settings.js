@@ -73,7 +73,7 @@ function renderPlus() {
     )
     .join(
       '',
-    )}</div>${bill() ? '' : toolTiles()}<button class="quizb" data-act="quiz" style="margin:0 0 12px"><span class="qi">?</span><span class="sp"><b>Devine tes dépenses</b></span><svg class="i"><use href="#i-r"/></svg></button><button class="wrapb" data-act="wrap" style="margin-bottom:12px"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button><button class="recap" data-act="month" style="margin:0 0 12px"><span><small>Ton mois</small><b>${esc(cap(periodName(period(-1))))}</b></span><svg class="i" style="fill:#fff;stroke:none;width:24px;height:24px"><use href="#i-spark"/></svg></button>`;
+    )}</div>${bill() ? '' : toolTiles()}${quizTile('margin:0 0 12px')}<button class="wrapb" data-act="wrap" style="margin-bottom:12px"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button><button class="recap" data-act="month" style="margin:0 0 12px"><span><small>Ton mois</small><b>${esc(cap(periodName(period(-1))))}</b></span><svg class="i" style="fill:#fff;stroke:none;width:24px;height:24px"><use href="#i-spark"/></svg></button>`;
 }
 const NUMF = [
   ['rev', 'Revenu prévu par période (€)', 'eur'],
@@ -139,7 +139,9 @@ function renderSet() {
       ['non', 'Aucune'],
     ]
       .map(o => `<option value="${o[0]}" ${VAN() === o[0] ? 'selected' : ''}>${o[1]}</option>`)
-      .join('')}</select></div></div></div>`,
+      .join(
+        '',
+      )}</select></div><div><label class="f" for="sQh">Devine sur l'accueil</label><select id="sQh" data-set="qhome" data-t="txt"><option value="oui" ${S.qhome !== 'non' ? 'selected' : ''}>Affiché</option><option value="non" ${S.qhome === 'non' ? 'selected' : ''}>Masqué</option></select></div></div></div>`,
     argent: `<div class="card"><div class="g2">${NUMF.slice(0, 4).map(fld).join('')}</div><details class="adv"><summary>Calculs avancés</summary><div class="g2">${NUMF.slice(4).map(fld).join('')}</div></details><button class="soft wide" id="obRe" style="margin-top:12px">Refaire la configuration</button></div>`,
     comptes: `<div class="card"><h2>Comptes</h2>${S.accounts.map(a => `<div class="rl"><input data-acn="${esc(a.id)}" value="${esc(a.name || '')}" aria-label="Nom du compte"><span class="sm mut tn">${esc(a.num ? mask(a.num) : 'saisi')}</span></div>`).join('') || ''}<button class="soft" id="acAdd" style="margin-top:12px"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter un compte</button>
     <h2 style="margin-top:16px">Règles</h2>${S.rules.map((r, i) => `<div class="rl"><span>« ${esc(cap(r.m))} » ${r.s === '+' ? '(entrées)' : ''} ${r.acct ? '(' + esc(acctName(r.acct)) + ')' : ''} → <b>${esc(CAT[r.c]?.n)}</b> <span class="sm mut">${TX.filter(t => ruleHit(t, r)).length} opérations</span></span><button class="ghost dan" data-rdel="${i}">Supprimer</button></div>`).join('') || ''}<button class="soft" id="rAdd" style="margin-top:12px"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter une règle</button></div>`,

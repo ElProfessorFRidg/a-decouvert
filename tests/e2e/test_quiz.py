@@ -17,7 +17,7 @@ open('.tmp/tdv.html', 'w').write(
     classique()
     .replace(
         'selWatch();\nboot();',
-        "selWatch();window.__T={TX:()=>TX,S:()=>S,qz:()=>QZ,quizData,quizPeriods,quizAll,quizNext,quizScore,quizWeight,quizLeak,quizOpen,quizClose,quizText,quizReact,quizAsk,quizCustom,quizDraw,qFam,quizTicks,GROUPS,CAT,E,isTr,parts,grp,disp,quizReset:()=>{QZ=null}};boot();",
+        "selWatch();window.__T={TX:()=>TX,S:()=>S,qz:()=>QZ,quizData,quizPeriods,quizAll,quizNext,quizScore,quizWeight,quizLeak,quizOpen,quizClose,quizText,quizReact,quizAsk,quizCustom,quizDraw,qFam,quizHome,quizKnow,quizFrom,quizTheme,quizDayPick,quizNews,betSpans,betState,betSettle,betUsual,betNow,betOpen,dkey,addD,parts,quizTicks,GROUPS,CAT,E,isTr,parts,grp,disp,quizReset:()=>{QZ=null}};boot();",
         1,
     )
 )
@@ -150,7 +150,8 @@ with sync_playwright() as p:
     pg.evaluate("location.hash='#plus'")
     pg.wait_for_timeout(400)
     pg.click('[data-act=quiz]')
-    pg.wait_for_selector('#qz h2')
+    pg.click('#qz.hub [data-qz=play]')
+    pg.wait_for_selector('#qz .qseg')
     W = []
     K = []
     for i in range(8):
@@ -159,8 +160,6 @@ with sync_playwright() as p:
             """()=>{const q=__T.qz().q,h=document.getElementById('qz').innerHTML;return{k:q.k,val:document.getElementById('qzI')?.value,real:q.real,nums:q.k==='est'?0:(q.opts||[]).filter(o=>o.v>9999&&h.includes(Math.round(o.v/100).toLocaleString('fr-FR')+'\u00a0€')).length}}"""
         )
         K.append(st['k'])
-        if st['k'] == 'est' and st['val'] not in ('30', '25', '5'):
-            W.append(['départ', st])
         if st['nums']:
             W.append(['réponse visible', st])
         W += pg.evaluate(LARGE)
@@ -197,6 +196,8 @@ with sync_playwright() as p:
     # fermer puis rouvrir au même endroit
     rep(pg)
     pg.click('#qz [data-qz=x]')
+    ok('la croix ramène d\'abord à l\'accueil du jeu', pg.query_selector('#qz.hub') is not None)
+    pg.click('#qz [data-qz=x]')
     pg.wait_for_timeout(200)
     ok(
         'fermer rend la page',
@@ -205,6 +206,8 @@ with sync_playwright() as p:
         ),
     )
     pg.click('[data-act=quiz]')
+    ok('partie en cours : reprendre', 'Reprendre' in pg.inner_text('#qz footer'))
+    pg.click('#qz [data-qz=play]')
     pg.wait_for_timeout(400)
     ok(
         'rouvrir reprend à la question suivante',
@@ -218,6 +221,7 @@ with sync_playwright() as p:
         if pg.evaluate("!!__T.qz().end"):
             pg.click('#qz [data-qz=again]')
             pg.wait_for_timeout(450)
+    pg.evaluate("(()=>{const q=__T.qz();q.q={k:'est',topic:'x',key:'x|x',t:'Test',ic:'',q:'Combien ?',real:4200,unit:'€',ids:[]};q.done=null;__T.quizDraw()})()")
     pg.evaluate("document.getElementById('qzR').scrollLeft+=12*7")
     pg.wait_for_timeout(400)
     r = pg.evaluate("[__T.qz().val,document.getElementById('qzI').value]")
@@ -240,6 +244,7 @@ with sync_playwright() as p:
         "[document.getElementById('qzI').value.replace(/\\s/g,''),String(Math.round(__T.qz().q.real/100)),__T.qz().done.a]"
     )
     ok('la règle finit sur le vrai montant', r[0] == r[1] and r[2] == 123400, r)
+    pg.keyboard.press('Escape')
     pg.keyboard.press('Escape')
     pg.wait_for_timeout(200)
     ok('Échap ferme', pg.evaluate("document.getElementById('qz').hidden"))

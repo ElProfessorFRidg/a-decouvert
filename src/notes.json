@@ -1,5 +1,17 @@
 [
   {
+    "version": "5.24.0",
+    "date": "2026-12-30",
+    "items": [
+      "Devine a son accueil : combien tu connais de tes dépenses, thème par thème, avec ce que tu disais et le vrai chiffre",
+      "Question du jour, sur l'accueil : une seule par jour, avec ta série",
+      "Parie sur ton week-end, ta semaine ou ton mois : l'app compte toute seule et tranche à la fin",
+      "Touche un thème pour jouer cinq questions dessus",
+      "Devine : vraies couleurs par thème, règle qui démarre au bon ordre de grandeur, chiffre au-dessus de l'aiguille",
+      "Bilan de Devine : ce que tu as gagné en connaissance, et chaque opération s'ouvre pour la corriger"
+    ]
+  },
+  {
     "version": "5.23.0",
     "date": "2026-12-30",
     "items": [

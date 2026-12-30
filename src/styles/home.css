@@ -659,8 +659,8 @@ details.addf[open] > summary {
   place-items: center;
   font-weight: 900;
   font-size: 22px;
-  color: #fff;
-  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  color: #2a1500;
+  background: #ffcf3f;
 }
 .pchip {
   display: flex;

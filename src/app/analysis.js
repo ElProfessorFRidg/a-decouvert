@@ -170,7 +170,7 @@ function renderAna() {
    ${ms.length ? fold('commercants', 'Commerçants', `<div>${ms.map(m => crow(m, `data-merch="${esc(m)}"`, mgf(m) ? icon(mgf(m), 's') : '', A.merch[m] || 0, B.merch[m] || 0, mgf(m) ? GROUPS[mgf(m)][1] : 'var(--acc)', mxm)).join('')}</div>`) : ''}`;
   v.innerHTML = `${anaTabs()}${anaPane(
     'repartition',
-    `<button class="wrapb" data-act="wrap"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button><button class="quizb" data-act="quiz"><span class="qi">?</span><span class="sp"><b>Devine tes dépenses</b>${S.quiz?.length ? `<small>dernier score ${S.quiz[S.quiz.length - 1].s} · record ${Math.max(...S.quiz.map(x => x.s))}</small>` : ''}</span><svg class="i"><use href="#i-r"/></svg></button>`,
+    `<button class="wrapb" data-act="wrap"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button>${quizTile()}`,
   )}${anaPane(
     'comparer',
     `<div class="card"><select id="cmpM" aria-label="Périodes comparées">${[
