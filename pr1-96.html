@@ -3860,8 +3860,8 @@ details.addf[open] > summary {
   place-items: center;
   font-weight: 900;
   font-size: 22px;
-  color: #fff;
-  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  color: #2a1500;
+  background: #ffcf3f;
 }
 .pchip {
   display: flex;
@@ -9062,14 +9062,16 @@ div.audh {
 }
 
 #qz {
-  --k: color-mix(in oklab, var(--c) 58%, #07070c);
+  --k: #0f5b43;
+  --f: #fff;
+  --o: rgb(0 0 0 / 0.2);
   position: fixed;
   inset: 0;
   z-index: 85;
   display: flex;
   flex-direction: column;
   background: var(--k);
-  color: #fff;
+  color: var(--f);
   outline: 0;
   transition: background-color 0.5s var(--e-soft);
   padding: env(safe-area-inset-top, 0) max(20px, calc(50vw - 260px)) 0;
@@ -9093,7 +9095,7 @@ div.audh {
   padding: 0;
   border-radius: 50%;
   background: none;
-  color: #fff;
+  color: var(--f);
   display: grid;
   place-items: center;
 }
@@ -9106,18 +9108,18 @@ div.audh {
   flex: 1;
   height: 6px;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--f) 20%, transparent);
   overflow: hidden;
 }
 #qz .qseg i.on {
-  background: rgba(255, 255, 255, 0.45);
+  background: color-mix(in srgb, var(--f) 45%, transparent);
 }
 #qz .qseg b {
   display: block;
   height: 100%;
   width: var(--s);
   border-radius: 9px;
-  background: #fff;
+  background: var(--f);
   animation: qzw 0.5s var(--e-soft);
 }
 @keyframes qzw {
@@ -9148,9 +9150,9 @@ div.audh {
 }
 #qz .qh .ic,
 #qz .qo .ic {
-  --c: #fff !important;
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  --c: var(--f) !important;
+  background: color-mix(in srgb, var(--f) 16%, transparent);
+  color: var(--f);
 }
 #qz .qh b {
   font-weight: 700;
@@ -9196,10 +9198,10 @@ div.audh {
   margin: 0 -0.36ch 0 -0.25ch;
   font: inherit;
   letter-spacing: inherit;
-  color: #fff;
+  color: var(--f);
   min-width: 1ch;
   max-width: 72vw;
-  caret-color: #fff;
+  caret-color: var(--f);
 }
 #qz .qr {
   position: relative;
@@ -9218,7 +9220,7 @@ div.audh {
   display: none;
 }
 #qz .qr:focus-visible {
-  background: rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--f) 7%, transparent);
 }
 #qz .qt {
   position: relative;
@@ -9233,12 +9235,12 @@ div.audh {
   height: 20px;
   margin-left: -1px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.42);
+  background: color-mix(in srgb, var(--f) 42%, transparent);
   scroll-snap-align: center;
 }
 #qz .qt > i.m {
   height: 34px;
-  background: rgba(255, 255, 255, 0.85);
+  background: color-mix(in srgb, var(--f) 85%, transparent);
 }
 #qz .qt > i b {
   position: absolute;
@@ -9247,11 +9249,11 @@ div.audh {
   transform: translateX(-50%);
   font-size: 13px;
   font-weight: 650;
-  color: rgba(255, 255, 255, 0.82);
+  color: color-mix(in srgb, var(--f) 82%, transparent);
   font-style: normal;
 }
 #qz .qv input::placeholder {
-  color: rgba(255, 255, 255, 0.45);
+  color: color-mix(in srgb, var(--f) 45%, transparent);
   opacity: 1;
 }
 #qz .qrw {
@@ -9267,7 +9269,7 @@ div.audh {
   height: 50px;
   margin-left: -2px;
   border-radius: 4px;
-  background: #fff;
+  background: var(--f);
   pointer-events: none;
   box-shadow: 0 0 0 4px var(--k);
 }
@@ -9276,7 +9278,7 @@ div.audh {
   top: 38px;
   height: 34px;
   width: 0;
-  background: rgba(255, 255, 255, 0.34);
+  background: color-mix(in srgb, var(--f) 34%, transparent);
   border-radius: 3px;
 }
 #qz .qt > em {
@@ -9288,8 +9290,8 @@ div.audh {
   font-style: normal;
   font-size: 12px;
   font-weight: 750;
-  background: #fff;
-  color: #111;
+  background: var(--f);
+  color: var(--k);
   border-radius: 99px;
   padding: 2px 9px;
   line-height: 18px;
@@ -9302,7 +9304,7 @@ div.audh {
   width: 2px;
   height: 16px;
   margin-left: -1px;
-  background: #fff;
+  background: var(--f);
   border-radius: 2px;
 }
 #qz.rv .qt > em {
@@ -9330,8 +9332,8 @@ div.audh {
   min-height: 72px;
   padding: 14px 16px;
   border-radius: 24px;
-  background: rgba(255, 255, 255, 0.13);
-  color: #fff;
+  background: var(--o);
+  color: var(--f);
   text-align: left;
   overflow: hidden;
   font-size: 18px;
@@ -9365,7 +9367,7 @@ div.audh {
   top: 0;
   bottom: 0;
   width: 0;
-  background: rgba(255, 255, 255, 0.16);
+  background: color-mix(in srgb, var(--f) 16%, transparent);
   transition: width 0.7s var(--e-soft);
 }
 #qz .k-duel .qo,
@@ -9422,14 +9424,14 @@ div.audh {
 }
 #qz.rv .qo.ok {
   opacity: 1;
-  background: #fff;
-  color: #111;
+  background: var(--f);
+  color: var(--k);
 }
 #qz.rv .qo.ok > i {
-  background: color-mix(in srgb, var(--c) 26%, #fff);
+  background: color-mix(in srgb, var(--k) 22%, var(--f));
 }
 #qz.rv .qo.ok .ic {
-  background: color-mix(in srgb, var(--k) 16%, #fff);
+  background: color-mix(in srgb, var(--k) 16%, var(--f));
   color: var(--k);
 }
 #qz.rv .qo.ko .t {
@@ -9449,20 +9451,20 @@ div.audh {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  border: 2px solid rgba(255, 255, 255, 0.4);
+  border: 2px solid color-mix(in srgb, var(--f) 40%, transparent);
   font-weight: 850;
   font-size: 17px;
   font-variant-numeric: tabular-nums;
 }
 #qz .k-order .qo.on::before {
-  background: #fff;
-  border-color: #fff;
-  color: #111;
+  background: var(--f);
+  border-color: var(--f);
+  color: var(--k);
 }
 #qz.rv .k-order .qo.ok::before {
   background: var(--k);
   border-color: var(--k);
-  color: #fff;
+  color: var(--f);
 }
 #qz .qres {
   flex: none;
@@ -9503,7 +9505,7 @@ div.audh {
   margin: 4px 0 0;
   font-size: 17px;
   font-weight: 550;
-  color: rgba(255, 255, 255, 0.88);
+  color: color-mix(in srgb, var(--f) 88%, transparent);
 }
 #qz .qp {
   list-style: none;
@@ -9521,7 +9523,7 @@ div.audh {
   border-radius: 12px;
   overflow: hidden;
   font-size: 15px;
-  background: rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--f) 8%, transparent);
 }
 #qz .qp li > * {
   position: relative;
@@ -9538,7 +9540,7 @@ div.audh {
   top: 0;
   bottom: 0;
   width: var(--w);
-  background: rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--f) 12%, transparent);
 }
 #qz .qp b {
   z-index: 1;
@@ -9557,8 +9559,8 @@ div.audh {
   width: 100%;
   min-height: 58px;
   border-radius: 22px;
-  background: #fff;
-  color: #111;
+  background: var(--f);
+  color: var(--k);
   font-size: 18px;
   font-weight: 800;
   transition: transform 0.16s var(--e-soft);
@@ -9567,7 +9569,7 @@ div.audh {
   transform: scale(0.98);
 }
 #qz button:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--f);
   outline-offset: 3px;
 }
 #qz .qsc {
@@ -9585,7 +9587,7 @@ div.audh {
 #qz .qsc span {
   font-size: 16px;
   font-weight: 650;
-  color: rgba(255, 255, 255, 0.88);
+  color: color-mix(in srgb, var(--f) 88%, transparent);
   max-width: 9em;
   line-height: 1.25;
 }
@@ -9596,7 +9598,7 @@ div.audh {
 #qz .qsub {
   margin: 8px 0 0;
   font-size: 17px;
-  color: rgba(255, 255, 255, 0.88);
+  color: color-mix(in srgb, var(--f) 88%, transparent);
 }
 #qz .qhs {
   margin-left: auto;
@@ -9608,10 +9610,10 @@ div.audh {
 #qz .qhs i {
   width: 7px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.34);
+  background: color-mix(in srgb, var(--f) 34%, transparent);
 }
 #qz .qhs i.on {
-  background: #fff;
+  background: var(--f);
 }
 #qz .qrec {
   list-style: none;
@@ -9620,7 +9622,7 @@ div.audh {
 }
 #qz .qrec li {
   padding: 14px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 1px solid color-mix(in srgb, var(--f) 18%, transparent);
 }
 #qz .row1 {
   display: flex;
@@ -9636,7 +9638,7 @@ div.audh {
 #qz .row1 small {
   display: block;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.8);
+  color: color-mix(in srgb, var(--f) 80%, transparent);
   margin-top: 1px;
 }
 #qz .pt {
@@ -9646,7 +9648,7 @@ div.audh {
   text-align: right;
 }
 #qz li.ko .pt {
-  color: rgba(255, 255, 255, 0.72);
+  color: color-mix(in srgb, var(--f) 72%, transparent);
 }
 #qz .qdm {
   position: relative;
@@ -9659,7 +9661,7 @@ div.audh {
   left: 0;
   right: 0;
   height: 2px;
-  background: rgba(255, 255, 255, 0.18);
+  background: color-mix(in srgb, var(--f) 18%, transparent);
 }
 #qz .qdm u,
 #qz .qdm s {
@@ -9673,21 +9675,21 @@ div.audh {
 }
 #qz .qdm u {
   left: var(--a);
-  border: 2.5px solid #fff;
+  border: 2.5px solid var(--f);
   background: var(--k);
 }
 #qz .qdm s {
   left: var(--b);
-  background: #fff;
+  background: var(--f);
 }
 #qz .qdl {
   display: flex;
   justify-content: space-between;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.85);
+  color: color-mix(in srgb, var(--f) 85%, transparent);
 }
 #qz .qdl b {
-  color: #fff;
+  color: var(--f);
 }
 #qz .qrec summary {
   list-style: none;
@@ -9697,7 +9699,7 @@ div.audh {
   display: none;
 }
 #qz .qrec summary:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--f);
   outline-offset: 3px;
   border-radius: 8px;
 }
@@ -9722,7 +9724,7 @@ div.audh {
   white-space: nowrap;
 }
 #qz .qops small {
-  color: rgba(255, 255, 255, 0.75);
+  color: color-mix(in srgb, var(--f) 75%, transparent);
   font-size: 13.5px;
 }
 #qz .qres .vq {
@@ -9730,7 +9732,7 @@ div.audh {
   font-weight: 750;
   line-height: 1.25;
   letter-spacing: -0.02em;
-  color: #fff;
+  color: var(--f);
   margin-top: 8px;
   text-wrap: pretty;
 }
@@ -9750,7 +9752,7 @@ div.audh {
   margin-top: 18px;
   padding: 16px;
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--f) 14%, transparent);
 }
 #qz .qia .i {
   flex: none;
@@ -9778,7 +9780,7 @@ div.audh {
 #qz .qia.wait p i {
   height: 14px;
   border-radius: 7px;
-  background: rgba(255, 255, 255, 0.22);
+  background: color-mix(in srgb, var(--f) 22%, transparent);
   animation: qzp 1.1s ease-in-out infinite alternate;
 }
 #qz .qia.wait p i + i {
@@ -9855,7 +9857,7 @@ div.audh {
   position: relative;
   min-height: 120px;
   border-radius: 26px;
-  background: rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--f) 7%, transparent);
   overflow: hidden;
 }
 #qz .qst .col {
@@ -9868,8 +9870,8 @@ div.audh {
   border-radius: 22px 22px 0 0;
   background: repeating-linear-gradient(
     -45deg,
-    rgba(255, 255, 255, 0.16) 0 9px,
-    rgba(255, 255, 255, 0.26) 9px 18px
+    color-mix(in srgb, var(--f) 16%, transparent) 0 9px,
+    color-mix(in srgb, var(--f) 26%, transparent) 9px 18px
   );
   display: flex;
   flex-direction: column;
@@ -9896,7 +9898,7 @@ div.audh {
   left: 0;
   right: 0;
   bottom: 50%;
-  border-bottom: 3px dashed #fff;
+  border-bottom: 3px dashed var(--f);
 }
 #qz .qst .ln span {
   position: absolute;
@@ -9914,13 +9916,13 @@ div.audh {
   opacity: 0.85;
 }
 #qz.rv .qst .col {
-  background: #fff;
+  background: var(--f);
 }
 #qz.rv .qst .col .ic {
   background: var(--k);
 }
 #qz.rv .qst .ln {
-  border-color: color-mix(in srgb, var(--c) 60%, #fff);
+  border-color: color-mix(in srgb, var(--k) 40%, var(--f));
 }
 #qz ul.qst.c {
   list-style: none;
@@ -9948,8 +9950,8 @@ div.audh {
   animation-delay: 0.36s;
 }
 #qz .qst.c .ic {
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  background: color-mix(in srgb, var(--f) 16%, transparent);
+  color: var(--f);
 }
 #qz .qhint {
   display: flex;
@@ -9963,7 +9965,7 @@ div.audh {
   gap: 6px;
   padding: 6px 13px 6px 6px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.13);
+  background: color-mix(in srgb, var(--f) 13%, transparent);
   font-size: 15px;
   font-weight: 700;
 }
@@ -9971,8 +9973,8 @@ div.audh {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  background: color-mix(in srgb, var(--f) 16%, transparent);
+  color: var(--f);
 }
 
 #qz .qos:not(.k-hl) {
@@ -10097,9 +10099,9 @@ div.audh {
   max-height: 420px;
 }
 #qz .qst .col .ic {
-  --c: #fff !important;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.2);
+  --c: var(--f) !important;
+  color: var(--f);
+  background: color-mix(in srgb, var(--f) 20%, transparent);
 }
 #qz.rv .qst .col {
   width: 132px;
@@ -10109,7 +10111,7 @@ div.audh {
 #qz.rv .qst .col > b {
   position: static;
   font-size: 25px;
-  color: #111;
+  color: var(--k);
 }
 #qz.rv .qst .col .ic {
   display: none;
@@ -10156,10 +10158,10 @@ div.audh {
 }
 #qz.rv .qst .col {
   min-height: 46px;
-  background: #fff;
+  background: var(--f);
 }
 #qz.rv .qst .ln {
-  border-color: rgba(255, 255, 255, 0.55);
+  border-color: color-mix(in srgb, var(--f) 55%, transparent);
 }
 #qz.rv .qst.g {
   max-height: 340px;
@@ -10176,6 +10178,332 @@ div.audh {
   #qz.rv .qst.g {
     min-height: 136px;
   }
+}
+
+
+#qz .qttl {
+  flex: 1;
+  margin-right: 34px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+}
+#qz .qkn {
+  display: grid;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.24;
+}
+#qz .qkn strong {
+  margin-left: -4px;
+  font-size: 89px;
+  font-weight: 850;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+#qz.hub h2 {
+  margin: 0;
+}
+#qz .qcd {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 21px;
+}
+#qz .qcc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 144px;
+  padding: 13px;
+  border-radius: 21px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  transition: transform 0.16s var(--e-soft);
+}
+#qz button.qcc:active,
+#qz .qth button:active,
+#qz .qbx:active {
+  transform: scale(0.97);
+}
+#qz .qcc.day {
+  background: #ffcf3f;
+  color: #2a1500;
+}
+#qz .qcc.bet {
+  background: #a9ecb0;
+  color: #0b3527;
+}
+#qz .qcc > b {
+  font-size: 55px;
+  font-weight: 850;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+#qz .qcc.bet > b {
+  font-size: 34px;
+}
+#qz .qcc > b svg {
+  display: block;
+}
+#qz .qcc small {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+#qz .qcc.bet[style] {
+  padding-bottom: 26px;
+}
+#qz .qcc > i {
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  bottom: 13px;
+  height: 5px;
+  border-radius: 5px;
+  background: linear-gradient(#0b3527, #0b3527) 0 / var(--w) 100% no-repeat rgb(11 53 39 / 0.2);
+}
+#qz .qcc > i.over {
+  background: #b3203a;
+}
+#qz .qth {
+  list-style: none;
+  margin: 21px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+#qz .qth button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 55px;
+  padding: 8px 13px 8px 8px;
+  border-radius: 17px;
+  background: var(--o);
+  color: var(--f);
+  text-align: left;
+  overflow: hidden;
+  transition: transform 0.16s var(--e-soft);
+}
+#qz .qth button > * {
+  position: relative;
+}
+#qz .qth button > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--p);
+  background: color-mix(in srgb, var(--f) 14%, transparent);
+}
+#qz .qth .ic {
+  flex: none;
+  width: 39px;
+  height: 39px;
+  border-radius: 13px;
+  background: var(--tk);
+  color: var(--tf);
+}
+#qz .qth b {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+#qz .qth small {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--f) 84%, transparent);
+}
+#qz .qth em {
+  font-style: normal;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+#qz .qv {
+  position: relative;
+  width: max-content;
+  align-self: center;
+}
+#qz .qv > span {
+  position: absolute;
+  left: calc(100% + 0.3em);
+  bottom: 0.18em;
+}
+#qz .qv.w {
+  flex-direction: column;
+  align-items: center;
+}
+#qz .qv.w > span {
+  position: static;
+  font-size: 21px;
+  font-weight: 700;
+}
+#qz .qbs {
+  flex: none;
+  display: grid;
+  gap: 8px;
+  margin-top: 21px;
+}
+#qz .mseg,
+#qz .msel {
+  background: var(--o);
+  color: var(--f);
+}
+#qz .mseg::before {
+  background: var(--f);
+  box-shadow: none;
+}
+#qz .mseg button {
+  color: var(--f);
+}
+#qz .mseg button[aria-checked="true"] {
+  color: var(--k);
+}
+#qz .msel .i {
+  opacity: 0.85;
+}
+#qz .qbl {
+  margin: 8px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+#qz.set .qrw {
+  visibility: hidden;
+}
+#qz.set .qres p {
+  text-align: center;
+}
+#qz .qbx {
+  flex: none;
+  align-self: flex-start;
+  min-height: 44px;
+  margin: 21px 0 13px;
+  padding: 0 17px;
+  border-radius: 22px;
+  background: var(--o);
+  color: var(--f);
+  font-size: 16px;
+  font-weight: 650;
+}
+#qz.bet .qst.g {
+  flex: none;
+  height: 233px;
+}
+#qz.bet .qst .col {
+  min-height: 0;
+  padding: 0;
+  height: var(--r);
+}
+#qz.bet.rv .qst .col > b {
+  position: absolute;
+  top: -34px;
+  color: var(--f);
+}
+#qz.bet > main > .qops {
+  margin-top: 21px;
+}
+#qz .qops li {
+  padding: 0;
+}
+#qz .qops button {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+}
+#qz .qup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 13px 0 0;
+  font-size: 17px;
+}
+#qz .qup em {
+  padding: 2px 10px;
+  border-radius: 21px;
+  background: var(--f);
+  color: var(--k);
+  font-style: normal;
+  font-size: 15px;
+  font-weight: 800;
+}
+#qz footer.two {
+  display: flex;
+  gap: 8px;
+}
+#qz .qgo.alt {
+  background: var(--o);
+  color: var(--f);
+}
+#qz .qos.k-vf {
+  max-height: 233px;
+}
+@media (max-width: 360px) {
+  #qz .qkn strong {
+    font-size: 72px;
+  }
+}
+@media (max-height: 700px) {
+  #qz .qcc {
+    min-height: 110px;
+  }
+  #qz .qcc > b {
+    font-size: 34px;
+  }
+  #qz.bet .qst.g {
+    height: 144px;
+  }
+}
+
+
+.qzc.cta {
+  background: #0f5b43;
+  color: #effff2;
+}
+.qzc > b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 10px;
+  border-radius: 13px;
+  background: #ffcf3f;
+  color: #2a1500;
+  font-size: 19px;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+}
+.qzc.cta small {
+  color: #c4e8cd;
+}
+#qz .mseg button {
+  padding: 6px 4px;
+  font-size: 15px;
+}
+
+body:has(#qz:not([hidden])) .toast {
+  z-index: 86;
+  bottom: calc(89px + env(safe-area-inset-bottom, 0px));
 }
 
 #wrap {
@@ -16979,11 +17307,11 @@ const Engine = (() => {
     ),
   );
   const LISTS =
-      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz asks nights liveTodo jobs shifts dus fois'.split(
+      'rules goals imports held trash accounts manualSubs plans trips ucats ugroups defis quiz asks nights liveTodo jobs shifts dus fois paris qh'.split(
         ' ',
       ),
     MAPS =
-      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP vIPn vIC vICn revOff recat aud sim pals'.split(
+      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP vIPn vIC vICn revOff recat aud sim pals qday'.split(
         ' ',
       );
   const DAYS = ['bd', 'ud', 'pdate', 'vd', 'dOverride', 'legacyDate'];
@@ -17053,6 +17381,19 @@ const Engine = (() => {
       only('avis', x => str(x, ['k', 'q', 't']) && Number.isInteger(x.n) && x.n > 0 && x.n < 6);
       only('app', x => str(x, ['k', 't']));
     }
+    const num = (x, L) => L.every(k => Number.isFinite(x[k])),
+      ymdOk = x => /^\d{4}-\d\d-\d\d$/.test(x);
+    if (S.paris)
+      S.paris = S.paris.filter(
+        b =>
+          num(b, ['at', 'v']) &&
+          typeof b.g === 'string' &&
+          ymdOk(b.from) &&
+          ymdOk(b.to) &&
+          (!b.done || (plainObj(b.done) && num(b.done, ['real', 'p']))),
+      );
+    if (S.qh) S.qh = S.qh.filter(h => num(h, ['at', 'a', 'r']) && typeof h.k === 'string');
+    if (S.qday && !(ymdOk(S.qday.d) && num(S.qday, ['p', 'n']))) delete S.qday;
     if (S.nights)
       S.nights = S.nights.filter(
         n =>
@@ -23849,6 +24190,7 @@ function hereSave() {
         at: Date.now(),
         h: (encOn() && { fiche: 'toi', jepeux: 'jepeux' }[view]) || hereKey(),
         y: scrollY,
+        tabs: encOn() ? null : tabTrails,
         tab: anaTab,
         off: homeOff,
         f: q || min || max ? null : f,
@@ -23872,6 +24214,13 @@ function hereLoad() {
   if (Number.isInteger(o.off) && o.off < 0 && o.off > -60) homeOff = o.off;
   for (const k in o.f || {}) if (Object.hasOwn(F, k) && typeof o.f[k] === 'string') F[k] = o.f[k];
   scrolls[o.h] = +o.y || 0;
+  const known = h => typeof h === 'string' && Object.hasOwn(VIEWS, h.split('/')[0]);
+  for (const r of CROOTS) {
+    const L = o.tabs?.[r];
+    if (!Array.isArray(L) || L[0] !== r || !L.every(known)) continue;
+    tabTrails[r] = L;
+    if (L.at(-1) === (part ? pageOf(v, part) : v)) trail = [...L];
+  }
   hereNext = { h: o.h, det: o.det };
   location.hash = '#' + (part ? pageOf(v, part) : v);
 }
@@ -24065,14 +24414,11 @@ function route() {
   view = v;
   Object.keys(VIEWS).forEach(k => ($('v-' + k).hidden = k !== v));
   headSet(v, subView);
-  const inPlus = !(bill() ? ROOTS : CROOTS).includes(v);
   document.querySelectorAll('.side a,.bnav a').forEach(a => {
     const h = a.getAttribute('href').slice(1);
     a.setAttribute(
       'aria-current',
-      h === v || (a.closest('.bnav') && (bill() ? h === rootOf(v) : inPlus && h === 'plus'))
-        ? 'page'
-        : 'false',
+      h === v || (a.closest('.bnav') && h === rootOf(v)) ? 'page' : 'false',
     );
   });
   requestAnimationFrame(() => dockMove());
@@ -24085,6 +24431,7 @@ function route() {
   sheetNext = null;
   if (changed && !(editing && dirty)) closeDetail(true);
   render();
+  if (changed) foldBack(v, hereKey());
   if (changed && bill()) zoomIn($('v-' + v));
   if (!demo && TX.length && !onbShown && onbMissing().length)
     setTimeout(() => {
@@ -24097,6 +24444,7 @@ function route() {
 history.scrollRestoration = 'manual';
 addEventListener('hashchange', () => {
   scrolls[hereKey()] = scrollY;
+  foldSave();
   const left = swpLeave();
   route();
   scrollTo(0, scrolls[hereKey()] || 0);
@@ -24105,6 +24453,7 @@ addEventListener('hashchange', () => {
 /** Le même changement d'écran, tout de suite : le glissé ne peut pas attendre `hashchange`. */
 function goNow(h) {
   scrolls[hereKey()] = scrollY;
+  foldSave();
   try {
     history.pushState(null, '', '#' + h);
   } catch (e) {
@@ -24114,6 +24463,12 @@ function goNow(h) {
   route();
   scrollTo(0, scrolls[hereKey()] || 0);
 }
+document.querySelector('.bnav').addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (!a || bill()) return;
+  e.preventDefault();
+  phoneGo(a.getAttribute('href').slice(1), true);
+});
 $('back').onclick = () =>
   view === 'reglages' && subView && !bill() ? (location.hash = '#reglages') : goBack();
 function badges() {
@@ -41940,7 +42295,7 @@ function quizData() {
   const X = [],
     nm = new Map();
   TX.forEach(t => {
-    if (t.demo || t.amt >= 0 || isTr(t.cat)) return;
+    if ((t.demo && !demo) || t.amt >= 0 || isTr(t.cat)) return;
     const d = E.effDate(t),
       m = mkey(t),
       // Un commerçant n'est nommé que si on sait qui c'est : pas une personne, pas un intermédiaire
@@ -42000,6 +42355,7 @@ function quizPeriods(X) {
       f = k => dkey(addD(e, -k));
     add(f(6), dkey(addD(e, 1)), 'ces 7 derniers jours', 1.1);
     if (!roll) add(f(89), dkey(addD(e, 1)), 'ces 3 derniers mois', 0.9);
+    if (last >= dkey(addD(now, -1))) add(dkey(addD(now, -1)), dkey(now), 'hier', 0.6);
   }
   const y = now.getFullYear();
   add(y + '-01-01', y + 1 + '-01-01', 'cette année', 0.8);
@@ -42032,6 +42388,7 @@ const quizNice = v => {
 function quizAll(X, P) {
   const C = [],
     lvl = quizLvl(),
+    first = X.reduce((a, x) => (x.d < a ? x.d : a), '9999'),
     sum = L => L.reduce((a, x) => a + x.v, 0),
     push = (kind, key, topic, imp, w, make) =>
       C.push({
@@ -42099,6 +42456,7 @@ function quizAll(X, P) {
       H = cap(p.lab),
       aft = (q, k, v) => {
         q.lab = p.lab;
+        q.days = E.dayDiff(p.to, p.from > first ? p.from : first);
         if (k && p.to <= dkey(new Date())) {
           const A = X.filter(x => x[k] === v && x.d >= p.to);
           if (A.length)
@@ -42547,16 +42905,26 @@ const quizIdx = (T, v) => {
   }
   return a + Math.max(0, Math.min(1, (v - T[a]) / (T[b] - T[a])));
 };
-function quizOpen() {
-  if (QZ && !QZ.end && QZ.i < QN && QZ.n === TX.length && Date.now() - QZ.at < 36e5) {
+/** Une partie de huit, cinq questions sur un thème (`g`), ou la question du jour (`day`). */
+function quizOpen({ g = '', day = false } = {}) {
+  const old = QZ && !QZ.end && QZ.i < QZ.N && QZ.n === TX.length && Date.now() - QZ.at < 36e5;
+  if (old && QZ.g === g && QZ.day === day) {
     quizMount();
     quizDraw();
     return;
   }
-  const X = quizData(),
-    C = X.length >= 8 ? quizAll(X, quizPeriods(X)) : [];
-  QZ = {
+  const X = quizData();
+  let C = X.length >= 8 ? quizAll(X, quizPeriods(X)) : [];
+  if (g) {
+    const who = new Map(X.map(x => [x.m, x.g]));
+    C = C.filter(c => quizTheme(c.topic, who) === g);
+  }
+  if (day) C = quizDayPick(C);
+  const st = {
     C,
+    g,
+    day,
+    N: day ? 1 : g ? 5 : QN,
     n: TX.length,
     at: Date.now(),
     i: 0,
@@ -42564,22 +42932,27 @@ function quizOpen() {
     keys: new Set(),
     topics: new Set(),
     seen: new Set(),
+    k0: quizKnow(X).all,
+    // La question du jour n'interrompt pas une partie commencée, elle y revient
+    prev: day && old ? QZ : null,
   };
+  if (day) st.plan = ['est'];
+  if (g) st.plan = shuf(['est', 'est', ...shuf(['duel', 'hl', 'vf', 'op', 'qcm']).slice(0, 3)]);
   // Toute la partie est tirée d'avance : Claude a le temps de réécrire la suite
   const Q = [];
-  for (; QZ.i < QN; QZ.i++) {
-    const q = quizNext(QZ);
+  for (; st.i < st.N; st.i++) {
+    const q = quizNext(st);
     if (!q) break;
     Q.push(q);
   }
-  QZ.i = 0;
-  QZ.Q = Q;
-  if (!(QZ.q = Q[0])) {
-    QZ = null;
+  st.i = 0;
+  st.Q = Q;
+  if (!(st.q = Q[0])) {
     toast("Pas encore assez d'opérations");
     return;
   }
-  quizCustom(QZ).catch(() => {});
+  QZ = st;
+  if (!day) quizCustom(QZ).catch(() => {});
   quizMount();
   quizDraw();
 }
@@ -42614,38 +42987,73 @@ function quizMount() {
 function quizClose() {
   const el = $('qz');
   if (!el || el.hidden) return;
-  cancelAnimationFrame(QZ?.raf);
   el.hidden = true;
+  el._hub = false;
+  BT = null;
   $('app').inert = false;
   document.body.style.overflow = '';
   el.innerHTML = '';
   const f = el._on;
   el._on = null;
   f?.isConnected && f.focus({ preventScroll: true });
-  if (QZ && (QZ.end || QZ.done)) {
-    if (QZ.end) QZ = null;
-    else {
-      QZ.done = null;
-      quizStep(true);
-    }
+  quizPause();
+}
+/** Une question répondue est derrière toi : la partie reprendra à la suivante. */
+function quizPause() {
+  if (!QZ) return;
+  cancelAnimationFrame(QZ.raf);
+  if (QZ.done) {
+    QZ.done = null;
+    quizStep(true);
   }
+  if (QZ.end) QZ = QZ.prev || null;
+}
+function quizBack() {
+  const el = $('qz');
+  if (el._hub && el.className !== 'hub') quizHome();
+  else quizClose();
 }
 const quizBar = () =>
-  `<header><button class="qx" data-qz="x" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button><div class="qseg" role="progressbar" aria-valuemin="0" aria-valuemax="${QN}" aria-valuenow="${QZ.R.length}">${Array.from(
-    { length: QN },
-    (_, i) => {
-      const r = QZ.R[i];
-      return `<i class="${i === QZ.i && !r ? 'on' : ''}">${r ? `<b style="--s:${Math.max(6, r.p)}%"></b>` : ''}</i>`;
-    },
-  ).join('')}</div></header>`;
+  `<header><button class="qx" data-qz="x" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>${
+    QZ.day
+      ? '<b class="qttl">Question du jour</b>'
+      : `<div class="qseg" role="progressbar" aria-valuemin="0" aria-valuemax="${QZ.Q.length}" aria-valuenow="${QZ.R.length}">${QZ.Q.map(
+          (_, i) => {
+            const r = QZ.R[i];
+            return `<i class="${i === QZ.i && !r ? 'on' : ''}">${r ? `<b style="--s:${Math.max(6, r.p)}%"></b>` : ''}</i>`;
+          },
+        ).join('')}</div>`
+  }</header>`;
+/** La règle et son grand chiffre, pour une estimation comme pour un pari. */
+function quizRule(unit) {
+  const T = quizTicks(unit),
+    eur = unit === '€',
+    mj = v =>
+      eur
+        ? v < 5000
+          ? v % 1000 === 0
+          : v < 20000
+            ? v % 5000 === 0
+            : v < 100000
+              ? v % 10000 === 0
+              : v % 50000 === 0
+        : v % 10 === 0;
+  return `<div class="qv${qCnt(unit) ? ' w' : ''}"><label><span class="sr">Ta réponse</span><input id="qzI" inputmode="numeric" autocomplete="off" enterkeyhint="done"></label><span>${unit}</span></div><div class="qrw"><div class="qr" id="qzR" role="slider" tabindex="0" aria-label="Règle" aria-valuemin="0" aria-valuemax="${T[T.length - 1] / (eur ? 100 : 1)}"><div class="qt" style="width:${(T.length - 1) * QW}px">${T.map((v, i) => `<i style="left:${i * QW}px"${mj(v) ? ` class="m"><b>${(eur ? v / 100 : v).toLocaleString('fr-FR')}</b>` : '>'}</i>`).join('')}<u></u><em></em></div></div><b class="ndl"></b></div>`;
+}
+/** Où la règle commence : la durée et l'ampleur du sujet seulement, jamais la vraie réponse. */
+function quizFrom(topic, days) {
+  if (!days) return 3000;
+  const v = { tot: 2000, 'g:': 500 }[topic === 'tot' ? topic : topic.slice(0, 2)] || 150;
+  return quizNice(v * Math.min(days, 365));
+}
 function quizDraw() {
   const el = $('qz'),
     q = QZ.q;
   QZ.done = null;
   QZ.sel = [];
   el.className = '';
-  el.style.setProperty(
-    '--c',
+  quizPaint(
+    el,
     q.col && q.col !== QACC ? q.col : (bill() ? QBILL : QPAL)[(QZ.i + (QZ.at % 6)) % 6],
   );
   const h = q.t
@@ -42657,21 +43065,7 @@ function quizDraw() {
           `<button class="qo" data-qi="${i}">${o.ic || (q.k === 'hl' ? qIc('i-up') : '')}<span class="t">${esc(o.t)}</span><span class="n tn"></span><i></i></button>`,
       )
       .join('');
-  let m = '';
-  if (q.k === 'est') {
-    const T = quizTicks(q.unit),
-      mj = v =>
-        q.unit === '€'
-          ? v < 5000
-            ? v % 1000 === 0
-            : v < 20000
-              ? v % 5000 === 0
-              : v < 100000
-                ? v % 10000 === 0
-                : v % 50000 === 0
-          : v % 10 === 0;
-    m = `<div class="qv"><label><span class="sr">Ta réponse</span><input id="qzI" inputmode="numeric" autocomplete="off" enterkeyhint="done"></label><span>${q.unit}</span></div><div class="qrw"><div class="qr" id="qzR" role="slider" tabindex="0" aria-label="Règle" aria-valuemin="0" aria-valuemax="${T[T.length - 1] / (q.unit === '€' ? 100 : 1)}"><div class="qt" style="width:${(T.length - 1) * QW}px">${T.map((v, i) => `<i style="left:${i * QW}px"${mj(v) ? ` class="m"><b>${(q.unit === '€' ? v / 100 : v).toLocaleString('fr-FR')}</b>` : '>'}</i>`).join('')}<u></u><em></em></div></div><b class="ndl"></b></div>`;
-  }
+  const m = q.k === 'est' ? quizRule(q.unit) : '';
   el.innerHTML = `${quizBar()}<main><section class="qq">${h}${q.big ? `<strong class="qbig tn">${esc(q.big)}</strong>` : ''}<h2>${esc(q.q)}</h2></section>${quizStage(q)}${q.k === 'est' ? m : `<div class="qos k-${q.k}">${O}</div>`}<div class="qres" aria-live="polite"></div></main><footer>${q.k === 'est' ? '<button class="qgo" data-qz="ok">Valider</button>' : ''}</footer>`;
   if (!RM() && el.animate && QZ.i)
     el.querySelector('main').animate(
@@ -42681,14 +43075,17 @@ function quizDraw() {
       ],
       { duration: 360, easing: 'cubic-bezier(.16,1,.3,1)' },
     );
-  if (q.k === 'est') quizRuler(q);
+  if (q.k === 'est')
+    quizRuler({
+      ...q,
+      from: q.unit === '€' ? quizFrom(q.topic || '', q.days) : q.unit === '%' ? 25 : 5,
+    });
 }
-function quizRuler(q) {
+function quizRuler(q, st = QZ) {
   const R = $('qzR'),
     I = $('qzI'),
     T = quizTicks(q.unit),
-    u = q.unit === '€' ? 100 : 1,
-    st = QZ;
+    u = q.unit === '€' ? 100 : 1;
   let last = -1,
     typed = null,
     lock = false;
@@ -42710,6 +43107,7 @@ function quizRuler(q) {
     last = i;
     typed = null;
     st.val = T[i];
+    st.moved = true;
     show(T[i]);
     buzz(4);
   };
@@ -42728,6 +43126,7 @@ function quizRuler(q) {
     const v = Math.min(+n * u, T[T.length - 1]);
     typed = v;
     st.val = v;
+    st.moved = true;
     lock = true;
     R.scrollLeft = quizIdx(T, v) * QW;
     last = Math.round(quizIdx(T, v));
@@ -42747,10 +43146,13 @@ function quizRuler(q) {
     const i = Math.max(0, Math.min(T.length - 1, Math.round(R.scrollLeft / QW) + d));
     to(i);
   };
-  st.val = q.unit === '€' ? 3000 : q.unit === '%' ? 25 : 5;
-  last = T.indexOf(st.val);
-  R.scrollLeft = last * QW;
-  show(st.val);
+  const put = v => {
+    last = Math.round(quizIdx(T, v));
+    st.val = T[last];
+    R.scrollLeft = last * QW;
+    show(st.val);
+  };
+  put(q.from);
   st.reveal = (a, done) => {
     const A = quizIdx(T, a),
       B = quizIdx(T, q.real),
@@ -42780,6 +43182,7 @@ function quizRuler(q) {
       };
     st.raf = requestAnimationFrame(fr);
   };
+  return put;
 }
 // Ce que l'écart veut dire, en clair
 function quizSay(q, a, p) {
@@ -42815,6 +43218,8 @@ function quizAnswer(a) {
   const p = quizScore(q, a);
   st.done = { a, p };
   st.R.push({ q, a, p });
+  quizKeep(q, a);
+  if (st.day) quizDayDone(p);
   quizLearn(q, p, a);
   buzz(p >= 80 ? [12, 40, 18] : 14);
   const good = q.k === 'est' || q.k === 'order' ? p >= 55 : p === 100,
@@ -42842,10 +43247,12 @@ function quizAnswer(a) {
       });
   };
   el.querySelector('footer').innerHTML =
-    `<button class="qgo" data-qz="next">${st.i + 1 >= QN ? 'Voir le bilan' : 'Suivante'}</button>`;
+    `<button class="qgo" data-qz="next">${st.day ? 'Continuer' : st.i + 1 >= st.Q.length ? 'Voir le bilan' : 'Suivante'}</button>`;
   const s = el.querySelectorAll('.qseg i')[st.i];
-  s.className = '';
-  s.innerHTML = `<b style="--s:${Math.max(6, p)}%"></b>`;
+  if (s) {
+    s.className = '';
+    s.innerHTML = `<b style="--s:${Math.max(6, p)}%"></b>`;
+  }
   if (q.k === 'est') {
     st.reveal(a, fin);
     el.querySelector('.qgo').focus({ preventScroll: true });
@@ -42895,21 +43302,39 @@ function quizStep(quiet) {
   const st = QZ;
   cancelAnimationFrame(st.raf);
   st.i++;
-  if (st.i < QN) {
-    const q = st.Q[st.i];
-    if (q) {
-      st.q = q;
-      if (!quiet) quizDraw();
-      return;
-    }
+  const q = st.Q[st.i];
+  if (q) {
+    st.q = q;
+    if (!quiet) quizDraw();
+    return;
   }
   st.end = true;
-  if (!quiet) quizEnd();
+  if (!st.day) quizTally(st);
+  if (!quiet) st.day ? quizHome() : quizEnd();
+}
+/** Le score est gardé dès la dernière réponse, même si on ferme sans lire le bilan. */
+function quizTally(st) {
+  const s = Math.round(st.R.reduce((a, r) => a + r.p, 0) / st.R.length),
+    H = S.quiz || (S.quiz = []),
+    same = H.filter(x => (x.g || '') === st.g);
+  st.tal = { s, prev: same.at(-1)?.s, best: Math.max(0, ...same.map(x => x.s)) };
+  H.push({ at: Date.now(), s, ...(st.g && { g: st.g }) });
+  if (H.length > 50) H.shift();
+  save();
 }
 function quizClick(e) {
   const o = e.target.closest('[data-qi]'),
     b = e.target.closest('[data-qz]'),
+    th = e.target.closest('[data-qt]'),
+    op = e.target.closest('[data-qop]'),
     st = QZ;
+  if (th) return quizOpen({ g: th.dataset.qt });
+  if (op) {
+    quizClose();
+    if (view !== 'operations' && view !== 'accueil') location.hash = '#operations';
+    setTimeout(() => openDetail(op.dataset.qop), 60);
+    return;
+  }
   if (o && !st.done) {
     const i = +o.dataset.qi;
     if (st.q.k !== 'order') {
@@ -42945,22 +43370,42 @@ function quizClick(e) {
   }
   if (!b) return;
   const k = b.dataset.qz;
-  if (k === 'x') quizClose();
-  else if (k === 'ok') quizAnswer(st.val);
-  else if (k === 'next') quizStep();
-  else if (k === 'again') {
-    QZ = null;
-    quizOpen();
-  }
+  const go = {
+    x: quizBack,
+    ok: () => quizAnswer(st.val),
+    next: () => quizStep(),
+    again: () => {
+      const g = st.g;
+      QZ = null;
+      quizOpen({ g });
+    },
+    play: () => quizOpen(QZ && !QZ.day ? { g: QZ.g } : {}),
+    day: () => quizOpen({ day: true }),
+    hub: quizHome,
+    bet: () => betOpen(),
+    betok: betPlace,
+    betx: betDrop,
+    betnew: () => betOpen(BT.b.g, true),
+    betg: () => betOpen(b.dataset.g),
+  };
+  go[k]?.();
 }
 function quizKey(e) {
   if (e.key === 'Escape') {
     e.stopPropagation();
-    quizClose();
+    quizBack();
     return;
   }
-  const st = QZ;
-  if (!st || st.end || e.target.id === 'qzI') return;
+  const st = $('qz').className === 'bet' ? BT : QZ;
+  if (!st || st.end || e.target.id === 'qzI' || $('qz').className === 'hub') return;
+  if (st.bet) {
+    const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    if (d && !st.done && e.target.id === 'qzR') {
+      e.preventDefault();
+      st.move(d);
+    }
+    return;
+  }
   if (!st.done && st.q.k === 'est') {
     const d = {
       ArrowRight: 1,
@@ -42990,13 +43435,9 @@ function quizEnd() {
   const st = QZ,
     el = $('qz'),
     R = st.R,
-    sc = Math.round(R.reduce((a, r) => a + r.p, 0) / R.length),
-    H = S.quiz || (S.quiz = []),
-    prev = H[H.length - 1]?.s,
-    best = H.reduce((a, x) => Math.max(a, x.s), 0);
-  H.push({ at: Date.now(), s: sc });
-  if (H.length > 50) H.shift();
-  save();
+    { s: sc, prev, best } = st.tal,
+    K = quizKnow(),
+    up = Math.round(K.all * 100) - Math.round(st.k0 * 100);
   const nm = r => r.q.t || r.q.sub,
     ES = R.filter(r => r.q.k === 'est' && r.q.unit === '€'),
     lg = r => Math.log(Math.max(100, r.a) / r.q.real),
@@ -43043,30 +43484,26 @@ function quizEnd() {
       .catch(() => end(vanEnd(sc)));
   }
   el.className = 'end';
-  el.style.setProperty(
-    '--c',
+  quizPaint(
+    el,
     w && Math.abs(lg(w)) >= 0.3 && w.q.col !== QACC ? w.q.col : bill() ? QBILL[0] : QACC,
   );
+  const wg = w ? quizTheme(w.q.topic, K.who) : '',
+    bet = !demo && !betNow() ? (betThemes().includes(wg) ? wg : betTot) : '';
   const row = r => {
     const q = r.q,
       g = r.p >= 55,
-      t =
-        (q.k !== 'qcm' && q.t) ||
-        (q.k === 'op' || q.k === 'qui'
-          ? q.opts[q.ans].t
-          : q.k === 'order'
-            ? 'Classement'
-            : q.opts[q.ans].t),
-      s =
-        q.k === 'est'
-          ? q.q.replace(/ \?$/, '')
-          : q.k === 'op'
-            ? q.big + ', ' + q.sub.toLowerCase()
-            : q.k === 'hl'
-              ? q.q.replace(/ \?$/, '')
-              : q.k === 'order'
-                ? q.sub
-                : q.q.replace(/ \?$/, '') + (q.sub ? ', ' + q.sub.toLowerCase() : '');
+      A = q.opts?.[q.ans]?.t,
+      ask = q.q.replace(/ \?$/, ''),
+      [t, s] =
+        {
+          vf: () => [q.q.replace(/\.$/, ''), `${A}. ${cap(q.say || '')}`],
+          est: () => [q.t, ask],
+          hl: () => [q.t, ask],
+          op: () => [A, `${q.big}, ${q.sub.toLowerCase()}`],
+          order: () => ['Classement', q.sub],
+        }[q.k]?.() ||
+        (q.t ? [q.t, `${A}. ${ask}`] : [A, ask + (q.sub ? ', ' + q.sub.toLowerCase() : '')]);
     let dm = '';
     if (q.k === 'est') {
       const m = Math.max(r.a, q.real) || 1;
@@ -43079,31 +43516,20 @@ function quizEnd() {
         ? `<ul class="qops">${top
             .map(([id, v]) => {
               const o = BYID.get(id);
-              return o
-                ? `<li><span>${esc(disp(o))}</span><small>${esc(dShort(E.effDate(o)))}</small><b class="tn">${esc(f0(v))}</b></li>`
-                : '';
+              return o ? quizOp(o, v) : '';
             })
             .join('')}</ul>`
         : '';
     const hd = `<div class="row1"><span class="sp"><b>${esc(t)}</b><small>${esc(s)}</small></span><span class="pt tn">${r.p}</span></div>${dm}`;
     return `<li class="${g ? 'ok' : 'ko'}">${lst ? `<details><summary>${hd}</summary>${lst}</details>` : hd}</li>`;
   };
-  el.innerHTML = `<header><button class="qx" data-qz="x" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>${
-    H.length > 1
-      ? `<div class="qhs" role="img" aria-label="Tes ${Math.min(10, H.length)} derniers scores">${H.slice(
-          -10,
-        )
-          .map(
-            (x, i, A) =>
-              `<i class="${i === A.length - 1 ? 'on' : ''}" style="height:${Math.max(8, x.s)}%"></i>`,
-          )
-          .join('')}</div>`
-      : ''
-  }</header>
-   <main><section class="qsc"><strong class="tn" id="qzS">${RM() ? sc : 0}</strong><span>${prev == null ? 'sur 100' : sc > best ? 'Nouveau record' : sc === prev ? 'Comme la dernière fois' : `${Math.abs(sc - prev)} de ${sc > prev ? 'mieux' : 'moins'} que la dernière fois`}</span></section>${hd ? `<h2>${hd}</h2>` : ''}${sub ? `<p class="qsub">${sub}</p>` : ''}${ai ? '<div class="qia wait" id="qzV" aria-live="polite"><svg class="i"><use href="#i-spark"/></svg><p><i></i><i></i></p></div>' : loc ? `<div class="qia"><p>${esc(loc)}</p></div>` : ''}<ul class="qrec">${R.slice()
+  el.innerHTML = `<header><button class="qx" data-qz="x" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>${quizScores(S.quiz)}</header>
+   <main><section class="qsc"><strong class="tn" id="qzS">${RM() ? sc : 0}</strong><span>${prev == null ? 'sur 100' : sc > best ? 'Nouveau record' : sc === prev ? 'Comme la dernière fois' : `${Math.abs(sc - prev)} de ${sc > prev ? 'mieux' : 'moins'} que la dernière fois`}</span></section>${hd ? `<h2>${hd}</h2>` : ''}${sub ? `<p class="qsub">${sub}</p>` : ''}<p class="qup"><span>Tu connais <b>${Math.round(K.all * 100)}\u00a0%</b> de tes dépenses</span>${up ? `<em class="tn">${up > 0 ? '+' : '−'}${Math.abs(up)}</em>` : ''}</p>${ai ? '<div class="qia wait" id="qzV" aria-live="polite"><svg class="i"><use href="#i-spark"/></svg><p><i></i><i></i></p></div>' : loc ? `<div class="qia"><p>${esc(loc)}</p></div>` : ''}<ul class="qrec">${R.slice()
      .sort((a, b) => a.p - b.p)
      .map(row)
-     .join('')}</ul></main><footer><button class="qgo" data-qz="again">Rejouer</button></footer>`;
+     .join(
+       '',
+     )}</ul></main><footer class="two">${bet ? `<button class="qgo alt" data-qz="betg" data-g="${esc(bet)}">Parier</button>` : ''}<button class="qgo" data-qz="again">Rejouer</button></footer>`;
   const n = $('qzS');
   if (!RM()) {
     let t0 = 0;
@@ -43487,7 +43913,7 @@ function quizStage(q) {
   return '';
 }
 // Les questions sans thème changent de couleur, sinon la partie est toute bleue
-const QPAL = [QACC, '#0c8599', '#7048e8', '#c2255c', '#2b8a3e', '#d9480f'];
+const QPAL = [QACC, '#0c8599', { k: '#ffcf3f', f: '#2a1500' }, '#c2255c', '#2b8a3e', '#d9480f'];
 const QBILL = ['#1f5fb5', '#0f7a4d', '#c2470a', '#b82a3a', '#0c6d7a', '#2f5d3a'];
 /** Le montant est déjà sur la barre : la ligne dessous dit l'écart avec le repère. */
 function quizGap(q) {
@@ -43563,6 +43989,512 @@ function quizReact(t, q) {
   return /\b(de plus|de moins|plus que|moins que|sous-estim|surestim|trop (haut|bas|peu))/i.test(t)
     ? ''
     : t;
+}
+
+// L'accueil de Devine : ce que tu connais de tes dépenses, tes angles morts, la question du jour et
+// ton pari. Les réponses déjà données servent toutes, rien n'est redemandé.
+const QHOME = { k: '#0f5b43', f: '#effff2' };
+// Fond et encre de chaque thème, toujours à 4,5:1 au moins
+const QSKIN = {
+  bouffe: ['#c4351a'],
+  soiree: ['#8c2f86'],
+  transport: ['#1c6696'],
+  abo: ['#2a57c4'],
+  shopping: ['#ffc93c', '#2b1a00'],
+  loisirs: ['#0b7267'],
+  sport: ['#ff9d52', '#2e1200'],
+  sante: ['#3f6d24'],
+  ecole: ['#3f6186'],
+  logement: ['#67489c'],
+  maison: ['#8a5a2f'],
+  famille: ['#ffb0c4', '#470820'],
+  travail: ['#2d6283'],
+  banque: ['#b3203a'],
+};
+const quizDark = hex => {
+  let [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const lum = () =>
+    [r, g, b]
+      .map(v => v / 255)
+      .map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  while (1.05 / (lum() + 0.05) < 5.6) [r, g, b] = [r, g, b].map(v => v * 0.96);
+  return `rgb(${[r, g, b].map(Math.round).join(' ')})`;
+};
+function quizSkin(col) {
+  if (col && typeof col === 'object') return col;
+  const g = Object.keys(GROUPS).find(g => GROUPS[g][1] === col),
+    s = QSKIN[g];
+  return { k: s ? s[0] : quizDark(col || QACC), f: s?.[1] || '#ffffff' };
+}
+function quizPaint(el, col) {
+  const s = quizSkin(col);
+  el.style.setProperty('--k', s.k);
+  el.style.setProperty('--f', s.f);
+  // Sur un fond clair les cases s'éclaircissent, sur un fond foncé elles s'enfoncent
+  el.style.setProperty(
+    '--o',
+    s.f === '#ffffff' || s.f === QHOME.f ? 'rgb(0 0 0 / .2)' : 'rgb(255 255 255 / .42)',
+  );
+}
+
+/** Le thème d'un sujet de question (« g:bouffe », « c:bar », « m:lidl »), ou ''. */
+const quizTheme = (topic, who) => {
+  const id = (topic || '').slice(2);
+  return topic === 'nights'
+    ? 'soiree'
+    : { g: () => id, c: () => (CAT[id] ? grp(id) : ''), m: () => who.get(id) || '' }[
+        topic?.[1] === ':' ? topic[0] : ''
+      ]?.() || '';
+};
+/** Ce que tu connais de chaque thème, de 0 à 1, puis du total, pesé par l'argent de 90 jours. */
+function quizKnow(X = quizData()) {
+  const last = X.reduce((a, x) => (x.d > a ? x.d : a), ''),
+    T = {},
+    who = new Map();
+  if (!last) return { all: 0, T: [], n: 0 };
+  const from = dkey(addD(E.pYMD(last), -89));
+  let tot = 0;
+  X.forEach(x => {
+    who.set(x.m, x.g);
+    if (x.d < from || x.g === 'a_classer') return;
+    (T[x.g] ||= { g: x.g, v: 0, w: 0, s: 0, n: 0 }).v += x.v;
+    tot += x.v;
+  });
+  Object.entries(S.qk || {}).forEach(([topic, o]) => {
+    const t = T[quizTheme(topic, who)];
+    if (!t || !Number.isFinite(o?.s)) return;
+    // Une bonne réponse d'il y a six mois ne prouve plus grand-chose
+    const age = 0.5 ** (Math.max(0, (Date.now() - o.at) / DAY - 30) / 60),
+      // Connaître Lidl ne dit pas grand-chose de toute l'alimentation
+      [w, part] = { g: [3, 1], c: [2, 0.6], m: [1, 0.25], n: [2, 0.6] }[topic[0]].map(v => v * age);
+    t.w += w;
+    t.s += w * o.s;
+    t.n += (o.n || 1) * part;
+  });
+  const L = Object.values(T)
+    .filter(t => t.v >= Math.max(1000, tot * 0.02))
+    .map(t => ({ ...t, k: t.w ? (t.s / t.w / 100) * (t.n / (t.n + 1)) : 0 }));
+  const sum = L.reduce((a, t) => a + t.v, 0);
+  return {
+    all: sum ? L.reduce((a, t) => a + t.v * t.k, 0) / sum : 0,
+    n: L.filter(t => t.w).length,
+    T: L.sort((a, b) => !a.w - !b.w || a.k - b.k || a.g.localeCompare(b.g)),
+    who,
+  };
+}
+/** Le dernier écart retenu sur un thème, avec les chiffres déjà dévoilés dans une partie. */
+function quizGapSay(t, who) {
+  const at = p => (p[0] === 'g' ? 2 : p[0] === 'c' ? 1 : 0),
+    h = (S.qh || [])
+      .filter(h => quizTheme(h.k, who) === t.g && h.r > 0)
+      .sort((a, b) => at(b.k) - at(a.k) || b.at - a.at)[0];
+  if (h) return `${h.k[0] === 'g' ? '' : h.t + ' : '}tu disais ${f0(h.a)}, c'était ${f0(h.r)}`;
+  const o = (S.qk || {})['g:' + t.g];
+  if (o?.b && Math.abs(o.b) >= 0.4) {
+    const x = Math.exp(Math.abs(o.b));
+    return o.b < 0 ? `${fois(x)} plus que tu crois` : `${fois(x)} moins que tu crois`;
+  }
+  return t.w ? (t.k > 0.6 ? 'Tu vises juste' : 'Encore flou') : 'Jamais deviné';
+}
+/** Chaque estimation gardée avec sa vraie valeur : c'est la mémoire de tes angles morts. */
+function quizKeep(q, a) {
+  if (q.k !== 'est' || q.unit !== '€' || !q.lab || !/^([gcm]:|tot$)/.test(q.topic || '')) return;
+  const at = Date.now();
+  S.qh = [
+    ...(S.qh || []),
+    { id: 'q' + at.toString(36), at, k: q.topic, t: q.t, l: q.lab, a: Math.round(a), r: q.real },
+  ].slice(-120);
+}
+
+// Un seul essai par jour ; la série tient tant qu'aucun jour ne manque
+const quizToday = () => (S.qday?.d === dkey(new Date()) ? S.qday : null);
+const quizRun = () => (S.qday && S.qday.d >= dkey(addD(new Date(), -1)) ? S.qday.n || 1 : 0);
+function quizDayDone(p) {
+  const n = quizRun();
+  if (!quizToday()) S.qday = { d: dkey(new Date()), p, n: n + 1 };
+}
+/** Parmi les sujets d'argent, le plus récent d'abord : hier, puis la semaine. */
+const quizDayPick = C =>
+  C.filter(c => /^est\|(tot|g|c)\|/.test(c.key)).map(c => ({
+    ...c,
+    w: c.w * (/\|hier$/.test(c.key) ? 6 : /7 derniers/.test(c.key) ? 2.5 : 1),
+  }));
+
+function quizHome() {
+  quizMount();
+  quizPause();
+  betSettle();
+  const el = $('qz'),
+    K = quizKnow(),
+    H = S.quiz || [],
+    on = QZ && !QZ.end && !QZ.day,
+    d = quizToday(),
+    run = quizRun(),
+    pc = v => Math.round(v * 100) + '\u00a0%';
+  if (!K.T.length) {
+    quizClose();
+    toast("Pas encore assez d'opérations");
+    return;
+  }
+  el._hub = true;
+  el.className = 'hub';
+  quizPaint(el, QHOME);
+  el.innerHTML = `<header><button class="qx" data-qz="x" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>${quizScores(H)}</header>
+  <main>${
+    K.n
+      ? `<section class="qkn"><span>Tu connais</span><strong class="tn">${pc(K.all)}</strong><span>de tes dépenses</span></section>`
+      : '<h2>Tu sais vraiment où part ton argent ?</h2>'
+  }
+  <div class="qcd">${
+    d
+      ? `<div class="qcc day"><b class="tn">${d.p}</b><span>${run > 1 ? `sur 100, ${run} jours de suite` : "sur 100 aujourd'hui"}</span></div>`
+      : `<button class="qcc day" data-qz="day"><b>?</b><span>Question du jour${run > 1 ? `<small>${run} jours de suite</small>` : ''}</span></button>`
+  }${betCard()}</div>
+  <ul class="qth">${K.T.map(t => {
+    const s = quizSkin(GROUPS[t.g][1]);
+    return `<li><button data-qt="${esc(t.g)}" style="--p:${pc(t.k).replace(/\s/, '')};--tk:${s.k};--tf:${s.f}"><i></i>${icon(t.g)}<span class="sp"><b>${esc(GROUPS[t.g][0])}</b><small>${esc(quizGapSay(t, K.who))}</small></span><em class="tn">${t.w ? pc(t.k) : '?'}</em></button></li>`;
+  }).join(
+    '',
+  )}</ul></main><footer><button class="qgo" data-qz="play">${on ? 'Reprendre la partie' : 'Jouer'}</button></footer>`;
+  if (!RM() && el.animate)
+    el.querySelector('main').animate(
+      [
+        { transform: 'translateY(13px)', opacity: 0 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' },
+    );
+  el.focus({ preventScroll: true });
+}
+const quizScores = H =>
+  H.length > 1
+    ? `<div class="qhs" role="img" aria-label="Tes ${Math.min(10, H.length)} derniers scores">${H.slice(
+        -10,
+      )
+        .map(
+          (x, i, A) =>
+            `<i class="${i === A.length - 1 ? 'on' : ''}" style="height:${Math.max(8, x.s)}%"></i>`,
+        )
+        .join('')}</div>`
+    : '';
+
+/** Ce que Devine a de neuf aujourd'hui, pour l'accueil : un pari fini, la question, un pari en cours. */
+function quizNews() {
+  if (demo || S.qhome === 'non' || TX.length < 15) return null;
+  betSettle();
+  const b = betNow();
+  if (b?.done)
+    return {
+      act: 'quizbet',
+      b: f0(b.done.real),
+      t: 'Ton pari est fini',
+      x: 'pari fini',
+      s: `t'avais dit ${f0(b.v)}`,
+    };
+  if (!quizToday()) {
+    const n = quizRun();
+    return {
+      act: 'quizday',
+      b: '?',
+      t: 'Question du jour',
+      x: 'du jour',
+      s: n > 1 ? `${n} jours de suite` : '',
+    };
+  }
+  if (!b) return null;
+  const s = betState(b);
+  if (s.k === 'avenir') return null;
+  return {
+    act: 'quizbet',
+    b: f0(s.spent),
+    t: `sur ${f0(b.v)} pariés`,
+    x: `sur ${f0(b.v)}`,
+    s: `${betName(b)}, ${s.say}`,
+  };
+}
+function quizCard() {
+  const n = quizNews();
+  return n
+    ? `<button class="cta wide qzc" data-act="${n.act}"><b class="tn">${esc(n.b)}</b><span class="sp"><b>${esc(n.t)}</b>${n.s ? `<small>${esc(n.s)}</small>` : ''}</span><svg class="i"><use href="#i-r"/></svg></button>`
+    : '';
+}
+/** Le bouton de Devine, dans Analyse et dans Plus. */
+function quizTile(style = '') {
+  const last = S.quiz?.at(-1)?.s,
+    run = quizRun(),
+    s = [last == null ? '' : `dernier score ${last}`, run > 1 ? `${run} jours de suite` : '']
+      .filter(Boolean)
+      .join(' · ');
+  return `<button class="quizb" data-act="quiz"${style ? ` style="${style}"` : ''}><span class="qi">?</span><span class="sp"><b>Devine tes dépenses</b>${s ? `<small>${s}</small>` : ''}</span><svg class="i"><use href="#i-r"/></svg></button>`;
+}
+
+// Le pari : tu dis combien tu vas dépenser, l'app compte toute seule et tranche à la fin. Comme pour
+// les défis, rien n'est joué avant que le relevé couvre le dernier jour.
+let BT = null;
+const betTot = 'tot';
+const betNow = () => (S.paris || []).findLast(b => !b.seen);
+const betName = b => (b.g === betTot ? 'Tout compris' : GROUPS[b.g]?.[0] || 'Tout compris');
+const betTill = b => {
+  const d = addD(E.pYMD(b.to), -1),
+    near = E.dayDiff(b.to, dkey(new Date())) <= 7;
+  return `jusqu'au ${d.toLocaleDateString('fr-FR', near ? { weekday: 'long', day: 'numeric' } : { day: 'numeric', month: 'long' })}`;
+};
+
+/** Les périodes sur lesquelles parier aujourd'hui ; aucune ne dépend d'une date écrite en dur. */
+function betSpans(now = new Date()) {
+  const t = E.pYMD(dkey(now)),
+    wd = t.getDay(),
+    k = n => dkey(addD(t, n)),
+    p = period(0),
+    out = [];
+  if (wd >= 3 && wd <= 6)
+    out.push({ id: 'we', n: 'Ce week-end', from: k(Math.max(0, 5 - wd)), to: k(8 - wd) });
+  if (wd >= 1 && wd <= 4) out.push({ id: 'sem', n: 'La semaine', from: k(0), to: k(8 - wd) });
+  else out.push({ id: 'sem', n: '7 jours', from: k(0), to: k(7) });
+  if (p.roll) out.push({ id: 'mois', n: '30 jours', from: k(0), to: k(30) });
+  else if (E.dayDiff(p.bs, k(0)) >= 8) out.push({ id: 'mois', n: 'Le mois', from: k(0), to: p.bs });
+  else
+    out.push({
+      id: 'mois',
+      n:
+        p.b.getDate() === 1
+          ? cap(p.b.toLocaleDateString('fr-FR', { month: 'long' }))
+          : 'Mois suivant',
+      from: p.bs,
+      to: period(1).bs,
+    });
+  return out;
+}
+/** Les thèmes où parier a un sens : ceux qui reviennent, sans les prélèvements déjà connus. */
+function betThemes() {
+  const n = {};
+  inR(dkey(addD(new Date(), -60)), '9999').forEach(t => {
+    if (t.amt < 0) new Set(parts(t).map(p => grp(p.c))).forEach(g => (n[g] = (n[g] || 0) + 1));
+  });
+  return Object.keys(n)
+    .filter(g => n[g] >= 3 && VANG.has(g) && g !== 'abo')
+    .sort((a, b) => n[b] - n[a]);
+}
+const betSum = (g, from, to) => {
+  const s = spendBy(inR(from, to));
+  return g === betTot ? s.tot : s.m[g] || 0;
+};
+const betOps = b =>
+  inR(b.from, b.to)
+    .map(t => [
+      t,
+      parts(t).reduce(
+        (a, p) => a - (!isTr(p.c) && (b.g === betTot || grp(p.c) === b.g) ? p.v : 0),
+        0,
+      ),
+    ])
+    .filter(([t, v]) => t.amt < 0 && v > 0)
+    .sort((x, y) => y[1] - x[1]);
+/** Ta dépense habituelle sur la même durée, s'il y a au moins deux périodes pleines à comparer. */
+function betUsual(g, from, to) {
+  const n = E.dayDiff(to, from),
+    step = Math.max(7, n),
+    first = firstDate().slice(0, 10),
+    end = dataEnd(),
+    V = [];
+  for (let k = 1; V.length < 8 && k < 20; k++) {
+    const a = dkey(addD(E.pYMD(from), -k * step)),
+      z = dkey(addD(E.pYMD(to), -k * step));
+    if (a < first) break;
+    if (z <= end) V.push(betSum(g, a, z));
+  }
+  return V.length > 1 ? Math.round(V.reduce((a, v) => a + v, 0) / V.length) : null;
+}
+function betState(b, now = new Date()) {
+  const t = dkey(now),
+    left = E.dayDiff(b.to, t),
+    data = bankEnd() || dataEnd(),
+    spent = betSum(b.g, b.from, b.to),
+    k =
+      t < b.from
+        ? 'avenir'
+        : left > 0
+          ? 'cours'
+          : data && dkey(addD(E.pYMD(data), 1)) >= b.to
+            ? 'fini'
+            : 'attente';
+  return {
+    k,
+    spent,
+    left,
+    say: {
+      avenir: `à partir de ${E.pYMD(b.from).toLocaleDateString('fr-FR', { weekday: 'long' })}`,
+      cours: left === 1 ? 'dernier jour' : `encore ${left} jours`,
+      attente: 'en attente du relevé',
+      fini: 'fini',
+    }[k],
+  };
+}
+/** Le résultat est figé une fois le relevé complet : corriger une catégorie ne rejoue pas le pari. */
+function betSettle() {
+  const b = betNow();
+  if (demo || !b || b.done) return;
+  const s = betState(b);
+  if (s.k !== 'fini') return;
+  b.done = { real: s.spent, p: betPoints(b.v, s.spent), at: Date.now() };
+  save();
+}
+const betPoints = (v, real) => quizScore({ k: 'est', unit: '€', real }, v);
+const betVerdict = (v, { real, p }) =>
+  real <= v ? (p >= 80 ? 'Pile dedans' : 'Tenu') : p >= 80 ? 'Raté de peu' : 'Explosé';
+const betGap = (v, real) => {
+  const d = Math.round(real / 100) - Math.round(v / 100);
+  return d
+    ? `${f0(Math.abs(d) * 100)} de ${d > 0 ? 'plus' : 'moins'} que ton pari`
+    : 'Au centime, ou presque';
+};
+function vanBet(b) {
+  if (!vanOn()) return '';
+  const { real, p } = b.done,
+    L = [],
+    A = (k, t, tr) => L.push([k, t, tr]);
+  if (real > b.v && p < 80) {
+    A('pb1', "C'était pas un pari, c'était un vœu.", 0);
+    A('pb2', 'Même toi, tu te fais plus confiance.', 1);
+    A('pb3', 'Ta parole vaut encore moins que ton solde.', 1);
+  } else if (real > b.v) {
+    A('pb4', 'À un kebab près.', 0);
+    A('pb5', "Si près du but. Et t'as quand même trouvé le moyen.", 1);
+  } else if (p >= 80) {
+    A('pb6', "Tu te connais par cœur. C'est presque flippant.", 0);
+    A('pb7', 'Bien joué. Garde ce talent pour un truc utile.', 1);
+  } else {
+    A('pb8', "T'avais visé large, on va pas se mentir.", 0);
+    A('pb9', "T'es resté au lit ou quoi ?", 1);
+  }
+  return vanPick(L);
+}
+
+function betCard() {
+  const b = betNow();
+  if (!b)
+    return `<button class="qcc bet" data-qz="bet"><b>${svgI('i-target', 34)}</b><span>Parie sur la suite</span></button>`;
+  if (b.done)
+    return `<button class="qcc bet" data-qz="bet"><b class="tn">${esc(f0(b.done.real))}</b><span>${betVerdict(b.v, b.done)}<small>t'avais dit ${esc(f0(b.v))}</small></span></button>`;
+  const s = betState(b);
+  if (s.k === 'avenir')
+    return `<button class="qcc bet" data-qz="bet"><b class="tn">${esc(f0(b.v))}</b><span>Pari posé<small>${esc(s.say)}</small></span></button>`;
+  return `<button class="qcc bet" data-qz="bet" style="--w:${Math.min(100, (s.spent / Math.max(1, b.v)) * 100).toFixed(1)}%"><b class="tn">${esc(f0(s.spent))}</b><span>sur ${esc(f0(b.v))}<small>${esc(s.say)}</small></span><i class="${s.spent > b.v ? 'over' : ''}"></i></button>`;
+}
+const quizHead = () =>
+  '<header><button class="qx" data-qz="x" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button></header>';
+
+function betOpen(g, keep) {
+  quizMount();
+  quizPause();
+  betSettle();
+  const b = betNow();
+  if (b && !keep) return betShow(b);
+  const T = [betTot, ...betThemes()],
+    P = betSpans();
+  BT = { bet: 1, val: 0, g: T.includes(g) ? g : betTot, p: P[0].id, done: null };
+  const el = $('qz');
+  el.className = 'bet';
+  quizPaint(el, BT.g === betTot ? QHOME : GROUPS[BT.g][1]);
+  el.innerHTML = `${quizHead()}<main><section class="qq"><h2>Tu vas dépenser combien ?</h2></section>
+    <div class="qbs"><select id="qbP" aria-label="Période">${P.map(p => `<option value="${p.id}">${esc(p.n)}</option>`).join('')}</select><select id="qbG" aria-label="Thème">${T.map(x => `<option value="${esc(x)}" ${x === BT.g ? 'selected' : ''}>${esc(betName({ g: x }))}</option>`).join('')}</select></div>
+    ${quizRule('€')}<div class="qres" aria-live="polite"></div></main><footer><button class="qgo" data-qz="betok">Parier</button></footer>`;
+  const start = () => {
+    const s = betSpans().find(p => p.id === BT.p);
+    return quizFrom(BT.g === betTot ? 'tot' : 'g:', E.dayDiff(s.to, s.from));
+  };
+  const rule = quizRuler({ k: 'est', unit: '€', from: start() }, BT);
+  $('qbP').onchange = e => {
+    BT.p = e.target.value;
+    if (!BT.moved) rule(start());
+  };
+  $('qbG').onchange = e => {
+    BT.g = e.target.value;
+    quizPaint(el, BT.g === betTot ? QHOME : GROUPS[BT.g][1]);
+    if (!BT.moved) rule(start());
+  };
+}
+function betPlace() {
+  const el = $('qz'),
+    s = betSpans().find(p => p.id === BT.p),
+    at = Date.now(),
+    b = { id: 'p' + at.toString(36), at, g: BT.g, from: s.from, to: s.to, v: Math.round(BT.val) },
+    us = betUsual(b.g, b.from, b.to),
+    had = betSum(b.g, b.from, b.to);
+  BT.done = b;
+  S.paris = [...(S.paris || []), b].slice(-60);
+  save();
+  buzz([12, 40, 18]);
+  $('qzI').readOnly = true;
+  el.classList.add('rv', 'set');
+  el.querySelector('.qbs').outerHTML = `<p class="qbl">${esc(betName(b))}, ${esc(betTill(b))}</p>`;
+  el.querySelector('h2').textContent = 'Pari posé';
+  el.querySelector('.qres').innerHTML =
+    `${us ? `<p>D'habitude, c'est ${esc(f0(us))}.</p>` : ''}${had >= 100 ? `<p>Déjà ${esc(f0(had))} aujourd'hui.</p>` : ''}`;
+  el.querySelector('footer').innerHTML = '<button class="qgo" data-qz="hub">Continuer</button>';
+  el.querySelector('.qgo').focus({ preventScroll: true });
+}
+function betShow(b) {
+  const el = $('qz'),
+    s = betState(b),
+    real = b.done ? b.done.real : s.spent,
+    ops = betOps(b),
+    vn = b.done ? vanBet(b) : '',
+    // Le montant parié est à mi-hauteur, la dépense monte vers lui puis le dépasse
+    h = Math.max(real > 0 ? 6 : 0, Math.min(80, (real / Math.max(100, b.v)) * 50));
+  BT = { bet: 1, b, done: 1 };
+  el.className = 'bet rv';
+  quizPaint(el, b.g === betTot ? QHOME : GROUPS[b.g]?.[1]);
+  el.innerHTML = `${quizHead()}<main><section class="qq"><div class="qh">${b.g === betTot ? qIc('g-cash') : icon(b.g)}<b>${esc(betName(b))}, ${esc(betTill(b))}</b></div><h2>${b.done ? betVerdict(b.v, b.done) : s.k === 'avenir' ? 'Pari posé' : real > b.v ? 'Déjà dépassé' : `Encore ${esc(f0(b.v - real))} pour tenir`}</h2></section>
+    <div class="qst g" style="--r:${h}%"><div class="ln"><span class="tn"><small>ton pari</small>${esc(f0(b.v))}</span></div><div class="col"><b class="tn">${esc(f0(real))}</b></div></div>
+    <div class="qres"><p>${esc(b.done ? betGap(b.v, real) : cap(s.say))}</p>${vn ? `<p class="vq">${esc(vn)}</p>` : ''}</div>
+    ${
+      ops.length
+        ? `<ul class="qops">${ops
+            .slice(0, 13)
+            .map(([t, v]) => quizOp(t, v))
+            .join('')}</ul>`
+        : ''
+    }
+    ${b.done ? '' : '<button class="qbx" data-qz="betx">Abandonner ce pari</button>'}</main><footer><button class="qgo" data-qz="${b.done ? 'betnew' : 'hub'}">${b.done ? 'Reparier' : 'OK'}</button></footer>`;
+  if (b.done) {
+    b.seen = 1;
+    save();
+  }
+}
+const quizOp = (t, v) =>
+  `<li><button data-qop="${esc(t.id)}"><span>${esc(disp(t))}</span><small>${esc(dShort(E.effDate(t)))}</small><b class="tn">${esc(f0(v))}</b></button></li>`;
+function betDrop() {
+  const b = BT?.b;
+  if (!b) return;
+  S.paris = S.paris.filter(x => x.id !== b.id);
+  save();
+  quizHome();
+  toast('Pari abandonné', {
+    label: 'Annuler',
+    fn: () => {
+      S.paris.push(b);
+      save();
+      if ($('qz')?.className === 'hub' && !$('qz').hidden) quizHome();
+    },
+  });
+}
+/** Le lendemain à 18 h : le relevé a eu le temps de tomber. */
+function betReminders() {
+  const b = betNow();
+  if (!b || b.done) return [];
+  const at = E.pYMD(b.to);
+  at.setHours(18, 0, 0, 0);
+  return [
+    {
+      id: 'pari-' + b.id,
+      title: 'Ton pari est fini',
+      text: `T'avais dit ${f0(b.v)}. Viens voir le vrai chiffre`,
+      at: at.getTime(),
+      open: 'act:quiz',
+    },
+  ].filter(r => r.at > Date.now());
 }
 
 let homeOff = 0;
@@ -43853,7 +44785,7 @@ const swpCal = dir => ({
     swpWarm();
   },
 });
-function swpPage(h) {
+function swpPage(h, tab) {
   let [v, sub = ''] = h.split('/');
   v = homeOf(v);
   try {
@@ -43873,18 +44805,22 @@ function swpPage(h) {
       try {
         _ba = null;
         drawOnce(() => DRAW[v]());
+        foldBack(v, key);
       } finally {
         [view, subView] = k;
       }
     },
-    go: () => goNow(h),
+    go() {
+      if (tab) tabUse(tab);
+      goNow(h);
+    },
   };
 }
 /** 1 : à droite, donc doigt vers la gauche. */
 function swpNext(dir, from, edge) {
   if (view === 'accueil' && homeCan(dir)) return swpMonth(dir);
   const i = CROOTS.indexOf(view);
-  if (i >= 0) return CROOTS[i + dir] ? swpPage(CROOTS[i + dir]) : null;
+  if (i >= 0) return CROOTS[i + dir] ? swpPage(tabTop(CROOTS[i + dir]), CROOTS[i + dir]) : null;
   if (view === 'calendrier' && !edge && from?.closest?.('.calc')) {
     const b = $('v-calendrier').querySelector(`[data-cm="${dir}"]`);
     return b && !b.disabled ? swpCal(dir) : null;
@@ -44203,6 +45139,7 @@ function swpLeave() {
   const from = view,
     key = hereKey(),
     deep = trail.length,
+    side = tabDir,
     y = scrollY,
     cur = $('v-' + view),
     top = SW_TOP(),
@@ -44217,7 +45154,8 @@ function swpLeave() {
     const now = $('v-' + view),
       i = CROOTS.indexOf(from),
       j = CROOTS.indexOf(view),
-      tabs = i >= 0 && j >= 0,
+      way = side || Math.sign(j - i),
+      tabs = !!side || (i >= 0 && j >= 0),
       back = !tabs && (j >= 0 || trail.length < deep),
       live = [now, top],
       gone = [el, head];
@@ -44234,7 +45172,7 @@ function swpLeave() {
         g = swpStage({
           A: back ? gone : live,
           B: back ? live : gone,
-          dir: Math.sign(i - j),
+          dir: -way,
           stack: !tabs,
           [back ? 'ya' : 'yb']: scrollY - y,
           end() {
@@ -44244,7 +45182,7 @@ function swpLeave() {
             else if (view !== from) el.hidden = true;
           },
         }),
-        x0 = back ? 0 : tabs ? Math.sign(j - i) * g.w : g.w;
+        x0 = back ? 0 : tabs ? way * g.w : g.w;
       g.paint(x0);
       sp = g.run(back ? g.w : 0, null, () => {
         sp = null;
@@ -45123,6 +46061,7 @@ function renderDash() {
     return;
   }
   try {
+    d.querySelector('.chartc')?.insertAdjacentHTML('beforebegin', quizCard());
     dashExtras(d);
   } catch (e) {
     console.error(e);
@@ -46487,6 +47426,56 @@ function trailTo(h, v) {
   if ((bill() ? ROOTS : CROOTS).includes(v)) trail = [h];
   else if (trail.at(-2) === h) trail.pop();
   else if (trail.at(-1) !== h) trail.push(h);
+  if (!bill()) tabTrails[rootOf(v)] = [...(CROOTS.includes(trail[0]) ? [] : ['plus']), ...trail];
+}
+/**
+ * Chaque onglet garde son chemin : revenir sur « Plus » rouvre la page des réglages quittée, avec
+ * ce qu'elle avait de déplié. Toucher l'onglet où l'on est déjà remonte à son début.
+ */
+const tabTrails = {},
+  unfolded = {};
+let tabDir = 0;
+const tabTop = h => tabTrails[h]?.at(-1) || h,
+  tabUse = h => (trail = [...(tabTrails[h] || [h])]);
+function tabGo(h) {
+  const from = rootOf(view);
+  if (h === from && h === view) {
+    if (h === 'accueil' && homeOff < 0) {
+      homeOff = 0;
+      dashIn = true;
+      render();
+    }
+    scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' });
+    return;
+  }
+  if (h === from) return void (location.hash = '#' + h);
+  tabDir = Math.sign(CROOTS.indexOf(h) - CROOTS.indexOf(from));
+  const to = tabTop(h);
+  scrolls[hereKey()] = scrollY;
+  foldSave();
+  try {
+    history.pushState(null, '', '#' + to);
+  } catch (e) {
+    tabUse(h);
+    tabDir = 0;
+    location.hash = '#' + to;
+    return;
+  }
+  const left = swpLeave();
+  tabUse(h);
+  route();
+  scrollTo(0, scrolls[hereKey()] || 0);
+  left?.();
+  tabDir = 0;
+}
+const foldsOf = el =>
+  [...el.querySelectorAll('details')].map(d => [d, d.querySelector('summary')?.textContent.trim()]);
+function foldSave() {
+  unfolded[hereKey()] = foldsOf($('v-' + view)).flatMap(([d, k]) => (d.open ? [k] : []));
+}
+function foldBack(v, key) {
+  if (unfolded[key]?.length)
+    foldsOf($('v-' + v)).forEach(([d, k]) => unfolded[key].includes(k) && (d.open = true));
 }
 const goBack = () => {
   const prev = trail.at(-2);
@@ -47254,6 +48243,11 @@ function extraPaint(today) {
         `<button class="xp" data-defi="${esc(d.id)}"><b class="num">${st.k === 'raté' ? 'Perdu' : `${st.day}/${+d.n}`}</b><span>${esc(d.c ? 'sans ' + defiWho(d) : 'le défi')}</span></button>`,
       );
     }
+    const qn = quizNews();
+    if (qn)
+      L.push(
+        `<button class="xp" data-act="${qn.act}"><b class="num">${esc(qn.b)}</b><span>${esc(qn.x)}</span></button>`,
+      );
     if (g)
       L.push(
         `<a class="xp ghostf" href="#plan"><b class="num">${pct(g.s, g.t)} %</b><span>${esc(g.n)}</span></a>`,
@@ -53347,7 +54341,7 @@ function renderAna() {
    ${ms.length ? fold('commercants', 'Commerçants', `<div>${ms.map(m => crow(m, `data-merch="${esc(m)}"`, mgf(m) ? icon(mgf(m), 's') : '', A.merch[m] || 0, B.merch[m] || 0, mgf(m) ? GROUPS[mgf(m)][1] : 'var(--acc)', mxm)).join('')}</div>`) : ''}`;
   v.innerHTML = `${anaTabs()}${anaPane(
     'repartition',
-    `<button class="wrapb" data-act="wrap"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button><button class="quizb" data-act="quiz"><span class="qi">?</span><span class="sp"><b>Devine tes dépenses</b>${S.quiz?.length ? `<small>dernier score ${S.quiz[S.quiz.length - 1].s} · record ${Math.max(...S.quiz.map(x => x.s))}</small>` : ''}</span><svg class="i"><use href="#i-r"/></svg></button>`,
+    `<button class="wrapb" data-act="wrap"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button>${quizTile()}`,
   )}${anaPane(
     'comparer',
     `<div class="card"><select id="cmpM" aria-label="Périodes comparées">${[
@@ -54860,7 +55854,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"5.22.2","date":"2026-12-30","items":["Le conseil de budget quitte l'Accueil et ne propose plus moins que ce que tu as déjà dépensé","Le montant par jour ne dépasse plus ce que tu as vraiment sur le compte et en espèces"]},{"version":"5.22.1","date":"2026-12-30","items":["En glissant d'Opérations vers l'Accueil, l'Accueil arrive déjà rempli au lieu d'un écran noir","Si tu gardes ton doigt posé au milieu d'un glissé, l'écran reste sous ton doigt"]},{"version":"5.22.0","date":"2026-12-30","items":["Glisser marche de n'importe où sur l'écran, même si ton pouce part un peu de travers","L'écran d'à côté suit ton doigt et repart à sa vitesse quand tu lâches","Ouvrir un écran ou revenir en arrière s'anime comme dans les apps de l'iPhone"]},{"version":"5.21.1","date":"2026-12-30","items":["Paiement reçu app fermée : la notification trouve le vrai nom du commerce, avec la dernière version de l'app","Un commerce que tu as déjà corrigé garde son nom dans la notification"]},{"version":"5.21.0","date":"2026-12-30","items":["Glisser à gauche ou à droite : le mois ou l'écran d'à côté suit ton doigt","Glisser passe aussi d'un onglet à l'autre : Accueil, Opérations, Analyse, Plus","Dans un écran ouvert, glisser vers la droite revient en arrière","Calendrier : glisser sur le mois pour en changer"]},{"version":"5.20.1","date":"2026-12-30","items":["Accueil : appui long sur la phrase pour la partager, le bouton est parti"]},{"version":"5.20.0","date":"2026-12-30","items":["Les vannes de paiement sont toutes réécrites : une vraie blague d'abord, l'insulte par-dessus"]},{"version":"5.19.1","date":"2026-12-30","items":["La notification d'un paiement ne dit plus ce qu'il te reste : juste la vanne"]},{"version":"5.19.0","date":"2026-12-29","items":["Nom de terminal obscur (« AM CARD ») : l'app cherche le bon commerce parmi ceux autour de toi, et tu corriges d'un appui (Lieu des paiements, nouvel IPA à installer)","Claude reçoit ces commerces quand le nom ne dit rien, jamais ta position","Un paiement que Raccourcis envoie vide à côté du vrai ne réclame plus de montant"]},{"version":"5.18.0","date":"2026-12-29","items":["Chaque paiement Apple Pay te vaut une vanne en notification, selon l'endroit, l'heure, la somme et tes habitudes (nouvel IPA à installer)","En « Sans pitié », elle t'insulte pour de vrai","Avec Claude connecté, elle est écrite exprès pour ce paiement","« Voir une vanne en notification » dans Paiements en direct, pour essayer sans payer"]},{"version":"5.17.1","date":"2026-12-29","items":["Lieu des paiements : fiche plus aérée, « Effacer les lieux gardés » seulement quand c'est éteint"]},{"version":"5.17.0","date":"2026-12-29","items":["Lieu des paiements : allume-le dans Paiements en direct, et chaque paiement Apple Pay garde son adresse (nouvel IPA à installer)","Le type de commerce, donné par Plans, range le paiement tout seul","Quand Apple Pay oublie le nom, l'app reconnaît un endroit où tu vas souvent, ou te propose les commerces autour","Tes voyages se repèrent aussi avec les villes où tu as payé"]},{"version":"5.16.2","date":"2026-12-29","items":["Apple Pay : un paiement reçu n'est plus jamais perdu, il attend même si Paiements en direct est éteint (nouvel IPA à installer)"]},{"version":"5.16.1","date":"2026-12-28","items":["Retours à la ligne plus propres partout : un guillemet, un « ? » ou un « € » reste collé à son mot","Les phrases du haut se coupent en lignes équilibrées, sans mot tout seul à la fin"]},{"version":"5.16.0","date":"2026-12-28","items":["Ton budget est plus bas : il part de ce que tu dépenses d'habitude, plus de tout ce qui rentre","D'où vient le montant : l'accueil montre budget moins dépensé, et « Comment c'est calculé » déplie tout, mois par mois","Conseillé pour toi se règle en une touche : serré, normal ou large","Par sortie et Des maximums ne te laissent plus dépenser tout ton revenu à côté","Tu as gardé un budget plus haut que ta vie d'habitude ? L'app te propose le sien, et tu peux dire non"]},{"version":"5.15.0","date":"2026-12-28","items":["Choisis ta façon de gérer dans Budgets : quatorze méthodes, chacune avec tes vrais montants","Conseillé pour toi : un budget calculé sur ce qui rentre et sur ce que tu vis déjà, sans épargne obligée","À la semaine, semaine et week-end, cagnotte du jour ou jusqu'à la paie : l'accueil dit combien il te reste maintenant","Par sortie : tant de sorties, de fast-foods ou de restos par mois, à tel prix, et ce qu'il en reste","Des maximums là où ça dérape, ou un peu plus pour ce que tu aimes, pris sur le reste","Pas envie de budget ? Juste une alerte si ton compte risque de descendre trop bas","Les widgets et l'écran verrouillé suivent la méthode choisie","Comment c'est calculé montre le détail de chaque méthode"]},{"version":"5.14.0","date":"2026-12-28","items":["Écris « 50 € reçus en liquide de mamie, coiffeur 15 » : l'app note les deux d'un coup, avec Siri aussi","Elle comprend « retiré 40 », « prêté 20 à Tom », « 3 kebabs 24 », « loyer 400 »","On te donne 50 € pour un coiffeur à 15 € : les 35 € qui restent comptent comme reçus","Les remboursements de la Sécu et de la mutuelle vont tout seuls sur le bon rendez-vous","Espèces : l'argent qui manque se range dans les mois où il est parti","Un retrait ou un dépôt noté à la main ne compte plus deux fois quand le relevé arrive","Je peux ? regarde aussi ce que tu as en poche","Prévision plus juste : le loyer n'est plus compté deux fois, et un paiement en retard reste à venir","Budget 50 / 30 / 20 : les charges d'abord, puis des montants proches de tes habitudes"]},{"version":"5.13.0","date":"2026-12-28","items":["Une erreur s'affiche sous le champ à corriger, en rouge, et dit quoi écrire","Claude, la synchro et l'import disent ce qui a coincé, avec le bouton pour réessayer ou régler","Moins de messages en bas : l'app ne t'annonce plus ce que tu viens de faire","Les écrans s'affichent d'un coup, sans fondu","Mêmes titres, arrondis, espaces et boutons Ajouter partout","Barres et montants bien alignés, et l'écart avec le mois d'avant dans une pastille","Des mots plus simples : « Tout sauvegarder », « Exporter pour Excel », « Vérifier les calculs »"]},{"version":"5.12.0","date":"2026-12-28","items":["170 nouvelles phrases sur l'accueil, dans le style « T'investis beaucoup. Dans les autres. »","Plus courtes, sans chiffres, et elles sortent plus souvent","L'app aussi a deux mots à te dire"]},{"version":"5.11.0","date":"2026-12-28","items":["Noms et catégories en entier : plus rien n'est coupé en fin de ligne","Dépenses par jour : un gros achat n'écrase plus les autres jours, sa barre est coupée et chiffrée","L'accueil prévient quand il y a moins sur ton compte que ce qui te reste de budget","Taille du texte au choix : Normal, Grand ou Géant (Réglages, Apparence)","Ajouter une règle ou un compte directement dans les Réglages","Une habitude ou un commerçant ouvre toutes ses opérations, et seulement les siennes","Boutons, filtres et cases plus faciles à toucher, couleurs plus lisibles","« Annuler » passe en haut quand une fenêtre est ouverte, il ne cache plus ses boutons"]},{"version":"5.10.0","date":"2026-12-28","items":["Plus de 300 nouvelles phrases en haut de l'accueil : courtes, drôles, faites pour la capture","Fini le relevé lu à voix haute : tes habitudes choisissent le sujet, les chiffres se font rares et jamais deux de suite","Nouvelle série « T'as le salaire d'un stagiaire… » quand ton train de vie dépasse ta paie","Les cartes à partager piochent dans les mêmes phrases"]},{"version":"5.9.1","date":"2026-12-27","items":["Une phrase du haut un peu trop longue a été raccourcie"]},{"version":"5.9.0","date":"2026-12-27","items":["Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites","En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles","Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes","Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"]},{"version":"5.8.0","date":"2026-12-26","items":["Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir","Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris","Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »","bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant","Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"]},{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"5.24.0","date":"2026-12-30","items":["Devine a son accueil : combien tu connais de tes dépenses, thème par thème, avec ce que tu disais et le vrai chiffre","Question du jour, sur l'accueil : une seule par jour, avec ta série","Parie sur ton week-end, ta semaine ou ton mois : l'app compte toute seule et tranche à la fin","Touche un thème pour jouer cinq questions dessus","Devine : vraies couleurs par thème, règle qui démarre au bon ordre de grandeur, chiffre au-dessus de l'aiguille","Bilan de Devine : ce que tu as gagné en connaissance, et chaque opération s'ouvre pour la corriger"]},{"version":"5.23.0","date":"2026-12-30","items":["Chaque onglet se souvient de la page où tu étais, de ta place et de ce que tu avais déplié","Touche l'onglet où tu es déjà pour revenir à son début"]},{"version":"5.22.2","date":"2026-12-30","items":["Le conseil de budget quitte l'Accueil et ne propose plus moins que ce que tu as déjà dépensé","Le montant par jour ne dépasse plus ce que tu as vraiment sur le compte et en espèces"]},{"version":"5.22.1","date":"2026-12-30","items":["En glissant d'Opérations vers l'Accueil, l'Accueil arrive déjà rempli au lieu d'un écran noir","Si tu gardes ton doigt posé au milieu d'un glissé, l'écran reste sous ton doigt"]},{"version":"5.22.0","date":"2026-12-30","items":["Glisser marche de n'importe où sur l'écran, même si ton pouce part un peu de travers","L'écran d'à côté suit ton doigt et repart à sa vitesse quand tu lâches","Ouvrir un écran ou revenir en arrière s'anime comme dans les apps de l'iPhone"]},{"version":"5.21.1","date":"2026-12-30","items":["Paiement reçu app fermée : la notification trouve le vrai nom du commerce, avec la dernière version de l'app","Un commerce que tu as déjà corrigé garde son nom dans la notification"]},{"version":"5.21.0","date":"2026-12-30","items":["Glisser à gauche ou à droite : le mois ou l'écran d'à côté suit ton doigt","Glisser passe aussi d'un onglet à l'autre : Accueil, Opérations, Analyse, Plus","Dans un écran ouvert, glisser vers la droite revient en arrière","Calendrier : glisser sur le mois pour en changer"]},{"version":"5.20.1","date":"2026-12-30","items":["Accueil : appui long sur la phrase pour la partager, le bouton est parti"]},{"version":"5.20.0","date":"2026-12-30","items":["Les vannes de paiement sont toutes réécrites : une vraie blague d'abord, l'insulte par-dessus"]},{"version":"5.19.1","date":"2026-12-30","items":["La notification d'un paiement ne dit plus ce qu'il te reste : juste la vanne"]},{"version":"5.19.0","date":"2026-12-29","items":["Nom de terminal obscur (« AM CARD ») : l'app cherche le bon commerce parmi ceux autour de toi, et tu corriges d'un appui (Lieu des paiements, nouvel IPA à installer)","Claude reçoit ces commerces quand le nom ne dit rien, jamais ta position","Un paiement que Raccourcis envoie vide à côté du vrai ne réclame plus de montant"]},{"version":"5.18.0","date":"2026-12-29","items":["Chaque paiement Apple Pay te vaut une vanne en notification, selon l'endroit, l'heure, la somme et tes habitudes (nouvel IPA à installer)","En « Sans pitié », elle t'insulte pour de vrai","Avec Claude connecté, elle est écrite exprès pour ce paiement","« Voir une vanne en notification » dans Paiements en direct, pour essayer sans payer"]},{"version":"5.17.1","date":"2026-12-29","items":["Lieu des paiements : fiche plus aérée, « Effacer les lieux gardés » seulement quand c'est éteint"]},{"version":"5.17.0","date":"2026-12-29","items":["Lieu des paiements : allume-le dans Paiements en direct, et chaque paiement Apple Pay garde son adresse (nouvel IPA à installer)","Le type de commerce, donné par Plans, range le paiement tout seul","Quand Apple Pay oublie le nom, l'app reconnaît un endroit où tu vas souvent, ou te propose les commerces autour","Tes voyages se repèrent aussi avec les villes où tu as payé"]},{"version":"5.16.2","date":"2026-12-29","items":["Apple Pay : un paiement reçu n'est plus jamais perdu, il attend même si Paiements en direct est éteint (nouvel IPA à installer)"]},{"version":"5.16.1","date":"2026-12-28","items":["Retours à la ligne plus propres partout : un guillemet, un « ? » ou un « € » reste collé à son mot","Les phrases du haut se coupent en lignes équilibrées, sans mot tout seul à la fin"]},{"version":"5.16.0","date":"2026-12-28","items":["Ton budget est plus bas : il part de ce que tu dépenses d'habitude, plus de tout ce qui rentre","D'où vient le montant : l'accueil montre budget moins dépensé, et « Comment c'est calculé » déplie tout, mois par mois","Conseillé pour toi se règle en une touche : serré, normal ou large","Par sortie et Des maximums ne te laissent plus dépenser tout ton revenu à côté","Tu as gardé un budget plus haut que ta vie d'habitude ? L'app te propose le sien, et tu peux dire non"]},{"version":"5.15.0","date":"2026-12-28","items":["Choisis ta façon de gérer dans Budgets : quatorze méthodes, chacune avec tes vrais montants","Conseillé pour toi : un budget calculé sur ce qui rentre et sur ce que tu vis déjà, sans épargne obligée","À la semaine, semaine et week-end, cagnotte du jour ou jusqu'à la paie : l'accueil dit combien il te reste maintenant","Par sortie : tant de sorties, de fast-foods ou de restos par mois, à tel prix, et ce qu'il en reste","Des maximums là où ça dérape, ou un peu plus pour ce que tu aimes, pris sur le reste","Pas envie de budget ? Juste une alerte si ton compte risque de descendre trop bas","Les widgets et l'écran verrouillé suivent la méthode choisie","Comment c'est calculé montre le détail de chaque méthode"]},{"version":"5.14.0","date":"2026-12-28","items":["Écris « 50 € reçus en liquide de mamie, coiffeur 15 » : l'app note les deux d'un coup, avec Siri aussi","Elle comprend « retiré 40 », « prêté 20 à Tom », « 3 kebabs 24 », « loyer 400 »","On te donne 50 € pour un coiffeur à 15 € : les 35 € qui restent comptent comme reçus","Les remboursements de la Sécu et de la mutuelle vont tout seuls sur le bon rendez-vous","Espèces : l'argent qui manque se range dans les mois où il est parti","Un retrait ou un dépôt noté à la main ne compte plus deux fois quand le relevé arrive","Je peux ? regarde aussi ce que tu as en poche","Prévision plus juste : le loyer n'est plus compté deux fois, et un paiement en retard reste à venir","Budget 50 / 30 / 20 : les charges d'abord, puis des montants proches de tes habitudes"]},{"version":"5.13.0","date":"2026-12-28","items":["Une erreur s'affiche sous le champ à corriger, en rouge, et dit quoi écrire","Claude, la synchro et l'import disent ce qui a coincé, avec le bouton pour réessayer ou régler","Moins de messages en bas : l'app ne t'annonce plus ce que tu viens de faire","Les écrans s'affichent d'un coup, sans fondu","Mêmes titres, arrondis, espaces et boutons Ajouter partout","Barres et montants bien alignés, et l'écart avec le mois d'avant dans une pastille","Des mots plus simples : « Tout sauvegarder », « Exporter pour Excel », « Vérifier les calculs »"]},{"version":"5.12.0","date":"2026-12-28","items":["170 nouvelles phrases sur l'accueil, dans le style « T'investis beaucoup. Dans les autres. »","Plus courtes, sans chiffres, et elles sortent plus souvent","L'app aussi a deux mots à te dire"]},{"version":"5.11.0","date":"2026-12-28","items":["Noms et catégories en entier : plus rien n'est coupé en fin de ligne","Dépenses par jour : un gros achat n'écrase plus les autres jours, sa barre est coupée et chiffrée","L'accueil prévient quand il y a moins sur ton compte que ce qui te reste de budget","Taille du texte au choix : Normal, Grand ou Géant (Réglages, Apparence)","Ajouter une règle ou un compte directement dans les Réglages","Une habitude ou un commerçant ouvre toutes ses opérations, et seulement les siennes","Boutons, filtres et cases plus faciles à toucher, couleurs plus lisibles","« Annuler » passe en haut quand une fenêtre est ouverte, il ne cache plus ses boutons"]},{"version":"5.10.0","date":"2026-12-28","items":["Plus de 300 nouvelles phrases en haut de l'accueil : courtes, drôles, faites pour la capture","Fini le relevé lu à voix haute : tes habitudes choisissent le sujet, les chiffres se font rares et jamais deux de suite","Nouvelle série « T'as le salaire d'un stagiaire… » quand ton train de vie dépasse ta paie","Les cartes à partager piochent dans les mêmes phrases"]},{"version":"5.9.1","date":"2026-12-27","items":["Une phrase du haut un peu trop longue a été raccourcie"]},{"version":"5.9.0","date":"2026-12-27","items":["Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites","En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles","Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes","Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"]},{"version":"5.8.0","date":"2026-12-26","items":["Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir","Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris","Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »","bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant","Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"]},{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
@@ -56383,7 +57377,7 @@ function barSend(badge) {
   }));
   const bar = {
     items,
-    selected: bill() ? rootOf(view) : BAR.some(b => b.go === view) ? view : 'plus',
+    selected: rootOf(view),
     hidden: barCovered(),
     color: barTint(bill() ? ['#c2470a', '#ff9552'] : ['#2f5bff', '#3b82f6']),
     dark: S.theme === 'dark' ? true : S.theme === 'light' ? false : undefined,
@@ -56399,14 +57393,14 @@ function barSend(badge) {
 }
 
 // Un widget, un rappel ou un raccourci touché, et les onglets.
-function phoneGo(target) {
+function phoneGo(target, tab) {
   // Une fiche ou un jeu resté ouvert cacherait l'écran demandé ; un import à valider, lui, attend
   if (IMP || committing) {
     toast("Termine d'abord ton import");
     return;
   }
   if (editing && dirty) {
-    askDiscard(() => phoneGo(target));
+    askDiscard(() => phoneGo(target, tab));
     return;
   }
   // Le Centre de contrôle dit « écrire » : la feuille dépend de l'habillage
@@ -56427,6 +57421,7 @@ function phoneGo(target) {
     b.remove();
   } else if (Object.hasOwn(VIEWS, target)) {
     target = homeOf(target);
+    if (tab && !bill()) return tabGo(target);
     if (target === view && target === 'mois' && mDay) return dayGo(mToday());
     if (target === view && target === 'accueil' && homeOff < 0) {
       homeOff = 0;
@@ -56532,7 +57527,7 @@ async function phoneSend(ask) {
       const items = [
           ...(phoneSet.reminders ? phoneReminders() : []),
           ...(phoneSet.imports ? importReminders() : []),
-          ...(phoneSet.reminders && !demo ? payReminders() : []),
+          ...(phoneSet.reminders && !demo ? [...payReminders(), ...betReminders()] : []),
         ].sort((a, b) => a.at - b.at),
         text = JSON.stringify(items);
       if (ask || text !== remindSent) {
@@ -56610,7 +57605,7 @@ function nativeStart() {
     const b = barNow().find(x => x.id === id);
     if (!b) return;
     buzz(b.act ? 8 : 4);
-    phoneGo(b.act ? 'act:' + b.act : b.go);
+    phoneGo(b.act ? 'act:' + b.act : b.go, !b.act);
   };
   if (phoneCan('bar')) {
     document.documentElement.classList.add('nbar');
@@ -56713,7 +57708,7 @@ function renderPlus() {
     )
     .join(
       '',
-    )}</div>${bill() ? '' : toolTiles()}<button class="quizb" data-act="quiz" style="margin:0 0 12px"><span class="qi">?</span><span class="sp"><b>Devine tes dépenses</b></span><svg class="i"><use href="#i-r"/></svg></button><button class="wrapb" data-act="wrap" style="margin-bottom:12px"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button><button class="recap" data-act="month" style="margin:0 0 12px"><span><small>Ton mois</small><b>${esc(cap(periodName(period(-1))))}</b></span><svg class="i" style="fill:#fff;stroke:none;width:24px;height:24px"><use href="#i-spark"/></svg></button>`;
+    )}</div>${bill() ? '' : toolTiles()}${quizTile('margin:0 0 12px')}<button class="wrapb" data-act="wrap" style="margin-bottom:12px"><span><small>Ton année</small><b>${new Date().getFullYear()}</b></span><svg class="i"><use href="#i-spark"/></svg></button><button class="recap" data-act="month" style="margin:0 0 12px"><span><small>Ton mois</small><b>${esc(cap(periodName(period(-1))))}</b></span><svg class="i" style="fill:#fff;stroke:none;width:24px;height:24px"><use href="#i-spark"/></svg></button>`;
 }
 const NUMF = [
   ['rev', 'Revenu prévu par période (€)', 'eur'],
@@ -56779,7 +57774,9 @@ function renderSet() {
       ['non', 'Aucune'],
     ]
       .map(o => `<option value="${o[0]}" ${VAN() === o[0] ? 'selected' : ''}>${o[1]}</option>`)
-      .join('')}</select></div></div></div>`,
+      .join(
+        '',
+      )}</select></div><div><label class="f" for="sQh">Devine sur l'accueil</label><select id="sQh" data-set="qhome" data-t="txt"><option value="oui" ${S.qhome !== 'non' ? 'selected' : ''}>Affiché</option><option value="non" ${S.qhome === 'non' ? 'selected' : ''}>Masqué</option></select></div></div></div>`,
     argent: `<div class="card"><div class="g2">${NUMF.slice(0, 4).map(fld).join('')}</div><details class="adv"><summary>Calculs avancés</summary><div class="g2">${NUMF.slice(4).map(fld).join('')}</div></details><button class="soft wide" id="obRe" style="margin-top:12px">Refaire la configuration</button></div>`,
     comptes: `<div class="card"><h2>Comptes</h2>${S.accounts.map(a => `<div class="rl"><input data-acn="${esc(a.id)}" value="${esc(a.name || '')}" aria-label="Nom du compte"><span class="sm mut tn">${esc(a.num ? mask(a.num) : 'saisi')}</span></div>`).join('') || ''}<button class="soft" id="acAdd" style="margin-top:12px"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter un compte</button>
     <h2 style="margin-top:16px">Règles</h2>${S.rules.map((r, i) => `<div class="rl"><span>« ${esc(cap(r.m))} » ${r.s === '+' ? '(entrées)' : ''} ${r.acct ? '(' + esc(acctName(r.acct)) + ')' : ''} → <b>${esc(CAT[r.c]?.n)}</b> <span class="sm mut">${TX.filter(t => ruleHit(t, r)).length} opérations</span></span><button class="ghost dan" data-rdel="${i}">Supprimer</button></div>`).join('') || ''}<button class="soft" id="rAdd" style="margin-top:12px"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter une règle</button></div>`,
@@ -57362,7 +58359,7 @@ function demoIn(now) {
 // L'exemple part avec ce qu'on a essayé sur ses chiffres : ni part, ni défi, ni règle tirés de
 // fausses dépenses. Ce que la personne a écrit d'elle-même (solde, objectif, achat prévu) reste.
 const DEMO_OUT =
-  'bud budLock defis sim subs rules mem memP memN notNight same sameP sameSeen recat trash held quiz revOff jobs shifts dus fois pals'.split(
+  'bud budLock defis sim subs rules mem memP memN notNight same sameP sameSeen recat trash held quiz qk qr qh qday paris revOff jobs shifts dus fois pals'.split(
     ' ',
   );
 let demoS = '{}';
@@ -57409,7 +58406,15 @@ document.addEventListener('click', e => {
     return;
   }
   if (k === 'quiz') {
-    quizOpen();
+    quizHome();
+    return;
+  }
+  if (k === 'quizday') {
+    quizOpen({ day: true });
+    return;
+  }
+  if (k === 'quizbet') {
+    betOpen();
     return;
   }
   if (k === 'month') {
