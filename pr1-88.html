@@ -39720,194 +39720,235 @@ function tuLines(F, H) {
 // La vanne qui arrive avec un paiement, app fermée. L'iPhone choisit parmi ces phrases d'après
 // l'endroit, l'heure, la somme et le nombre de passages du mois.
 // « 17-5 » : entre 17 h et 5 h. « >30 », « <6 » : euros. « x3 » : au moins le 3e passage du mois.
-// Une phrase n'affirme rien que l'iPhone ne sache pas : ni ce qui a été acheté, ni avec qui.
+// Une petite scène drôle d'abord, l'insulte par-dessus. Les vrais chiffres sont vrais, la scène est
+// inventée et ça se voit.
 const PAYJ = {
-  bar: `{montant} au bar. Ton foie demande le droit de grève.
-!{montant}. Le barman vient de changer de montre. Dis-lui bravo, elle est à toi.
-!Ton frigo est vide, le leur est plein. T'as choisi ton camp.
-!T'es pas un habitué, t'es un investisseur. Sans parts.
-!Même ton verre trouve que tu parles trop.
-!17-5 {heure}. Demain matin, y'a quelqu'un qui va te détester. Dans ton miroir.
-!0-5 {heure}. Rien de bon n'a jamais commencé par un paiement à {heure}.
-!7-16 {heure}, au bar. Le soleil est venu voir, il est reparti choqué.
-!>30 {montant}. T'as payé ta tournée ou les travaux ?
-!x3 {n} fois ce mois-ci. Ils vont te demander de faire la fermeture.
-#{montant} au bar. T'as pas soif, t'as un problème avec l'argent, abruti.
-#Ta carte bleue tient mieux la soirée que toi, espèce d'épave.
-#T'as pas de personnalité, t'as une ardoise, bouffon.
-#Le patron te sourit comme on sourit à un distributeur, gros pigeon.
-#Bravo champion. Encore un effort et t'auras financé sa piscine, putain.
-#17-23 {heure}, déjà en train de raquer. T'as la volonté d'une chips molle.
-#0-5 {heure} et tu paies encore ? Rentre chez toi, espèce de lampadaire.
-#0-5 Tout le monde dort, sauf toi et ton putain de sans contact.
-#7-16 Au bar à {heure}. Même les piliers du comptoir te jugent, enfoiré.
-#>30 {montant}. À ce prix-là t'aurais pu acheter de la dignité, connard. En solde.
-#>50 {montant}. Le patron vient d'appeler sa femme : « Fais les valises, j'ai trouvé un con. »
-#x3 {n} fois ce mois-ci. T'es plus un client, t'es un meuble qui paie, abruti.
-#x5 {n} passages. Le jour où t'arrêtes, ils mettent la clé sous la porte, putain.`,
-  alcool: `La bouteille est rentrée avec toi. Ton budget, non.
-!{montant} chez le caviste. T'as dit « c'est pour offrir ». Menteur.
-!Le vendeur a dit « bon choix ». Il parlait de sa commission.
-#{montant}. T'as pas de cave, t'as un placard et de l'ambition, bouffon.
-#T'y connais que dalle, t'as pris l'étiquette la plus jolie, abruti.
-#Ta carte bleue a déjà la gueule de bois, et t'as encore rien ouvert, putain.`,
-  fastfood: `{montant}. Ton frigo te regarde partir sans rien dire.
-Ta cuisine appelle ça une rupture par sachet en papier.
-!{montant} de gras. Tes casseroles ont demandé un avocat.
-!Y'a des pâtes chez toi. Elles ont vu le ticket. Elles pleurent.
-!22-5 {heure}. Même la friteuse voulait rentrer chez elle.
-!14-18 {heure}. C'est ni le midi ni le soir. C'est juste toi.
-!>18 {montant} au fast-food. T'as pris le menu ou le fonds de commerce ?
-!x4 {n} fois ce mois-ci. Le plateau a gardé la forme de tes mains.
-#{montant}. T'as des mains, une plaque et des pâtes, et t'as quand même perdu, abruti.
-#Ta poêle a de la poussière et toi t'as un code promo, espèce de grosse flemme.
-#Félicitations, t'as échangé {montant} contre une sieste et des regrets, bouffon.
-#Même tes doigts sont gras, et c'est toujours eux qui tiennent la carte, putain.
-#Un gosse de huit ans avec un micro-ondes mange mieux que toi, connard.
-#22-5 {heure}. T'avais pas faim, t'avais un téléphone et zéro volonté, abruti.
-#22-5 À {heure}, le mec derrière la caisse a eu pitié. C'est lui qui bosse, bordel.
-#>18 {montant} pour bouffer dans du carton. T'es un raton laveur avec une carte bleue.
-#x4 {n} fois ce mois-ci. Ta cuisine te croit mort, enfoiré.
-#x7 {n} fois. À ce stade ils te doivent un uniforme, espèce de clown.`,
-  resto: `{montant}. La cuisine était à dix mètres de ton canapé.
-!T'as dit « c'est pour moi » ou t'as juste perdu ?
-!T'as lu la carte de gauche à droite. Fallait commencer par la droite.
-!>40 {montant}. Ton banquier regarde des montres. Il hésite entre deux.
-!>40 {montant}. Même le serveur a relu le ticket.
-!11-15 {montant} un midi. Y'a des gens qui ont inventé le tupperware pour toi.
-#{montant}. T'as mangé comme un ministre, avec le salaire du mec qui débarrasse, bouffon.
-#Le chef t'a pris pour un critique. Le terminal, pour un pigeon. Il avait raison.
-#Tu sais pas cuire un œuf, mais tu commentes la cuisson, espèce de clown.
-#T'as dit « c'était très bien ». Ta gueule, t'as rien goûté, t'as vu l'addition.
-#>40 {montant}. À ce prix-là, l'assiette aurait dû te faire un bisou sur le front, abruti.
-#>40 {montant}. Ton banquier vient de se commander une montre. Avec tes initiales, connard.
-#>70 {montant}. Tu l'as mangé ou tu l'as adopté, putain ?
-#x3 {n} fois ici ce mois-ci. T'as une cuisine, abruti. C'est la pièce avec l'évier.`,
-  livraison: `La flemme a un prix. {montant}, exactement.
-!T'as payé un mec pour marcher à ta place. Respect. Enfin, non.
-!22-5 {heure}. Le livreur aussi t'a jugé, mais lui il avait un casque.
-#{montant} pour pas te lever. T'es un coussin avec une carte bleue, abruti.
-#Même ton canapé trouve que t'exagères, espèce de limace.
-#Ton burger a plus marché que toi aujourd'hui, putain.`,
-  boulangerie: `{montant} à la boulangerie. T'es entré pour un truc, t'es ressorti avec un problème.
-!« Et avec ceci ? » T'as dit oui. T'as toujours dit oui.
-!>8 {montant}. T'as pris le pain ou le four ?
-!14-18 {heure}. L'heure du goûter. T'as quel âge, exactement ?
-#« Et avec ceci ? » Et t'as craqué, comme une merde. En trois mots.
-#La boulangère te mène par le bout du nez avec une vitrine, abruti.
-#>8 {montant} à la boulangerie. T'as ouvert une cantine, bouffon ?
-#14-18 {heure}, monsieur prend son goûter. Il te faut une compote aussi, gros bébé ?
-#x5 {n} fois ce mois-ci. T'es à deux croissants de devenir le levain, putain.`,
-  cafe: `{montant} de café. Ta cafetière a pris ça personnellement.
-!>5 {montant}. Le gobelet était en or ou c'est toi le couillon ?
-!7-11 {heure}. T'es même pas réveillé que t'es déjà moins riche.
-!18-23 Un café à {heure}. À cette nuit, au plafond.
-#{montant} pour rester éveillé, et tu fais quand même de la merde.
-#>5 {montant} pour de l'eau chaude avec ton prénom mal écrit, pigeon.
-#7-11 {heure}. T'as pas encore ouvert les deux yeux, et t'as déjà raqué, abruti.
-#x5 {n} fois ce mois-ci. Achète la machine, bordel. Ou le barista.`,
-  courses: `{montant} de courses. Et ce soir : « y'a rien à manger ».
-!T'es entré sans liste. T'es ressorti sans argent.
-!T'as rempli le frigo. On prend une photo, ça durera pas.
-!20-5 Les courses à {heure}. Un vrai plan, de A à zut.
-!>60 {montant}. T'attends un siège ?
-!<6 {montant}. T'as fait la queue vingt minutes pour ça.
-#T'as pas fait des courses, t'as fait un caprice avec un panier, abruti.
-#Tu vas laisser crever cette salade dans le bac, comme toutes les autres, assassin.
-#Tu fais tes courses comme un raton laveur en panique, putain.
-#Enfin de la bouffe chez toi. Le frigo a cru à un cambriolage à l'envers, bouffon.
-#20-5 {heure}. Les adultes ont fini depuis longtemps, espèce d'improvisation.
-#>60 {montant}, et tu vas quand même commander ce soir. On se connaît, connard.
-#<6 {montant}. Tout ça pour ça. T'as l'ambition d'un ticket de caisse, abruti.
-#x6 {n} fois ce mois-ci. Fais une liste, bordel. C'est un papier. Avec des mots.`,
-  tabac: `{montant} au tabac. Le buraliste te salue bien bas.
-!{montant}. L'État te remercie pour ton engagement.
-!Le buraliste connaît ta tête, ton code et ton prochain passage.
-#{montant}. T'es le mécène le plus con de ce pays, et l'État t'embrasse.
-#Tu viens de payer pour sentir le cendrier ou pour gratter ta honte, abruti.
-#x4 {n} fois ce mois-ci. À ce rythme, on te met en photo sur la porte, putain.`,
-  vtc: `{montant}. Tes jambes demandent à quoi elles servent.
-!Le bus passait. Il passe toujours. T'as juste regardé ailleurs.
-!0-6 {heure}. Le chauffeur a baissé la musique pour réfléchir à ta vie.
-!>25 {montant}. T'as payé la course ou une roue ?
-#{montant} pour rester assis. T'es un colis, abruti. Même pas suivi.
-#T'as deux jambes et une excuse. Devine laquelle marche, bouffon.
-#0-6 {heure}. Même ton chauffeur a verrouillé les portes, espèce d'épave.
-#>25 {montant}. À ce prix-là il aurait dû te border, connard.`,
-  essence: `{montant} de plein. La voiture va bien. Toi, moins.
-!{montant}. La pompe a tourné plus vite que tes neurones.
-!>70 {montant}. T'as rempli le réservoir ou la citerne ?
-#Ta caisse bouffe mieux que toi, abruti.
-#{montant} pour aller tourner en rond et dire « y'avait du monde », putain.
-#>70 {montant}. Le pompiste vient de réserver aux Maldives, pigeon.`,
-  parking: `{montant} pour rien faire. Au même endroit.
-!T'as loué dix mètres carrés à ta voiture. Elle vit mieux que toi.
-#{montant} pour abandonner ta bagnole. T'as tourné vingt minutes pour finir par raquer, génie.
-#Ta caisse a un loyer. Toi t'as juste l'air con.`,
-  train: `{montant}. Et il aura du retard quand même.
-!T'as payé pour regarder les gens tousser.
-#{montant} pour voyager debout contre l'aisselle d'un inconnu. Magnifique, putain.
-#T'as payé ton trajet. Le contrôleur est presque ému, bouffon.`,
-  sapes: `Ton armoire vient d'appeler des renforts.
-!Encore du tissu. T'as un seul corps, on a vérifié.
-!Ça ira très bien avec ce que tu mettras jamais.
-!>60 {montant}. Le mannequin en plastique avait l'air plus malin.
-#{montant}, et demain tu remets le même pull, abruti.
-#C'est pas la fringue le problème, champion. C'est le mec qui la paie.
-#La vendeuse a dit « ça vous va super bien ». Elle est payée pour ça, gros naïf.
-#T'as pas du style, t'as des tickets de caisse, bouffon.
-#>60 {montant}. À ce prix-là, ça devrait s'enfiler tout seul et aller bosser à ta place, putain.`,
-  tech: `Ton tiroir à câbles prépare un discours de bienvenue.
-!T'en avais besoin. Comme du précédent.
-!>100 {montant}. Dans deux ans, ce sera un presse-papier.
-#{montant} pour avoir les mêmes notifications en plus net, abruti.
-#T'as lu douze comparatifs pour acheter le plus cher. Quel génie, putain.
-#>100 {montant}. L'appareil est intelligent. Fallait bien que quelqu'un équilibre.`,
-  jeux: `Il ira rejoindre les autres. Ceux que t'as pas finis.
-!Ta bibliothèque de jeux est un cimetière. T'as repris une concession.
-#{montant}. Le seul boss que tu bats jamais, c'est ton budget, abruti.
-#Tu vas y jouer deux heures et chialer sur les graphismes, bouffon.`,
-  sortie: `{montant} de culture. On verra si ça prend.
-!T'as payé pour t'asseoir dans le noir et regarder ton téléphone.
-!>30 {montant}. T'as acheté la place ou le bâtiment ?
-#{montant}. Et tu vas raconter la fin à tout le monde, enfoiré.
-#Tu vas filmer tout le truc et jamais regarder la vidéo, abruti.`,
-  coiffeur: `{montant}. Fais voir. Non, garde la capuche.
-!T'as dit « juste les pointes ». Il a entendu « fais-toi plaisir ».
-!T'as dit « c'est parfait » dans le miroir. T'as menti jusqu'au parking.
-#{montant} pour hocher la tête et haïr en silence, comme un lâche.
-#T'as montré une photo. Il a vu l'ampleur du chantier, champion.`,
-  sport: `{montant} de sport. Le plus dur est fait : payer.
-!T'as acheté la motivation. Elle est pas livrée avec.
-#{montant}. T'as fait bosser que ton index, abruti.
-#Le sac de sport va prendre racine dans l'entrée, comme le dernier, bouffon.`,
-  shopping: `T'es entré « juste pour regarder ». On a vu.
-!T'en avais pas besoin il y a dix minutes.
-!Dans trois mois, t'en feras une annonce. « Jamais servi. »
-!>50 {montant}. Le vendeur a fermé la caisse avec un petit sourire.
-#{montant} pour un truc qui finira dans un tiroir avec sa pile morte, abruti.
-#Le vendeur t'a vu entrer, il a dit « regarde, notre loyer » au stagiaire, putain.
-#>50 {montant}. T'as la résistance d'un sac en papier sous la pluie, bouffon.`,
-  rien: `{montant}. Ta carte n'a même pas eu le temps de dire non.
-Bip. C'était {montant}. Au revoir, {montant}.
-!T'as posé ton téléphone, et hop, plus pauvre. Magie.
-!{montant}. Ton banquier vient de sourire sans savoir pourquoi.
-!Ta carte bleue a demandé un numéro vert.
-!0-5 {heure}. À cette heure-ci, même ton portefeuille devrait dormir.
-!>80 {montant}. Ton banquier essaie une montre. Elle lui va super bien.
-!<3 {montant}. T'as sorti le téléphone pour ça.
-!x4 {n} fois ici ce mois-ci. Prends un casier, ça ira plus vite.
-#{montant}. T'as réfléchi combien de temps ? Trois secondes ? Menteur.
-#Bip, putain. T'as le sans contact plus rapide que le cerveau.
-#Une loutre avec Apple Pay ferait moins de dégâts que toi, abruti.
-#Ils ont dit « sans contact ». Ton cerveau l'a pris au mot, bouffon.
-#Encore un paiement. T'es une fuite d'eau avec des baskets, bordel.
-#Y'a des fontaines qui retiennent mieux l'argent que toi, connard.
-#0-5 {heure}. Qu'est-ce que tu fous encore debout avec une carte bleue, abruti ?
-#>80 {montant}. Ton banquier vient de verser l'acompte de sa montre. Merci qui ? Merci le con.
-#>150 {montant}. J'ai cru à un piratage. Non, c'est juste toi, putain.
-#<3 {montant}. Même tes conneries manquent d'ambition.
-#x4 {n} fois ici ce mois-ci. Vends tes meubles et installe-toi, enfoiré.`,
+  bar: `Ton lit t'attendait. Il a fini par s'endormir sans toi.
+!Le patron a ta photo derrière le comptoir. Encadrée. Avec une bougie.
+!Ton banquier a reçu l'alerte. Il l'a lue à voix haute à toute l'agence.
+!« Je reste pas longtemps. » Signé : quelqu'un qui est resté longtemps.
+!Le barman a appelé sa banque : « C'est bon pour la véranda. »
+!17-5 Ce soir tu refais le monde. Demain tu refais tes comptes.
+!0-5 {heure}. L'heure où ton meilleur pote, c'est un mec rencontré il y a dix minutes.
+!7-16 {heure}. Les chaises étaient encore sur les tables.
+!>30 « C'est ma tournée ! » À des gens dont tu connais pas le prénom.
+!x3 {n} fois ce mois-ci. Bientôt ils te laissent les clés et le chien.
+#« Allez, un dernier. » Même le tabouret a rigolé, putain.
+#Le patron s'achète une piscine. T'as payé le petit bain, connard. T'es même pas invité.
+#Un mec au comptoir a dit « lui, il est bon ». Il parlait de pigeon, abruti.
+#T'expliquais la vie à un inconnu. Le terminal a fait bip pour t'arrêter, bouffon.
+#Ton compte en banque a mis son téléphone en mode avion. Il veut plus te parler, enfoiré.
+#Le barman t'a dit « à demain ». C'était pas une question, abruti.
+#17-23 « Juste un, vite fait. » Meilleure fiction de l'année, haut la main, bouffon.
+#0-5 Demain tu vas ouvrir ton appli de banque d'un seul œil, comme un pirate de merde.
+#0-5 {heure}. Même le videur t'a demandé si ça allait à la maison, putain.
+#7-16 {heure}, au bar. Le livreur de fûts t'a pris pour un collègue, abruti.
+#>30 {montant}. T'as rincé toute la salle. Ils t'appellent « machin », pigeon.
+#>50 {montant}. Le patron a appelé sa femme : « Fais les valises, j'ai trouvé un con. »
+#x3 {n} fois ce mois-ci. La plante verte bouge plus que toi, bordel.
+#x5 {n} passages. À la prochaine élection, t'es domicilié ici, abruti.`,
+  alcool: `Le caviste t'a parlé de tanins. T'as hoché la tête très longtemps.
+!« C'est pour offrir. » À qui ? Donne un nom. Prends ton temps.
+!T'as choisi celle avec le château dessus. Comme un connaisseur.
+!Le vendeur a dit « notes de sous-bois ». T'as dit « ah oui ». Menteur.
+#Le caviste t'a demandé « avec quel plat ? ». T'as paniqué. T'as dit « des chips », abruti.
+#T'as senti le bouchon pour faire genre. C'était une capsule, bouffon.
+#T'as visé la deuxième moins chère pour pas avoir l'air radin. Il a vu, putain. Ils voient toujours.`,
+  fastfood: `Ta cuisine a vu le sachet. Elle a rien dit. C'est pire.
+!Chez toi, un paquet de pâtes vient de fêter ses deux ans. Seul.
+!« Je commence lundi. » Il a pas précisé l'année.
+!Ta poêle a ouvert un compte sur une appli de rencontre.
+!La borne t'a demandé « autre chose ? ». C'est la question la plus chère de ta vie.
+!22-5 {heure}. Rien de ce qu'on mange à cette heure-là n'a de nom dans le dictionnaire.
+!14-18 {heure}. Trop tard pour midi, trop tôt pour ce soir, pile à l'heure pour craquer.
+!>18 {montant}. La borne a demandé « c'est pour combien de personnes ? ». Silence.
+!x4 {n} fois ce mois-ci. La borne te propose ton prénom avant le menu.
+#T'as dit « sans oignons » comme si c'était ça, le problème, abruti.
+#T'as hésité dix minutes devant la borne pour prendre la même chose, bouffon.
+#Ta poêle a demandé le divorce. Elle garde la spatule, connard.
+#« Avec un soda light, s'il vous plaît. » Sauvé. T'es un génie, putain.
+#Un pigeon t'a regardé manger. Il a eu de la peine. Un pigeon, abruti.
+#T'as pris « à emporter » pour que personne voie. Moi j'ai vu, enfoiré.
+#22-5 {heure}. Le mec de la caisse t'a dit « courage ». Il a une friteuse et c'est toi qu'il plaint.
+#22-5 « Demain je cuisine. » Tu dis ça la bouche pleine à {heure}, bouffon.
+#>18 {montant}. Ils ont mis quatre pailles dans le sachet. T'as pas osé dire que t'étais seul, abruti.
+#x4 {n} fois ce mois-ci. Tes plaques croient que t'as déménagé, enfoiré.
+#x7 {n} fois. La prochaine, ils te filent une casquette et la fermeture, espèce de clown.`,
+  resto: `T'as dit « je prends juste une entrée ». La carte s'en souvient encore.
+!Le serveur a dit « excellent choix ». Il le dit à tout le monde.
+!T'as regardé les desserts « juste par curiosité ». On connaît la fin.
+!« On divise ? » Le silence le plus long de ta semaine.
+!>40 {montant}. T'as posé la carte sans regarder. Le terminal, lui, a regardé.
+!>40 {montant}. Le chef est sorti de cuisine. Pas pour saluer. Pour voir.
+!11-15 Ton tupperware est resté au frigo. Il a tout compris.
+#T'as goûté, t'as fermé les yeux, t'as dit « on sent le thym ». C'était du persil, bouffon.
+#« Un café ? L'addition ? » T'as dit oui aux deux, t'as fait semblant de lire. Abruti.
+#Le serveur a dit « prenez votre temps ». Il parlait du remboursement, connard.
+#T'as pris une photo du plat. Le plat est parti. La photo est floue. T'es ruiné, bouffon.
+#T'as demandé « c'est quoi, le plat du jour ? » pour finir sur des frites, putain.
+#>40 {montant}. Ton banquier se paie une montre. Il l'a appelée comme toi, connard.
+#>40 {montant}. Le serveur t'a rappelé « monsieur ». T'avais oublié ta dignité sur la chaise.
+#>70 {montant}. À ce prix-là tu repars avec la chaise, abruti. Retournes-y. Prends la chaise.
+#11-15 {heure}, au resto comme un PDG. Ton tupperware pleure dans le noir, enfoiré.
+#x3 {n} fois ici ce mois-ci. Le serveur t'a présenté à ses parents, bouffon.`,
+  livraison: `Quelqu'un a traversé la ville pour toi. T'as pas mis de chaussettes.
+!Ton canapé a gardé ta place. Il avait confiance.
+!T'as suivi le petit scooter sur la carte comme un match de finale.
+!22-5 {heure}. Le livreur t'a vu en pyjama. Il le racontera.
+#Tu connais le prénom du livreur. Tu connais pas celui de ton voisin, abruti.
+#Frais de service, frais de livraison, frais d'être toi. C'est marqué, bouffon.
+#T'as dit « bon appétit » au livreur. Il mange pas avec toi, abruti. Il a juste fui.
+#Le mec a monté les étages. T'as fait trois mètres, et t'as soufflé, putain.`,
+  boulangerie: `T'es entré pour une baguette. L'histoire commence toujours comme ça.
+!« Et avec ceci ? » Deux secondes de silence. Et t'as craqué.
+!Le quignon n'arrivera pas vivant à la maison.
+!>8 {montant}. La boulangère a sorti le grand sachet. Celui des grandes familles.
+!14-18 {heure}. « C'est pour les enfants. » Quels enfants ?
+#« Et avec ceci ? » T'aurais pu dire non. T'as pointé la vitrine comme un bébé, abruti.
+#T'as dit « une tradition pas trop cuite » avec un sérieux de neurochirurgien, bouffon.
+#La boulangère prépare ton truc quand tu traverses la rue. T'es dressé, connard.
+#>8 {montant}. T'as dit « et ça aussi » quatre fois. On a compté, putain. Toute la file a compté.
+#14-18 {heure}. T'as des miettes sur le pull et tu vas nier, gros bébé.
+#x5 {n} fois ce mois-ci. Le levain, c'est ton colocataire maintenant, abruti.`,
+  cafe: `Ta cafetière t'a vu passer avec le gobelet. Elle sait.
+!Ils ont écrit ton prénom sur le gobelet. Enfin, un prénom.
+!>5 {montant}. Y'avait un supplément « mousse ». La mousse, c'est de l'air.
+!7-11 {heure}. T'as pas encore dit bonjour, mais t'as déjà payé.
+!18-23 Un café à {heure}. On se retrouve au plafond vers trois heures.
+#T'as dit « un allongé ». Comme ton compte en banque, abruti.
+#Tu fais « mmh » à la première gorgée. C'est de l'eau chaude, bouffon. Personne regarde.
+#T'as posé l'ordi à côté pour faire genre tu bosses. T'as ouvert une vidéo de loutres, enfoiré.
+#>5 {montant}. T'as payé de l'air avec du lait autour, pigeon. Et t'as dit merci.
+#7-11 {heure}. T'as les yeux fermés et la carte ouverte, putain.
+#x5 {n} fois ce mois-ci. Avec ça t'achetais la machine et George Clooney, abruti.`,
+  courses: `Rendez-vous ce soir devant le frigo ouvert : « y'a rien à manger ».
+!T'es venu pour du lait. T'as tout sauf du lait.
+!T'as pris un panier « parce que j'ai presque rien ». Il a craqué.
+!La salade t'a regardé dans les yeux. Elle sait comment ça finit.
+!T'as fait les courses le ventre vide. Ton ventre a géré le budget.
+!« Vous avez la carte de fidélité ? » Non. Depuis six ans. Non.
+!T'as changé de caisse. L'autre file a avancé. Évidemment.
+!20-5 {heure}. Il restait toi, le vigile et un poireau.
+!>60 {montant}. Le tapis roulant a demandé une pause.
+!<6 T'as traversé tout le magasin pour ça. La caissière a rien dit. Elle a pensé.
+#La salade que t'as prise a déjà écrit son testament, assassin.
+#T'es venu pour du lait. T'as oublié le lait. Retourne chercher le lait, abruti.
+#T'as goûté une seule fois au « fait maison ». Les pompiers ont été très gentils, bouffon.
+#Le vigile t'a suivi. Pas pour le vol. Il voulait voir jusqu'où t'irais, putain.
+#T'as mis un légume sur le dessus pour la caissière. Elle a soulevé le légume, connard.
+#T'as dit « pas besoin de sac ». T'es rentré en jonglant, espèce de clown.
+#« Article inconnu dans la zone d'emballage. » Même la machine parle de toi, abruti.
+#T'as comparé le prix au kilo de deux trucs pour finir par prendre le troisième, génie.
+#20-5 {heure}. T'as mangé la moitié sur le parking, dans le noir, comme un blaireau. Le vrai.
+#20-5 Le magasin fermait. T'as dit « j'en ai pour deux secondes ». Ils ont ta tête en photo, enfoiré.
+#>60 {montant}, et ce soir tu vas manger des céréales debout, connard.
+#>60 {montant}. Le ticket est plus long que ton CV, abruti.
+#<6 {montant}. T'as attendu derrière un caddie plein pour ça. T'as même pas osé demander à passer, lâche.
+#<6 {montant}. Un braquage aurait été plus rapide et moins gênant, bouffon.
+#x4 {n} fois ce mois-ci. Le vigile te dit « bonne nuit » maintenant, putain.
+#x6 {n} fois ce mois-ci. T'es à deux passages de remplir les rayons, abruti.`,
+  tabac: `Le buraliste a levé la main vers l'étagère avant que tu parles.
+!« Comme d'habitude ? » Les trois mots les plus chers du quartier.
+!Quelque part, un ministre vient de sourire.
+#L'État t'a envoyé un petit cœur. Il en envoie pas souvent, abruti.
+#Un ministre a dit « on le perd pas, celui-là ». Il parlait de toi, connard.
+#Cette fois c'est la dernière. Comme les quarante autres dernières, bouffon.
+#x4 {n} fois ce mois-ci. T'as financé un rond-point. Il portera ton nom, putain.`,
+  vtc: `T'as dit « ça va, et vous, grosse journée ? ». Comme à chaque fois.
+!Le bus t'a vu monter. Il a mis son clignotant plus lentement.
+!Tes jambes ont demandé si c'était quelque chose qu'elles avaient dit.
+!0-6 {heure}. Le chauffeur a monté le son pour pas entendre ta théorie.
+!>25 {montant}. À ce prix-là, t'as le droit de choisir la musique.
+#T'as attendu huit minutes pour éviter d'en marcher dix. Mathématicien, va.
+#T'as googlé « c'est loin à pied ? ». T'as pas aimé la réponse, abruti.
+#T'avais des baskets de sport. DE SPORT, bouffon.
+#0-6 {heure}. T'as raconté ta vie au chauffeur. Il a mis une étoile. À ta vie, connard.
+#>25 {montant}. Le chauffeur a fait le tour du rond-point une deuxième fois, par amour, pigeon.`,
+  essence: `T'as essayé de t'arrêter pile. T'as dépassé d'un centime.
+!T'as serré la pompe trois fois « pour les gouttes ». Elles sont à toi.
+!>70 {montant}. T'as regardé les chiffres défiler comme un film d'horreur.
+#T'as tapoté le pistolet pour la dernière goutte, comme si elle allait te sauver, abruti.
+#T'as roulé trois jours sur la réserve en baissant la clim, espèce de cascadeur de merde.
+#>70 {montant}. Le prix montait, tu regardais ailleurs, comme si ça allait arrêter, bouffon.`,
+  parking: `Ta voiture a un studio en centre-ville. Et toi ?
+!T'as tourné vingt minutes pour économiser ça. Bravo quand même.
+!Dans deux heures, tu chercheras quel étage. Rendez-vous là-bas.
+#T'as pas pris l'étage en photo. Tu vas errer avec ta clé en l'air comme un sorcier, abruti.
+#Ta caisse dort au chaud pour ce prix-là. Laisse-lui un mot, change de place, bouffon.`,
+  train: `« Suite à un incident… » Tu connais la suite par cœur.
+!T'as payé pour respirer dans le cou d'un inconnu.
+!T'as couru pour l'avoir. Il est resté à quai huit minutes.
+#T'as couru comme dans un film. La porte s'est fermée. Tout le wagon a vu, bouffon.
+#T'as payé ton billet, donc aucun contrôleur. Karma de merde, abruti.
+#T'as fait semblant de dormir pour garder ta place. T'as ronflé pour de vrai, putain.`,
+  sapes: `Dans le miroir de la cabine, c'était mieux. C'est toujours mieux.
+!« Je le mettrai pour une occasion. » L'occasion a déménagé.
+!T'as gardé l'étiquette « au cas où ». Trois ans après, elle y est encore.
+!La chaise de ta chambre vient d'accueillir un nouveau membre.
+!>60 {montant}. Le portique a sonné. C'était ton compte.
+#La vendeuse a dit « ça vous change ». Elle a pas dit en quoi, abruti.
+#T'as fait une petite pose dans la cabine. Le rideau était ouvert, bouffon.
+#T'as douze pulls et tu mets le gris. Tu vas mourir dans le gris, connard.
+#Ton armoire ferme plus. Tu t'es assis dessus. T'as pas eu honte, putain.
+#>60 {montant}. « C'est un investissement. » Non, abruti. C'est un pull.`,
+  tech: `Un de plus pour le tiroir à câbles. Il t'attendait.
+!Le vendeur a dit « extension de garantie ». T'as failli.
+!T'as gardé le carton. Tu gardes toujours le carton.
+!>100 {montant}. T'as regardé onze vidéos de gens qui ouvrent la boîte.
+#T'as tout un tiroir de chargeurs et jamais le bon. T'es le conservateur du musée, abruti.
+#T'as dit « c'est pour le boulot ». Ta souris a des lumières de boîte de nuit, bouffon.
+#>100 {montant}. Dix cœurs de calcul pour regarder un mec manger des nouilles, putain.`,
+  jeux: `Installation : 94 %. Envie d'y jouer : 6 %.
+!Il était en promo. T'as économisé en dépensant. Magistral.
+!T'as 60 jeux. Ce soir tu relances le même qu'en 2019.
+#« Allez, une dernière partie. » Le soleil s'est levé, il t'a vu, il est redescendu, abruti.
+#Un gosse de neuf ans va t'insulter en ligne. T'as payé pour ça, bouffon.`,
+  sortie: `Le mec de devant fait deux mètres. C'est la règle.
+!T'as chuchoté « c'est qui, lui ? » pendant tout le truc.
+!>30 {montant}. T'as pris « placement libre ». Libre derrière un poteau.
+#T'as dit « c'était très fort » en sortant. T'as rien compris, abruti. Personne a rien compris.
+#T'as filmé quarante minutes. On entend que toi qui chantes, putain. Et mal.`,
+  coiffeur: `Il a mis le miroir derrière. T'as dit « parfait ». T'as rien vu.
+!« On fait quoi aujourd'hui ? » Et là, t'as paniqué.
+!« Pas trop court. » Ses derniers mots.
+#T'as dit « c'est super, merci ». T'as pleuré dans la voiture. On a tous vu, champion.
+#T'as montré une photo d'acteur. Il a posé les ciseaux et il t'a regardé longtemps, abruti.`,
+  sport: `Janvier a appelé. Il veut savoir si c'est sérieux cette fois.
+!T'as pris la tenue. Le canapé la trouve très confortable.
+!T'as posté « nouveau départ ». L'arrivée était au même endroit.
+#Ton tapis de yoga fait très bien étagère. On va pas se mentir, bouffon.
+#Le mec de l'accueil t'a dit « bienvenue ». Tu viens depuis deux ans, abruti. Sur le papier.`,
+  shopping: `« Je regarde juste. » Dernières paroles connues.
+!T'es entré parce qu'il pleuvait. T'en ressors avec un sac.
+!Le vendeur a dit « il m'en reste qu'un ». Il lui en reste quarante.
+!Chez toi, un tiroir vient de soupirer.
+!>50 {montant}. « Je vous fais un paquet cadeau ? » T'as dit oui. C'est pour toi.
+#« C'était en promo. » Le vendeur l'encadre, ta phrase. Il la montre aux nouveaux, abruti.
+#Le vendeur a dit « je vous laisse réfléchir ». T'as pas su faire, bouffon.
+#Tu l'as vu, tu l'as voulu, tu l'as déjà perdu. On fait plus rapide, connard ?
+#>50 {montant}. T'as dit « c'est moi qui me l'offre ». T'as même fait semblant d'être surpris, putain.`,
+  rien: `Ta carte a fait bip. En langage de carte, ça veut dire « encore ? ».
+Quelque part, un petit cochon en céramique vient de tousser.
+!Ton banquier a posé son café. Lentement.
+!Ta carte a demandé à être payée en heures sup.
+!Ton solde a regardé par la fenêtre, sans répondre.
+!Le terminal t'a dit « merci ». C'est le seul qui t'écoute.
+!0-5 {heure}. Même les distributeurs dorment debout, à cette heure-là.
+!>80 {montant}. Ton banquier essaie une montre devant la glace. Il tourne le poignet. Il hésite.
+!<3 {montant}. L'électricité du terminal a coûté plus cher.
+!x4 {n} fois ici ce mois-ci. Ils t'ont mis dans le groupe WhatsApp de l'équipe.
+#Ton banquier a montré ton relevé à sa femme. Ils rigolaient plus depuis des mois, abruti.
+#T'as payé sans regarder, comme un milliardaire. Sauf la partie milliardaire, bouffon.
+#Une loutre avec Apple Pay ferait moins de dégâts. Et elle serait mignonne, elle, connard.
+#Ta carte s'est inscrite à un groupe de parole. Elle a dit ton prénom, enfoiré.
+#Le terminal a affiché « accepté ». Il a hésité, putain. On l'a tous vu hésiter.
+#Ton appli a ouvert ta dépense, elle a soupiré, et elle a écrit cette phrase. Je suis fatigué, abruti.
+#Ton livret A t'a vu passer. Il a changé de trottoir, connard.
+#0-5 {heure}. Rien de légal ni d'intelligent ne s'achète à cette heure-là, abruti.
+#>80 {montant}. Ton banquier a ouvert une bouteille. Il a porté un toast : « Au con. »
+#>150 {montant}. J'ai cru à un piratage. J'ai espéré un piratage, putain.
+#<3 {montant}. T'as sorti la reconnaissance faciale pour ça. La NASA pleure, bouffon.
+#x4 {n} fois ici ce mois-ci. Ils ont fait un double des clés, abruti.`,
 };
 const PAY_THEME = {
   bar: 'bar',
@@ -49144,21 +49185,24 @@ function liveBook() {
     old = "Ouvre l'app, mes chiffres datent.",
     F = has ? mtFace(s) : null,
     face = F?.live,
-    after = [
-      { when: 'soir', min: 0, text: 'Encore {soir} pour ce soir.' },
-      { when: 'soir', text: 'Soirée dépassée de {-soir}.' },
-      ...(face
-        ? [
-            { when: 'face', min: 0, text: face[0] + '.' },
-            { when: 'face', text: face[1] + '.' },
-          ]
-        : [
-            { when: 'reste', min: 0, text: `Il te reste {reste} jusqu'au ${end}.` },
-            { when: 'reste', text: 'Budget dépassé de {-reste}.' },
-          ]),
-      { text: '' },
-    ],
     roast = payBook(),
+    // La vanne se suffit : le budget ne la suit pas
+    after = roast
+      ? [{ text: '' }]
+      : [
+          { when: 'soir', min: 0, text: 'Encore {soir} pour ce soir.' },
+          { when: 'soir', text: 'Soirée dépassée de {-soir}.' },
+          ...(face
+            ? [
+                { when: 'face', min: 0, text: face[0] + '.' },
+                { when: 'face', text: face[1] + '.' },
+              ]
+            : [
+                { when: 'reste', min: 0, text: `Il te reste {reste} jusqu'au ${end}.` },
+                { when: 'reste', text: 'Budget dépassé de {-reste}.' },
+              ]),
+          { text: '' },
+        ],
     lack = [{ text: 'Le montant manque, touche pour le mettre.' }];
   return {
     counters: {
@@ -54230,7 +54274,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"5.19.0","date":"2026-12-29","items":["Nom de terminal obscur (« AM CARD ») : l'app cherche le bon commerce parmi ceux autour de toi, et tu corriges d'un appui (Lieu des paiements, nouvel IPA à installer)","Claude reçoit ces commerces quand le nom ne dit rien, jamais ta position","Un paiement que Raccourcis envoie vide à côté du vrai ne réclame plus de montant"]},{"version":"5.18.0","date":"2026-12-29","items":["Chaque paiement Apple Pay te vaut une vanne en notification, selon l'endroit, l'heure, la somme et tes habitudes (nouvel IPA à installer)","En « Sans pitié », elle t'insulte pour de vrai","Avec Claude connecté, elle est écrite exprès pour ce paiement","« Voir une vanne en notification » dans Paiements en direct, pour essayer sans payer"]},{"version":"5.17.1","date":"2026-12-29","items":["Lieu des paiements : fiche plus aérée, « Effacer les lieux gardés » seulement quand c'est éteint"]},{"version":"5.17.0","date":"2026-12-29","items":["Lieu des paiements : allume-le dans Paiements en direct, et chaque paiement Apple Pay garde son adresse (nouvel IPA à installer)","Le type de commerce, donné par Plans, range le paiement tout seul","Quand Apple Pay oublie le nom, l'app reconnaît un endroit où tu vas souvent, ou te propose les commerces autour","Tes voyages se repèrent aussi avec les villes où tu as payé"]},{"version":"5.16.2","date":"2026-12-29","items":["Apple Pay : un paiement reçu n'est plus jamais perdu, il attend même si Paiements en direct est éteint (nouvel IPA à installer)"]},{"version":"5.16.1","date":"2026-12-28","items":["Retours à la ligne plus propres partout : un guillemet, un « ? » ou un « € » reste collé à son mot","Les phrases du haut se coupent en lignes équilibrées, sans mot tout seul à la fin"]},{"version":"5.16.0","date":"2026-12-28","items":["Ton budget est plus bas : il part de ce que tu dépenses d'habitude, plus de tout ce qui rentre","D'où vient le montant : l'accueil montre budget moins dépensé, et « Comment c'est calculé » déplie tout, mois par mois","Conseillé pour toi se règle en une touche : serré, normal ou large","Par sortie et Des maximums ne te laissent plus dépenser tout ton revenu à côté","Tu as gardé un budget plus haut que ta vie d'habitude ? L'app te propose le sien, et tu peux dire non"]},{"version":"5.15.0","date":"2026-12-28","items":["Choisis ta façon de gérer dans Budgets : quatorze méthodes, chacune avec tes vrais montants","Conseillé pour toi : un budget calculé sur ce qui rentre et sur ce que tu vis déjà, sans épargne obligée","À la semaine, semaine et week-end, cagnotte du jour ou jusqu'à la paie : l'accueil dit combien il te reste maintenant","Par sortie : tant de sorties, de fast-foods ou de restos par mois, à tel prix, et ce qu'il en reste","Des maximums là où ça dérape, ou un peu plus pour ce que tu aimes, pris sur le reste","Pas envie de budget ? Juste une alerte si ton compte risque de descendre trop bas","Les widgets et l'écran verrouillé suivent la méthode choisie","Comment c'est calculé montre le détail de chaque méthode"]},{"version":"5.14.0","date":"2026-12-28","items":["Écris « 50 € reçus en liquide de mamie, coiffeur 15 » : l'app note les deux d'un coup, avec Siri aussi","Elle comprend « retiré 40 », « prêté 20 à Tom », « 3 kebabs 24 », « loyer 400 »","On te donne 50 € pour un coiffeur à 15 € : les 35 € qui restent comptent comme reçus","Les remboursements de la Sécu et de la mutuelle vont tout seuls sur le bon rendez-vous","Espèces : l'argent qui manque se range dans les mois où il est parti","Un retrait ou un dépôt noté à la main ne compte plus deux fois quand le relevé arrive","Je peux ? regarde aussi ce que tu as en poche","Prévision plus juste : le loyer n'est plus compté deux fois, et un paiement en retard reste à venir","Budget 50 / 30 / 20 : les charges d'abord, puis des montants proches de tes habitudes"]},{"version":"5.13.0","date":"2026-12-28","items":["Une erreur s'affiche sous le champ à corriger, en rouge, et dit quoi écrire","Claude, la synchro et l'import disent ce qui a coincé, avec le bouton pour réessayer ou régler","Moins de messages en bas : l'app ne t'annonce plus ce que tu viens de faire","Les écrans s'affichent d'un coup, sans fondu","Mêmes titres, arrondis, espaces et boutons Ajouter partout","Barres et montants bien alignés, et l'écart avec le mois d'avant dans une pastille","Des mots plus simples : « Tout sauvegarder », « Exporter pour Excel », « Vérifier les calculs »"]},{"version":"5.12.0","date":"2026-12-28","items":["170 nouvelles phrases sur l'accueil, dans le style « T'investis beaucoup. Dans les autres. »","Plus courtes, sans chiffres, et elles sortent plus souvent","L'app aussi a deux mots à te dire"]},{"version":"5.11.0","date":"2026-12-28","items":["Noms et catégories en entier : plus rien n'est coupé en fin de ligne","Dépenses par jour : un gros achat n'écrase plus les autres jours, sa barre est coupée et chiffrée","L'accueil prévient quand il y a moins sur ton compte que ce qui te reste de budget","Taille du texte au choix : Normal, Grand ou Géant (Réglages, Apparence)","Ajouter une règle ou un compte directement dans les Réglages","Une habitude ou un commerçant ouvre toutes ses opérations, et seulement les siennes","Boutons, filtres et cases plus faciles à toucher, couleurs plus lisibles","« Annuler » passe en haut quand une fenêtre est ouverte, il ne cache plus ses boutons"]},{"version":"5.10.0","date":"2026-12-28","items":["Plus de 300 nouvelles phrases en haut de l'accueil : courtes, drôles, faites pour la capture","Fini le relevé lu à voix haute : tes habitudes choisissent le sujet, les chiffres se font rares et jamais deux de suite","Nouvelle série « T'as le salaire d'un stagiaire… » quand ton train de vie dépasse ta paie","Les cartes à partager piochent dans les mêmes phrases"]},{"version":"5.9.1","date":"2026-12-27","items":["Une phrase du haut un peu trop longue a été raccourcie"]},{"version":"5.9.0","date":"2026-12-27","items":["Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites","En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles","Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes","Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"]},{"version":"5.8.0","date":"2026-12-26","items":["Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir","Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris","Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »","bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant","Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"]},{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"5.20.0","date":"2026-12-30","items":["Les vannes de paiement sont toutes réécrites : une vraie blague d'abord, l'insulte par-dessus"]},{"version":"5.19.1","date":"2026-12-30","items":["La notification d'un paiement ne dit plus ce qu'il te reste : juste la vanne"]},{"version":"5.19.0","date":"2026-12-29","items":["Nom de terminal obscur (« AM CARD ») : l'app cherche le bon commerce parmi ceux autour de toi, et tu corriges d'un appui (Lieu des paiements, nouvel IPA à installer)","Claude reçoit ces commerces quand le nom ne dit rien, jamais ta position","Un paiement que Raccourcis envoie vide à côté du vrai ne réclame plus de montant"]},{"version":"5.18.0","date":"2026-12-29","items":["Chaque paiement Apple Pay te vaut une vanne en notification, selon l'endroit, l'heure, la somme et tes habitudes (nouvel IPA à installer)","En « Sans pitié », elle t'insulte pour de vrai","Avec Claude connecté, elle est écrite exprès pour ce paiement","« Voir une vanne en notification » dans Paiements en direct, pour essayer sans payer"]},{"version":"5.17.1","date":"2026-12-29","items":["Lieu des paiements : fiche plus aérée, « Effacer les lieux gardés » seulement quand c'est éteint"]},{"version":"5.17.0","date":"2026-12-29","items":["Lieu des paiements : allume-le dans Paiements en direct, et chaque paiement Apple Pay garde son adresse (nouvel IPA à installer)","Le type de commerce, donné par Plans, range le paiement tout seul","Quand Apple Pay oublie le nom, l'app reconnaît un endroit où tu vas souvent, ou te propose les commerces autour","Tes voyages se repèrent aussi avec les villes où tu as payé"]},{"version":"5.16.2","date":"2026-12-29","items":["Apple Pay : un paiement reçu n'est plus jamais perdu, il attend même si Paiements en direct est éteint (nouvel IPA à installer)"]},{"version":"5.16.1","date":"2026-12-28","items":["Retours à la ligne plus propres partout : un guillemet, un « ? » ou un « € » reste collé à son mot","Les phrases du haut se coupent en lignes équilibrées, sans mot tout seul à la fin"]},{"version":"5.16.0","date":"2026-12-28","items":["Ton budget est plus bas : il part de ce que tu dépenses d'habitude, plus de tout ce qui rentre","D'où vient le montant : l'accueil montre budget moins dépensé, et « Comment c'est calculé » déplie tout, mois par mois","Conseillé pour toi se règle en une touche : serré, normal ou large","Par sortie et Des maximums ne te laissent plus dépenser tout ton revenu à côté","Tu as gardé un budget plus haut que ta vie d'habitude ? L'app te propose le sien, et tu peux dire non"]},{"version":"5.15.0","date":"2026-12-28","items":["Choisis ta façon de gérer dans Budgets : quatorze méthodes, chacune avec tes vrais montants","Conseillé pour toi : un budget calculé sur ce qui rentre et sur ce que tu vis déjà, sans épargne obligée","À la semaine, semaine et week-end, cagnotte du jour ou jusqu'à la paie : l'accueil dit combien il te reste maintenant","Par sortie : tant de sorties, de fast-foods ou de restos par mois, à tel prix, et ce qu'il en reste","Des maximums là où ça dérape, ou un peu plus pour ce que tu aimes, pris sur le reste","Pas envie de budget ? Juste une alerte si ton compte risque de descendre trop bas","Les widgets et l'écran verrouillé suivent la méthode choisie","Comment c'est calculé montre le détail de chaque méthode"]},{"version":"5.14.0","date":"2026-12-28","items":["Écris « 50 € reçus en liquide de mamie, coiffeur 15 » : l'app note les deux d'un coup, avec Siri aussi","Elle comprend « retiré 40 », « prêté 20 à Tom », « 3 kebabs 24 », « loyer 400 »","On te donne 50 € pour un coiffeur à 15 € : les 35 € qui restent comptent comme reçus","Les remboursements de la Sécu et de la mutuelle vont tout seuls sur le bon rendez-vous","Espèces : l'argent qui manque se range dans les mois où il est parti","Un retrait ou un dépôt noté à la main ne compte plus deux fois quand le relevé arrive","Je peux ? regarde aussi ce que tu as en poche","Prévision plus juste : le loyer n'est plus compté deux fois, et un paiement en retard reste à venir","Budget 50 / 30 / 20 : les charges d'abord, puis des montants proches de tes habitudes"]},{"version":"5.13.0","date":"2026-12-28","items":["Une erreur s'affiche sous le champ à corriger, en rouge, et dit quoi écrire","Claude, la synchro et l'import disent ce qui a coincé, avec le bouton pour réessayer ou régler","Moins de messages en bas : l'app ne t'annonce plus ce que tu viens de faire","Les écrans s'affichent d'un coup, sans fondu","Mêmes titres, arrondis, espaces et boutons Ajouter partout","Barres et montants bien alignés, et l'écart avec le mois d'avant dans une pastille","Des mots plus simples : « Tout sauvegarder », « Exporter pour Excel », « Vérifier les calculs »"]},{"version":"5.12.0","date":"2026-12-28","items":["170 nouvelles phrases sur l'accueil, dans le style « T'investis beaucoup. Dans les autres. »","Plus courtes, sans chiffres, et elles sortent plus souvent","L'app aussi a deux mots à te dire"]},{"version":"5.11.0","date":"2026-12-28","items":["Noms et catégories en entier : plus rien n'est coupé en fin de ligne","Dépenses par jour : un gros achat n'écrase plus les autres jours, sa barre est coupée et chiffrée","L'accueil prévient quand il y a moins sur ton compte que ce qui te reste de budget","Taille du texte au choix : Normal, Grand ou Géant (Réglages, Apparence)","Ajouter une règle ou un compte directement dans les Réglages","Une habitude ou un commerçant ouvre toutes ses opérations, et seulement les siennes","Boutons, filtres et cases plus faciles à toucher, couleurs plus lisibles","« Annuler » passe en haut quand une fenêtre est ouverte, il ne cache plus ses boutons"]},{"version":"5.10.0","date":"2026-12-28","items":["Plus de 300 nouvelles phrases en haut de l'accueil : courtes, drôles, faites pour la capture","Fini le relevé lu à voix haute : tes habitudes choisissent le sujet, les chiffres se font rares et jamais deux de suite","Nouvelle série « T'as le salaire d'un stagiaire… » quand ton train de vie dépasse ta paie","Les cartes à partager piochent dans les mêmes phrases"]},{"version":"5.9.1","date":"2026-12-27","items":["Une phrase du haut un peu trop longue a été raccourcie"]},{"version":"5.9.0","date":"2026-12-27","items":["Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites","En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles","Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes","Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"]},{"version":"5.8.0","date":"2026-12-26","items":["Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir","Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris","Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »","bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant","Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"]},{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
