@@ -56,6 +56,20 @@ xcrun simctl install "$sim" "$new"
 xcrun simctl privacy "$sim" grant location-always $app || true
 xcrun simctl location "$sim" set 50.6366,3.0635 || true
 
+# `ios/test.sh gestes` : seulement les glissés, photographiés en cours de route.
+if [ "${1:-}" = gestes ]; then
+  (for n in $(seq -w 1 60); do
+    xcrun simctl io "$sim" screenshot --type=jpeg "$out/geste.jpg" >/dev/null 2>&1 &&
+      sips -Z 300 -s formatOptions 50 "$out/geste.jpg" --out "$captures/geste_$n.png" -s format png >/dev/null 2>&1
+    sleep 0.7
+  done) &
+  camera=$!
+  status=0
+  journey test5SwipesFromTheMiddle || status=1
+  kill $camera 2>/dev/null || true
+  exit $status
+fi
+
 failed=0
 TEST_RUNNER_CAPTURES=$captures run BudgetPerso || failed=1
 

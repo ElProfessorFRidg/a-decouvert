@@ -100,7 +100,61 @@ final class JourneyTests: XCTestCase {
         XCTAssert(button("Importer 12 nouvelles").waitForExistence(timeout: 20), app.debugDescription)
     }
 
+    /// Le pouce part du milieu et dévie : iOS prenait ces gestes pour un défilement et les coupait.
+    func test5SwipesFromTheMiddle() {
+        app.launch()
+        closeSheets()
+        tap(tab("Accueil"))
+        for drift in [0.0, 0.05, -0.05, 0.1, -0.1] {
+            drag(from: 0.75, to: 0.2, drift: drift)
+            on("Opérations", "vers la gauche, dérive \(drift)")
+            drag(from: 0.3, to: 0.85, drift: drift)
+            on("Accueil", "vers la droite, dérive \(drift)")
+        }
+        let next = button("Mois suivant")
+        XCTAssertFalse(next.isEnabled)
+        drag(from: 0.3, to: 0.85, drift: 0.06)
+        XCTAssert(next.isEnabled, "le mois d'avant")
+        drag(from: 0.75, to: 0.2, drift: 0.06)
+        XCTAssertFalse(next.isEnabled, "le mois en cours")
+        drag(from: 0.6, to: 0.4, drift: 0.02, velocity: .fast)
+        on("Opérations", "coup de doigt court")
+
+        tap(tab("Plus"))
+        tap(button("Réglages"))
+        let settings = app.links.matching(NSPredicate(format: "label BEGINSWITH 'Chiffrement'")).firstMatch
+        XCTAssert(settings.waitForExistence(timeout: 10))
+        sleep(1)
+        drag(from: 0.3, to: 0.9, drift: 0.06)
+        XCTAssertFalse(settings.isHittable, "revenu en arrière depuis le milieu")
+
+        tap(tab("Accueil"))
+        sleep(1)
+        let month = button("Mois précédent")
+        let before = month.frame.minY
+        web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(
+            forDuration: 0.05,
+            thenDragTo: web.coordinate(withNormalizedOffset: CGVector(dx: 0.56, dy: 0.45)))
+        sleep(1)
+        XCTAssertLessThan(month.frame.minY, before - 40, "la page défile toujours")
+        on("Accueil", "un défilement ne change pas d'écran")
+    }
+
     // MARK: Gestes
+
+    /// Garde le doigt posé un instant à la fin d'un geste lent : `ios/test.sh` photographie l'écran.
+    private func drag(from: Double, to: Double, drift: Double, velocity: XCUIGestureVelocity = 420) {
+        let start = web.coordinate(withNormalizedOffset: CGVector(dx: from, dy: 0.55))
+        let end = web.coordinate(withNormalizedOffset: CGVector(dx: to, dy: 0.55 + drift))
+        start.press(
+            forDuration: 0.02, thenDragTo: end, withVelocity: velocity,
+            thenHoldForDuration: velocity == .fast ? 0 : 0.3)
+        sleep(1)
+    }
+
+    private func on(_ name: String, _ why: String, line: UInt = #line) {
+        XCTAssert(tab(name).isSelected, why, line: line)
+    }
 
     private func openOperations() {
         tap(tab("Opérations"))

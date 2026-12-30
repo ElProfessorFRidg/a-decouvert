@@ -105,8 +105,10 @@ function route() {
 history.scrollRestoration = 'manual';
 addEventListener('hashchange', () => {
   scrolls[hereKey()] = scrollY;
+  const left = swpLeave();
   route();
   scrollTo(0, scrolls[hereKey()] || 0);
+  left?.();
 });
 /** Le même changement d'écran, tout de suite : le glissé ne peut pas attendre `hashchange`. */
 function goNow(h) {
@@ -180,6 +182,7 @@ function renderView() {
     ?.remove();
   try {
     DRAW[view]();
+    swpSaw();
   } catch (e) {
     console.error(e);
     noteError(e, view);

@@ -2833,14 +2833,22 @@ a[href="#operations"].ghost,
   justify-content: center;
 }
 
-html:not(.bill) .view {
-  touch-action: pan-y pinch-zoom;
-}
 .swiping .main {
   overflow-x: clip;
 }
-.swpeer {
+.swdim,
+.swpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
   pointer-events: none;
+}
+.swdim {
+  background: #000;
+}
+.swpaper {
+  background: var(--bg);
+  box-shadow: 0 0 28px rgba(0, 0, 0, 0.22);
 }
 .mnav {
   display: grid;
