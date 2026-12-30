@@ -690,7 +690,7 @@ function renderDash() {
     }
   if (homeOff < 0) {
     d.insertAdjacentHTML('beforeend', dashCards(stats(homeOff)));
-    requestAnimationFrame(() => odoTrack(d, ent));
+    peeking || requestAnimationFrame(() => odoTrack(d, ent));
     return;
   }
   try {
@@ -708,7 +708,7 @@ function renderDash() {
       .slice()
       .sort((a, b) => b.d.localeCompare(a.d) || b.id.localeCompare(a.id)),
   ).slice(0, 5);
-  requestAnimationFrame(() => odoTrack(d, ent));
+  peeking || requestAnimationFrame(() => odoTrack(d, ent));
   if (L.length)
     d.insertAdjacentHTML(
       'beforeend',

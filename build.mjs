@@ -53,6 +53,7 @@ const scripts = [
   'quiz',
   'quiz-more',
   'home',
+  'swipe',
   'motion',
   'screens',
   'forecast',

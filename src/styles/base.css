@@ -2833,9 +2833,14 @@ a[href="#operations"].ghost,
   justify-content: center;
 }
 
-#dash {
-  touch-action: pan-y;
-  will-change: auto;
+html:not(.bill) .view {
+  touch-action: pan-y pinch-zoom;
+}
+.swiping .main {
+  overflow-x: clip;
+}
+.swpeer {
+  pointer-events: none;
 }
 .mnav {
   display: grid;

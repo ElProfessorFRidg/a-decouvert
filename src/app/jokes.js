@@ -462,7 +462,7 @@ function vanBar(d) {
   );
   vanHold(d.querySelector('.vanne'), () => cardsSheet('phrase', _van));
   festDay();
-  setTimeout(() => lifeAsk().catch(() => {}), 2500);
+  if (!peeking) setTimeout(() => lifeAsk().catch(() => {}), 2500);
   // Les chiffres ne changent pas entre deux touches : les recompter à chaque fois se sentirait
   let F;
   d.querySelector('.vanne').onclick = e => {

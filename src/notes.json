@@ -1,5 +1,15 @@
 [
   {
+    "version": "5.21.0",
+    "date": "2026-12-30",
+    "items": [
+      "Glisser à gauche ou à droite : le mois ou l'écran d'à côté suit ton doigt",
+      "Glisser passe aussi d'un onglet à l'autre : Accueil, Opérations, Analyse, Plus",
+      "Dans un écran ouvert, glisser vers la droite revient en arrière",
+      "Calendrier : glisser sur le mois pour en changer"
+    ]
+  },
+  {
     "version": "5.20.1",
     "date": "2026-12-30",
     "items": ["Accueil : appui long sur la phrase pour la partager, le bouton est parti"]

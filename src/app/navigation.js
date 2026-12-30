@@ -25,6 +25,21 @@ let view = 'accueil';
 let lastView = null,
   subView = '',
   lastSub = '';
+function headSet(v, sub) {
+  $('title').textContent = setName(sub) || (bill() && v === 'operations' ? 'Relevé' : VIEWS[v]);
+  $('hello').textContent =
+    v === 'accueil'
+      ? cap(
+          new Date().toLocaleDateString('fr-FR', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+          }),
+        )
+      : '';
+  $('back').hidden = (bill() ? ROOTS : CROOTS).includes(v);
+  $('back').classList.toggle('deep', !!sub);
+}
 function route() {
   let [v, part = ''] = location.hash.slice(1).split('/');
   uiApply();
@@ -57,20 +72,8 @@ function route() {
   lastView = v;
   view = v;
   Object.keys(VIEWS).forEach(k => ($('v-' + k).hidden = k !== v));
-  $('title').textContent = setName(subView) || (bill() && v === 'operations' ? 'Relevé' : VIEWS[v]);
-  $('hello').textContent =
-    v === 'accueil'
-      ? cap(
-          new Date().toLocaleDateString('fr-FR', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-          }),
-        )
-      : '';
+  headSet(v, subView);
   const inPlus = !(bill() ? ROOTS : CROOTS).includes(v);
-  $('back').hidden = !inPlus;
-  $('back').classList.toggle('deep', !!subView);
   document.querySelectorAll('.side a,.bnav a').forEach(a => {
     const h = a.getAttribute('href').slice(1);
     a.setAttribute(
@@ -105,6 +108,18 @@ addEventListener('hashchange', () => {
   route();
   scrollTo(0, scrolls[hereKey()] || 0);
 });
+/** Le même changement d'écran, tout de suite : le glissé ne peut pas attendre `hashchange`. */
+function goNow(h) {
+  scrolls[hereKey()] = scrollY;
+  try {
+    history.pushState(null, '', '#' + h);
+  } catch (e) {
+    location.hash = '#' + h;
+    return;
+  }
+  route();
+  scrollTo(0, scrolls[hereKey()] || 0);
+}
 $('back').onclick = () =>
   view === 'reglages' && subView && !bill() ? (location.hash = '#reglages') : goBack();
 function badges() {
@@ -125,6 +140,31 @@ function render() {
   if (uiNow !== null && uiNow !== bill()) return route();
   drawOnce(renderView);
 }
+const DRAW = {
+  accueil: renderDash,
+  operations: () => {
+    renderOpsTop();
+    renderTx();
+  },
+  trier: renderTriage,
+  analyse: renderAna,
+  calendrier: renderCal,
+  abonnements: renderSubs,
+  budgets: renderBud,
+  imports: renderImports,
+  reglages: renderSet,
+  plus: renderPlus,
+  mois: renderMonth,
+  plan: renderPlan,
+  toi: renderYou,
+  part: renderPart,
+  fiche: renderFiche,
+  jepeux: renderCan,
+  demande: renderAsk,
+  sortie: renderNight,
+  boulot: renderWork,
+  dettes: renderDues,
+};
 function renderView() {
   _ba = null;
   phoneData();
@@ -139,31 +179,7 @@ function renderView() {
     .querySelector('.oops')
     ?.remove();
   try {
-    ({
-      accueil: renderDash,
-      operations: () => {
-        renderOpsTop();
-        renderTx();
-      },
-      trier: renderTriage,
-      analyse: renderAna,
-      calendrier: renderCal,
-      abonnements: renderSubs,
-      budgets: renderBud,
-      imports: renderImports,
-      reglages: renderSet,
-      plus: renderPlus,
-      mois: renderMonth,
-      plan: renderPlan,
-      toi: renderYou,
-      part: renderPart,
-      fiche: renderFiche,
-      jepeux: renderCan,
-      demande: renderAsk,
-      sortie: renderNight,
-      boulot: renderWork,
-      dettes: renderDues,
-    })[view]();
+    DRAW[view]();
   } catch (e) {
     console.error(e);
     noteError(e, view);
