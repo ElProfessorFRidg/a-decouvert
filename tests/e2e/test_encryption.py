@@ -7,6 +7,8 @@ import json, re
 MOCK = """window.__STORE=JSON.parse(localStorage.getItem('__mockdb')||'{}');window.__W=0;const _sv=()=>localStorage.setItem('__mockdb',JSON.stringify(window.__STORE));window.claude={use:async n=>n==='db'?{collection:()=>({get:async()=>({metadata:{},docs:Object.entries(window.__STORE).map(([id,v])=>({id,data:()=>v}))}),doc:k=>({set:async v=>{window.__W++;window.__STORE[k]=v;_sv()},delete:async()=>{delete window.__STORE[k];_sv()}})})}:n==='user'?{id:async()=>'u1'}:null};"""
 NOONB = 'setInterval(()=>{const s=document.querySelector("#sheet .onb");if(s)document.querySelector("#sheet [data-close]").click()},150)'
 fails = []
+# Un texte chiffré est aléatoire : il contient « KFC » par hasard une fois sur 200, on cherche donc à côté
+SCELLE = re.compile(r'e1\.[A-Za-z0-9+/]{16}\.[A-Za-z0-9+/]+={0,2}')
 
 
 def ok(n, c, i=''):
@@ -78,8 +80,9 @@ with sync_playwright() as p:
     )
     ok(
         'aucun nom de mois ni commerçant visible',
-        not re.search(r'tx-20|KFC|TILLEULS|fastfood|rev_job|"v":', raw),
-        raw[:300],
+        all(SCELLE.fullmatch(v.get('x', '')) for k, v in db.items() if k != 'crypto')
+        and not re.search(r'tx-20|KFC|TILLEULS|fastfood|rev_job|"v":', SCELLE.sub('', raw)),
+        raw,
     )
     ok(
         'noms de documents opaques',
