@@ -9,6 +9,16 @@ const SW_EASE = 'cubic-bezier(0.32,0.72,0,1)',
   SW_TOP = () => document.querySelector('.top'),
   swpOn = () => navigator.maxTouchPoints > 0 && !bill() && !document.hidden && !$('lock');
 
+// Une réponse qui arrive pendant le geste attend sa fin : redessiner ferait sauter l'écran tenu.
+let swpOwed = false;
+const swpHeld = () =>
+    !peeking && document.documentElement.classList.contains('swiping') && (swpOwed = true),
+  swpPay = () => {
+    if (!swpOwed) return;
+    swpOwed = false;
+    render();
+  };
+
 // MARK: Ce qu'il y a à côté
 
 const swpMonth = dir => ({
@@ -187,6 +197,16 @@ function swpFloat(el, r) {
   el.style.top = r.top - b.top + 'px';
   el.inert = true;
 }
+/** Une barre collée au bord suit le défilement de la page, pas le décalage `dy` de son écran. */
+function swpPin(el, dy) {
+  const L = [...el.querySelectorAll('.txhead')];
+  if (!dy) return () => {};
+  L.forEach(e => {
+    e.style.position = 'relative';
+    e.style.top = Math.max(0, -e.getBoundingClientRect().top - dy) + 'px';
+  });
+  return () => L.forEach(e => (e.style.position = e.style.top = ''));
+}
 const SW_STYLES = [
   'position',
   'left',
@@ -272,6 +292,7 @@ function swpStage({ A, B = [], dir = 0, stack, ya = 0, yb = 0, end }) {
         clearTimeout(t);
         N.forEach(n => n.cancel());
         done();
+        swpPay();
       };
       const t = setTimeout(fin, opt.duration + 200);
       N[0].onfinish = fin;
@@ -303,22 +324,32 @@ function swpPeek(o, dir) {
     } else {
       swpFill(o);
       el = cont;
+      // Hors du flux avant d'apparaître : placé plus haut dans la page, il décalerait les mesures
+      el.style.position = 'absolute';
       el.hidden = false;
     }
     let y0 = r.top;
     if (o.v) {
       // L'en-tête voyage avec sa page, et n'a pas la même hauteur partout
+      const y = scrollY;
       headSet(o.v, o.sub);
       head = top.cloneNode(true);
       y0 = cur.getBoundingClientRect().top;
-      const hr = top.getBoundingClientRect();
+      const h0 = top.getBoundingClientRect(),
+        // L'en-tête qui change de hauteur peut déplacer la page, selon le navigateur
+        d = scrollY - y,
+        hr = { left: h0.left, top: h0.top + d, width: h0.width };
+      y0 += d;
       headSet(view, subView);
+      cur.getBoundingClientRect();
+      if (scrollY !== y) scrollTo(0, y);
       top.after(head);
       swpFloat(head, hr);
     }
     swpFloat(el, { left: r.left, top: y0, width: r.width });
     const most = Math.max(0, docH - r.height + el.offsetHeight + y0 - r.top - innerHeight),
-      yb = scrollY - Math.min(o.v ? o.y : scrollY, most);
+      yb = scrollY - Math.min(o.v ? o.y : scrollY, most),
+      unpin = swpPin(el, yb);
     return Object.assign(
       swpStage({
         A: o.v ? [cur, top] : [cur],
@@ -327,6 +358,7 @@ function swpPeek(o, dir) {
         yb,
         stack: o.back,
         end() {
+          unpin();
           head?.remove();
           if (own) el.remove();
           else el.hidden = true;
@@ -398,17 +430,22 @@ function swpLeave() {
       gone = [el, head];
     try {
       if (same) now.after(el);
-      else el.hidden = false;
+      else {
+        el.style.position = 'absolute';
+        el.hidden = false;
+      }
       top.after(head);
       swpFloat(head, doc(hr));
       swpFloat(el, doc(r));
-      const g = swpStage({
+      const unpin = swpPin(el, scrollY - y),
+        g = swpStage({
           A: back ? gone : live,
           B: back ? live : gone,
           dir: Math.sign(i - j),
           stack: !tabs,
           [back ? 'ya' : 'yb']: scrollY - y,
           end() {
+            unpin();
             head.remove();
             if (same) el.remove();
             else if (view !== from) el.hidden = true;
@@ -513,7 +550,10 @@ function swpBusy(t) {
       [...Object.values(all), none].forEach(x => x?.close());
       document.documentElement.classList.remove('swiping');
     };
-    if (!s) return shut();
+    if (!s) {
+      shut();
+      return swpPay();
+    }
     const a = L[0],
       b = L.at(-1),
       // Un doigt arrêté avant de se lever n'a plus d'élan
@@ -534,7 +574,9 @@ function swpBusy(t) {
     'touchstart',
     e => {
       if (e.touches.length > 1) return end(e);
-      if (g || bill() || selMode) return;
+      // Fin du geste précédent jamais reçue
+      if (g) end({ type: 'touchcancel', timeStamp: e.timeStamp });
+      if (bill() || selMode) return;
       const { clientX: x, clientY: y } = e.touches[0];
       let t = e.target;
       const hold = t;
@@ -568,6 +610,9 @@ function swpBusy(t) {
     },
     { passive: true },
   );
+  // Doigt immobile : l'appui long d'iOS reprendrait le geste
+  for (const k of ['contextmenu', 'selectstart', 'dragstart'])
+    document.addEventListener(k, e => g?.on && e.preventDefault(), true);
   // WebKit décide dès le toucher si la page peut retenir le défilement
   M.addEventListener('touchmove', () => {}, LIVE);
   M.addEventListener(

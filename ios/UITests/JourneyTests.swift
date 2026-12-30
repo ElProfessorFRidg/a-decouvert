@@ -120,6 +120,12 @@ final class JourneyTests: XCTestCase {
         drag(from: 0.6, to: 0.4, drift: 0.02, velocity: .fast)
         on("Opérations", "coup de doigt court")
 
+        // Doigt immobile : un geste coupé par iOS reviendrait en arrière au lieu d'aboutir.
+        for (tabbed, from, to) in [("Accueil", 0.3, 0.75), ("Opérations", 0.75, 0.3)] {
+            drag(from: from, to: to, drift: 0.03, hold: 4)
+            on(tabbed, "doigt tenu quatre secondes")
+        }
+
         tap(tab("Plus"))
         tap(button("Réglages"))
         let settings = app.links.matching(NSPredicate(format: "label BEGINSWITH 'Chiffrement'")).firstMatch
@@ -143,12 +149,12 @@ final class JourneyTests: XCTestCase {
     // MARK: Gestes
 
     /// Garde le doigt posé un instant à la fin d'un geste lent : `ios/test.sh` photographie l'écran.
-    private func drag(from: Double, to: Double, drift: Double, velocity: XCUIGestureVelocity = 420) {
+    private func drag(from: Double, to: Double, drift: Double, velocity: XCUIGestureVelocity = 420, hold: Double = 0.3) {
         let start = web.coordinate(withNormalizedOffset: CGVector(dx: from, dy: 0.55))
         let end = web.coordinate(withNormalizedOffset: CGVector(dx: to, dy: 0.55 + drift))
         start.press(
             forDuration: 0.02, thenDragTo: end, withVelocity: velocity,
-            thenHoldForDuration: velocity == .fast ? 0 : 0.3)
+            thenHoldForDuration: velocity == .fast ? 0 : hold)
         sleep(1)
     }
 

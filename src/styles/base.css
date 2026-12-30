@@ -2836,6 +2836,11 @@ a[href="#operations"].ghost,
 .swiping .main {
   overflow-x: clip;
 }
+.swiping body {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 .swdim,
 .swpaper {
   position: fixed;

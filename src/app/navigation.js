@@ -139,6 +139,7 @@ function badges() {
   barSend(n);
 }
 function render() {
+  if (swpHeld()) return;
   if (uiNow !== null && uiNow !== bill()) return route();
   drawOnce(renderView);
 }

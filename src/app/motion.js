@@ -665,6 +665,7 @@ function startCard(d) {
   };
 }
 function renderDash() {
+  if (swpHeld()) return;
   if (fresh()) {
     startCard($('dash'));
     try {

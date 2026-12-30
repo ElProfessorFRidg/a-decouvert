@@ -1,5 +1,13 @@
 [
   {
+    "version": "5.22.1",
+    "date": "2026-12-30",
+    "items": [
+      "En glissant d'Opérations vers l'Accueil, l'Accueil arrive déjà rempli au lieu d'un écran noir",
+      "Si tu gardes ton doigt posé au milieu d'un glissé, l'écran reste sous ton doigt"
+    ]
+  },
+  {
     "version": "5.22.0",
     "date": "2026-12-30",
     "items": [
