@@ -204,21 +204,24 @@ function liveBook() {
     old = "Ouvre l'app, mes chiffres datent.",
     F = has ? mtFace(s) : null,
     face = F?.live,
-    after = [
-      { when: 'soir', min: 0, text: 'Encore {soir} pour ce soir.' },
-      { when: 'soir', text: 'Soirée dépassée de {-soir}.' },
-      ...(face
-        ? [
-            { when: 'face', min: 0, text: face[0] + '.' },
-            { when: 'face', text: face[1] + '.' },
-          ]
-        : [
-            { when: 'reste', min: 0, text: `Il te reste {reste} jusqu'au ${end}.` },
-            { when: 'reste', text: 'Budget dépassé de {-reste}.' },
-          ]),
-      { text: '' },
-    ],
     roast = payBook(),
+    // La vanne se suffit : le budget ne la suit pas
+    after = roast
+      ? [{ text: '' }]
+      : [
+          { when: 'soir', min: 0, text: 'Encore {soir} pour ce soir.' },
+          { when: 'soir', text: 'Soirée dépassée de {-soir}.' },
+          ...(face
+            ? [
+                { when: 'face', min: 0, text: face[0] + '.' },
+                { when: 'face', text: face[1] + '.' },
+              ]
+            : [
+                { when: 'reste', min: 0, text: `Il te reste {reste} jusqu'au ${end}.` },
+                { when: 'reste', text: 'Budget dépassé de {-reste}.' },
+              ]),
+          { text: '' },
+        ],
     lack = [{ text: 'Le montant manque, touche pour le mettre.' }];
   return {
     counters: {

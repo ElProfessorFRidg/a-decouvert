@@ -102,7 +102,10 @@ with sync_playwright() as p:
       reindex();_ba=null;render()})()""")
     g.wait_for_timeout(1100)
     same('avec solde et salaire')
-    ok('budget dépassé app fermée', 'dépassé' in say(book, 'paye.suite', {'reste': -300}))
+    ok('avec une vanne, pas de budget', say(book, 'paye.suite', {}) == '' and say(book, 'paye.nu.suite', {}) == '')
+    T("(()=>{S.vannes='non'})()")
+    ok('sans vanne, budget dépassé app fermée', 'dépassé' in say(T('liveBook()'), 'paye.suite', {'reste': -300}))
+    T("(()=>{delete S.vannes})()")
     ok('chiffres trop vieux : aucun montant', '{' not in say(dict(book, counters={}), 'reste', {}))
 
     # Les arrivées

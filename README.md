@@ -42,7 +42,7 @@ Pour importer, partage ton relevé depuis l'app de ta banque ou Fichiers et choi
 
 ## Paiements en direct
 
-Facultatif, iOS 17 ou plus. Dans Réglages, iPhone, « Paiements en direct », l'app montre les étapes : une automatisation de l'app Raccourcis se déclenche à chaque paiement Apple Pay et passe le montant et le commerçant à l'action « Ajouter un paiement ». Le paiement ne sort pas du téléphone. L'app répond par une notification avec ce qu'il te reste, même fermée.
+Facultatif, iOS 17 ou plus. Dans Réglages, iPhone, « Paiements en direct », l'app montre les étapes : une automatisation de l'app Raccourcis se déclenche à chaque paiement Apple Pay et passe le montant et le commerçant à l'action « Ajouter un paiement ». Le paiement ne sort pas du téléphone. L'app répond par une notification, même fermée : une vanne, ou ce qu'il te reste si « Vannes » est sur « Aucune ».
 
 Ce qu'Apple impose : seulement les paiements sans contact en magasin, pas ceux sur internet, et le montant ou le nom manquent parfois. L'app demande alors de compléter, elle n'invente jamais une somme. À l'import, la ligne du relevé rejoint le paiement reçu : même montant, même jour d'achat. Un paiement que la banque ne montre jamais est signalé au bout de six jours.
 
