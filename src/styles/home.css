@@ -1757,9 +1757,6 @@ body::before {
   margin-top: 2px;
   color: var(--mut);
 }
-.dash > .mtt {
-  margin-top: 0;
-}
 .mtt .i {
   width: 18px;
   height: 18px;

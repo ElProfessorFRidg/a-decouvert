@@ -594,8 +594,11 @@ function mtSay(s) {
                 charges: `Tes charges prennent déjà ${f0(fix)} sur ${f0(s.rev)}.`,
                 trop: `Tu dépenses ${f0(a.usual)} par mois et il rentre ${f0(s.rev)}. À ${all}, ton compte arrête de descendre.`,
                 juste: `Tu dépenses ${f0(a.usual)} sur les ${f0(s.rev)} qui rentrent. Un peu moins, et tu gardes une marge.`,
-                vie: `Ce que tu dépenses d'habitude. Il rentre ${f0(s.rev)}, donc ${f0(s.rev - s.dispo)} de marge.`,
-              }[a.why],
+                vie: `Ta moyenne des mois d'avant. Il rentre ${f0(s.rev)}, donc ${f0(s.rev - s.dispo)} de marge.`,
+              }[a.why] +
+              (a.n && s.live && s.sp.tot > a.v
+                ? ` Ce mois-ci, tu en es déjà à ${f0(s.sp.tot)}.`
+                : ''),
       ];
     }
     case 'libre':
@@ -1197,8 +1200,9 @@ function mtHow(s, open) {
 function mtTip(s) {
   if (!s.live || demo || !['moi', 'habits', '503020'].includes(mtK()) || mtO('no')) return '';
   const a = mtAdvice(s);
-  return a.n && s.dispo >= a.v * 1.08
-    ? `<div class="card mtt"><button data-mtt><span class="sp"><b>Conseillé pour toi : ${esc(f0(a.v))}</b><small>Tu vis avec ${esc(f0(a.usual))} par mois, ton budget est de ${esc(f0(s.dispo))}</small></span><svg class="i"><use href="#i-r"/></svg></button><button class="ib" data-mtx aria-label="Masquer ce conseil"><svg class="i"><use href="#i-x"/></svg></button></div>`
+  // Conseiller moins que ce qui est déjà dépensé n'aide personne
+  return a.n && s.sp.tot <= a.v && s.dispo >= a.v * 1.08
+    ? `<div class="card mtt"><button data-mtt><span class="sp"><b>Conseillé pour toi : ${esc(f0(a.v))}</b><small>Ta moyenne des mois d'avant : ${esc(f0(a.usual))}. Ton budget : ${esc(f0(s.dispo))}</small></span><svg class="i"><use href="#i-r"/></svg></button><button class="ib" data-mtx aria-label="Masquer ce conseil"><svg class="i"><use href="#i-x"/></svg></button></div>`
     : '';
 }
 function mtTipBind(d) {

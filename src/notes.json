@@ -1,5 +1,13 @@
 [
   {
+    "version": "5.22.2",
+    "date": "2026-12-30",
+    "items": [
+      "Le conseil de budget quitte l'Accueil et ne propose plus moins que ce que tu as déjà dépensé",
+      "Le montant par jour ne dépasse plus ce que tu as vraiment sur le compte et en espèces"
+    ]
+  },
+  {
     "version": "5.22.1",
     "date": "2026-12-30",
     "items": [
