@@ -409,6 +409,43 @@ function vanNext({ punch, mine, you, fete, any, life }) {
 let _van = '',
   _vanAt = 0,
   _vanLv = '';
+function vanHold(b, fn) {
+  let at = null;
+  const kill = e => {
+      e.stopPropagation();
+      e.preventDefault();
+    },
+    stop = () => {
+      clearTimeout(at?.t);
+      at = null;
+    };
+  b.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    stop();
+    at = {
+      x: e.clientX,
+      y: e.clientY,
+      t: setTimeout(() => {
+        at = null;
+        // Le doigt qui se relève ne doit ni changer la phrase, ni toucher ce qui vient de s'ouvrir
+        document.addEventListener('click', kill, true);
+        const free = () => setTimeout(() => document.removeEventListener('click', kill, true), 350);
+        ['pointerup', 'pointercancel'].forEach(k =>
+          document.addEventListener(k, free, { once: true, capture: true }),
+        );
+        // Si le relevé du doigt se perd, l'écran ne reste pas sourd
+        setTimeout(free, 4000);
+        buzz(12);
+        fn();
+      }, 450),
+    };
+  });
+  b.addEventListener('pointermove', e => {
+    if (at && Math.hypot(e.clientX - at.x, e.clientY - at.y) > 8) stop();
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => b.addEventListener(k, stop));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
 // Une nouvelle phrase à chaque arrivée ; toucher en donne une autre
 function vanBar(d) {
   if (!vanOn() || demo) return;
@@ -421,10 +458,9 @@ function vanBar(d) {
   if (!_van) return;
   d.insertAdjacentHTML(
     'afterbegin',
-    `<div class="vanw"><button class="vanne" aria-label="${esc(_van)} Une autre">${esc(_van)}</button>${bill() ? '' : `<button class="vansh" aria-label="Partager cette phrase">${svgI('i-share', 20)}</button>`}</div>`,
+    `<div class="vanw"><button class="vanne" aria-label="${esc(_van)} Une autre" aria-description="Appui long pour partager">${esc(_van)}</button></div>`,
   );
-  const sh = d.querySelector('.vansh');
-  if (sh) sh.onclick = () => cardsSheet('phrase', _van);
+  vanHold(d.querySelector('.vanne'), () => cardsSheet('phrase', _van));
   festDay();
   setTimeout(() => lifeAsk().catch(() => {}), 2500);
   // Les chiffres ne changent pas entre deux touches : les recompter à chaque fois se sentirait

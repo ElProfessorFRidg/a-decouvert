@@ -1,5 +1,10 @@
 [
   {
+    "version": "5.20.1",
+    "date": "2026-12-30",
+    "items": ["Accueil : appui long sur la phrase pour la partager, le bouton est parti"]
+  },
+  {
     "version": "5.20.0",
     "date": "2026-12-30",
     "items": [

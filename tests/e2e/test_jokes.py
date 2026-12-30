@@ -55,7 +55,7 @@ with sync_playwright() as p:
     pg.click('.vanne')
     pg.wait_for_timeout(500)
     ok('toucher : une autre', pg.inner_text('.vanne') != t0)
-    fx = pg.evaluate("(()=>{const b=document.querySelector('.vanne'),r=b.getBoundingClientRect();b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:r.left+20,clientY:r.top+10}));return new Promise(f=>setTimeout(()=>f(document.querySelectorAll('.rpw').length),150))})()")
+    fx = pg.evaluate("(()=>{const b=document.querySelector('.vanne'),r=b.getBoundingClientRect();b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:r.left+20,clientY:r.top+10}));return new Promise(f=>setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));f(document.querySelectorAll('.rpw').length)},150))})()")
     ok("toucher : pas d'effet de bouton", fx == 0, fx)
     r = pg.evaluate("""()=>{const T=__T,D={'2026-12-25':'noel','2026-12-31':'sylvestre','2027-01-01':'nouvelan','2026-04-05':'paques','2027-03-28':'paques','2027-03-26':'paques','2027-03-30':'','2026-11-27':'black','2027-11-26':'black','2026-11-26':'','2026-02-13':'v13','2026-10-31':'halloween','2028-02-29':'bissextile','2026-05-12':'','2026-04-01':'avril'},bad=[];
       for(const k in D){const x=T.festOf(new Date(k+'T12:00'));if(x!==D[k])bad.push([k,x])}
