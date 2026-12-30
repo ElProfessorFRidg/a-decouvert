@@ -437,7 +437,7 @@ test('paiement : une phrase, aucun nombre inventé, rien sur la santé', async t
   };
   const { ask, sent } = await start(t, [
     { phrase: '« 18,50 € un mardi à 23 h, espèce de lampadaire. »', muet: false },
-    { phrase: 'Ça fait 412 € ce mois-ci, abruti.', muet: false },
+    { pistes: ['a'], phrase: 'Ça fait 412 € ce mois-ci, abruti.', muet: false },
     { phrase: 'La pharmacie te remercie, bouffon.', muet: true },
     { phrase: 'Le Bar 21 te garde une chaise, abruti.', muet: false, lieu: 1 },
   ]);
@@ -447,7 +447,7 @@ test('paiement : une phrase, aucun nombre inventé, rien sur la santé', async t
     muet: false,
     lieu: null,
   });
-  assert.match(sent[0].system, /Insulte-le franchement/);
+  assert.match(sent[0].system, /une insulte de pote par-dessus/);
   assert.equal((await said()).phrase, '');
   assert.deepEqual(await said(), { phrase: '', muet: true, lieu: null });
   const autour = ['Tabac', 'Bar 21'].map(nom => ({ nom, genre: 'Nightlife', metres: 12 }));

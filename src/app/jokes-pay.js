@@ -1,194 +1,235 @@
 // La vanne qui arrive avec un paiement, app fermée. L'iPhone choisit parmi ces phrases d'après
 // l'endroit, l'heure, la somme et le nombre de passages du mois.
 // « 17-5 » : entre 17 h et 5 h. « >30 », « <6 » : euros. « x3 » : au moins le 3e passage du mois.
-// Une phrase n'affirme rien que l'iPhone ne sache pas : ni ce qui a été acheté, ni avec qui.
+// Une petite scène drôle d'abord, l'insulte par-dessus. Les vrais chiffres sont vrais, la scène est
+// inventée et ça se voit.
 const PAYJ = {
-  bar: `{montant} au bar. Ton foie demande le droit de grève.
-!{montant}. Le barman vient de changer de montre. Dis-lui bravo, elle est à toi.
-!Ton frigo est vide, le leur est plein. T'as choisi ton camp.
-!T'es pas un habitué, t'es un investisseur. Sans parts.
-!Même ton verre trouve que tu parles trop.
-!17-5 {heure}. Demain matin, y'a quelqu'un qui va te détester. Dans ton miroir.
-!0-5 {heure}. Rien de bon n'a jamais commencé par un paiement à {heure}.
-!7-16 {heure}, au bar. Le soleil est venu voir, il est reparti choqué.
-!>30 {montant}. T'as payé ta tournée ou les travaux ?
-!x3 {n} fois ce mois-ci. Ils vont te demander de faire la fermeture.
-#{montant} au bar. T'as pas soif, t'as un problème avec l'argent, abruti.
-#Ta carte bleue tient mieux la soirée que toi, espèce d'épave.
-#T'as pas de personnalité, t'as une ardoise, bouffon.
-#Le patron te sourit comme on sourit à un distributeur, gros pigeon.
-#Bravo champion. Encore un effort et t'auras financé sa piscine, putain.
-#17-23 {heure}, déjà en train de raquer. T'as la volonté d'une chips molle.
-#0-5 {heure} et tu paies encore ? Rentre chez toi, espèce de lampadaire.
-#0-5 Tout le monde dort, sauf toi et ton putain de sans contact.
-#7-16 Au bar à {heure}. Même les piliers du comptoir te jugent, enfoiré.
-#>30 {montant}. À ce prix-là t'aurais pu acheter de la dignité, connard. En solde.
-#>50 {montant}. Le patron vient d'appeler sa femme : « Fais les valises, j'ai trouvé un con. »
-#x3 {n} fois ce mois-ci. T'es plus un client, t'es un meuble qui paie, abruti.
-#x5 {n} passages. Le jour où t'arrêtes, ils mettent la clé sous la porte, putain.`,
-  alcool: `La bouteille est rentrée avec toi. Ton budget, non.
-!{montant} chez le caviste. T'as dit « c'est pour offrir ». Menteur.
-!Le vendeur a dit « bon choix ». Il parlait de sa commission.
-#{montant}. T'as pas de cave, t'as un placard et de l'ambition, bouffon.
-#T'y connais que dalle, t'as pris l'étiquette la plus jolie, abruti.
-#Ta carte bleue a déjà la gueule de bois, et t'as encore rien ouvert, putain.`,
-  fastfood: `{montant}. Ton frigo te regarde partir sans rien dire.
-Ta cuisine appelle ça une rupture par sachet en papier.
-!{montant} de gras. Tes casseroles ont demandé un avocat.
-!Y'a des pâtes chez toi. Elles ont vu le ticket. Elles pleurent.
-!22-5 {heure}. Même la friteuse voulait rentrer chez elle.
-!14-18 {heure}. C'est ni le midi ni le soir. C'est juste toi.
-!>18 {montant} au fast-food. T'as pris le menu ou le fonds de commerce ?
-!x4 {n} fois ce mois-ci. Le plateau a gardé la forme de tes mains.
-#{montant}. T'as des mains, une plaque et des pâtes, et t'as quand même perdu, abruti.
-#Ta poêle a de la poussière et toi t'as un code promo, espèce de grosse flemme.
-#Félicitations, t'as échangé {montant} contre une sieste et des regrets, bouffon.
-#Même tes doigts sont gras, et c'est toujours eux qui tiennent la carte, putain.
-#Un gosse de huit ans avec un micro-ondes mange mieux que toi, connard.
-#22-5 {heure}. T'avais pas faim, t'avais un téléphone et zéro volonté, abruti.
-#22-5 À {heure}, le mec derrière la caisse a eu pitié. C'est lui qui bosse, bordel.
-#>18 {montant} pour bouffer dans du carton. T'es un raton laveur avec une carte bleue.
-#x4 {n} fois ce mois-ci. Ta cuisine te croit mort, enfoiré.
-#x7 {n} fois. À ce stade ils te doivent un uniforme, espèce de clown.`,
-  resto: `{montant}. La cuisine était à dix mètres de ton canapé.
-!T'as dit « c'est pour moi » ou t'as juste perdu ?
-!T'as lu la carte de gauche à droite. Fallait commencer par la droite.
-!>40 {montant}. Ton banquier regarde des montres. Il hésite entre deux.
-!>40 {montant}. Même le serveur a relu le ticket.
-!11-15 {montant} un midi. Y'a des gens qui ont inventé le tupperware pour toi.
-#{montant}. T'as mangé comme un ministre, avec le salaire du mec qui débarrasse, bouffon.
-#Le chef t'a pris pour un critique. Le terminal, pour un pigeon. Il avait raison.
-#Tu sais pas cuire un œuf, mais tu commentes la cuisson, espèce de clown.
-#T'as dit « c'était très bien ». Ta gueule, t'as rien goûté, t'as vu l'addition.
-#>40 {montant}. À ce prix-là, l'assiette aurait dû te faire un bisou sur le front, abruti.
-#>40 {montant}. Ton banquier vient de se commander une montre. Avec tes initiales, connard.
-#>70 {montant}. Tu l'as mangé ou tu l'as adopté, putain ?
-#x3 {n} fois ici ce mois-ci. T'as une cuisine, abruti. C'est la pièce avec l'évier.`,
-  livraison: `La flemme a un prix. {montant}, exactement.
-!T'as payé un mec pour marcher à ta place. Respect. Enfin, non.
-!22-5 {heure}. Le livreur aussi t'a jugé, mais lui il avait un casque.
-#{montant} pour pas te lever. T'es un coussin avec une carte bleue, abruti.
-#Même ton canapé trouve que t'exagères, espèce de limace.
-#Ton burger a plus marché que toi aujourd'hui, putain.`,
-  boulangerie: `{montant} à la boulangerie. T'es entré pour un truc, t'es ressorti avec un problème.
-!« Et avec ceci ? » T'as dit oui. T'as toujours dit oui.
-!>8 {montant}. T'as pris le pain ou le four ?
-!14-18 {heure}. L'heure du goûter. T'as quel âge, exactement ?
-#« Et avec ceci ? » Et t'as craqué, comme une merde. En trois mots.
-#La boulangère te mène par le bout du nez avec une vitrine, abruti.
-#>8 {montant} à la boulangerie. T'as ouvert une cantine, bouffon ?
-#14-18 {heure}, monsieur prend son goûter. Il te faut une compote aussi, gros bébé ?
-#x5 {n} fois ce mois-ci. T'es à deux croissants de devenir le levain, putain.`,
-  cafe: `{montant} de café. Ta cafetière a pris ça personnellement.
-!>5 {montant}. Le gobelet était en or ou c'est toi le couillon ?
-!7-11 {heure}. T'es même pas réveillé que t'es déjà moins riche.
-!18-23 Un café à {heure}. À cette nuit, au plafond.
-#{montant} pour rester éveillé, et tu fais quand même de la merde.
-#>5 {montant} pour de l'eau chaude avec ton prénom mal écrit, pigeon.
-#7-11 {heure}. T'as pas encore ouvert les deux yeux, et t'as déjà raqué, abruti.
-#x5 {n} fois ce mois-ci. Achète la machine, bordel. Ou le barista.`,
-  courses: `{montant} de courses. Et ce soir : « y'a rien à manger ».
-!T'es entré sans liste. T'es ressorti sans argent.
-!T'as rempli le frigo. On prend une photo, ça durera pas.
-!20-5 Les courses à {heure}. Un vrai plan, de A à zut.
-!>60 {montant}. T'attends un siège ?
-!<6 {montant}. T'as fait la queue vingt minutes pour ça.
-#T'as pas fait des courses, t'as fait un caprice avec un panier, abruti.
-#Tu vas laisser crever cette salade dans le bac, comme toutes les autres, assassin.
-#Tu fais tes courses comme un raton laveur en panique, putain.
-#Enfin de la bouffe chez toi. Le frigo a cru à un cambriolage à l'envers, bouffon.
-#20-5 {heure}. Les adultes ont fini depuis longtemps, espèce d'improvisation.
-#>60 {montant}, et tu vas quand même commander ce soir. On se connaît, connard.
-#<6 {montant}. Tout ça pour ça. T'as l'ambition d'un ticket de caisse, abruti.
-#x6 {n} fois ce mois-ci. Fais une liste, bordel. C'est un papier. Avec des mots.`,
-  tabac: `{montant} au tabac. Le buraliste te salue bien bas.
-!{montant}. L'État te remercie pour ton engagement.
-!Le buraliste connaît ta tête, ton code et ton prochain passage.
-#{montant}. T'es le mécène le plus con de ce pays, et l'État t'embrasse.
-#Tu viens de payer pour sentir le cendrier ou pour gratter ta honte, abruti.
-#x4 {n} fois ce mois-ci. À ce rythme, on te met en photo sur la porte, putain.`,
-  vtc: `{montant}. Tes jambes demandent à quoi elles servent.
-!Le bus passait. Il passe toujours. T'as juste regardé ailleurs.
-!0-6 {heure}. Le chauffeur a baissé la musique pour réfléchir à ta vie.
-!>25 {montant}. T'as payé la course ou une roue ?
-#{montant} pour rester assis. T'es un colis, abruti. Même pas suivi.
-#T'as deux jambes et une excuse. Devine laquelle marche, bouffon.
-#0-6 {heure}. Même ton chauffeur a verrouillé les portes, espèce d'épave.
-#>25 {montant}. À ce prix-là il aurait dû te border, connard.`,
-  essence: `{montant} de plein. La voiture va bien. Toi, moins.
-!{montant}. La pompe a tourné plus vite que tes neurones.
-!>70 {montant}. T'as rempli le réservoir ou la citerne ?
-#Ta caisse bouffe mieux que toi, abruti.
-#{montant} pour aller tourner en rond et dire « y'avait du monde », putain.
-#>70 {montant}. Le pompiste vient de réserver aux Maldives, pigeon.`,
-  parking: `{montant} pour rien faire. Au même endroit.
-!T'as loué dix mètres carrés à ta voiture. Elle vit mieux que toi.
-#{montant} pour abandonner ta bagnole. T'as tourné vingt minutes pour finir par raquer, génie.
-#Ta caisse a un loyer. Toi t'as juste l'air con.`,
-  train: `{montant}. Et il aura du retard quand même.
-!T'as payé pour regarder les gens tousser.
-#{montant} pour voyager debout contre l'aisselle d'un inconnu. Magnifique, putain.
-#T'as payé ton trajet. Le contrôleur est presque ému, bouffon.`,
-  sapes: `Ton armoire vient d'appeler des renforts.
-!Encore du tissu. T'as un seul corps, on a vérifié.
-!Ça ira très bien avec ce que tu mettras jamais.
-!>60 {montant}. Le mannequin en plastique avait l'air plus malin.
-#{montant}, et demain tu remets le même pull, abruti.
-#C'est pas la fringue le problème, champion. C'est le mec qui la paie.
-#La vendeuse a dit « ça vous va super bien ». Elle est payée pour ça, gros naïf.
-#T'as pas du style, t'as des tickets de caisse, bouffon.
-#>60 {montant}. À ce prix-là, ça devrait s'enfiler tout seul et aller bosser à ta place, putain.`,
-  tech: `Ton tiroir à câbles prépare un discours de bienvenue.
-!T'en avais besoin. Comme du précédent.
-!>100 {montant}. Dans deux ans, ce sera un presse-papier.
-#{montant} pour avoir les mêmes notifications en plus net, abruti.
-#T'as lu douze comparatifs pour acheter le plus cher. Quel génie, putain.
-#>100 {montant}. L'appareil est intelligent. Fallait bien que quelqu'un équilibre.`,
-  jeux: `Il ira rejoindre les autres. Ceux que t'as pas finis.
-!Ta bibliothèque de jeux est un cimetière. T'as repris une concession.
-#{montant}. Le seul boss que tu bats jamais, c'est ton budget, abruti.
-#Tu vas y jouer deux heures et chialer sur les graphismes, bouffon.`,
-  sortie: `{montant} de culture. On verra si ça prend.
-!T'as payé pour t'asseoir dans le noir et regarder ton téléphone.
-!>30 {montant}. T'as acheté la place ou le bâtiment ?
-#{montant}. Et tu vas raconter la fin à tout le monde, enfoiré.
-#Tu vas filmer tout le truc et jamais regarder la vidéo, abruti.`,
-  coiffeur: `{montant}. Fais voir. Non, garde la capuche.
-!T'as dit « juste les pointes ». Il a entendu « fais-toi plaisir ».
-!T'as dit « c'est parfait » dans le miroir. T'as menti jusqu'au parking.
-#{montant} pour hocher la tête et haïr en silence, comme un lâche.
-#T'as montré une photo. Il a vu l'ampleur du chantier, champion.`,
-  sport: `{montant} de sport. Le plus dur est fait : payer.
-!T'as acheté la motivation. Elle est pas livrée avec.
-#{montant}. T'as fait bosser que ton index, abruti.
-#Le sac de sport va prendre racine dans l'entrée, comme le dernier, bouffon.`,
-  shopping: `T'es entré « juste pour regarder ». On a vu.
-!T'en avais pas besoin il y a dix minutes.
-!Dans trois mois, t'en feras une annonce. « Jamais servi. »
-!>50 {montant}. Le vendeur a fermé la caisse avec un petit sourire.
-#{montant} pour un truc qui finira dans un tiroir avec sa pile morte, abruti.
-#Le vendeur t'a vu entrer, il a dit « regarde, notre loyer » au stagiaire, putain.
-#>50 {montant}. T'as la résistance d'un sac en papier sous la pluie, bouffon.`,
-  rien: `{montant}. Ta carte n'a même pas eu le temps de dire non.
-Bip. C'était {montant}. Au revoir, {montant}.
-!T'as posé ton téléphone, et hop, plus pauvre. Magie.
-!{montant}. Ton banquier vient de sourire sans savoir pourquoi.
-!Ta carte bleue a demandé un numéro vert.
-!0-5 {heure}. À cette heure-ci, même ton portefeuille devrait dormir.
-!>80 {montant}. Ton banquier essaie une montre. Elle lui va super bien.
-!<3 {montant}. T'as sorti le téléphone pour ça.
-!x4 {n} fois ici ce mois-ci. Prends un casier, ça ira plus vite.
-#{montant}. T'as réfléchi combien de temps ? Trois secondes ? Menteur.
-#Bip, putain. T'as le sans contact plus rapide que le cerveau.
-#Une loutre avec Apple Pay ferait moins de dégâts que toi, abruti.
-#Ils ont dit « sans contact ». Ton cerveau l'a pris au mot, bouffon.
-#Encore un paiement. T'es une fuite d'eau avec des baskets, bordel.
-#Y'a des fontaines qui retiennent mieux l'argent que toi, connard.
-#0-5 {heure}. Qu'est-ce que tu fous encore debout avec une carte bleue, abruti ?
-#>80 {montant}. Ton banquier vient de verser l'acompte de sa montre. Merci qui ? Merci le con.
-#>150 {montant}. J'ai cru à un piratage. Non, c'est juste toi, putain.
-#<3 {montant}. Même tes conneries manquent d'ambition.
-#x4 {n} fois ici ce mois-ci. Vends tes meubles et installe-toi, enfoiré.`,
+  bar: `Ton lit t'attendait. Il a fini par s'endormir sans toi.
+!Le patron a ta photo derrière le comptoir. Encadrée. Avec une bougie.
+!Ton banquier a reçu l'alerte. Il l'a lue à voix haute à toute l'agence.
+!« Je reste pas longtemps. » Signé : quelqu'un qui est resté longtemps.
+!Le barman a appelé sa banque : « C'est bon pour la véranda. »
+!17-5 Ce soir tu refais le monde. Demain tu refais tes comptes.
+!0-5 {heure}. L'heure où ton meilleur pote, c'est un mec rencontré il y a dix minutes.
+!7-16 {heure}. Les chaises étaient encore sur les tables.
+!>30 « C'est ma tournée ! » À des gens dont tu connais pas le prénom.
+!x3 {n} fois ce mois-ci. Bientôt ils te laissent les clés et le chien.
+#« Allez, un dernier. » Même le tabouret a rigolé, putain.
+#Le patron s'achète une piscine. T'as payé le petit bain, connard. T'es même pas invité.
+#Un mec au comptoir a dit « lui, il est bon ». Il parlait de pigeon, abruti.
+#T'expliquais la vie à un inconnu. Le terminal a fait bip pour t'arrêter, bouffon.
+#Ton compte en banque a mis son téléphone en mode avion. Il veut plus te parler, enfoiré.
+#Le barman t'a dit « à demain ». C'était pas une question, abruti.
+#17-23 « Juste un, vite fait. » Meilleure fiction de l'année, haut la main, bouffon.
+#0-5 Demain tu vas ouvrir ton appli de banque d'un seul œil, comme un pirate de merde.
+#0-5 {heure}. Même le videur t'a demandé si ça allait à la maison, putain.
+#7-16 {heure}, au bar. Le livreur de fûts t'a pris pour un collègue, abruti.
+#>30 {montant}. T'as rincé toute la salle. Ils t'appellent « machin », pigeon.
+#>50 {montant}. Le patron a appelé sa femme : « Fais les valises, j'ai trouvé un con. »
+#x3 {n} fois ce mois-ci. La plante verte bouge plus que toi, bordel.
+#x5 {n} passages. À la prochaine élection, t'es domicilié ici, abruti.`,
+  alcool: `Le caviste t'a parlé de tanins. T'as hoché la tête très longtemps.
+!« C'est pour offrir. » À qui ? Donne un nom. Prends ton temps.
+!T'as choisi celle avec le château dessus. Comme un connaisseur.
+!Le vendeur a dit « notes de sous-bois ». T'as dit « ah oui ». Menteur.
+#Le caviste t'a demandé « avec quel plat ? ». T'as paniqué. T'as dit « des chips », abruti.
+#T'as senti le bouchon pour faire genre. C'était une capsule, bouffon.
+#T'as visé la deuxième moins chère pour pas avoir l'air radin. Il a vu, putain. Ils voient toujours.`,
+  fastfood: `Ta cuisine a vu le sachet. Elle a rien dit. C'est pire.
+!Chez toi, un paquet de pâtes vient de fêter ses deux ans. Seul.
+!« Je commence lundi. » Il a pas précisé l'année.
+!Ta poêle a ouvert un compte sur une appli de rencontre.
+!La borne t'a demandé « autre chose ? ». C'est la question la plus chère de ta vie.
+!22-5 {heure}. Rien de ce qu'on mange à cette heure-là n'a de nom dans le dictionnaire.
+!14-18 {heure}. Trop tard pour midi, trop tôt pour ce soir, pile à l'heure pour craquer.
+!>18 {montant}. La borne a demandé « c'est pour combien de personnes ? ». Silence.
+!x4 {n} fois ce mois-ci. La borne te propose ton prénom avant le menu.
+#T'as dit « sans oignons » comme si c'était ça, le problème, abruti.
+#T'as hésité dix minutes devant la borne pour prendre la même chose, bouffon.
+#Ta poêle a demandé le divorce. Elle garde la spatule, connard.
+#« Avec un soda light, s'il vous plaît. » Sauvé. T'es un génie, putain.
+#Un pigeon t'a regardé manger. Il a eu de la peine. Un pigeon, abruti.
+#T'as pris « à emporter » pour que personne voie. Moi j'ai vu, enfoiré.
+#22-5 {heure}. Le mec de la caisse t'a dit « courage ». Il a une friteuse et c'est toi qu'il plaint.
+#22-5 « Demain je cuisine. » Tu dis ça la bouche pleine à {heure}, bouffon.
+#>18 {montant}. Ils ont mis quatre pailles dans le sachet. T'as pas osé dire que t'étais seul, abruti.
+#x4 {n} fois ce mois-ci. Tes plaques croient que t'as déménagé, enfoiré.
+#x7 {n} fois. La prochaine, ils te filent une casquette et la fermeture, espèce de clown.`,
+  resto: `T'as dit « je prends juste une entrée ». La carte s'en souvient encore.
+!Le serveur a dit « excellent choix ». Il le dit à tout le monde.
+!T'as regardé les desserts « juste par curiosité ». On connaît la fin.
+!« On divise ? » Le silence le plus long de ta semaine.
+!>40 {montant}. T'as posé la carte sans regarder. Le terminal, lui, a regardé.
+!>40 {montant}. Le chef est sorti de cuisine. Pas pour saluer. Pour voir.
+!11-15 Ton tupperware est resté au frigo. Il a tout compris.
+#T'as goûté, t'as fermé les yeux, t'as dit « on sent le thym ». C'était du persil, bouffon.
+#« Un café ? L'addition ? » T'as dit oui aux deux, t'as fait semblant de lire. Abruti.
+#Le serveur a dit « prenez votre temps ». Il parlait du remboursement, connard.
+#T'as pris une photo du plat. Le plat est parti. La photo est floue. T'es ruiné, bouffon.
+#T'as demandé « c'est quoi, le plat du jour ? » pour finir sur des frites, putain.
+#>40 {montant}. Ton banquier se paie une montre. Il l'a appelée comme toi, connard.
+#>40 {montant}. Le serveur t'a rappelé « monsieur ». T'avais oublié ta dignité sur la chaise.
+#>70 {montant}. À ce prix-là tu repars avec la chaise, abruti. Retournes-y. Prends la chaise.
+#11-15 {heure}, au resto comme un PDG. Ton tupperware pleure dans le noir, enfoiré.
+#x3 {n} fois ici ce mois-ci. Le serveur t'a présenté à ses parents, bouffon.`,
+  livraison: `Quelqu'un a traversé la ville pour toi. T'as pas mis de chaussettes.
+!Ton canapé a gardé ta place. Il avait confiance.
+!T'as suivi le petit scooter sur la carte comme un match de finale.
+!22-5 {heure}. Le livreur t'a vu en pyjama. Il le racontera.
+#Tu connais le prénom du livreur. Tu connais pas celui de ton voisin, abruti.
+#Frais de service, frais de livraison, frais d'être toi. C'est marqué, bouffon.
+#T'as dit « bon appétit » au livreur. Il mange pas avec toi, abruti. Il a juste fui.
+#Le mec a monté les étages. T'as fait trois mètres, et t'as soufflé, putain.`,
+  boulangerie: `T'es entré pour une baguette. L'histoire commence toujours comme ça.
+!« Et avec ceci ? » Deux secondes de silence. Et t'as craqué.
+!Le quignon n'arrivera pas vivant à la maison.
+!>8 {montant}. La boulangère a sorti le grand sachet. Celui des grandes familles.
+!14-18 {heure}. « C'est pour les enfants. » Quels enfants ?
+#« Et avec ceci ? » T'aurais pu dire non. T'as pointé la vitrine comme un bébé, abruti.
+#T'as dit « une tradition pas trop cuite » avec un sérieux de neurochirurgien, bouffon.
+#La boulangère prépare ton truc quand tu traverses la rue. T'es dressé, connard.
+#>8 {montant}. T'as dit « et ça aussi » quatre fois. On a compté, putain. Toute la file a compté.
+#14-18 {heure}. T'as des miettes sur le pull et tu vas nier, gros bébé.
+#x5 {n} fois ce mois-ci. Le levain, c'est ton colocataire maintenant, abruti.`,
+  cafe: `Ta cafetière t'a vu passer avec le gobelet. Elle sait.
+!Ils ont écrit ton prénom sur le gobelet. Enfin, un prénom.
+!>5 {montant}. Y'avait un supplément « mousse ». La mousse, c'est de l'air.
+!7-11 {heure}. T'as pas encore dit bonjour, mais t'as déjà payé.
+!18-23 Un café à {heure}. On se retrouve au plafond vers trois heures.
+#T'as dit « un allongé ». Comme ton compte en banque, abruti.
+#Tu fais « mmh » à la première gorgée. C'est de l'eau chaude, bouffon. Personne regarde.
+#T'as posé l'ordi à côté pour faire genre tu bosses. T'as ouvert une vidéo de loutres, enfoiré.
+#>5 {montant}. T'as payé de l'air avec du lait autour, pigeon. Et t'as dit merci.
+#7-11 {heure}. T'as les yeux fermés et la carte ouverte, putain.
+#x5 {n} fois ce mois-ci. Avec ça t'achetais la machine et George Clooney, abruti.`,
+  courses: `Rendez-vous ce soir devant le frigo ouvert : « y'a rien à manger ».
+!T'es venu pour du lait. T'as tout sauf du lait.
+!T'as pris un panier « parce que j'ai presque rien ». Il a craqué.
+!La salade t'a regardé dans les yeux. Elle sait comment ça finit.
+!T'as fait les courses le ventre vide. Ton ventre a géré le budget.
+!« Vous avez la carte de fidélité ? » Non. Depuis six ans. Non.
+!T'as changé de caisse. L'autre file a avancé. Évidemment.
+!20-5 {heure}. Il restait toi, le vigile et un poireau.
+!>60 {montant}. Le tapis roulant a demandé une pause.
+!<6 T'as traversé tout le magasin pour ça. La caissière a rien dit. Elle a pensé.
+#La salade que t'as prise a déjà écrit son testament, assassin.
+#T'es venu pour du lait. T'as oublié le lait. Retourne chercher le lait, abruti.
+#T'as goûté une seule fois au « fait maison ». Les pompiers ont été très gentils, bouffon.
+#Le vigile t'a suivi. Pas pour le vol. Il voulait voir jusqu'où t'irais, putain.
+#T'as mis un légume sur le dessus pour la caissière. Elle a soulevé le légume, connard.
+#T'as dit « pas besoin de sac ». T'es rentré en jonglant, espèce de clown.
+#« Article inconnu dans la zone d'emballage. » Même la machine parle de toi, abruti.
+#T'as comparé le prix au kilo de deux trucs pour finir par prendre le troisième, génie.
+#20-5 {heure}. T'as mangé la moitié sur le parking, dans le noir, comme un blaireau. Le vrai.
+#20-5 Le magasin fermait. T'as dit « j'en ai pour deux secondes ». Ils ont ta tête en photo, enfoiré.
+#>60 {montant}, et ce soir tu vas manger des céréales debout, connard.
+#>60 {montant}. Le ticket est plus long que ton CV, abruti.
+#<6 {montant}. T'as attendu derrière un caddie plein pour ça. T'as même pas osé demander à passer, lâche.
+#<6 {montant}. Un braquage aurait été plus rapide et moins gênant, bouffon.
+#x4 {n} fois ce mois-ci. Le vigile te dit « bonne nuit » maintenant, putain.
+#x6 {n} fois ce mois-ci. T'es à deux passages de remplir les rayons, abruti.`,
+  tabac: `Le buraliste a levé la main vers l'étagère avant que tu parles.
+!« Comme d'habitude ? » Les trois mots les plus chers du quartier.
+!Quelque part, un ministre vient de sourire.
+#L'État t'a envoyé un petit cœur. Il en envoie pas souvent, abruti.
+#Un ministre a dit « on le perd pas, celui-là ». Il parlait de toi, connard.
+#Cette fois c'est la dernière. Comme les quarante autres dernières, bouffon.
+#x4 {n} fois ce mois-ci. T'as financé un rond-point. Il portera ton nom, putain.`,
+  vtc: `T'as dit « ça va, et vous, grosse journée ? ». Comme à chaque fois.
+!Le bus t'a vu monter. Il a mis son clignotant plus lentement.
+!Tes jambes ont demandé si c'était quelque chose qu'elles avaient dit.
+!0-6 {heure}. Le chauffeur a monté le son pour pas entendre ta théorie.
+!>25 {montant}. À ce prix-là, t'as le droit de choisir la musique.
+#T'as attendu huit minutes pour éviter d'en marcher dix. Mathématicien, va.
+#T'as googlé « c'est loin à pied ? ». T'as pas aimé la réponse, abruti.
+#T'avais des baskets de sport. DE SPORT, bouffon.
+#0-6 {heure}. T'as raconté ta vie au chauffeur. Il a mis une étoile. À ta vie, connard.
+#>25 {montant}. Le chauffeur a fait le tour du rond-point une deuxième fois, par amour, pigeon.`,
+  essence: `T'as essayé de t'arrêter pile. T'as dépassé d'un centime.
+!T'as serré la pompe trois fois « pour les gouttes ». Elles sont à toi.
+!>70 {montant}. T'as regardé les chiffres défiler comme un film d'horreur.
+#T'as tapoté le pistolet pour la dernière goutte, comme si elle allait te sauver, abruti.
+#T'as roulé trois jours sur la réserve en baissant la clim, espèce de cascadeur de merde.
+#>70 {montant}. Le prix montait, tu regardais ailleurs, comme si ça allait arrêter, bouffon.`,
+  parking: `Ta voiture a un studio en centre-ville. Et toi ?
+!T'as tourné vingt minutes pour économiser ça. Bravo quand même.
+!Dans deux heures, tu chercheras quel étage. Rendez-vous là-bas.
+#T'as pas pris l'étage en photo. Tu vas errer avec ta clé en l'air comme un sorcier, abruti.
+#Ta caisse dort au chaud pour ce prix-là. Laisse-lui un mot, change de place, bouffon.`,
+  train: `« Suite à un incident… » Tu connais la suite par cœur.
+!T'as payé pour respirer dans le cou d'un inconnu.
+!T'as couru pour l'avoir. Il est resté à quai huit minutes.
+#T'as couru comme dans un film. La porte s'est fermée. Tout le wagon a vu, bouffon.
+#T'as payé ton billet, donc aucun contrôleur. Karma de merde, abruti.
+#T'as fait semblant de dormir pour garder ta place. T'as ronflé pour de vrai, putain.`,
+  sapes: `Dans le miroir de la cabine, c'était mieux. C'est toujours mieux.
+!« Je le mettrai pour une occasion. » L'occasion a déménagé.
+!T'as gardé l'étiquette « au cas où ». Trois ans après, elle y est encore.
+!La chaise de ta chambre vient d'accueillir un nouveau membre.
+!>60 {montant}. Le portique a sonné. C'était ton compte.
+#La vendeuse a dit « ça vous change ». Elle a pas dit en quoi, abruti.
+#T'as fait une petite pose dans la cabine. Le rideau était ouvert, bouffon.
+#T'as douze pulls et tu mets le gris. Tu vas mourir dans le gris, connard.
+#Ton armoire ferme plus. Tu t'es assis dessus. T'as pas eu honte, putain.
+#>60 {montant}. « C'est un investissement. » Non, abruti. C'est un pull.`,
+  tech: `Un de plus pour le tiroir à câbles. Il t'attendait.
+!Le vendeur a dit « extension de garantie ». T'as failli.
+!T'as gardé le carton. Tu gardes toujours le carton.
+!>100 {montant}. T'as regardé onze vidéos de gens qui ouvrent la boîte.
+#T'as tout un tiroir de chargeurs et jamais le bon. T'es le conservateur du musée, abruti.
+#T'as dit « c'est pour le boulot ». Ta souris a des lumières de boîte de nuit, bouffon.
+#>100 {montant}. Dix cœurs de calcul pour regarder un mec manger des nouilles, putain.`,
+  jeux: `Installation : 94 %. Envie d'y jouer : 6 %.
+!Il était en promo. T'as économisé en dépensant. Magistral.
+!T'as 60 jeux. Ce soir tu relances le même qu'en 2019.
+#« Allez, une dernière partie. » Le soleil s'est levé, il t'a vu, il est redescendu, abruti.
+#Un gosse de neuf ans va t'insulter en ligne. T'as payé pour ça, bouffon.`,
+  sortie: `Le mec de devant fait deux mètres. C'est la règle.
+!T'as chuchoté « c'est qui, lui ? » pendant tout le truc.
+!>30 {montant}. T'as pris « placement libre ». Libre derrière un poteau.
+#T'as dit « c'était très fort » en sortant. T'as rien compris, abruti. Personne a rien compris.
+#T'as filmé quarante minutes. On entend que toi qui chantes, putain. Et mal.`,
+  coiffeur: `Il a mis le miroir derrière. T'as dit « parfait ». T'as rien vu.
+!« On fait quoi aujourd'hui ? » Et là, t'as paniqué.
+!« Pas trop court. » Ses derniers mots.
+#T'as dit « c'est super, merci ». T'as pleuré dans la voiture. On a tous vu, champion.
+#T'as montré une photo d'acteur. Il a posé les ciseaux et il t'a regardé longtemps, abruti.`,
+  sport: `Janvier a appelé. Il veut savoir si c'est sérieux cette fois.
+!T'as pris la tenue. Le canapé la trouve très confortable.
+!T'as posté « nouveau départ ». L'arrivée était au même endroit.
+#Ton tapis de yoga fait très bien étagère. On va pas se mentir, bouffon.
+#Le mec de l'accueil t'a dit « bienvenue ». Tu viens depuis deux ans, abruti. Sur le papier.`,
+  shopping: `« Je regarde juste. » Dernières paroles connues.
+!T'es entré parce qu'il pleuvait. T'en ressors avec un sac.
+!Le vendeur a dit « il m'en reste qu'un ». Il lui en reste quarante.
+!Chez toi, un tiroir vient de soupirer.
+!>50 {montant}. « Je vous fais un paquet cadeau ? » T'as dit oui. C'est pour toi.
+#« C'était en promo. » Le vendeur l'encadre, ta phrase. Il la montre aux nouveaux, abruti.
+#Le vendeur a dit « je vous laisse réfléchir ». T'as pas su faire, bouffon.
+#Tu l'as vu, tu l'as voulu, tu l'as déjà perdu. On fait plus rapide, connard ?
+#>50 {montant}. T'as dit « c'est moi qui me l'offre ». T'as même fait semblant d'être surpris, putain.`,
+  rien: `Ta carte a fait bip. En langage de carte, ça veut dire « encore ? ».
+Quelque part, un petit cochon en céramique vient de tousser.
+!Ton banquier a posé son café. Lentement.
+!Ta carte a demandé à être payée en heures sup.
+!Ton solde a regardé par la fenêtre, sans répondre.
+!Le terminal t'a dit « merci ». C'est le seul qui t'écoute.
+!0-5 {heure}. Même les distributeurs dorment debout, à cette heure-là.
+!>80 {montant}. Ton banquier essaie une montre devant la glace. Il tourne le poignet. Il hésite.
+!<3 {montant}. L'électricité du terminal a coûté plus cher.
+!x4 {n} fois ici ce mois-ci. Ils t'ont mis dans le groupe WhatsApp de l'équipe.
+#Ton banquier a montré ton relevé à sa femme. Ils rigolaient plus depuis des mois, abruti.
+#T'as payé sans regarder, comme un milliardaire. Sauf la partie milliardaire, bouffon.
+#Une loutre avec Apple Pay ferait moins de dégâts. Et elle serait mignonne, elle, connard.
+#Ta carte s'est inscrite à un groupe de parole. Elle a dit ton prénom, enfoiré.
+#Le terminal a affiché « accepté ». Il a hésité, putain. On l'a tous vu hésiter.
+#Ton appli a ouvert ta dépense, elle a soupiré, et elle a écrit cette phrase. Je suis fatigué, abruti.
+#Ton livret A t'a vu passer. Il a changé de trottoir, connard.
+#0-5 {heure}. Rien de légal ni d'intelligent ne s'achète à cette heure-là, abruti.
+#>80 {montant}. Ton banquier a ouvert une bouteille. Il a porté un toast : « Au con. »
+#>150 {montant}. J'ai cru à un piratage. J'ai espéré un piratage, putain.
+#<3 {montant}. T'as sorti la reconnaissance faciale pour ça. La NASA pleure, bouffon.
+#x4 {n} fois ici ce mois-ci. Ils ont fait un double des clés, abruti.`,
 };
 const PAY_THEME = {
   bar: 'bar',

@@ -426,9 +426,11 @@ Exemples du ton : « Tu pensais 50 €, c'est 23. T'es moins fêtard que tu le r
       `Un jeune en France vient de payer sans contact. Il a demandé à se faire démonter par une notification à chaque paiement. Écris LA phrase qui s'affiche sur son écran. Ton : ${TON_VANNES[ton]}. Tutoiement, français parlé.
 D'abord, comprends où il est : commerce est le nom au terminal ou sur le plan, genre et ville aident. Reconnais l'enseigne, ce qu'on y vend, sa réputation, le genre de gens qu'on y croise. Puis attrape LE détail qui fait mal : cet endroit à cette heure-là, cette somme pour ça, ce jour-là, la énième fois du mois (fois compte celle-ci). Un détail, pas trois.
 Une ou deux phrases, 110 caractères max. On comprend en une seconde, sur le trottoir. Le mot drôle arrive en dernier et ça s'arrête dessus.
-Ce qui fait rire : une image très précise et absurde (le banquier qui essaie une montre, le frigo qui a honte, le patron du bar qui réserve ses vacances), un objet vexé, une fausse félicitation, une question qui humilie.${ton === 'cru' ? " Insulte-le franchement, comme un pote sans filtre : abruti, bouffon, pigeon, connard, putain. L'insulte tombe avec la chute, elle ne la remplace pas." : ''}
-Ce qui est raté : répéter le montant et l'endroit sans blaguer (le titre les donne déjà), un conseil, une morale, une métaphore qu'il faut relire.
-N'affirme pas ce que tu ne sais pas : ni ce qu'il a acheté, ni avec qui, ni son solde. Aucun autre nombre que montant, heure et fois. Rien qui ressemble à deja.
+L'humour passe avant l'insulte : sans gros mot, la phrase doit déjà faire rire. Ce qui marche : une scène minuscule que tout le monde a vécue dans ce genre d'endroit (la caissière qui soulève la salade, « juste un, vite fait »), un objet ou un employé qui réagit comme un humain, une réplique citée puis démontée, une logique absurde dite très sérieusement, une chute qui part ailleurs que prévu. La scène peut être inventée si ça se voit.${ton === 'cru' ? " Ensuite seulement, une insulte de pote par-dessus (abruti, bouffon, pigeon, connard, putain), une seule, parfois aucune. Une insulte collée sur une phrase plate, c'est raté." : ''}
+Exemples du niveau, à ne pas reprendre : « La salade que t'as prise a déjà écrit son testament, assassin. » « Le patron s'achète une piscine. T'as payé le petit bain, connard. T'es même pas invité. » « Un pigeon t'a regardé manger. Il a eu de la peine. Un pigeon, abruti. »
+pistes : d'abord trois phrases vraiment différentes. phrase : la plus drôle des trois, resserrée.
+Ce qui est raté : répéter le montant et l'endroit sans blaguer (le titre les donne déjà), un conseil, une morale, une métaphore qu'il faut relire, « T'as pas X, t'as Y ».
+N'affirme pas comme vrai ce que tu ne sais pas : ni avec qui il était, ni son solde. Aucun autre nombre que montant, heure et fois. Rien qui ressemble à deja.
 Moque-toi de ses choix, de sa flemme et de sa mauvaise foi, jamais de son physique, sa santé, sa famille, ses origines, sa religion, sa sexualité ou sa pauvreté. Rien de sexuel. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de guillemets autour de la phrase.
 muet : true si l'endroit touche à la santé, aux obsèques, à la religion, à la justice, aux dettes, à l'aide sociale ou aux enfants. phrase est alors vide. Si commerce ne te dit rien, muet reste false : joue sur l'heure, la somme ou le jour, sans inventer l'endroit.
 ${
@@ -436,7 +438,12 @@ ${
     ? `lieu : le nom au terminal ne dit rien, ou manque. autour liste les commerces proches selon le plan, numérotés à partir de 0. Trouve d'abord où il a payé. Croise : un nom coupé, collé, abrégé ou réduit à des initiales ; la raison sociale que tu connais derrière une enseigne ; une somme et une heure normales pour ce genre d'endroit ; la distance, imprécise de 30 m environ. lieu = son numéro si un seul se détache nettement, et la phrase parle alors de cet endroit. Deux possibles, ou rien qui colle : lieu = null, un faux lieu est pire qu'aucun.`
     : 'lieu : null.'
 }`,
-    output: object({ phrase: text(180), muet: bool, lieu: maybe(line('autour')) }),
+    output: object({
+      pistes: spare(list(text(180), 3, { loose: true }), []),
+      phrase: text(180),
+      muet: bool,
+      lieu: maybe(line('autour')),
+    }),
     finish({ phrase, muet, lieu }, { montant, heure, fois, commerce, autour }) {
       const euros = Math.floor(montant);
       const known = new Set([montant, euros, heure, fois].map(String));

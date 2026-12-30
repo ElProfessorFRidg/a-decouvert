@@ -1,5 +1,12 @@
 [
   {
+    "version": "5.20.0",
+    "date": "2026-12-30",
+    "items": [
+      "Les vannes de paiement sont toutes réécrites : une vraie blague d'abord, l'insulte par-dessus"
+    ]
+  },
+  {
     "version": "5.19.1",
     "date": "2026-12-30",
     "items": ["La notification d'un paiement ne dit plus ce qu'il te reste : juste la vanne"]
