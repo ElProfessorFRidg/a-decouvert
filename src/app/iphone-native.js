@@ -68,7 +68,7 @@ function barSend(badge) {
   }));
   const bar = {
     items,
-    selected: bill() ? rootOf(view) : BAR.some(b => b.go === view) ? view : 'plus',
+    selected: rootOf(view),
     hidden: barCovered(),
     color: barTint(bill() ? ['#c2470a', '#ff9552'] : ['#2f5bff', '#3b82f6']),
     dark: S.theme === 'dark' ? true : S.theme === 'light' ? false : undefined,
@@ -84,14 +84,14 @@ function barSend(badge) {
 }
 
 // Un widget, un rappel ou un raccourci touché, et les onglets.
-function phoneGo(target) {
+function phoneGo(target, tab) {
   // Une fiche ou un jeu resté ouvert cacherait l'écran demandé ; un import à valider, lui, attend
   if (IMP || committing) {
     toast("Termine d'abord ton import");
     return;
   }
   if (editing && dirty) {
-    askDiscard(() => phoneGo(target));
+    askDiscard(() => phoneGo(target, tab));
     return;
   }
   // Le Centre de contrôle dit « écrire » : la feuille dépend de l'habillage
@@ -112,6 +112,7 @@ function phoneGo(target) {
     b.remove();
   } else if (Object.hasOwn(VIEWS, target)) {
     target = homeOf(target);
+    if (tab && !bill()) return tabGo(target);
     if (target === view && target === 'mois' && mDay) return dayGo(mToday());
     if (target === view && target === 'accueil' && homeOff < 0) {
       homeOff = 0;
@@ -295,7 +296,7 @@ function nativeStart() {
     const b = barNow().find(x => x.id === id);
     if (!b) return;
     buzz(b.act ? 8 : 4);
-    phoneGo(b.act ? 'act:' + b.act : b.go);
+    phoneGo(b.act ? 'act:' + b.act : b.go, !b.act);
   };
   if (phoneCan('bar')) {
     document.documentElement.classList.add('nbar');

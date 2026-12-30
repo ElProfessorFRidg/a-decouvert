@@ -73,14 +73,11 @@ function route() {
   view = v;
   Object.keys(VIEWS).forEach(k => ($('v-' + k).hidden = k !== v));
   headSet(v, subView);
-  const inPlus = !(bill() ? ROOTS : CROOTS).includes(v);
   document.querySelectorAll('.side a,.bnav a').forEach(a => {
     const h = a.getAttribute('href').slice(1);
     a.setAttribute(
       'aria-current',
-      h === v || (a.closest('.bnav') && (bill() ? h === rootOf(v) : inPlus && h === 'plus'))
-        ? 'page'
-        : 'false',
+      h === v || (a.closest('.bnav') && h === rootOf(v)) ? 'page' : 'false',
     );
   });
   requestAnimationFrame(() => dockMove());
@@ -93,6 +90,7 @@ function route() {
   sheetNext = null;
   if (changed && !(editing && dirty)) closeDetail(true);
   render();
+  if (changed) foldBack(v, hereKey());
   if (changed && bill()) zoomIn($('v-' + v));
   if (!demo && TX.length && !onbShown && onbMissing().length)
     setTimeout(() => {
@@ -105,6 +103,7 @@ function route() {
 history.scrollRestoration = 'manual';
 addEventListener('hashchange', () => {
   scrolls[hereKey()] = scrollY;
+  foldSave();
   const left = swpLeave();
   route();
   scrollTo(0, scrolls[hereKey()] || 0);
@@ -113,6 +112,7 @@ addEventListener('hashchange', () => {
 /** Le même changement d'écran, tout de suite : le glissé ne peut pas attendre `hashchange`. */
 function goNow(h) {
   scrolls[hereKey()] = scrollY;
+  foldSave();
   try {
     history.pushState(null, '', '#' + h);
   } catch (e) {
@@ -122,6 +122,12 @@ function goNow(h) {
   route();
   scrollTo(0, scrolls[hereKey()] || 0);
 }
+document.querySelector('.bnav').addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (!a || bill()) return;
+  e.preventDefault();
+  phoneGo(a.getAttribute('href').slice(1), true);
+});
 $('back').onclick = () =>
   view === 'reglages' && subView && !bill() ? (location.hash = '#reglages') : goBack();
 function badges() {

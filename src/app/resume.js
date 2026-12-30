@@ -16,6 +16,7 @@ function hereSave() {
         at: Date.now(),
         h: (encOn() && { fiche: 'toi', jepeux: 'jepeux' }[view]) || hereKey(),
         y: scrollY,
+        tabs: encOn() ? null : tabTrails,
         tab: anaTab,
         off: homeOff,
         f: q || min || max ? null : f,
@@ -39,6 +40,13 @@ function hereLoad() {
   if (Number.isInteger(o.off) && o.off < 0 && o.off > -60) homeOff = o.off;
   for (const k in o.f || {}) if (Object.hasOwn(F, k) && typeof o.f[k] === 'string') F[k] = o.f[k];
   scrolls[o.h] = +o.y || 0;
+  const known = h => typeof h === 'string' && Object.hasOwn(VIEWS, h.split('/')[0]);
+  for (const r of CROOTS) {
+    const L = o.tabs?.[r];
+    if (!Array.isArray(L) || L[0] !== r || !L.every(known)) continue;
+    tabTrails[r] = L;
+    if (L.at(-1) === (part ? pageOf(v, part) : v)) trail = [...L];
+  }
   hereNext = { h: o.h, det: o.det };
   location.hash = '#' + (part ? pageOf(v, part) : v);
 }

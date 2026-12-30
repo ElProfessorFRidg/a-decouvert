@@ -60,7 +60,7 @@ const swpCal = dir => ({
     swpWarm();
   },
 });
-function swpPage(h) {
+function swpPage(h, tab) {
   let [v, sub = ''] = h.split('/');
   v = homeOf(v);
   try {
@@ -80,18 +80,22 @@ function swpPage(h) {
       try {
         _ba = null;
         drawOnce(() => DRAW[v]());
+        foldBack(v, key);
       } finally {
         [view, subView] = k;
       }
     },
-    go: () => goNow(h),
+    go() {
+      if (tab) tabUse(tab);
+      goNow(h);
+    },
   };
 }
 /** 1 : à droite, donc doigt vers la gauche. */
 function swpNext(dir, from, edge) {
   if (view === 'accueil' && homeCan(dir)) return swpMonth(dir);
   const i = CROOTS.indexOf(view);
-  if (i >= 0) return CROOTS[i + dir] ? swpPage(CROOTS[i + dir]) : null;
+  if (i >= 0) return CROOTS[i + dir] ? swpPage(tabTop(CROOTS[i + dir]), CROOTS[i + dir]) : null;
   if (view === 'calendrier' && !edge && from?.closest?.('.calc')) {
     const b = $('v-calendrier').querySelector(`[data-cm="${dir}"]`);
     return b && !b.disabled ? swpCal(dir) : null;
@@ -410,6 +414,7 @@ function swpLeave() {
   const from = view,
     key = hereKey(),
     deep = trail.length,
+    side = tabDir,
     y = scrollY,
     cur = $('v-' + view),
     top = SW_TOP(),
@@ -424,7 +429,8 @@ function swpLeave() {
     const now = $('v-' + view),
       i = CROOTS.indexOf(from),
       j = CROOTS.indexOf(view),
-      tabs = i >= 0 && j >= 0,
+      way = side || Math.sign(j - i),
+      tabs = !!side || (i >= 0 && j >= 0),
       back = !tabs && (j >= 0 || trail.length < deep),
       live = [now, top],
       gone = [el, head];
@@ -441,7 +447,7 @@ function swpLeave() {
         g = swpStage({
           A: back ? gone : live,
           B: back ? live : gone,
-          dir: Math.sign(i - j),
+          dir: -way,
           stack: !tabs,
           [back ? 'ya' : 'yb']: scrollY - y,
           end() {
@@ -451,7 +457,7 @@ function swpLeave() {
             else if (view !== from) el.hidden = true;
           },
         }),
-        x0 = back ? 0 : tabs ? Math.sign(j - i) * g.w : g.w;
+        x0 = back ? 0 : tabs ? way * g.w : g.w;
       g.paint(x0);
       sp = g.run(back ? g.w : 0, null, () => {
         sp = null;

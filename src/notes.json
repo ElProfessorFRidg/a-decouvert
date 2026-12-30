@@ -1,5 +1,13 @@
 [
   {
+    "version": "5.23.0",
+    "date": "2026-12-30",
+    "items": [
+      "Chaque onglet se souvient de la page où tu étais, de ta place et de ce que tu avais déplié",
+      "Touche l'onglet où tu es déjà pour revenir à son début"
+    ]
+  },
+  {
     "version": "5.22.2",
     "date": "2026-12-30",
     "items": [

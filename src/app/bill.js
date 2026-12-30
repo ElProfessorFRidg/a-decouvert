@@ -56,6 +56,56 @@ function trailTo(h, v) {
   if ((bill() ? ROOTS : CROOTS).includes(v)) trail = [h];
   else if (trail.at(-2) === h) trail.pop();
   else if (trail.at(-1) !== h) trail.push(h);
+  if (!bill()) tabTrails[rootOf(v)] = [...(CROOTS.includes(trail[0]) ? [] : ['plus']), ...trail];
+}
+/**
+ * Chaque onglet garde son chemin : revenir sur « Plus » rouvre la page des réglages quittée, avec
+ * ce qu'elle avait de déplié. Toucher l'onglet où l'on est déjà remonte à son début.
+ */
+const tabTrails = {},
+  unfolded = {};
+let tabDir = 0;
+const tabTop = h => tabTrails[h]?.at(-1) || h,
+  tabUse = h => (trail = [...(tabTrails[h] || [h])]);
+function tabGo(h) {
+  const from = rootOf(view);
+  if (h === from && h === view) {
+    if (h === 'accueil' && homeOff < 0) {
+      homeOff = 0;
+      dashIn = true;
+      render();
+    }
+    scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' });
+    return;
+  }
+  if (h === from) return void (location.hash = '#' + h);
+  tabDir = Math.sign(CROOTS.indexOf(h) - CROOTS.indexOf(from));
+  const to = tabTop(h);
+  scrolls[hereKey()] = scrollY;
+  foldSave();
+  try {
+    history.pushState(null, '', '#' + to);
+  } catch (e) {
+    tabUse(h);
+    tabDir = 0;
+    location.hash = '#' + to;
+    return;
+  }
+  const left = swpLeave();
+  tabUse(h);
+  route();
+  scrollTo(0, scrolls[hereKey()] || 0);
+  left?.();
+  tabDir = 0;
+}
+const foldsOf = el =>
+  [...el.querySelectorAll('details')].map(d => [d, d.querySelector('summary')?.textContent.trim()]);
+function foldSave() {
+  unfolded[hereKey()] = foldsOf($('v-' + view)).flatMap(([d, k]) => (d.open ? [k] : []));
+}
+function foldBack(v, key) {
+  if (unfolded[key]?.length)
+    foldsOf($('v-' + v)).forEach(([d, k]) => unfolded[key].includes(k) && (d.open = true));
 }
 const goBack = () => {
   const prev = trail.at(-2);
