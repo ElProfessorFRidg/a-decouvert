@@ -56,6 +56,7 @@ const scripts = [
   'quiz-bet',
   'home',
   'swipe',
+  'front',
   'motion',
   'screens',
   'forecast',
@@ -112,6 +113,7 @@ const styles = [
   'bill-screens',
   'incoming',
   'classic',
+  'front',
 ];
 
 const read = file => readFile(new URL(file, import.meta.url), 'utf8');

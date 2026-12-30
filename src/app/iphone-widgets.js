@@ -139,9 +139,18 @@ function wDaily(from, n) {
 // Un paiement reçu app fermée baisse ce compteur : le widget suit sans attendre la page.
 let wLive = false,
   wUnits = {};
+// Le même chiffre que l'accueil : quand l'argent manque avant le budget, c'est lui qui compte.
+function wReal(s) {
+  const f = frontOn() && s.live && !s.roll && !mtFace(s) ? frontFace(s) : null;
+  return f?.byCash && s.rav >= 0 ? f : null;
+}
 function wLeft(s, i, ups) {
   const F = mtFace(s, i),
-    days = F?.days || s.dl - i,
+    c0 = wReal(s),
+    // Après la paie, l'argent du compte ne dit plus rien : on revient au budget
+    C = c0 && i < c0.days ? c0 : null,
+    rest = C ? C.v : s.rav,
+    days = F?.days || (C ? C.days : s.dl) - i,
     over = F ? F.over : s.rav < 0,
     bare = F && F.r == null,
     part = bare ? 0 : (F?.r ?? s.sp.tot / Math.max(1, s.dispo)),
@@ -152,18 +161,18 @@ function wLeft(s, i, ups) {
       ? F.each
       : over || s.roll
         ? `${f0(s.sp.tot)} dépensés`
-        : wLive
+        : wLive && !!C === !!c0
           ? `{reste/${Math.max(1, days)}} par jour`
-          : `${f0(Math.round(s.rav / Math.max(1, days)))} par jour`,
+          : `${f0(Math.round(rest / Math.max(1, days)))} par jour`,
     left = days > 1 ? `encore ${days} jours` : 'dernier jour',
     title = F ? F.w : over ? 'Au-dessus du budget' : 'Il te reste',
     value = unit
       ? `{u${String.fromCharCode(97 + i)}}`
       : F
         ? f0(Math.abs(F.left))
-        : wLive && !over
+        : wLive && !over && !!C === !!c0
           ? '{reste}'
-          : f0(Math.abs(s.rav));
+          : f0(Math.abs(rest));
   const face = size => [
     wText(title, 13, { weight: 'semibold', color: W_SOFT }),
     wText(value, size, { weight: 'heavy', color: 'white', secret: true }),
@@ -1303,7 +1312,7 @@ function widgetsDraw() {
   wUnits = {};
   const left = daily(days, (now, i) => wLeft(s, i, upAt(now)));
   return {
-    ...(wLive && { counters: { reste: Math.round(s.rav), ...wUnits } }),
+    ...(wLive && { counters: { reste: Math.round(wReal(s)?.v ?? s.rav), ...wUnits } }),
     widgets: [
       {
         id: 'reste',

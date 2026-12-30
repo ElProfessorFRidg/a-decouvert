@@ -39,6 +39,7 @@ function headSet(v, sub) {
       : '';
   $('back').hidden = (bill() ? ROOTS : CROOTS).includes(v);
   $('back').classList.toggle('deep', !!sub);
+  frontHead(v);
 }
 function route() {
   let [v, part = ''] = location.hash.slice(1).split('/');
@@ -85,6 +86,7 @@ function route() {
   document.body.classList.toggle('on-trier', v === 'trier');
   document.body.classList.toggle('own', bill() && OWN.includes(v));
   document.body.dataset.view = v;
+  frontMini();
   // « Annuler » et « Voir » restent valables sur l'écran suivant.
   if (!$('toast').classList.contains('act')) $('toast').hidden = true;
   sheetNext = null;

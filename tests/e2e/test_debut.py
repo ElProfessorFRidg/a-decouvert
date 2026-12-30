@@ -62,7 +62,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300)
     pg.click('#stDemo')
     pg.wait_for_timeout(300)
-    ok("l'exemple revient", pg.is_visible('#demoBar') and pg.is_visible('#dash .hero'))
+    ok("l'exemple revient", pg.is_visible('#demoBar') and pg.is_visible('#dash .front'))
     pg.click('#demoClear')
     pg.wait_for_timeout(200)
     pg.reload()

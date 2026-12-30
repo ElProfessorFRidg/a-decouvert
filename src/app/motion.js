@@ -321,7 +321,7 @@ function msegMove(w, snap) {
   w._seen = true;
 }
 // Compteur à rouleaux : chaque chiffre roule vers sa valeur, sans bouger la mise en page
-const ODO_SEL = '.hero .hv,.tile b,.balc b.tn,.capc .sp b,.cashc b';
+const ODO_SEL = '.hero .hv,.fnum .hv,.tile b,.balc b.tn,.capc .sp b,.cashc b';
 function odo(el, from) {
   if (RM() || booting || !el || el._odo) return;
   const to = el.textContent;
@@ -375,7 +375,7 @@ function odo(el, from) {
 }
 const ODO_LAST = new Map();
 function odoKey(el, i) {
-  const t = el.closest('.tile,.hero,.balc,.capc,.cashc');
+  const t = el.closest('.tile,.hero,.fnum,.balc,.capc,.cashc');
   return (t?.dataset.k || t?.className.split(' ')[0] || 'x') + ':' + i;
 }
 function odoTrack(d, entering) {
@@ -666,6 +666,7 @@ function startCard(d) {
 }
 function renderDash() {
   if (swpHeld()) return;
+  if (!peeking && (fresh() || !frontOn())) frontOff();
   if (fresh()) {
     startCard($('dash'));
     try {
@@ -675,6 +676,7 @@ function renderDash() {
     }
     return;
   }
+  if (frontOn()) return renderFront();
   renderDash0();
   // Un chiffre ne roule que s'il vient de changer sous les yeux, jamais en arrivant sur l'écran
   const ent = dashIn;

@@ -81,11 +81,13 @@ with sync_playwright() as p:
     ok('Claude : à chaque panne son message', len(set(why.values())) == 4 and all(len(x) > 12 for x in why.values()), why)
 
     go('accueil')
+    T("S.home='avant';render()")
     a = pg.evaluate("""()=>{const v=document.getElementById('v-accueil'),x=[...v.querySelectorAll('.hero,.tile,.balc,.card,.recap,.recent .list')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.left),Math.round(innerWidth-r.right),getComputedStyle(e).borderRadius]});return{g:[...new Set(x.map(a=>a[0]))],d:[...new Set(x.map(a=>a[1]))],r:[...new Set(x.map(a=>a[2]))]}}""")
     ok("l'accueil : mêmes bords et mêmes arrondis", len(a['g']) == 2 and len(a['d']) == 2 and len(a['r']) == 1, a)
     gaps = pg.evaluate("""()=>{const h=document.querySelector('#v-accueil .hero').parentElement,L=[...h.children].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().height>0&&!e.matches('.recent,.homef')).map(e=>[e.className,e.getBoundingClientRect()]).sort((a,b)=>a[1].top-b[1].top);return L.slice(1).filter(([,r],i)=>r.top>=L[i][1].bottom).map(([c,r])=>[c,Math.round(r.top-Math.max(...L.map(x=>x[1].bottom).filter(y=>y<=r.top+1)))])}""")
     ok("le même écart entre deux blocs", len(gaps) > 3 and all(g[1] == 12 for g in gaps), gaps)
     ok('pas de flèche sur le bouton « Tout voir »', pg.evaluate("()=>{const e=document.querySelector('.seeall');return e.innerText.trim()==='Tout voir'&&!e.querySelector('svg')}"))
+    T("S.home='';render()")
 
     go('analyse')
     x = pg.evaluate("()=>[...document.querySelectorAll('#v-analyse .bars .br')].filter(e=>e.getClientRects().length).map(e=>[Math.round(e.querySelector('.tr').getBoundingClientRect().left),Math.round(e.querySelector('.bv').getBoundingClientRect().right),getComputedStyle(e.querySelector('.bv')).fontVariantNumeric])")

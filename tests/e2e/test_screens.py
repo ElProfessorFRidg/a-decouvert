@@ -15,7 +15,7 @@ def ok(n, c, i=''):
 
 open('.tmp/screens.html', 'w').write(
     classique()
-    .replace('selWatch();\nboot();', 'selWatch();window.__T={closeSheet,render};boot();', 1)
+    .replace('selWatch();\nboot();', 'selWatch();window.__T={closeSheet,render,S:()=>S};boot();', 1)
 )
 SEEN = "q => [...document.querySelectorAll(q)].filter(x => x.checkVisibility()).length"
 TITLE = "document.getElementById('title').textContent"
@@ -75,14 +75,26 @@ with sync_playwright() as p:
     ok('aucun nom de commerçant écrit en clair', 'abo:' not in str(g.evaluate("localStorage.getItem('budget-perso-deplie')")))
 
     go('accueil')
-    card = g.evaluate("(b => b.getAttribute('aria-label') || b.textContent)(document.querySelector('.hbar').closest('button'))")
-    ok('montants lus par VoiceOver', 'de budget −' in card and 'dépensés' in card, card)
-    ok("accueil replié", g.evaluate(SEEN, '.homef .cats') == 0 and g.evaluate(SEEN, '.recent') == 1)
+    num = g.evaluate("document.querySelector('.fnum').getAttribute('aria-label')")
+    ok('le gros chiffre se lit et dit ce qu’il ouvre', '€' in num and 'voir le calcul' in num, num)
+    ok("accueil replié", g.evaluate(SEEN, '.homef .cats') == 0 and g.evaluate(SEEN, '.flast') == 1)
     g.evaluate("document.querySelector('.homef > summary').click()")
     g.wait_for_timeout(100)
     go('plus')
     go('accueil')
     ok('déplié, il le reste', g.evaluate(SEEN, '.homef .cats') == 1)
+    g.evaluate("document.querySelector('.homef > summary').click()")
+    g.wait_for_timeout(100)
+    g.evaluate("(__T.S().home = 'avant', __T.render())")
+    g.wait_for_timeout(100)
+    card = g.evaluate("(b => b.getAttribute('aria-label') || b.textContent)(document.querySelector('.hbar').closest('button'))")
+    ok('montants lus par VoiceOver', 'de budget −' in card and 'dépensés' in card, card)
+    ok("ancien accueil replié", g.evaluate(SEEN, '.homef .cats') == 0 and g.evaluate(SEEN, '.recent') == 1)
+    g.evaluate("document.querySelector('.homef > summary').click()")
+    g.wait_for_timeout(100)
+    go('plus')
+    go('accueil')
+    ok('ancien accueil déplié, il le reste', g.evaluate(SEEN, '.homef .cats') == 1)
     b.close()
 print('ÉCHECS', fails)
 sys.exit(bool(fails))

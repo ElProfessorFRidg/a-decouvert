@@ -74,6 +74,7 @@ with sync_playwright() as p:
     pg.set_viewport_size({'width': 390, 'height': 844})
 
     go(pg, 'accueil')
+    T("S.home='avant';render()")
     pg.evaluate("()=>document.getElementById('daily').scrollIntoView({block:'center'})")
     W(900)
     g = pg.evaluate("()=>{const h=[...document.querySelectorAll('#daily .b')].map(e=>e.getBBox().height).filter(x=>x>0).sort((a,b)=>b-a);return{h,t:document.getElementById('daily').innerText}}")
@@ -84,7 +85,7 @@ with sync_playwright() as p:
     T('S.bal=null;render()')
     W(200)
     ok('sans solde connu, rien de plus', 'sur ton compte' not in norm(pg.inner_text('.hero')))
-    T('S.budget=null;render()')
+    T("S.budget=null;S.home='';render()")
 
     go(pg, 'operations')
     names = pg.evaluate("()=>[...document.querySelectorAll('#list .s1')].map(e=>e.innerText)")

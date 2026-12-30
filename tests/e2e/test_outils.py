@@ -93,6 +93,8 @@ with sync_playwright() as p:
     ok('une dette ajoutée apparaît', 'Lucas' in txt('dettes') and '12' in txt('dettes'), txt('dettes'))
     ev("() => { location.hash = '#accueil'; }")
     g.wait_for_timeout(300)
+    g.click('#dash .homef > summary')
+    g.wait_for_timeout(200)
     g.click('#dash [data-act=owed]')
     g.wait_for_timeout(300)
     ok('la carte de l’accueil ouvre la page', ev("() => __T('view')") == 'dettes')

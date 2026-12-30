@@ -99,7 +99,7 @@ with sync_playwright() as p:
     start(SAL + POCHE + [GIFT] + OUT)
     g.evaluate("location.hash = '#accueil'")
     g.wait_for_timeout(300)
-    g.evaluate("document.querySelector('[data-kpi=rav]').click()")
+    g.evaluate("document.querySelector('#dash .fnum').click()")
     g.wait_for_timeout(300)
     ok('fermé par défaut', g.evaluate("document.querySelectorAll('#how .how').length") == 5 and g.evaluate("document.querySelectorAll('#how .how[open]').length") == 0)
     HEADS = "[...document.querySelectorAll('#how > .how > summary > b, #how > .howt > b')].map(x => x.textContent).join(' | ')"

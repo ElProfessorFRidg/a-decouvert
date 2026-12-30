@@ -1,5 +1,18 @@
 [
   {
+    "version": "5.25.0",
+    "date": "2026-12-30",
+    "items": [
+      "Nouvel accueil : bleu quand ça va, jaune quand c'est serré, rouge quand c'est fini, gris quand ton relevé est trop vieux",
+      "Le gros chiffre est ce que tu peux vraiment dépenser : le plus petit entre ton budget et l'argent que tu as. Touche-le pour voir le calcul",
+      "Le widget « Il te reste » affiche le même chiffre que l'accueil",
+      "Ta journée a sa jauge : ce qu'il te reste aujourd'hui",
+      "« Je peux l'acheter ? » est juste en dessous, et devient « Où c'est passé ? » quand il n'y a plus rien",
+      "Une seule chose à faire à la fois, puis tes dernières opérations, ce qui dérape et ce qui va tomber",
+      "Tout le reste est dans « Plus de détails ». L'ancien accueil se remet dans Réglages, Apparence"
+    ]
+  },
+  {
     "version": "5.24.0",
     "date": "2026-12-30",
     "items": [
