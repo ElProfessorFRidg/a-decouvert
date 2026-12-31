@@ -21,6 +21,12 @@ const offBank = s => {
 };
 // Dépense courante par jour. Ce qui revient à date fixe est compté à sa date, pas ici.
 const dailyPace = (back = 60) => once('pace' + back, () => paceFind(back));
+// « Tant par jour » n'aide que si c'est moins que d'habitude : 300 € sur les deux derniers jours
+// du mois ne font pas 150 € par jour.
+const dayTight = (left, days) => {
+  const p = dailyPace(30);
+  return days > 1 && left > 0 && (p ? left / days < p.n : days >= 7);
+};
 function paceFind(back) {
   const now = new Date(),
     today = dkey(now),
@@ -41,10 +47,26 @@ function paceFind(back) {
   const L = inR(from, (late ? end : today) + 'T99').filter(
       t => (t.amt < 0 || t.cat === 'retrait') && !ex.has(t.id) && !fixed.has(t.id),
     ),
-    by = spendBy(L);
+    by = spendBy(L),
+    dayBy = {};
+  L.forEach(t => (dayBy[t.d.slice(0, 10)] ??= []).push(t));
+  // Une journée normale : un ou deux jours hors norme (un téléphone, un voyage) ne la font pas
+  const each = Object.values(dayBy)
+    .map(l => spendBy(l).tot)
+    .sort((a, b) => a - b);
+  let sum = each.reduce((x, y) => x + y, 0),
+    left = days;
+  for (let i = 0; i < 2 && each.length > 3 && left > 7; i++) {
+    const top = each.at(-1);
+    if (top <= 4 * ((sum - top) / (left - 1))) break;
+    each.pop();
+    sum -= top;
+    left--;
+  }
   return {
     days,
     v: by.tot / days,
+    n: Math.max(0, sum / left),
     bank: Math.max(0, bankOut(L)) / days,
     m: Object.fromEntries(Object.entries(by.m).map(([g, x]) => [g, x / days])),
   };

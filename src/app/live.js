@@ -256,7 +256,7 @@ function liveBook() {
         {
           when: 'reste',
           min: 0,
-          text: `Il te reste {reste} jusqu'au ${end}${s.dl > 1 ? `, soit {reste/${s.dl}} par jour` : ''}.`,
+          text: `Il te reste {reste} jusqu'au ${end}${dayTight(s.rav, s.dl) ? `, soit {reste/${s.dl}} par jour` : ''}.`,
         },
         { when: 'reste', text: 'Tu as dépassé ton budget de {-reste}.' },
         { text: old },

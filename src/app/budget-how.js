@@ -197,7 +197,7 @@ function howHTML(off, open) {
       esc(fm(Math.abs(s.rav))),
       s.rav < 0 ? 'big neg' : 'big',
     ) +
-    (s.perDay != null && s.rav > 0
+    (s.perDay != null && dayTight(s.rav, s.dl)
       ? `<p class="howd">÷ ${s.dl} jour${s.dl > 1 ? 's' : ''} = <b>${esc(f0(s.perDay))} par jour</b></p>`
       : '') +
     (s.live

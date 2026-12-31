@@ -864,7 +864,7 @@ function mtOpen(k, list) {
                 over,
                 sub:
                   s.perDay > 0
-                    ? `soit <b>${esc(f0(s.perDay))} par jour</b> jusqu'au ${esc(dSay(dkey(addD(s.b, -1))))}`
+                    ? `${dayTight(s.rav, s.dl) ? `soit <b>${esc(f0(s.perDay))} par jour</b> ` : ''}jusqu'au ${esc(dSay(dkey(addD(s.b, -1))))}`
                     : 'sur ton budget du mois',
                 r: s.sp.tot / Math.max(1, s.dispo),
                 mark: s.roll ? null : s.elapsed / mtDays(s),

@@ -431,7 +431,7 @@ function tuFacts(F, H, ia = false) {
   const s = F.s;
   if (s.dispo > 0 && !s.roll && s.rav > 0 && s.dl >= 3) {
     const x = s.rav / s.dl;
-    if (x < 1000 || x >= 2000)
+    if (x < 1000 || (x >= 2000 && s.dl >= 10))
       A(x < 1000 ? 'serre' : 'large', '', { v: f0(s.rav), n: s.dl, x: x < 1000 ? fm(x) : f0(x) });
   }
   return L;

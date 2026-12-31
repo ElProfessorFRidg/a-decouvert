@@ -4,21 +4,27 @@ const frontOn = () => !bill() && S.home !== 'avant',
   // L'exemple et les alertes gardent l'en-tête au-dessus d'eux
   frontFull = () => frontOn() && !demo && !fresh();
 
-/** L'argent vraiment là jusqu'à la prochaine grosse rentrée ou la fin de la période. */
+/** L'argent vraiment là, jusqu'à la prochaine grosse rentrée si elle est connue. */
 function frontCash(s) {
   const n = demo ? null : balNow();
   if (!n) return null;
-  const today = dkey(new Date()),
-    pay = s.inL
-      .filter(o => (o.s.exp ?? o.s.amt) >= s.revPlan * 0.4 && ymd(o.d) > today)
-      .sort((a, b) => a.d - b.d)[0],
-    to = pay ? ymd(pay.d) : s.bs,
-    from = dueFromBal(today),
+  const pocket = S.bal.acct === 'cash' ? 0 : Math.max(0, wallet().bal),
+    up = untilPay();
+  if (up)
+    return {
+      bank: n.v,
+      pocket,
+      due: up.out - up.inn,
+      keep: S.floor || 0,
+      v: up.left + pocket,
+      to: up.pay.k,
+      pay: true,
+    };
+  const from = dueFromBal(dkey(new Date())),
     due = s.upL
-      .filter(o => o.d >= from && ymd(o.d) < to && !offBank(o.s))
-      .reduce((x, o) => x + (o.s.exp ?? o.s.amt), 0),
-    pocket = S.bal.acct === 'cash' ? 0 : Math.max(0, wallet().bal);
-  return { bank: n.v, pocket, due, v: n.v + pocket - due, to, pay: !!pay };
+      .filter(o => o.d >= from && !offBank(o.s))
+      .reduce((x, o) => x + (o.s.exp ?? o.s.amt), 0);
+  return { bank: n.v, pocket, due, keep: 0, v: n.v + pocket - due, to: s.bs, pay: false };
 }
 /** Ce que dit le haut de l'accueil : le chiffre, sa couleur et ses mots. */
 function frontFace(s) {
@@ -40,7 +46,7 @@ function frontFace(s) {
       over,
       old: old && !over ? end : '',
       note: n && n.v + pocket < v ? `mais ${f0(n.v + pocket)} sur toi en tout` : '',
-      tone: over ? 'r' : old ? 'g' : F && !F.still && F.r > 0.85 ? 'y' : 'b',
+      tone: over ? 'r' : old ? 'g' : F && !F.still && (F.r > 0.85 || s.rav < 0) ? 'y' : 'b',
     };
   }
   const m = frontCash(s),
@@ -49,10 +55,9 @@ function frontFace(s) {
     to = byCash ? m.to : s.bs,
     days = Math.max(1, E.dayDiff(to, today)),
     out = Math.max(0, mtLife(s, today, ymd(addD(new Date(), 1))).v),
-    each = Math.max(0, left) / days,
-    // La part d'aujourd'hui, comme si rien n'était encore dépensé ce matin
-    share = Math.max(0, left + out) / days,
-    usual = Math.min(s.pace?.v || Infinity, s.dispo / Math.max(1, Math.round((s.b - s.a) / DAY)));
+    pace = s.pace?.n || 0,
+    // Au rythme habituel jusqu'à la fin, sans recompter ce qui est déjà parti aujourd'hui
+    ends = left - pace * (days - 1) - Math.max(0, pace - out);
   return {
     m,
     byCash,
@@ -64,13 +69,15 @@ function frontFace(s) {
     pay: byCash && m.pay,
     days,
     out,
-    share,
-    tone: left <= 0 ? 'r' : old ? 'g' : each < usual * 0.6 ? 'y' : 'b',
+    pace,
+    rest: ends,
+    tone: left <= 0 ? 'r' : old ? 'g' : pace && ends < 0 ? 'y' : 'b',
   };
 }
 function frontSay(s, f) {
   const bar = (r, l, x) =>
       `<div class="fjour"><p><b>${l}</b><span>${x}</span></p><span><i style="width:${(100 * clamp01(r)).toFixed(1)}%"></i></span></div>`,
+    row = (l, x) => `<p><span>${l}</span><b>${x}</b></p>`,
     note = f.note ? `<p class="fsub">${esc(f.note)}</p>` : '';
   if (!s.live)
     return `<p class="fsub">${f.over ? `${esc(f0(-s.rav))} de trop` : `restés sur ${esc(f0(s.dispo))}`}</p>`;
@@ -85,12 +92,19 @@ function frontSay(s, f) {
     return `<p class="fsub">${f.left > -50 ? `Plus rien, ${n}` : `${f.byCash ? `Il manque ${esc(x)}` : `${esc(x)} de trop`}, ${n}`}</p>`;
   }
   if (f.old) return `<p class="fsub">à dépenser, compté le ${esc(dSay(f.old))}</p>`;
-  const d = f.share - f.out;
-  return `<p class="fsub">à dépenser jusqu'${f.pay ? 'à ' : ''}${esc(until)}</p>${bar(
-    f.out / Math.max(1, f.share),
-    "Aujourd'hui",
-    `<b>${d < 0 ? `${esc(f0(-d))} de trop` : `encore ${esc(f0(d))}`}</b> sur ${esc(f0(f.share))}`,
-  )}`;
+  const when = f.days === 1 ? "jusqu'à ce soir" : `jusqu'${f.pay ? 'à ' : ''}${esc(until)}`,
+    // Un montant par jour n'aide que s'il oblige à ralentir
+    pace =
+      !f.pace || f.days === 1
+        ? ''
+        : f.rest < 0
+          ? row('Pour tenir', `${esc(f0(f.left / f.days))} par jour, pas ${esc(f0(f.pace))}`)
+          : row(
+              `À ton rythme, ${f.pay ? 'avant la paie' : 'fin du mois'}`,
+              `≈ ${esc(f0(f.rest < 10000 ? f.rest : Math.round(f.rest / 1000) * 1000))}`,
+            ),
+    out = f.out ? row("Dépensé aujourd'hui", esc(f0(f.out))) : '';
+  return `<p class="fsub">${f.days === 1 && !f.pay ? 'restent ce mois-ci, nouveau budget demain' : `à dépenser ${when}`}</p>${out || pace ? `<div class="fjour frow">${out}${pace}</div>` : ''}`;
 }
 /** La chose à faire, une seule : la plus pressée. */
 function frontTodo(s) {
@@ -229,10 +243,7 @@ function renderFront() {
   if (peeking) return;
   document.documentElement.dataset.accueil = frontFull() ? f.tone : 'n';
   frontHead(view);
-  $('mini').className = 't-' + f.tone;
-  $('mini').innerHTML =
-    `<b class="tn">${esc(f0(f.v))}</b><span>${esc(f.F ? f.F.each || '' : !s.live || s.roll ? cap(periodName(s)) : f.left <= 0 ? 'Stop' : `${f0(f.left / f.days)} par jour`)}</span>`;
-  frontMini();
+  frontTop();
   requestAnimationFrame(() => odoTrack(d, entering));
 }
 /** L'accueil porte son titre dans sa couleur : l'en-tête de page s'efface. */
@@ -242,17 +253,18 @@ function frontHead(v) {
 function frontOff() {
   delete document.documentElement.dataset.accueil;
   frontHead(view);
-  $('mini').classList.remove('on');
 }
-function frontMini() {
-  const h = $('dash').querySelector('.front');
-  $('mini').classList.toggle(
-    'on',
-    view === 'accueil' && !!h && frontFull() && h.getBoundingClientRect().bottom < 70,
-  );
+/** Derrière l'heure : la couleur du bloc tant qu'il est dessous, puis le fond de la page. */
+function frontTop() {
+  const h = view === 'accueil' && $('dash').querySelector('.front');
+  if (h)
+    document.documentElement.classList.toggle(
+      'fpast',
+      h.getBoundingClientRect().bottom < safeTop() + 20,
+    );
 }
-addEventListener('scroll', frontMini, { passive: true });
-$('mini').onclick = () => scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' });
+const safeTop = () => parseFloat(getComputedStyle(document.body, '::before').height) || 0;
+addEventListener('scroll', frontTop, { passive: true });
 
 function frontWhy() {
   const s = stats(homeOff),
@@ -261,7 +273,7 @@ function frontWhy() {
   const m = f.m,
     line = (n, v) => `<span>${n}<em class="tn">${esc(fm(v))}</em></span>`;
   openSheet(
-    `${HEAD(`D'où sortent ces ${esc(f0(f.v))}`)}<div class="fwhy"><div class="${f.byCash ? 'on' : ''}"><b>Ton argent</b>${line('Compte', m.bank)}${m.pocket ? line('Espèces', m.pocket) : ''}${m.due ? line('Va tomber', -m.due) : ''}<strong class="tn">${esc(f0(m.v))}</strong></div><div class="${f.byCash ? '' : 'on'}"><b>Ton budget</b>${line('Prévu', s.dispo)}${line('Dépensé', -s.sp.tot)}${s.up ? line('Va tomber', -s.up) : ''}<strong class="tn">${esc(f0(s.rav))}</strong></div></div><p class="mut">On garde le plus petit des deux.</p><button class="wide" data-fhow>Comment ton budget est calculé</button>`,
+    `${HEAD(`D'où sortent ces ${esc(f0(f.v))}`)}<div class="fwhy"><div class="${f.byCash ? 'on' : ''}"><b>Ton argent</b>${line('Compte', m.bank)}${m.pocket ? line('Espèces', m.pocket) : ''}${m.due ? line(m.due > 0 ? 'Va tomber' : 'Va rentrer', -m.due) : ''}${m.keep ? line('Gardé', -m.keep) : ''}<strong class="tn">${esc(f0(m.v))}</strong></div><div class="${f.byCash ? '' : 'on'}"><b>Ton budget</b>${line('Prévu', s.dispo)}${line('Dépensé', -s.sp.tot)}${s.up ? line('Va tomber', -s.up) : ''}<strong class="tn">${esc(f0(s.rav))}</strong></div></div><p class="mut">On garde le plus petit des deux.${m.pay ? ` Ton argent doit tenir jusqu'à ta paie du ${esc(dSay(m.to))}.` : ''}</p><button class="wide" data-fhow>Comment ton budget est calculé</button>`,
     'Le calcul',
   );
   sh.querySelector('[data-fhow]').onclick = () => budHow(homeOff);

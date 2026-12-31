@@ -202,7 +202,7 @@ function dashExtras(d) {
     ep = epEff();
   if (((sv.out || ep) && !demo) || ns)
     out.push(
-      `<div class="minis">${sv.out || ep ? `<button class="mini" data-goto="budgets"><small>Mis de côté</small><b class="tn ${sv.net >= ep && sv.net > 0 ? 'pos' : ''}">${esc(f0(Math.max(0, sv.net)))}</b><span>${ep ? 'sur ' + esc(f0(ep)) + ' prévus' : 'vers tes livrets'}</span></button>` : ''}${ns ? `<div class="mini"><small>Sans dépense</small><b class="tn">${ns.streak} jour${ns.streak > 1 ? 's' : ''}</b><span>${ns.month} ce mois · record ${ns.best}</span></div>` : ''}</div>`,
+      `<div class="minis">${sv.out || ep ? `<button class="mini" data-goto="budgets"><small>Mis de côté</small><b class="tn ${sv.net >= ep && sv.net > 0 ? 'pos' : ''}">${esc(f0(Math.max(0, sv.net)))}</b><span>${ep ? 'sur ' + esc(f0(ep)) + ' prévus' : 'vers tes livrets'}</span></button>` : ''}${ns ? `<div class="mini"><small>Jours sans dépense</small><b class="tn">${ns.month}</b><span>${ns.streak > 1 ? `ce mois-ci, dont ${ns.streak} d'affilée` : 'ce mois-ci'}</span></div>` : ''}</div>`,
     );
   const W = wallet();
   if (W.on && !demo)
@@ -233,6 +233,9 @@ function dashExtras(d) {
   const b = d.querySelector('.balc');
   if (out.length) (b || d.lastElementChild).insertAdjacentHTML('afterend', out.join(''));
 }
+// Le repère du graphique : une journée normale, pas le budget divisé par trente
+const dayUsual = (s, days) =>
+  Math.max(1, (s.live && s.pace?.n) || s.sp.tot / Math.max(1, s.live ? s.elapsed : days));
 function renderDash0() {
   if (!demo && TX.length && !onbShown && ov.hidden && onbMissing().length) {
     onbShown = true;
@@ -280,7 +283,7 @@ function renderDash0() {
     F
       ? mtHero(F, low)
       : `<div class="hl">${over ? 'Dépassement' : past ? "Il t'est resté" : 'Il te reste'}</div>
-     <div class="hv">${esc(f0(Math.abs(s.rav)))}</div><div class="hs">${over ? 'au-dessus de ton budget' : past ? 'sur ton budget du mois' : s.roll ? 'sur ton dernier mois' : `soit <b>${esc(f0(low ? Math.min(s.perDay, Math.max(0, bk.v + pk) / Math.max(1, s.dl)) : s.perDay))} par jour</b> · ${s.dl} jour${s.dl > 1 ? 's' : ''} restant${s.dl > 1 ? 's' : ''}`}</div>${low}
+     <div class="hv">${esc(f0(Math.abs(s.rav)))}</div><div class="hs">${over ? 'au-dessus de ton budget' : past ? 'sur ton budget du mois' : s.roll ? 'sur ton dernier mois' : `${dayTight(low ? Math.max(0, bk.v + pk) : s.rav, s.dl) ? `soit <b>${esc(f0(low ? Math.min(s.perDay, Math.max(0, bk.v + pk) / Math.max(1, s.dl)) : s.perDay))} par jour</b> · ` : ''}${s.dl} jour${s.dl > 1 ? 's' : ''} restant${s.dl > 1 ? 's' : ''}`}</div>${low}
      <div class="hbar"><i class="${s.sp.tot > (lim * dayPct) / 100 ? 'over' : ''}" style="width:${spentPct}%"></i><b style="left:calc(${dayPct}% - 1px)"></b></div>
      <div class="hrow"><span>${esc(f0(s.dispo))} de budget − ${esc(f0(s.sp.tot))} dépensés${s.up >= 50 ? ` − ${esc(f0(s.up))} à venir` : ''}</span></div>${MT_WHY}`
   }</button>${!past && mtK() === 'fois' ? mtStrip(s) : ''}
@@ -343,7 +346,7 @@ function renderDash0() {
    ${trialSoon() && !past ? `<button class="cta wide" data-goto="abonnements">${icon('abo')}<span class="sp"><b>Essai ${esc(trialSoon().name)} : ${esc(fm(trialSoon().amt))} le ${esc(dNear(ymd(trialSoon().next)))}</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
    ${nChk && !past ? `<button class="cta wide" data-goto="trier">${icon('a_classer')}<span class="sp"><b>${nChk} opération${nChk > 1 ? 's' : ''} à trier</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
    ${S.held.length && !past ? `<button class="cta wide" data-goto="imports">${icon('transferts')}<span class="sp"><b>${S.held.length} ligne${S.held.length > 1 ? 's' : ''} d'import à vérifier</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
-   <div class="card chartc wide"><div class="row"><h3 class="sp">Dépenses par jour</h3><span class="sm mut dbud">budget ${esc(f0(Math.max(1, s.dispo) / days))}/jour</span></div><div class="fig" id="daily"></div></div>
+   <div class="card chartc wide"><div class="row"><h3 class="sp">Dépenses par jour</h3><span class="sm mut dbud">en moyenne ${esc(f0(dayUsual(s, days)))}/jour</span></div><div class="fig" id="daily"></div></div>
    ${ent.length ? `<div class="cats wide" role="list">${ent.map(([g, x]) => `<button class="cat" role="listitem" data-go="g:${g}">${icon(g)}<span><b>${esc(f0(x))}<em>${pct(x, s.sp.tot)} %</em></b><small>${esc(GROUPS[g][0])}</small></span></button>`).join('')}</div>` : ''}`;
   drawDaily(s);
 }
@@ -367,7 +370,7 @@ function drawDaily(s) {
     nb[i] += c;
   });
   // Un ou deux jours hors norme écraseraient tous les autres : leur barre est coupée et chiffrée
-  const ideal = Math.max(1, s.dispo) / days,
+  const ideal = dayUsual(s, days),
     big = by.slice().sort((a, b) => b - a),
     base = k => Math.max(ideal * 1.6, big[k] || 0),
     cut = [2, 1].find(k => big[k - 1] > 2.5 * base(k)) || 0,
@@ -424,7 +427,7 @@ function drawDaily(s) {
     [0, Math.floor(days / 2), days - 1].forEach((i, k) => {
       h += `<text x="${k === 0 ? Lp : k === 2 ? W - Rp : X(i) + bw / 2}" y="${H - 4}" font-size="11" fill="var(--mut)" text-anchor="${k === 0 ? 'start' : k === 2 ? 'end' : 'middle'}">${esc(dShort(dayOf(i)))}</text>`;
     });
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dépenses par jour, en orange les jours au-dessus du budget journalier">${h}${hit}</svg><div class="ctip" hidden></div>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dépenses par jour, en orange les jours au-dessus de ta moyenne">${h}${hit}</svg><div class="ctip" hidden></div>`;
     box._hov = e => {
       const tip = box.querySelector('.ctip'),
         bars = box.querySelectorAll('.b');

@@ -302,7 +302,11 @@ const QRUN = {
         `budget du mois : ${f0(s.dispo)}`,
         `déjà dépensé : ${f0(s.sp.tot)}`,
         s.rav >= 0 ? `il reste : ${f0(s.rav)}` : `dépassé de : ${f0(-s.rav)}`,
-        ...(s.dl ? [`encore ${s.dl} jours, soit ${f0(Math.max(0, s.perDay || 0))} par jour`] : []),
+        ...(s.dl
+          ? [
+              `encore ${s.dl} jours${dayTight(s.rav, s.dl) ? `, soit ${f0(s.perDay)} par jour` : ''}`,
+            ]
+          : []),
         ...R.map(
           r =>
             `${GROUPS[r.g][0]} : ${f0(r.x)} sur ${f0(r.b)}, ${r.over ? `dépassé de ${f0(r.over)}` : `reste ${f0(r.left)}`}${r.up ? `, dont ${f0(r.up)} encore à payer` : ''}`,

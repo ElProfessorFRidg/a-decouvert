@@ -1,5 +1,16 @@
 [
   {
+    "version": "5.25.1",
+    "date": "2026-12-31",
+    "items": [
+      "Accueil : la barre qui surgissait en descendant est partie, et la couleur monte jusqu'à l'heure",
+      "Fini le « encore 30 € sur 150 € » : à la place, ce que tu as dépensé aujourd'hui et ce qu'il te restera à ton rythme",
+      "Un montant par jour ne s'affiche que s'il faut ralentir, à côté de ce que tu dépenses d'habitude",
+      "Ton argent est compté jusqu'à ta prochaine paie, même quand elle tombe le mois d'après",
+      "Le graphique des dépenses compare chaque jour à ta moyenne"
+    ]
+  },
+  {
     "version": "5.25.0",
     "date": "2026-12-30",
     "items": [

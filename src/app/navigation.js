@@ -86,7 +86,7 @@ function route() {
   document.body.classList.toggle('on-trier', v === 'trier');
   document.body.classList.toggle('own', bill() && OWN.includes(v));
   document.body.dataset.view = v;
-  frontMini();
+  frontTop();
   // « Annuler » et « Voir » restent valables sur l'écran suivant.
   if (!$('toast').classList.contains('act')) $('toast').hidden = true;
   sheetNext = null;

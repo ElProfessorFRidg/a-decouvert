@@ -161,9 +161,13 @@ function wLeft(s, i, ups) {
       ? F.each
       : over || s.roll
         ? `${f0(s.sp.tot)} dépensés`
-        : wLive && !!C === !!c0
-          ? `{reste/${Math.max(1, days)}} par jour`
-          : `${f0(Math.round(rest / Math.max(1, days)))} par jour`,
+        : !dayTight(rest, days)
+          ? C?.pay
+            ? `jusqu'à la paie`
+            : `jusqu'au ${dSay(dkey(addD(s.b, -1)))}`
+          : wLive && !!C === !!c0
+            ? `{reste/${Math.max(1, days)}} par jour`
+            : `${f0(Math.round(rest / Math.max(1, days)))} par jour`,
     left = days > 1 ? `encore ${days} jours` : 'dernier jour',
     title = F ? F.w : over ? 'Au-dessus du budget' : 'Il te reste',
     value = unit
