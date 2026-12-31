@@ -6,6 +6,8 @@
   --sea: light-dark(#bcd3ff, #0f1a38);
   --town: light-dark(#3b4560, #d5d7de);
   position: relative;
+  /* Ce qui bouge dedans ne fait pas recalculer le reste de l'écran */
+  contain: layout paint style;
   overflow: hidden;
   height: clamp(280px, 52vh, 520px);
   margin-bottom: 12px;
@@ -30,10 +32,12 @@
   left: 0;
   max-width: none;
   transform-origin: 0 0;
+  will-change: transform;
 }
 .mapp {
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
 }
 .mapp button {
@@ -53,6 +57,21 @@
   font-size: 14px;
   white-space: nowrap;
   pointer-events: none;
+  animation: mapin 0.18s ease-out;
+}
+@keyframes mapin {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mapp button {
+    animation: none;
+  }
+}
+.mapp span {
+  font-weight: 600;
 }
 .mapp button > svg {
   color: var(--c);
@@ -103,6 +122,7 @@
 }
 .mapz {
   position: absolute;
+  z-index: 3;
   right: 10px;
   bottom: 10px;
   display: grid;
@@ -123,6 +143,7 @@
 }
 .mapc {
   position: absolute;
+  z-index: 1;
   bottom: 8px;
   left: 12px;
   color: var(--town);
