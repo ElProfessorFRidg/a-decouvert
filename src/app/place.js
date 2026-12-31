@@ -157,7 +157,7 @@ const placeCtx = t =>
       )
     : '';
 function placeRow(t) {
-  const g = t.geo;
+  const g = findGeo(t);
   if (!g) return '';
   const near = (g.guess ? t.mer : (unnamed(t) || (toCheck(t) && !t.userCat)) && !t.mer)
       ? (g.near || []).slice(0, 4)
@@ -167,11 +167,9 @@ function placeRow(t) {
   return `<div class="dsec"><button class="row plr" data-where ${can ? '' : 'disabled'}>${svgI('i-pin', 20)}<span class="sp">${esc(text)}</span>${can ? svgI('i-r', 18) : ''}</button>${near.length ? `<h3 style="margin-top:14px">${g.guess ? 'Plutôt ici ?' : "C'était ici ?"}</h3><div class="qcs">${near.map((s, i) => `<button data-near="${i}">${esc(s.name)}</button>`).join('')}</div>` : ''}</div>`;
 }
 function placeOpen(t) {
+  const g = findGeo(t);
   nativeApp
-    .tell(
-      'go',
-      `https://maps.apple.com/?ll=${t.geo.lat},${t.geo.lon}&q=${encodeURIComponent(disp(t))}`,
-    )
+    .tell('go', `https://maps.apple.com/?ll=${g.lat},${g.lon}&q=${encodeURIComponent(disp(t))}`)
     .catch(() => {});
 }
 function placePick(t, i) {

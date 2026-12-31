@@ -104,6 +104,33 @@ with sync_playwright() as p:
         ok(f'{nom} : aucune erreur, rien sur internet', not pg.errs, pg.errs[:3])
         pg.close()
 
+    # Un paiement vu par l'iPhone place les anciens, sans Plans et sans rien envoyer
+    pg = ouvrir(b, classique(), "window.CAN=['live','go','place'];")
+    T, W = pg.T, pg.wait_for_timeout
+    txt = lambda s: re.sub(r'\s+', ' ', pg.inner_text(s))
+    spots = lambda: {x[0]: x[1:] for x in T("MAP.P.filter(p=>!p.rough).map(p=>[p.name,p.v,p.L.length,p.lat,p.lon])")}
+    live = lambda i, lbl, lat, lon, city, more='': T(f"TX.push(E.derive({{id:'{i}',src:'manuel',acct:'x',lbl:'{lbl}',amt:-500,ud:'2026-10-14T18:30',created:1,cat:'courses',userCat:true,csrc:'toi',conf:1,geo:{{lat:{lat},lon:{lon},r:10,city:'{city}',place:'8 Rue C'{more}}}}}));reindex();render()")
+    live('g1', 'LIDL 1234', 50.6400, 3.0600, 'Lille')
+    W(200)
+    ok('un paiement Apple Pay place aussi les anciens', spots().get('Lidl') == [3500, 2, 50.64, 3.06], spots())
+    T("openDetail('l1')"); W(400)
+    ok('la fiche de l’ancien paiement a l’adresse', '8 Rue C' in txt('[data-where]'), txt('#dBody'))
+    pg.click('[data-where]')
+    ok('et ouvre Plans au bon endroit', any(x[0] == 'go' and 'll=50.64,3.06' in x[1] for x in pg.evaluate('sent')), pg.evaluate('sent'))
+    T('closeDetail(true)'); W(300)
+    live('g2', 'ZARA', 43.2965, 5.3698, 'Marseille')
+    live('g3', 'BEFFROI', 50.6310, 3.0700, 'Lille', ',guess:1')
+    W(200)
+    ok('ni dans une autre ville, ni d’après un nom deviné', spots()['Zara'][1] == 1 and spots()['Beffroi'][1] == 1, spots())
+    live('g4', 'LIDL', 50.6200, 3.0500, 'Lille')
+    W(200)
+    ok('vu à deux endroits : à choisir', '1 adresse à choisir' in txt('#mapL') and all(x[2] == 1 for x in T("MAP.P.filter(p=>p.name==='Lidl').map(p=>[0,0,p.L.length])")), txt('#mapL'))
+    pg.click('[data-find="ask"]'); W(400)
+    n = pg.locator('#sheet [data-i]').count()
+    pg.click('#sheet [data-i="1"]'); W(500)
+    ok('et le choix tient', n == 3 and T("MAP.P.some(p=>p.name==='Lidl'&&p.L.length===2&&p.L.some(t=>t.id==='l1'))") and not pg.query_selector('[data-find="ask"]') and not pg.errs, (n, pg.errs))
+    pg.close()
+
     pg = ouvrir(b, classique(), "window.cut=true;localStorage.setItem('budget-perso-iphone',JSON.stringify({find:true}));")
     pg.wait_for_function("window.__T('!FIND.on')")
     ok('réseau coupé : une seule demande, la ville reste', len([1 for x in pg.evaluate('sent') if x[0] == 'find']) == 1 and pg.T("MAP.P[0].name") == 'Lille' and not pg.errs, pg.errs)

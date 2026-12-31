@@ -57,12 +57,13 @@ const mapTownOf = t =>
 function mapSpots(L) {
   const near = Object.create(null),
     out = [],
-    lost = { v: 0, n: 0 };
+    lost = { v: 0, n: 0 },
+    K = findKnown();
   for (const t of L) {
     const v = costOf(t),
       own = t.geo && !(t.geo.r > 2000),
       c = own ? null : mapTownOf(t),
-      f = own ? null : findSpot(t, c),
+      f = own ? null : findSpot(t, c, K),
       g = f ? { lat: f.la, lon: f.lo, r: 0, city: f.c } : t.geo;
     let p;
     // Au-delà de 2 km d'erreur, la position ne vaut pas mieux que la ville
@@ -78,10 +79,10 @@ function mapSpots(L) {
           lat: g.lat,
           lon: g.lon,
         };
-        if (f) p.find = findKey(t, c);
         M.push(p);
         out.push(p);
       }
+      if (f) p.find ||= findKey(t, c);
     } else {
       if (!c) {
         lost.v += v;
