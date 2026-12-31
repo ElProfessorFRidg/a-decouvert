@@ -81,6 +81,8 @@ with sync_playwright() as p:
     ok('Claude : à chaque panne son message', len(set(why.values())) == 4 and all(len(x) > 12 for x in why.values()), why)
 
     go('accueil')
+    # Un rendu demandé pendant le glissement d'un onglet à l'autre attend sa fin
+    pg.wait_for_function("!__T('swpHeld()')")
     T("S.home='avant';render()")
     a = pg.evaluate("""()=>{const v=document.getElementById('v-accueil'),x=[...v.querySelectorAll('.hero,.tile,.balc,.card,.recap,.recent .list')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.left),Math.round(innerWidth-r.right),getComputedStyle(e).borderRadius]});return{g:[...new Set(x.map(a=>a[0]))],d:[...new Set(x.map(a=>a[1]))],r:[...new Set(x.map(a=>a[2]))]}}""")
     ok("l'accueil : mêmes bords et mêmes arrondis", len(a['g']) == 2 and len(a['d']) == 2 and len(a['r']) == 1, a)
