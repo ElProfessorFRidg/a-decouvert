@@ -79,6 +79,7 @@ const scripts = [
   'place',
   'map-data',
   'map',
+  'map-find',
   'night',
   'work',
   'dues',

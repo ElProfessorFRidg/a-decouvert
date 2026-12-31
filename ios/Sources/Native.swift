@@ -10,7 +10,7 @@ final class Native: NSObject, UITabBarDelegate {
     /// Donné à la page, qui n'utilise que ce que cet IPA connaît.
     static let abilities = [
         "bar", "menu", "widgets", "reminders", "shortcuts", "badge", "owner", "live", "night", "go",
-        "place", "roast", "map",
+        "place", "roast", "map", "find",
     ]
 
     struct Bar: Decodable {
@@ -137,6 +137,12 @@ final class Native: NSObject, UITabBarDelegate {
         case "map":
             guard let value = read(MapPicture.Ask.self) else { return nil }
             return await MapPicture.take(value)
+        case "find":
+            guard let value = read(Place.Ask.self), let shops = await Place.find(value) else {
+                return nil
+            }
+            let items = try? JSONSerialization.jsonObject(with: JSONEncoder().encode(shops))
+            return ["shops": items ?? []]
         case "night":
             guard #available(iOS 16.2, *) else { return ["on": false] }
             return ["on": await Night.show(read(Night.Plan.self))]

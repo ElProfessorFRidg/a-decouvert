@@ -385,6 +385,19 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(spot.lat, 50.6366, accuracy: 0.01)
     }
 
+    func testFindShop() async throws {
+        let zone = "lat: 50.6366, lon: 3.0635, meters: 12000"
+        try await check("await nativeApp.tell('find', { name: '', \(zone) }).then(() => false, () => true)")
+        let answer = try await js("return nativeApp.tell('find', { name: 'Zara', \(zone) }).catch(() => null)")
+        guard let shops = (answer as? [String: Any])?["shops"] as? [[String: Any]] else {
+            throw XCTSkip("Plans ne répond pas")
+        }
+        print("COMMERCES \(shops)")
+        let shop = try XCTUnwrap(shops.first)
+        XCTAssertFalse((shop["name"] as? String ?? "").isEmpty)
+        XCTAssertEqual(try XCTUnwrap(shop["lat"] as? Double), 50.6366, accuracy: 0.3)
+    }
+
     func testMapPicture() async throws {
         // Lille, dans la projection de la page
         let zone = "x: 0.508, y: 0.3375, w: 0.001, h: 0.001, width: 300, height: 300, dark: false"

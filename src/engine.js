@@ -1933,7 +1933,7 @@ const Engine = (() => {
         ' ',
       ),
     MAPS =
-      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP vIPn vIC vICn revOff recat aud sim pals qday'.split(
+      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP vIPn vIC vICn revOff recat aud sim pals qday lieux'.split(
         ' ',
       );
   const DAYS = ['bd', 'ud', 'pdate', 'vd', 'dOverride', 'legacyDate'];
@@ -1982,6 +1982,16 @@ const Engine = (() => {
               (!o.r || (plainObj(o.r) && typeof o.r.titre === 'string')),
           ),
       );
+    if (S.lieux) {
+      const spot = o =>
+        plainObj(o) &&
+        ['n', 'a', 'c'].every(k => typeof o[k] === 'string') &&
+        Math.abs(o.la) <= 90 &&
+        Math.abs(o.lo) <= 180;
+      for (const [k, r] of Object.entries(S.lieux))
+        if (!(plainObj(r) && Array.isArray(r.L) && r.L.every(spot) && (!r.o || spot(r.o))))
+          delete S.lieux[k];
+    }
     for (const k of ['liveSeen', 'vq', 'vqc'])
       if (S[k] && !(Array.isArray(S[k]) && S[k].every(x => typeof x === 'string'))) delete S[k];
     if (S.vIP) {

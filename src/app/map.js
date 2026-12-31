@@ -48,6 +48,11 @@ const mapFrom = span =>
 const mapOps = from =>
   TX.filter(t => t.amt < 0 && t.d >= from && !isTr(t.cat) && (!t.demo || demo) && costOf(t) > 0);
 
+const mapTownOf = t =>
+  findBank(t)
+    ? null
+    : mapTown(t.geo?.city) || mapTown(whereOf(t)) || mapTown(E.placeOf(t.lbl)?.name);
+
 /** Les endroits d'une liste d'opérations, du plus cher au moins cher, et ce qui n'a pas de lieu. */
 function mapSpots(L) {
   const near = Object.create(null),
@@ -55,10 +60,13 @@ function mapSpots(L) {
     lost = { v: 0, n: 0 };
   for (const t of L) {
     const v = costOf(t),
-      g = t.geo;
+      own = t.geo && !(t.geo.r > 2000),
+      c = own ? null : mapTownOf(t),
+      f = own ? null : findSpot(t, c),
+      g = f ? { lat: f.la, lon: f.lo, r: 0, city: f.c } : t.geo;
     let p;
     // Au-delà de 2 km d'erreur, la position ne vaut pas mieux que la ville
-    if (g && !(g.r > 2000)) {
+    if (own || f) {
       const name = disp(t),
         M = (near[plain(name)] ||= []);
       p = M.find(p => meters(p, g) <= Math.max(90, Math.min(400, g.r || 0)));
@@ -70,11 +78,11 @@ function mapSpots(L) {
           lat: g.lat,
           lon: g.lon,
         };
+        if (f) p.find = findKey(t, c);
         M.push(p);
         out.push(p);
       }
     } else {
-      const c = mapTown(g?.city) || mapTown(whereOf(t)) || mapTown(E.placeOf(t.lbl)?.name);
       if (!c) {
         lost.v += v;
         lost.n++;
@@ -149,26 +157,33 @@ function renderCarte() {
   $('mapB').classList.toggle('none', !P.length);
   const box = $('mapB'),
     fit = MAP.span + P.length;
+  if (MAP.hold && MAP.fit) {
+    MAP.fit = fit;
+    MAP.hold = false;
+  }
   if (P.length && box.clientWidth && MAP.fit !== fit) {
     MAP.fit = fit;
     MAP.all = false;
     Object.assign(MAP, mapFit(mapHome(P), box.clientWidth, box.clientHeight));
   }
   mapDraw();
+  findRun();
 }
 
 function mapList(P, lost) {
   const p = P.find(p => p.key === MAP.key),
     tot = P.reduce((x, p) => x + p.v, 0),
     many = n => `${n} fois`,
+    find = findBtn(),
     ask =
-      placeCan() && !(liveOn() && phoneSet.place)
+      find ||
+      (placeCan() && !(liveOn() && phoneSet.place)
         ? `<button class="ftodo mapa" data-mplace>${`<span class="fic">${svgI('i-pin')}</span>`}<span class="sp"><b>Retenir le lieu de mes paiements</b></span>${svgI('i-r')}</button>`
-        : '';
+        : '');
   if (p) {
     const L = p.L.slice().sort((a, b) => b.d.localeCompare(a.d));
     $('mapL').innerHTML =
-      `<div class="card fsec"><div class="maph">${icon(p.g, 's')}<span class="sp"><b>${esc(p.name)}</b><small>${esc([p.town, many(p.L.length)].filter(Boolean).join(', '))}</small></span><b class="tn">${esc(f0(p.v))}</b><button class="ib ghost" data-mx aria-label="Tous les endroits">${svgI('i-x')}</button></div>${dayRows(L.slice(0, 40))}${L.length > 40 ? `<p class="sm mut">Et ${L.length - 40} de plus</p>` : ''}</div>`;
+      `<div class="card fsec"><div class="maph">${icon(p.g, 's')}<span class="sp"><b>${esc(p.name)}</b><small>${esc([p.town, many(p.L.length)].filter(Boolean).join(', '))}</small></span><b class="tn">${esc(f0(p.v))}</b><button class="ib ghost" data-mx aria-label="Tous les endroits">${svgI('i-x')}</button></div>${dayRows(L.slice(0, 40))}${L.length > 40 ? `<p class="sm mut">Et ${L.length - 40} de plus</p>` : ''}${p.find ? `<button class="fmore" data-find-key="${esc(p.find)}">Changer l'adresse</button>` : ''}</div>`;
     return;
   }
   const more = MAP.more === MAP.span ? P.length : 8,
@@ -187,7 +202,8 @@ function mapList(P, lost) {
           .join(
             '',
           )}${P.length > more ? `<button class="fmore" data-mmore>Encore ${P.length - more}</button>` : ''}</div>`
-      : `<div class="card"><p class="mut">Aucun lieu sur cette période</p></div>`);
+      : `<div class="card"><p class="mut">Aucun lieu sur cette période</p></div>`) +
+    findOff();
 }
 
 let mapRaf = 0;
@@ -407,6 +423,7 @@ function mapHands(box) {
   };
   box.onpointerdown = e => {
     if (e.target.closest('.mapz')) return;
+    MAP.moved = true;
     cancelAnimationFrame(mapFly);
     box.setPointerCapture(e.pointerId);
     if (!F.size) far = 0;
@@ -511,6 +528,7 @@ $('v-carte').addEventListener('click', e => {
     scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' });
   } else if (d.mspan) {
     MAP.span = d.mspan;
+    MAP.moved = false;
     MAP.key = '';
     renderCarte();
   } else if ('mx' in d) mapPick('');
@@ -518,7 +536,10 @@ $('v-carte').addEventListener('click', e => {
     MAP.more = MAP.span;
     renderCarte();
   } else if ('mplace' in d) mapPlace();
+  else if (d.find) findTap(d.find);
+  else if (d.findKey) findSheet(d.findKey);
   else if (d.mz) {
+    MAP.moved = true;
     const box = $('mapB'),
       [W, H] = [box.clientWidth, box.clientHeight];
     if (+d.mz) return mapTo(mapZoom(+d.mz > 0 ? 2.2 : 1 / 2.2, W / 2, H / 2));

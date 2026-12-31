@@ -191,10 +191,11 @@ function placePick(t, i) {
   liveDone();
   renderDetail();
 }
-const placeAny = () => TX.some(t => t.geo) || (S.trash || []).some(t => t.geo);
+const placeAny = () => TX.some(t => t.geo) || !!S.lieux || (S.trash || []).some(t => t.geo);
 function placeForget() {
   [...TX, ...(S.trash || [])].forEach(t => delete t.geo);
   (S.liveTodo || []).forEach(a => delete a.spot);
+  delete S.lieux;
   liveDone();
 }
 function placeSwitch() {

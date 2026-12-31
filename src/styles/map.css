@@ -69,6 +69,19 @@
 .mapp .rough {
   border: 2px dashed var(--mut);
 }
+/* Une ville n'est pas un point : pas de pointe */
+.mapp .rough::after {
+  display: none;
+}
+.findl {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.findl small {
+  display: block;
+  color: var(--mut);
+}
 .mapp .on {
   z-index: 2;
   border-color: var(--acc);

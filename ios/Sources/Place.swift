@@ -107,6 +107,53 @@ final class Place: NSObject, CLLocationManagerDelegate {
         .sorted { $0.meters < $1.meters }.prefix(20).map { $0 }
     }
 
+    struct Ask: Decodable {
+        let name: String
+        let lat: Double
+        let lon: Double
+        let meters: Double
+    }
+
+    struct Found: Codable {
+        let name: String
+        let kind: String
+        let street: String
+        let city: String
+        let lat: Double
+        let lon: Double
+    }
+
+    /// Les commerces de ce nom dans cette zone. `nil` quand Plans n'a pas pu répondre : ce n'est pas
+    /// la même chose que « aucun ».
+    static func find(_ ask: Ask) async -> [Found]? {
+        let center = CLLocationCoordinate2D(latitude: ask.lat, longitude: ask.lon)
+        guard CLLocationCoordinate2DIsValid(center), (100...100_000).contains(ask.meters),
+            !ask.name.isEmpty
+        else { return nil }
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = String(ask.name.prefix(80))
+        request.region = MKCoordinateRegion(
+            center: center, latitudinalMeters: ask.meters, longitudinalMeters: ask.meters)
+        request.resultTypes = .pointOfInterest
+        do {
+            return try await MKLocalSearch(request: request).start().mapItems.prefix(25).compactMap {
+                guard let name = $0.name else { return nil }
+                let mark = $0.placemark
+                return Found(
+                    name: String(name.prefix(80)), kind: $0.pointOfInterestCategory?.rawValue ?? "",
+                    street: [mark.subThoroughfare, mark.thoroughfare].compactMap { $0 }
+                        .joined(separator: " "),
+                    city: mark.locality ?? "",
+                    lat: (mark.coordinate.latitude * 1e5).rounded() / 1e5,
+                    lon: (mark.coordinate.longitude * 1e5).rounded() / 1e5)
+            }
+        } catch let error as MKError where error.code == .placemarkNotFound {
+            return []
+        } catch {
+            return nil
+        }
+    }
+
     private func locate() async -> CLLocation? {
         let good = { (spot: CLLocation?) in
             spot.map { $0.horizontalAccuracy <= 35 && $0.timestamp.timeIntervalSinceNow > -20 }
