@@ -147,6 +147,16 @@ with sync_playwright() as p:
     g.evaluate('__T.wipe()')
     g.wait_for_timeout(1200)
     ok('données effacées, widgets vidés', g.evaluate(LAST, 'widgets') is None and g.evaluate(LAST, 'reminders')['items'] == [])
+    # Swift demande si la page est prête par la même fonction, et peut avoir sa réponse avant elle
+    pg = b.new_page()
+    pg.add_init_script(FAKE + ALL + """;let calls = 0;
+      window.nativeUsable = async () => { const late = calls++ ? 0 : 400; while (document.readyState !== 'complete' || document.getElementById('boot')) await new Promise(r => setTimeout(r, 10)); await new Promise(r => setTimeout(r, late)); };
+      addEventListener('load', async () => { await nativeUsable(); window.widget = typeof nativeOpen; window.nativeOpen?.('operations'); });""")
+    pg.goto(TMP_URL + '/tip.html')
+    pg.wait_for_function('window.widget')
+    pg.wait_for_timeout(300)
+    ok('un widget touché au lancement n’est jamais perdu', pg.evaluate('widget') == 'function' and pg.evaluate('__T.view()') == 'operations', pg.evaluate('[widget,__T.view()]'))
+    pg.close()
     b.close()
 
 print('ÉCHECS :', fails) if fails else print('tout est bon')

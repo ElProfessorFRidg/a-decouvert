@@ -1,5 +1,10 @@
 [
   {
+    "version": "5.29.2",
+    "date": "2026-12-31",
+    "items": ["Toucher un widget au lancement ouvre toujours le bon écran"]
+  },
+  {
     "version": "5.29.1",
     "date": "2026-12-31",
     "items": [

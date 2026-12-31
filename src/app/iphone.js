@@ -294,8 +294,21 @@ function phoneWire() {
 
 async function phoneStart() {
   if (!window.nativeApp) return;
-  await nativeUsable();
-  nativeStart();
+  // Swift attend par la même fonction, et pouvait passer avant : l'écran demandé par un widget se
+  // perdait. Il n'a son feu vert qu'une fois tout branché.
+  const usable = nativeUsable;
+  let go;
+  const started = new Promise(r => (go = r));
+  window.nativeUsable = async () => {
+    await started;
+    await usable();
+  };
+  await usable();
+  try {
+    nativeStart();
+  } finally {
+    go();
+  }
   // Appelé par Swift quand il a fini de chercher, au lancement et au retour dans l'app.
   window.nativeUpdate = () => findUpdate(false);
   findUpdate(false);
