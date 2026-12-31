@@ -15109,6 +15109,371 @@ button.wide {
   padding-top: 0;
   border-top: 0;
 }
+
+
+.t-b {
+  --f1: #2450e6;
+  --fi: #ffffff;
+}
+.t-y {
+  --f1: #ffc02e;
+  --fi: #231a00;
+}
+.t-r {
+  --f1: #c42a14;
+  --fi: #ffffff;
+}
+.t-g {
+  --f1: #4a5061;
+  --fi: #ffffff;
+}
+
+:root:not(.fpast)[data-accueil="b"] body[data-view="accueil"] {
+  --f0: #2450e6;
+  background: #2450e6;
+}
+:root:not(.fpast)[data-accueil="y"] body[data-view="accueil"] {
+  --f0: #ffc02e;
+  background: #ffc02e;
+}
+:root:not(.fpast)[data-accueil="r"] body[data-view="accueil"] {
+  --f0: #c42a14;
+  background: #c42a14;
+}
+:root:not(.fpast)[data-accueil="g"] body[data-view="accueil"] {
+  --f0: #4a5061;
+  background: #4a5061;
+}
+
+:root[data-accueil]:not([data-accueil="n"], .fpast) body[data-view="accueil"]::before {
+  background: var(--f0);
+}
+:root[data-accueil].swiping body::before {
+  background: none !important;
+}
+body[data-view="accueil"] .main {
+  background: var(--bg);
+}
+.top.nohd {
+  display: none;
+}
+.top.nohd ~ .banner {
+  margin-top: calc(8px + env(safe-area-inset-top, 0));
+}
+.front {
+  padding: 10px 18px 20px;
+  border-radius: 34px;
+  background: var(--f1);
+  color: var(--fi);
+}
+.front button {
+  color: inherit;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.ftop {
+  display: flex;
+  align-items: center;
+}
+.front .ftop button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+.front .ftop button:last-child {
+  margin-right: -10px;
+}
+.front .ftop button:disabled {
+  opacity: 0.35;
+}
+.front .ftop .fmon {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  width: auto;
+  margin-right: auto;
+  font-size: 18px;
+  font-weight: 700;
+}
+.fmon .i {
+  width: 18px;
+  height: 18px;
+}
+.front .fnum {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  margin-left: -4px;
+  padding: 0;
+  border-radius: 12px;
+  text-align: left;
+  font-weight: 800;
+}
+.fnum .hv {
+  margin: 0;
+  font-size: min(100px, 27vw);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1.08;
+  color: inherit;
+}
+.fnum i {
+  margin: 0.24em 0 0 0.22em;
+  font-size: 40px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+.fnum.lg .hv {
+  font-size: min(80px, 21vw);
+}
+.fnum.xl .hv {
+  font-size: min(58px, 15vw);
+}
+.fnum:is(.lg, .xl) i {
+  font-size: 30px;
+}
+.front p {
+  margin: 0;
+}
+.front .fsub {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.front .fsub2 {
+  margin-top: 2px;
+  font-size: 15px;
+}
+.fjour {
+  margin-top: 16px;
+}
+.fjour p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+.fjour p > span {
+  text-align: right;
+}
+.fjour > span,
+.fbr {
+  display: block;
+  overflow: hidden;
+  height: 10px;
+  margin-top: 7px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.17);
+}
+.fjour i,
+.fbr i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: currentColor;
+}
+.frow p {
+  padding: 9px 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+}
+.frow p:last-child {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+}
+.front .vanne {
+  margin: 14px 0 10px;
+  padding: 4px 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: inherit;
+}
+.fvan:empty {
+  height: 18px;
+}
+.front .fgo {
+  width: 100%;
+  min-height: 56px;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #11131a;
+  font-size: 17px;
+  font-weight: 750;
+}
+.ftodo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--ink);
+  color: var(--bg);
+  text-align: left;
+}
+.ftodo .fic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: rgb(136 136 136 / 0.3);
+}
+.ftodo :is(b, small),
+.fcat .sp > :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ftodo .sp,
+.fcat .sp {
+  min-width: 0;
+}
+.ftodo small {
+  white-space: normal;
+  font-size: 13.5px;
+  opacity: 0.8;
+}
+.card.fsec {
+  margin: 0;
+  padding: 16px 16px 6px;
+}
+.fsec h3 {
+  font-size: 17px;
+}
+.fsec > .row {
+  flex-wrap: nowrap;
+}
+.fcat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 62px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.fcat + .fcat {
+  border-top: 1px solid var(--line);
+}
+.fcat small {
+  color: var(--mut);
+  font-size: 13px;
+}
+.fcat > .tn {
+  flex: none;
+}
+.fln {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.fbr {
+  height: 8px;
+  background: var(--surf2);
+}
+.fbr i {
+  background: light-dark(#c98500, #ffc02e);
+}
+@supports not (color: light-dark(red, red)) {
+.fbr i{background: #c98500}
+.fbr i:where([data-app-theme="dark"],[data-app-theme="dark"] *,[data-tone="nuit"],[data-tone="nuit"] *){background: #ffc02e}
+@media (prefers-color-scheme: dark) {.fbr i:where(:root:not([data-app-theme="light"]),:root:not([data-app-theme="light"]) *){background: #ffc02e}}
+}
+.fbr i.bad {
+  background: var(--dan);
+}
+.fsec .fall,
+.fsec .fmore {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -12px 0;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--acc);
+  text-decoration: none;
+}
+.fsec .fmore {
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.flast .list {
+  margin: 0 -16px;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.fwhy {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.fwhy > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--surf2);
+  font-size: 13.5px;
+}
+.fwhy > .on {
+  background: #2450e6;
+  color: #ffffff;
+}
+.fwhy > div > b {
+  font-size: 16px;
+}
+.fwhy span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 6px;
+}
+.fwhy em {
+  font-style: normal;
+}
+.fwhy strong {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+@media (max-width: 899px) {
+  :root:not([data-accueil="n"]) .top.nohd ~ #v-accueil .front {
+    margin: -8px -16px 0;
+    padding-top: calc(8px + env(safe-area-inset-top, 0));
+    border-radius: 0 0 34px 34px;
+  }
+}
+@media (min-width: 900px) {
+  .dash > .front {
+    grid-row: span 3;
+    align-self: start;
+  }
+  .dash > .homef {
+    grid-column: 1 / -1;
+  }
+}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -24380,6 +24745,7 @@ function headSet(v, sub) {
       : '';
   $('back').hidden = (bill() ? ROOTS : CROOTS).includes(v);
   $('back').classList.toggle('deep', !!sub);
+  frontHead(v);
 }
 function route() {
   let [v, part = ''] = location.hash.slice(1).split('/');
@@ -24426,6 +24792,7 @@ function route() {
   document.body.classList.toggle('on-trier', v === 'trier');
   document.body.classList.toggle('own', bill() && OWN.includes(v));
   document.body.dataset.view = v;
+  frontTop();
   // « Annuler » et « Voir » restent valables sur l'écran suivant.
   if (!$('toast').classList.contains('act')) $('toast').hidden = true;
   sheetNext = null;
@@ -36549,7 +36916,7 @@ function mtOpen(k, list) {
                 over,
                 sub:
                   s.perDay > 0
-                    ? `soit <b>${esc(f0(s.perDay))} par jour</b> jusqu'au ${esc(dSay(dkey(addD(s.b, -1))))}`
+                    ? `${dayTight(s.rav, s.dl) ? `soit <b>${esc(f0(s.perDay))} par jour</b> ` : ''}jusqu'au ${esc(dSay(dkey(addD(s.b, -1))))}`
                     : 'sur ton budget du mois',
                 r: s.sp.tot / Math.max(1, s.dispo),
                 mark: s.roll ? null : s.elapsed / mtDays(s),
@@ -40066,7 +40433,7 @@ function tuFacts(F, H, ia = false) {
   const s = F.s;
   if (s.dispo > 0 && !s.roll && s.rav > 0 && s.dl >= 3) {
     const x = s.rav / s.dl;
-    if (x < 1000 || x >= 2000)
+    if (x < 1000 || (x >= 2000 && s.dl >= 10))
       A(x < 1000 ? 'serre' : 'large', '', { v: f0(s.rav), n: s.dl, x: x < 1000 ? fm(x) : f0(x) });
   }
   return L;
@@ -45364,6 +45731,312 @@ function swpBusy(t) {
   );
 })();
 
+// L'accueil : une couleur, un chiffre, une seule chose à faire. Tout le reste de l'ancien accueil
+// attend dans « Plus de détails ». L'ancien se remet dans Réglages.
+const frontOn = () => !bill() && S.home !== 'avant',
+  // L'exemple et les alertes gardent l'en-tête au-dessus d'eux
+  frontFull = () => frontOn() && !demo && !fresh();
+
+/** L'argent vraiment là, jusqu'à la prochaine grosse rentrée si elle est connue. */
+function frontCash(s) {
+  const n = demo ? null : balNow();
+  if (!n) return null;
+  const pocket = S.bal.acct === 'cash' ? 0 : Math.max(0, wallet().bal),
+    up = untilPay();
+  if (up)
+    return {
+      bank: n.v,
+      pocket,
+      due: up.out - up.inn,
+      keep: S.floor || 0,
+      v: up.left + pocket,
+      to: up.pay.k,
+      pay: true,
+    };
+  const from = dueFromBal(dkey(new Date())),
+    due = s.upL
+      .filter(o => o.d >= from && !offBank(o.s))
+      .reduce((x, o) => x + (o.s.exp ?? o.s.amt), 0);
+  return { bank: n.v, pocket, due, keep: 0, v: n.v + pocket - due, to: s.bs, pay: false };
+}
+/** Ce que dit le haut de l'accueil : le chiffre, sa couleur et ses mots. */
+function frontFace(s) {
+  if (!s.live) return { v: Math.max(0, s.rav), over: s.rav < 0, tone: s.rav < 0 ? 'r' : 'b' };
+  const F = mtFace(s),
+    today = dkey(new Date()),
+    end = dataEnd(),
+    late = !demo && end ? E.dayDiff(today, end) : 0,
+    old = late >= 7;
+  if (F || s.roll) {
+    const v = F ? F.left : s.rav,
+      over = v < 0,
+      n = F?.still || demo || over ? null : balNow(),
+      pocket = n && S.bal.acct !== 'cash' ? Math.max(0, wallet().bal) : 0;
+    return {
+      F,
+      // « Moins qu'en novembre » compare : l'écart se lit même quand il est mauvais
+      v: Math.abs(v),
+      over,
+      old: old && !over ? end : '',
+      note: n && n.v + pocket < v ? `mais ${f0(n.v + pocket)} sur toi en tout` : '',
+      tone: over ? 'r' : old ? 'g' : F && !F.still && (F.r > 0.85 || s.rav < 0) ? 'y' : 'b',
+    };
+  }
+  const m = frontCash(s),
+    byCash = !!m && m.v < s.rav,
+    left = byCash ? m.v : s.rav,
+    to = byCash ? m.to : s.bs,
+    days = Math.max(1, E.dayDiff(to, today)),
+    out = Math.max(0, mtLife(s, today, ymd(addD(new Date(), 1))).v),
+    pace = s.pace?.n || 0,
+    // Au rythme habituel jusqu'à la fin, sans recompter ce qui est déjà parti aujourd'hui
+    ends = left - pace * (days - 1) - Math.max(0, pace - out);
+  return {
+    m,
+    byCash,
+    left,
+    v: Math.max(0, left),
+    over: left < 0,
+    old: old && left > 0 ? end : '',
+    to,
+    pay: byCash && m.pay,
+    days,
+    out,
+    pace,
+    rest: ends,
+    tone: left <= 0 ? 'r' : old ? 'g' : pace && ends < 0 ? 'y' : 'b',
+  };
+}
+function frontSay(s, f) {
+  const bar = (r, l, x) =>
+      `<div class="fjour"><p><b>${l}</b><span>${x}</span></p><span><i style="width:${(100 * clamp01(r)).toFixed(1)}%"></i></span></div>`,
+    row = (l, x) => `<p><span>${l}</span><b>${x}</b></p>`,
+    note = f.note ? `<p class="fsub">${esc(f.note)}</p>` : '';
+  if (!s.live)
+    return `<p class="fsub">${f.over ? `${esc(f0(-s.rav))} de trop` : `restés sur ${esc(f0(s.dispo))}`}</p>`;
+  if (f.F)
+    return `<p class="fsub">${esc(f.F.t)}</p><p class="fsub2">${f.F.sub}</p>${note}${f.F.r == null ? '' : bar(f.F.r, esc(f.F.l), esc(f.F.rr))}`;
+  if (s.roll)
+    return `<p class="fsub">${f.over ? 'de trop sur ton dernier mois' : 'à dépenser, sur ton dernier mois'}</p>${note}`;
+  const until = f.pay ? `ta paie du ${dSay(f.to)}` : `au ${dSay(dkey(addD(E.pYMD(f.to), -1)))}`;
+  if (f.left <= 0) {
+    const x = f0(-f.left),
+      n = `encore ${f.days} jour${f.days > 1 ? 's' : ''}`;
+    return `<p class="fsub">${f.left > -50 ? `Plus rien, ${n}` : `${f.byCash ? `Il manque ${esc(x)}` : `${esc(x)} de trop`}, ${n}`}</p>`;
+  }
+  if (f.old) return `<p class="fsub">à dépenser, compté le ${esc(dSay(f.old))}</p>`;
+  const when = f.days === 1 ? "jusqu'à ce soir" : `jusqu'${f.pay ? 'à ' : ''}${esc(until)}`,
+    // Un montant par jour n'aide que s'il oblige à ralentir
+    pace =
+      !f.pace || f.days === 1
+        ? ''
+        : f.rest < 0
+          ? row('Pour tenir', `${esc(f0(f.left / f.days))} par jour, pas ${esc(f0(f.pace))}`)
+          : row(
+              `À ton rythme, ${f.pay ? 'avant la paie' : 'fin du mois'}`,
+              `≈ ${esc(f0(f.rest < 10000 ? f.rest : Math.round(f.rest / 1000) * 1000))}`,
+            ),
+    out = f.out ? row("Dépensé aujourd'hui", esc(f0(f.out))) : '';
+  return `<p class="fsub">${f.days === 1 && !f.pay ? 'restent ce mois-ci, nouveau budget demain' : `à dépenser ${when}`}</p>${out || pace ? `<div class="fjour frow">${out}${pace}</div>` : ''}`;
+}
+/** La chose à faire, une seule : la plus pressée. */
+function frontTodo(s) {
+  const n = TX.filter(t => toCheck(t) && !t.userCat).length,
+    tr = trialSoon(),
+    li = S.imports.filter(m => m.status !== 'annulé').at(-1),
+    ago = li ? Math.floor((Date.now() - li.at) / DAY) : 0,
+    late = dataEnd() ? E.dayDiff(dkey(new Date()), dataEnd()) : 0,
+    row = (a, ic, t, x) =>
+      `<button class="ftodo" ${a}><span class="fic"><svg class="i"><use href="#${ic}"/></svg></span><span class="sp"><b>${esc(t)}</b><small>${esc(x)}</small></span><svg class="i"><use href="#i-r"/></svg></button>`;
+  if (tr)
+    return row(
+      'data-goto="abonnements"',
+      'i-repeat',
+      `Essai ${tr.name} bientôt payant`,
+      `${fm(tr.amt)} le ${dNear(ymd(tr.next))}`,
+    );
+  if (S.held.length)
+    return row(
+      'data-goto="imports"',
+      'i-in',
+      `${S.held.length} ligne${S.held.length > 1 ? 's' : ''} à vérifier`,
+      'Dans ton dernier import',
+    );
+  if (ago >= 7 && late >= 7 && !demo)
+    return row('data-act="import"', 'i-in', `Rien depuis ${late} jours`, 'Importer le relevé');
+  if (n) {
+    const L = TX.filter(t => toCheck(t) && !t.userCat).sort((a, b) => b.d.localeCompare(a.d));
+    return row(
+      'data-goto="trier"',
+      'i-flag',
+      `${n} opération${n > 1 ? 's' : ''} à ranger`,
+      disp(L[0]) + (n > 1 ? ` et ${n - 1} autre${n > 2 ? 's' : ''}` : ''),
+    );
+  }
+  if (!demo && !S.bal)
+    return row('data-act="bal"', 'i-bank', 'Ajouter mon solde', 'Pour ne jamais promettre trop');
+  return '';
+}
+function frontHero(s, f) {
+  const past = !s.live,
+    name =
+      s.roll || s.a.getDate() === 1
+        ? cap(periodName(s))
+        : `${dShort(s.as)} → ${dShort(dkey(addD(s.b, -1)))}`,
+    arrow = (d, ic, l, ok) =>
+      `<button data-mo="${d}" aria-label="${l}" ${ok ? '' : 'disabled'}><svg class="i"><use href="#${ic}"/></svg></button>`,
+    num = f0(f.v).replace(/\s*€/, ''),
+    red = f.tone === 'r' && !f.F?.still;
+  return `<section class="front t-${f.tone}"><div class="ftop"><button class="fmon" data-act="period">${esc(name)}<svg class="i"><use href="#i-down"/></svg></button>${s.roll ? '' : arrow(-1, 'i-l', 'Mois précédent', homeCan(-1)) + arrow(1, 'i-r', 'Mois suivant', past)}</div>
+   <button class="fnum${num.length > 5 ? ' xl' : num.length > 3 ? ' lg' : ''}" data-front="why" aria-label="${esc(f0(f.v))}, voir le calcul"><span class="hv">${esc(num)}</span><i>€</i></button>
+   ${frontSay(s, f)}<div class="fvan"></div>${past ? '' : red ? '<button class="fgo" data-front="where">Où c\'est passé ?</button>' : '<button class="fgo" data-goto="jepeux">Je peux l\'acheter ?</button>'}</section>`;
+}
+const frontRows = {
+  slip(s) {
+    const L = budAlerts(s).slice(0, 3);
+    return L.length
+      ? `<div class="card fsec"><h3>Ça dérape</h3>${L.map(a => {
+          const bad = a.v > a.b;
+          return `<button class="fcat" data-go="g:${esc(a.g)}">${icon(a.g, 's')}<span class="sp"><span class="fln"><b>${esc(GROUPS[a.g][0])}</b><b class="tn${bad ? ' neg' : ''}">${bad ? `${esc(f0(a.v - a.b))} de trop` : `reste ${esc(f0(a.b - a.v))}`}</b></span><span class="fbr"><i class="${bad ? 'bad' : ''}" style="width:${(100 * clamp01(a.r)).toFixed(1)}%"></i></span></span></button>`;
+        }).join('')}</div>`
+      : '';
+  },
+  last() {
+    const L = refGroups(
+      TX.filter(t => !t.demo || demo)
+        .slice()
+        .sort((a, b) => b.d.localeCompare(a.d) || b.id.localeCompare(a.id)),
+    ).slice(0, 3);
+    return L.length
+      ? `<div class="card fsec flast"><div class="row"><h3 class="sp">Dernières opérations</h3><a class="fall" href="#operations">Tout voir</a></div><div class="list">${L.map(t => rowHTML(t, lastImpId())).join('')}</div></div>`
+      : '';
+  },
+  up(s) {
+    const L = s.upL.slice().sort((a, b) => a.d - b.d),
+      today = dkey(new Date());
+    return L.length
+      ? `<div class="card fsec"><div class="row"><h3 class="sp">Va tomber</h3><span class="sm mut">${esc(f0(s.up))} déjà retirés</span></div>${L.slice(
+          0,
+          3,
+        )
+          .map(
+            o =>
+              `<button class="fcat" data-goto="abonnements">${icon(grp(o.s.cat) || 'abo', 's')}<span class="sp"><b>${esc(o.s.name)}</b><small>${esc((ymd(o.d) < today ? 'attendu le ' : 'le ') + dSay(ymd(o.d)))}${o.s.status !== 'confirmé' ? ', estimé' : ''}</small></span><b class="tn">−${esc(fm(o.s.amt))}</b></button>`,
+          )
+          .join(
+            '',
+          )}${L.length > 3 ? `<a class="fmore" href="#calendrier">Encore ${L.length - 3}</a>` : ''}</div>`
+      : '';
+  },
+};
+function renderFront() {
+  const d = $('dash'),
+    s = stats(homeOff),
+    f = frontFace(s),
+    entering = dashIn;
+  dashIn = booting;
+  renderDash0();
+  if (s.live)
+    try {
+      dashExtras(d);
+    } catch (e) {
+      console.error(e);
+    }
+  d.insertAdjacentHTML('beforeend', dashCards(s));
+  const top = document.createElement('div');
+  top.innerHTML = frontHero(s, f);
+  if (s.live) {
+    vanBar(top.querySelector('.fvan'));
+    const l = document.createElement('div'),
+      live = !demo && liveBar(l);
+    top.insertAdjacentHTML('beforeend', live ? l.innerHTML : frontTodo(s));
+    top.append(...d.querySelectorAll(':scope > .mts'));
+    const R = f.tone === 'y' || f.tone === 'r' ? ['slip', 'last', 'up'] : ['last', 'slip', 'up'];
+    top.insertAdjacentHTML('beforeend', R.map(k => frontRows[k](s)).join('') + quizCard());
+    top.append(...d.querySelectorAll(':scope > .recap'));
+    // Dits plus haut, en mieux
+    d.querySelectorAll(
+      ':scope > :is(.alrt, .cta, .rmd[data-act="import"], .dk:not(.wide))',
+    ).forEach(e => e.remove());
+  }
+  d.querySelectorAll(':scope > :is(.mnav, .hero)').forEach(e => e.remove());
+  if (s.live) {
+    top.insertAdjacentHTML(
+      'beforeend',
+      fold('accueil', 'Plus de détails', '<div class="dash"></div>', 'homef'),
+    );
+    top.lastElementChild.lastElementChild.append(...d.children);
+    if (!demo)
+      top.lastElementChild.lastElementChild.insertAdjacentHTML(
+        'beforeend',
+        `<button class="rmd" data-act="import">${icon('transferts', 's')}<span class="sp"><b>Importer un relevé</b></span><svg class="i"><use href="#i-up"/></svg></button>`,
+      );
+  }
+  d.prepend(...top.children);
+  if (peeking) return;
+  document.documentElement.dataset.accueil = frontFull() ? f.tone : 'n';
+  frontHead(view);
+  frontTop();
+  requestAnimationFrame(() => odoTrack(d, entering));
+}
+/** L'accueil porte son titre dans sa couleur : l'en-tête de page s'efface. */
+function frontHead(v) {
+  SW_TOP().classList.toggle('nohd', v === 'accueil' && frontFull());
+}
+function frontOff() {
+  delete document.documentElement.dataset.accueil;
+  frontHead(view);
+}
+/** Derrière l'heure : la couleur du bloc tant qu'il est dessous, puis le fond de la page. */
+function frontTop() {
+  const h = view === 'accueil' && $('dash').querySelector('.front');
+  if (h)
+    document.documentElement.classList.toggle(
+      'fpast',
+      h.getBoundingClientRect().bottom < safeTop() + 20,
+    );
+}
+const safeTop = () => parseFloat(getComputedStyle(document.body, '::before').height) || 0;
+addEventListener('scroll', frontTop, { passive: true });
+
+function frontWhy() {
+  const s = stats(homeOff),
+    f = s.live ? frontFace(s) : {};
+  if (!f.m) return budHow(homeOff);
+  const m = f.m,
+    line = (n, v) => `<span>${n}<em class="tn">${esc(fm(v))}</em></span>`;
+  openSheet(
+    `${HEAD(`D'où sortent ces ${esc(f0(f.v))}`)}<div class="fwhy"><div class="${f.byCash ? 'on' : ''}"><b>Ton argent</b>${line('Compte', m.bank)}${m.pocket ? line('Espèces', m.pocket) : ''}${m.due ? line(m.due > 0 ? 'Va tomber' : 'Va rentrer', -m.due) : ''}${m.keep ? line('Gardé', -m.keep) : ''}<strong class="tn">${esc(f0(m.v))}</strong></div><div class="${f.byCash ? '' : 'on'}"><b>Ton budget</b>${line('Prévu', s.dispo)}${line('Dépensé', -s.sp.tot)}${s.up ? line('Va tomber', -s.up) : ''}<strong class="tn">${esc(f0(s.rav))}</strong></div></div><p class="mut">On garde le plus petit des deux.${m.pay ? ` Ton argent doit tenir jusqu'à ta paie du ${esc(dSay(m.to))}.` : ''}</p><button class="wide" data-fhow>Comment ton budget est calculé</button>`,
+    'Le calcul',
+  );
+  sh.querySelector('[data-fhow]').onclick = () => budHow(homeOff);
+}
+function frontWhere() {
+  const s = stats(0),
+    L = Object.entries(s.sp.m)
+      .filter(x => x[1] > 0)
+      .sort((a, b) => b[1] - a[1]);
+  openSheet(
+    `${HEAD("Où c'est passé")}<div class="fwhere">${L.map(([g, v]) => {
+      const b = envOf(g),
+        bad = b && v > b;
+      return `<button class="fcat" data-fgo="${esc(g)}">${icon(g, 's')}<span class="sp"><b>${esc(GROUPS[g][0])}</b><small>${b ? (bad ? `${esc(f0(v - b))} de trop` : `sur ${esc(f0(b))}`) : `${pct(v, s.sp.tot)} % de tes dépenses`}</small></span><b class="tn${bad ? ' neg' : ''}">${esc(f0(v))}</b></button>`;
+    }).join('')}</div>`,
+    "Où c'est passé",
+  );
+  sh.querySelectorAll('[data-fgo]').forEach(
+    b =>
+      (b.onclick = () => {
+        closeSheet(true);
+        showList({ cat: 'g:' + b.dataset.fgo, ...homeP(), type: 'out' });
+      }),
+  );
+}
+$('dash').addEventListener('click', e => {
+  const b = e.target.closest('[data-front]');
+  if (b) (b.dataset.front === 'why' ? frontWhy : frontWhere)();
+});
+
 const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Sur iPhone : sous 10 ms une touche légère, sous 20 une moyenne, au-delà une forte
 function buzz(pattern) {
@@ -45687,7 +46360,7 @@ function msegMove(w, snap) {
   w._seen = true;
 }
 // Compteur à rouleaux : chaque chiffre roule vers sa valeur, sans bouger la mise en page
-const ODO_SEL = '.hero .hv,.tile b,.balc b.tn,.capc .sp b,.cashc b';
+const ODO_SEL = '.hero .hv,.fnum .hv,.tile b,.balc b.tn,.capc .sp b,.cashc b';
 function odo(el, from) {
   if (RM() || booting || !el || el._odo) return;
   const to = el.textContent;
@@ -45741,7 +46414,7 @@ function odo(el, from) {
 }
 const ODO_LAST = new Map();
 function odoKey(el, i) {
-  const t = el.closest('.tile,.hero,.balc,.capc,.cashc');
+  const t = el.closest('.tile,.hero,.fnum,.balc,.capc,.cashc');
   return (t?.dataset.k || t?.className.split(' ')[0] || 'x') + ':' + i;
 }
 function odoTrack(d, entering) {
@@ -46032,6 +46705,7 @@ function startCard(d) {
 }
 function renderDash() {
   if (swpHeld()) return;
+  if (!peeking && (fresh() || !frontOn())) frontOff();
   if (fresh()) {
     startCard($('dash'));
     try {
@@ -46041,6 +46715,7 @@ function renderDash() {
     }
     return;
   }
+  if (frontOn()) return renderFront();
   renderDash0();
   // Un chiffre ne roule que s'il vient de changer sous les yeux, jamais en arrivant sur l'écran
   const ent = dashIn;
@@ -46254,6 +46929,12 @@ const offBank = s => {
 };
 // Dépense courante par jour. Ce qui revient à date fixe est compté à sa date, pas ici.
 const dailyPace = (back = 60) => once('pace' + back, () => paceFind(back));
+// « Tant par jour » n'aide que si c'est moins que d'habitude : 300 € sur les deux derniers jours
+// du mois ne font pas 150 € par jour.
+const dayTight = (left, days) => {
+  const p = dailyPace(30);
+  return days > 1 && left > 0 && (p ? left / days < p.n : days >= 7);
+};
 function paceFind(back) {
   const now = new Date(),
     today = dkey(now),
@@ -46274,10 +46955,26 @@ function paceFind(back) {
   const L = inR(from, (late ? end : today) + 'T99').filter(
       t => (t.amt < 0 || t.cat === 'retrait') && !ex.has(t.id) && !fixed.has(t.id),
     ),
-    by = spendBy(L);
+    by = spendBy(L),
+    dayBy = {};
+  L.forEach(t => (dayBy[t.d.slice(0, 10)] ??= []).push(t));
+  // Une journée normale : un ou deux jours hors norme (un téléphone, un voyage) ne la font pas
+  const each = Object.values(dayBy)
+    .map(l => spendBy(l).tot)
+    .sort((a, b) => a - b);
+  let sum = each.reduce((x, y) => x + y, 0),
+    left = days;
+  for (let i = 0; i < 2 && each.length > 3 && left > 7; i++) {
+    const top = each.at(-1);
+    if (top <= 4 * ((sum - top) / (left - 1))) break;
+    each.pop();
+    sum -= top;
+    left--;
+  }
   return {
     days,
     v: by.tot / days,
+    n: Math.max(0, sum / left),
     bank: Math.max(0, bankOut(L)) / days,
     m: Object.fromEntries(Object.entries(by.m).map(([g, x]) => [g, x / days])),
   };
@@ -49077,7 +49774,11 @@ const QRUN = {
         `budget du mois : ${f0(s.dispo)}`,
         `déjà dépensé : ${f0(s.sp.tot)}`,
         s.rav >= 0 ? `il reste : ${f0(s.rav)}` : `dépassé de : ${f0(-s.rav)}`,
-        ...(s.dl ? [`encore ${s.dl} jours, soit ${f0(Math.max(0, s.perDay || 0))} par jour`] : []),
+        ...(s.dl
+          ? [
+              `encore ${s.dl} jours${dayTight(s.rav, s.dl) ? `, soit ${f0(s.perDay)} par jour` : ''}`,
+            ]
+          : []),
         ...R.map(
           r =>
             `${GROUPS[r.g][0]} : ${f0(r.x)} sur ${f0(r.b)}, ${r.over ? `dépassé de ${f0(r.over)}` : `reste ${f0(r.left)}`}${r.up ? `, dont ${f0(r.up)} encore à payer` : ''}`,
@@ -50818,7 +51519,7 @@ function liveBook() {
         {
           when: 'reste',
           min: 0,
-          text: `Il te reste {reste} jusqu'au ${end}${s.dl > 1 ? `, soit {reste/${s.dl}} par jour` : ''}.`,
+          text: `Il te reste {reste} jusqu'au ${end}${dayTight(s.rav, s.dl) ? `, soit {reste/${s.dl}} par jour` : ''}.`,
         },
         { when: 'reste', text: 'Tu as dépassé ton budget de {-reste}.' },
         { text: old },
@@ -53746,7 +54447,7 @@ function dashExtras(d) {
     ep = epEff();
   if (((sv.out || ep) && !demo) || ns)
     out.push(
-      `<div class="minis">${sv.out || ep ? `<button class="mini" data-goto="budgets"><small>Mis de côté</small><b class="tn ${sv.net >= ep && sv.net > 0 ? 'pos' : ''}">${esc(f0(Math.max(0, sv.net)))}</b><span>${ep ? 'sur ' + esc(f0(ep)) + ' prévus' : 'vers tes livrets'}</span></button>` : ''}${ns ? `<div class="mini"><small>Sans dépense</small><b class="tn">${ns.streak} jour${ns.streak > 1 ? 's' : ''}</b><span>${ns.month} ce mois · record ${ns.best}</span></div>` : ''}</div>`,
+      `<div class="minis">${sv.out || ep ? `<button class="mini" data-goto="budgets"><small>Mis de côté</small><b class="tn ${sv.net >= ep && sv.net > 0 ? 'pos' : ''}">${esc(f0(Math.max(0, sv.net)))}</b><span>${ep ? 'sur ' + esc(f0(ep)) + ' prévus' : 'vers tes livrets'}</span></button>` : ''}${ns ? `<div class="mini"><small>Jours sans dépense</small><b class="tn">${ns.month}</b><span>${ns.streak > 1 ? `ce mois-ci, dont ${ns.streak} d'affilée` : 'ce mois-ci'}</span></div>` : ''}</div>`,
     );
   const W = wallet();
   if (W.on && !demo)
@@ -53777,6 +54478,9 @@ function dashExtras(d) {
   const b = d.querySelector('.balc');
   if (out.length) (b || d.lastElementChild).insertAdjacentHTML('afterend', out.join(''));
 }
+// Le repère du graphique : une journée normale, pas le budget divisé par trente
+const dayUsual = (s, days) =>
+  Math.max(1, (s.live && s.pace?.n) || s.sp.tot / Math.max(1, s.live ? s.elapsed : days));
 function renderDash0() {
   if (!demo && TX.length && !onbShown && ov.hidden && onbMissing().length) {
     onbShown = true;
@@ -53824,7 +54528,7 @@ function renderDash0() {
     F
       ? mtHero(F, low)
       : `<div class="hl">${over ? 'Dépassement' : past ? "Il t'est resté" : 'Il te reste'}</div>
-     <div class="hv">${esc(f0(Math.abs(s.rav)))}</div><div class="hs">${over ? 'au-dessus de ton budget' : past ? 'sur ton budget du mois' : s.roll ? 'sur ton dernier mois' : `soit <b>${esc(f0(low ? Math.min(s.perDay, Math.max(0, bk.v + pk) / Math.max(1, s.dl)) : s.perDay))} par jour</b> · ${s.dl} jour${s.dl > 1 ? 's' : ''} restant${s.dl > 1 ? 's' : ''}`}</div>${low}
+     <div class="hv">${esc(f0(Math.abs(s.rav)))}</div><div class="hs">${over ? 'au-dessus de ton budget' : past ? 'sur ton budget du mois' : s.roll ? 'sur ton dernier mois' : `${dayTight(low ? Math.max(0, bk.v + pk) : s.rav, s.dl) ? `soit <b>${esc(f0(low ? Math.min(s.perDay, Math.max(0, bk.v + pk) / Math.max(1, s.dl)) : s.perDay))} par jour</b> · ` : ''}${s.dl} jour${s.dl > 1 ? 's' : ''} restant${s.dl > 1 ? 's' : ''}`}</div>${low}
      <div class="hbar"><i class="${s.sp.tot > (lim * dayPct) / 100 ? 'over' : ''}" style="width:${spentPct}%"></i><b style="left:calc(${dayPct}% - 1px)"></b></div>
      <div class="hrow"><span>${esc(f0(s.dispo))} de budget − ${esc(f0(s.sp.tot))} dépensés${s.up >= 50 ? ` − ${esc(f0(s.up))} à venir` : ''}</span></div>${MT_WHY}`
   }</button>${!past && mtK() === 'fois' ? mtStrip(s) : ''}
@@ -53887,7 +54591,7 @@ function renderDash0() {
    ${trialSoon() && !past ? `<button class="cta wide" data-goto="abonnements">${icon('abo')}<span class="sp"><b>Essai ${esc(trialSoon().name)} : ${esc(fm(trialSoon().amt))} le ${esc(dNear(ymd(trialSoon().next)))}</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
    ${nChk && !past ? `<button class="cta wide" data-goto="trier">${icon('a_classer')}<span class="sp"><b>${nChk} opération${nChk > 1 ? 's' : ''} à trier</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
    ${S.held.length && !past ? `<button class="cta wide" data-goto="imports">${icon('transferts')}<span class="sp"><b>${S.held.length} ligne${S.held.length > 1 ? 's' : ''} d'import à vérifier</b></span><svg class="i"><use href="#i-r"/></svg></button>` : ''}
-   <div class="card chartc wide"><div class="row"><h3 class="sp">Dépenses par jour</h3><span class="sm mut dbud">budget ${esc(f0(Math.max(1, s.dispo) / days))}/jour</span></div><div class="fig" id="daily"></div></div>
+   <div class="card chartc wide"><div class="row"><h3 class="sp">Dépenses par jour</h3><span class="sm mut dbud">en moyenne ${esc(f0(dayUsual(s, days)))}/jour</span></div><div class="fig" id="daily"></div></div>
    ${ent.length ? `<div class="cats wide" role="list">${ent.map(([g, x]) => `<button class="cat" role="listitem" data-go="g:${g}">${icon(g)}<span><b>${esc(f0(x))}<em>${pct(x, s.sp.tot)} %</em></b><small>${esc(GROUPS[g][0])}</small></span></button>`).join('')}</div>` : ''}`;
   drawDaily(s);
 }
@@ -53911,7 +54615,7 @@ function drawDaily(s) {
     nb[i] += c;
   });
   // Un ou deux jours hors norme écraseraient tous les autres : leur barre est coupée et chiffrée
-  const ideal = Math.max(1, s.dispo) / days,
+  const ideal = dayUsual(s, days),
     big = by.slice().sort((a, b) => b - a),
     base = k => Math.max(ideal * 1.6, big[k] || 0),
     cut = [2, 1].find(k => big[k - 1] > 2.5 * base(k)) || 0,
@@ -53968,7 +54672,7 @@ function drawDaily(s) {
     [0, Math.floor(days / 2), days - 1].forEach((i, k) => {
       h += `<text x="${k === 0 ? Lp : k === 2 ? W - Rp : X(i) + bw / 2}" y="${H - 4}" font-size="11" fill="var(--mut)" text-anchor="${k === 0 ? 'start' : k === 2 ? 'end' : 'middle'}">${esc(dShort(dayOf(i)))}</text>`;
     });
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dépenses par jour, en orange les jours au-dessus du budget journalier">${h}${hit}</svg><div class="ctip" hidden></div>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dépenses par jour, en orange les jours au-dessus de ta moyenne">${h}${hit}</svg><div class="ctip" hidden></div>`;
     box._hov = e => {
       const tip = box.querySelector('.ctip'),
         bars = box.querySelectorAll('.b');
@@ -55140,7 +55844,7 @@ function respectCard() {
     return `<div class="card"><h2>Ton budget</h2><button class="pri" id="bSet" style="width:100%;min-height:50px;margin-top:4px">Le fixer</button></div>`;
   const top = F
     ? `<h2>${esc(F.t)}</h2><div class="rsv tn${F.over ? ' bad' : ''}">${esc(f0(Math.abs(F.left)))}</div><p class="rsn">${F.sub}</p>${F.r == null ? '' : `<span class="tr rs"><i style="width:${(100 * clamp01(F.r)).toFixed(1)}%;background:${F.over ? 'var(--dan)' : 'var(--acc)'}"></i>${F.mark == null ? '' : `<b style="left:${(100 * clamp01(F.mark)).toFixed(1)}%"></b>`}</span>`}<p class="sm mut">${esc(F.l)}${F.rr ? ` · ${esc(F.rr)}` : ''}</p>${F.note ? `<p class="sm mut">${esc(cap(F.note))}</p>` : ''}`
-    : `<h2>${over ? 'Dépassement' : 'Encore à dépenser'}</h2><div class="rsv tn${over ? ' bad' : ''}">${esc(f0(Math.abs(s.rav)))}</div>${s.perDay > 0 ? `<p class="rsn">soit <b>${esc(f0(s.perDay))} par jour</b> jusqu'au ${esc(end)}</p>` : ''}${bar(s.sp.tot, s.dispo, over ? 'var(--dan)' : 'var(--acc)')}<p class="sm mut">${esc(f0(s.sp.tot))} dépensés sur ${esc(f0(s.dispo))}${s.up ? ` · ${esc(f0(s.up))} à venir` : ''}</p>${state ? `<p class="rsm ${state[0]}">${esc(state[1])}</p>` : ''}${tight && odd && odd.d > s.dispo * 0.05 ? `<p class="sm mut">Ce qui change le plus : ${esc(GROUPS[odd.g][0])}, ${esc(f0(odd.d))} de plus que d'habitude</p>` : ''}`;
+    : `<h2>${over ? 'Dépassement' : 'Encore à dépenser'}</h2><div class="rsv tn${over ? ' bad' : ''}">${esc(f0(Math.abs(s.rav)))}</div>${s.perDay > 0 ? `<p class="rsn">${dayTight(s.rav, s.dl) ? `soit <b>${esc(f0(s.perDay))} par jour</b> ` : ''}jusqu'au ${esc(end)}</p>` : ''}${bar(s.sp.tot, s.dispo, over ? 'var(--dan)' : 'var(--acc)')}<p class="sm mut">${esc(f0(s.sp.tot))} dépensés sur ${esc(f0(s.dispo))}${s.up ? ` · ${esc(f0(s.up))} à venir` : ''}</p>${state ? `<p class="rsm ${state[0]}">${esc(state[1])}</p>` : ''}${tight && odd && odd.d > s.dispo * 0.05 ? `<p class="sm mut">Ce qui change le plus : ${esc(GROUPS[odd.g][0])}, ${esc(f0(odd.d))} de plus que d'habitude</p>` : ''}`;
   return `<div class="card">${top}<button class="howb" id="abHow">Comment c'est calculé<svg class="i"><use href="#i-r"/></svg></button></div>
   ${mtK() === 'fois' ? mtStrip(s) : ''}${mtCard(s)}
   <div class="card" style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><h2 class="sp">Tes ${esc(f0(s.dispo))}</h2><button class="soft" id="bProp" ${mtAuto() ? 'hidden' : ''}><svg class="i" style="vertical-align:-4px"><use href="#i-spark"/></svg> Proposer</button></div>
@@ -55498,7 +56202,7 @@ function howHTML(off, open) {
       esc(fm(Math.abs(s.rav))),
       s.rav < 0 ? 'big neg' : 'big',
     ) +
-    (s.perDay != null && s.rav > 0
+    (s.perDay != null && dayTight(s.rav, s.dl)
       ? `<p class="howd">÷ ${s.dl} jour${s.dl > 1 ? 's' : ''} = <b>${esc(f0(s.perDay))} par jour</b></p>`
       : '') +
     (s.live
@@ -55854,7 +56558,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"5.24.0","date":"2026-12-30","items":["Devine a son accueil : combien tu connais de tes dépenses, thème par thème, avec ce que tu disais et le vrai chiffre","Question du jour, sur l'accueil : une seule par jour, avec ta série","Parie sur ton week-end, ta semaine ou ton mois : l'app compte toute seule et tranche à la fin","Touche un thème pour jouer cinq questions dessus","Devine : vraies couleurs par thème, règle qui démarre au bon ordre de grandeur, chiffre au-dessus de l'aiguille","Bilan de Devine : ce que tu as gagné en connaissance, et chaque opération s'ouvre pour la corriger"]},{"version":"5.23.0","date":"2026-12-30","items":["Chaque onglet se souvient de la page où tu étais, de ta place et de ce que tu avais déplié","Touche l'onglet où tu es déjà pour revenir à son début"]},{"version":"5.22.2","date":"2026-12-30","items":["Le conseil de budget quitte l'Accueil et ne propose plus moins que ce que tu as déjà dépensé","Le montant par jour ne dépasse plus ce que tu as vraiment sur le compte et en espèces"]},{"version":"5.22.1","date":"2026-12-30","items":["En glissant d'Opérations vers l'Accueil, l'Accueil arrive déjà rempli au lieu d'un écran noir","Si tu gardes ton doigt posé au milieu d'un glissé, l'écran reste sous ton doigt"]},{"version":"5.22.0","date":"2026-12-30","items":["Glisser marche de n'importe où sur l'écran, même si ton pouce part un peu de travers","L'écran d'à côté suit ton doigt et repart à sa vitesse quand tu lâches","Ouvrir un écran ou revenir en arrière s'anime comme dans les apps de l'iPhone"]},{"version":"5.21.1","date":"2026-12-30","items":["Paiement reçu app fermée : la notification trouve le vrai nom du commerce, avec la dernière version de l'app","Un commerce que tu as déjà corrigé garde son nom dans la notification"]},{"version":"5.21.0","date":"2026-12-30","items":["Glisser à gauche ou à droite : le mois ou l'écran d'à côté suit ton doigt","Glisser passe aussi d'un onglet à l'autre : Accueil, Opérations, Analyse, Plus","Dans un écran ouvert, glisser vers la droite revient en arrière","Calendrier : glisser sur le mois pour en changer"]},{"version":"5.20.1","date":"2026-12-30","items":["Accueil : appui long sur la phrase pour la partager, le bouton est parti"]},{"version":"5.20.0","date":"2026-12-30","items":["Les vannes de paiement sont toutes réécrites : une vraie blague d'abord, l'insulte par-dessus"]},{"version":"5.19.1","date":"2026-12-30","items":["La notification d'un paiement ne dit plus ce qu'il te reste : juste la vanne"]},{"version":"5.19.0","date":"2026-12-29","items":["Nom de terminal obscur (« AM CARD ») : l'app cherche le bon commerce parmi ceux autour de toi, et tu corriges d'un appui (Lieu des paiements, nouvel IPA à installer)","Claude reçoit ces commerces quand le nom ne dit rien, jamais ta position","Un paiement que Raccourcis envoie vide à côté du vrai ne réclame plus de montant"]},{"version":"5.18.0","date":"2026-12-29","items":["Chaque paiement Apple Pay te vaut une vanne en notification, selon l'endroit, l'heure, la somme et tes habitudes (nouvel IPA à installer)","En « Sans pitié », elle t'insulte pour de vrai","Avec Claude connecté, elle est écrite exprès pour ce paiement","« Voir une vanne en notification » dans Paiements en direct, pour essayer sans payer"]},{"version":"5.17.1","date":"2026-12-29","items":["Lieu des paiements : fiche plus aérée, « Effacer les lieux gardés » seulement quand c'est éteint"]},{"version":"5.17.0","date":"2026-12-29","items":["Lieu des paiements : allume-le dans Paiements en direct, et chaque paiement Apple Pay garde son adresse (nouvel IPA à installer)","Le type de commerce, donné par Plans, range le paiement tout seul","Quand Apple Pay oublie le nom, l'app reconnaît un endroit où tu vas souvent, ou te propose les commerces autour","Tes voyages se repèrent aussi avec les villes où tu as payé"]},{"version":"5.16.2","date":"2026-12-29","items":["Apple Pay : un paiement reçu n'est plus jamais perdu, il attend même si Paiements en direct est éteint (nouvel IPA à installer)"]},{"version":"5.16.1","date":"2026-12-28","items":["Retours à la ligne plus propres partout : un guillemet, un « ? » ou un « € » reste collé à son mot","Les phrases du haut se coupent en lignes équilibrées, sans mot tout seul à la fin"]},{"version":"5.16.0","date":"2026-12-28","items":["Ton budget est plus bas : il part de ce que tu dépenses d'habitude, plus de tout ce qui rentre","D'où vient le montant : l'accueil montre budget moins dépensé, et « Comment c'est calculé » déplie tout, mois par mois","Conseillé pour toi se règle en une touche : serré, normal ou large","Par sortie et Des maximums ne te laissent plus dépenser tout ton revenu à côté","Tu as gardé un budget plus haut que ta vie d'habitude ? L'app te propose le sien, et tu peux dire non"]},{"version":"5.15.0","date":"2026-12-28","items":["Choisis ta façon de gérer dans Budgets : quatorze méthodes, chacune avec tes vrais montants","Conseillé pour toi : un budget calculé sur ce qui rentre et sur ce que tu vis déjà, sans épargne obligée","À la semaine, semaine et week-end, cagnotte du jour ou jusqu'à la paie : l'accueil dit combien il te reste maintenant","Par sortie : tant de sorties, de fast-foods ou de restos par mois, à tel prix, et ce qu'il en reste","Des maximums là où ça dérape, ou un peu plus pour ce que tu aimes, pris sur le reste","Pas envie de budget ? Juste une alerte si ton compte risque de descendre trop bas","Les widgets et l'écran verrouillé suivent la méthode choisie","Comment c'est calculé montre le détail de chaque méthode"]},{"version":"5.14.0","date":"2026-12-28","items":["Écris « 50 € reçus en liquide de mamie, coiffeur 15 » : l'app note les deux d'un coup, avec Siri aussi","Elle comprend « retiré 40 », « prêté 20 à Tom », « 3 kebabs 24 », « loyer 400 »","On te donne 50 € pour un coiffeur à 15 € : les 35 € qui restent comptent comme reçus","Les remboursements de la Sécu et de la mutuelle vont tout seuls sur le bon rendez-vous","Espèces : l'argent qui manque se range dans les mois où il est parti","Un retrait ou un dépôt noté à la main ne compte plus deux fois quand le relevé arrive","Je peux ? regarde aussi ce que tu as en poche","Prévision plus juste : le loyer n'est plus compté deux fois, et un paiement en retard reste à venir","Budget 50 / 30 / 20 : les charges d'abord, puis des montants proches de tes habitudes"]},{"version":"5.13.0","date":"2026-12-28","items":["Une erreur s'affiche sous le champ à corriger, en rouge, et dit quoi écrire","Claude, la synchro et l'import disent ce qui a coincé, avec le bouton pour réessayer ou régler","Moins de messages en bas : l'app ne t'annonce plus ce que tu viens de faire","Les écrans s'affichent d'un coup, sans fondu","Mêmes titres, arrondis, espaces et boutons Ajouter partout","Barres et montants bien alignés, et l'écart avec le mois d'avant dans une pastille","Des mots plus simples : « Tout sauvegarder », « Exporter pour Excel », « Vérifier les calculs »"]},{"version":"5.12.0","date":"2026-12-28","items":["170 nouvelles phrases sur l'accueil, dans le style « T'investis beaucoup. Dans les autres. »","Plus courtes, sans chiffres, et elles sortent plus souvent","L'app aussi a deux mots à te dire"]},{"version":"5.11.0","date":"2026-12-28","items":["Noms et catégories en entier : plus rien n'est coupé en fin de ligne","Dépenses par jour : un gros achat n'écrase plus les autres jours, sa barre est coupée et chiffrée","L'accueil prévient quand il y a moins sur ton compte que ce qui te reste de budget","Taille du texte au choix : Normal, Grand ou Géant (Réglages, Apparence)","Ajouter une règle ou un compte directement dans les Réglages","Une habitude ou un commerçant ouvre toutes ses opérations, et seulement les siennes","Boutons, filtres et cases plus faciles à toucher, couleurs plus lisibles","« Annuler » passe en haut quand une fenêtre est ouverte, il ne cache plus ses boutons"]},{"version":"5.10.0","date":"2026-12-28","items":["Plus de 300 nouvelles phrases en haut de l'accueil : courtes, drôles, faites pour la capture","Fini le relevé lu à voix haute : tes habitudes choisissent le sujet, les chiffres se font rares et jamais deux de suite","Nouvelle série « T'as le salaire d'un stagiaire… » quand ton train de vie dépasse ta paie","Les cartes à partager piochent dans les mêmes phrases"]},{"version":"5.9.1","date":"2026-12-27","items":["Une phrase du haut un peu trop longue a été raccourcie"]},{"version":"5.9.0","date":"2026-12-27","items":["Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites","En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles","Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes","Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"]},{"version":"5.8.0","date":"2026-12-26","items":["Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir","Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris","Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »","bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant","Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"]},{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"5.25.1","date":"2026-12-31","items":["Accueil : la barre qui surgissait en descendant est partie, et la couleur monte jusqu'à l'heure","Fini le « encore 30 € sur 150 € » : à la place, ce que tu as dépensé aujourd'hui et ce qu'il te restera à ton rythme","Un montant par jour ne s'affiche que s'il faut ralentir, à côté de ce que tu dépenses d'habitude","Ton argent est compté jusqu'à ta prochaine paie, même quand elle tombe le mois d'après","Le graphique des dépenses compare chaque jour à ta moyenne"]},{"version":"5.25.0","date":"2026-12-30","items":["Nouvel accueil : bleu quand ça va, jaune quand c'est serré, rouge quand c'est fini, gris quand ton relevé est trop vieux","Le gros chiffre est ce que tu peux vraiment dépenser : le plus petit entre ton budget et l'argent que tu as. Touche-le pour voir le calcul","Le widget « Il te reste » affiche le même chiffre que l'accueil","Ta journée a sa jauge : ce qu'il te reste aujourd'hui","« Je peux l'acheter ? » est juste en dessous, et devient « Où c'est passé ? » quand il n'y a plus rien","Une seule chose à faire à la fois, puis tes dernières opérations, ce qui dérape et ce qui va tomber","Tout le reste est dans « Plus de détails ». L'ancien accueil se remet dans Réglages, Apparence"]},{"version":"5.24.0","date":"2026-12-30","items":["Devine a son accueil : combien tu connais de tes dépenses, thème par thème, avec ce que tu disais et le vrai chiffre","Question du jour, sur l'accueil : une seule par jour, avec ta série","Parie sur ton week-end, ta semaine ou ton mois : l'app compte toute seule et tranche à la fin","Touche un thème pour jouer cinq questions dessus","Devine : vraies couleurs par thème, règle qui démarre au bon ordre de grandeur, chiffre au-dessus de l'aiguille","Bilan de Devine : ce que tu as gagné en connaissance, et chaque opération s'ouvre pour la corriger"]},{"version":"5.23.0","date":"2026-12-30","items":["Chaque onglet se souvient de la page où tu étais, de ta place et de ce que tu avais déplié","Touche l'onglet où tu es déjà pour revenir à son début"]},{"version":"5.22.2","date":"2026-12-30","items":["Le conseil de budget quitte l'Accueil et ne propose plus moins que ce que tu as déjà dépensé","Le montant par jour ne dépasse plus ce que tu as vraiment sur le compte et en espèces"]},{"version":"5.22.1","date":"2026-12-30","items":["En glissant d'Opérations vers l'Accueil, l'Accueil arrive déjà rempli au lieu d'un écran noir","Si tu gardes ton doigt posé au milieu d'un glissé, l'écran reste sous ton doigt"]},{"version":"5.22.0","date":"2026-12-30","items":["Glisser marche de n'importe où sur l'écran, même si ton pouce part un peu de travers","L'écran d'à côté suit ton doigt et repart à sa vitesse quand tu lâches","Ouvrir un écran ou revenir en arrière s'anime comme dans les apps de l'iPhone"]},{"version":"5.21.1","date":"2026-12-30","items":["Paiement reçu app fermée : la notification trouve le vrai nom du commerce, avec la dernière version de l'app","Un commerce que tu as déjà corrigé garde son nom dans la notification"]},{"version":"5.21.0","date":"2026-12-30","items":["Glisser à gauche ou à droite : le mois ou l'écran d'à côté suit ton doigt","Glisser passe aussi d'un onglet à l'autre : Accueil, Opérations, Analyse, Plus","Dans un écran ouvert, glisser vers la droite revient en arrière","Calendrier : glisser sur le mois pour en changer"]},{"version":"5.20.1","date":"2026-12-30","items":["Accueil : appui long sur la phrase pour la partager, le bouton est parti"]},{"version":"5.20.0","date":"2026-12-30","items":["Les vannes de paiement sont toutes réécrites : une vraie blague d'abord, l'insulte par-dessus"]},{"version":"5.19.1","date":"2026-12-30","items":["La notification d'un paiement ne dit plus ce qu'il te reste : juste la vanne"]},{"version":"5.19.0","date":"2026-12-29","items":["Nom de terminal obscur (« AM CARD ») : l'app cherche le bon commerce parmi ceux autour de toi, et tu corriges d'un appui (Lieu des paiements, nouvel IPA à installer)","Claude reçoit ces commerces quand le nom ne dit rien, jamais ta position","Un paiement que Raccourcis envoie vide à côté du vrai ne réclame plus de montant"]},{"version":"5.18.0","date":"2026-12-29","items":["Chaque paiement Apple Pay te vaut une vanne en notification, selon l'endroit, l'heure, la somme et tes habitudes (nouvel IPA à installer)","En « Sans pitié », elle t'insulte pour de vrai","Avec Claude connecté, elle est écrite exprès pour ce paiement","« Voir une vanne en notification » dans Paiements en direct, pour essayer sans payer"]},{"version":"5.17.1","date":"2026-12-29","items":["Lieu des paiements : fiche plus aérée, « Effacer les lieux gardés » seulement quand c'est éteint"]},{"version":"5.17.0","date":"2026-12-29","items":["Lieu des paiements : allume-le dans Paiements en direct, et chaque paiement Apple Pay garde son adresse (nouvel IPA à installer)","Le type de commerce, donné par Plans, range le paiement tout seul","Quand Apple Pay oublie le nom, l'app reconnaît un endroit où tu vas souvent, ou te propose les commerces autour","Tes voyages se repèrent aussi avec les villes où tu as payé"]},{"version":"5.16.2","date":"2026-12-29","items":["Apple Pay : un paiement reçu n'est plus jamais perdu, il attend même si Paiements en direct est éteint (nouvel IPA à installer)"]},{"version":"5.16.1","date":"2026-12-28","items":["Retours à la ligne plus propres partout : un guillemet, un « ? » ou un « € » reste collé à son mot","Les phrases du haut se coupent en lignes équilibrées, sans mot tout seul à la fin"]},{"version":"5.16.0","date":"2026-12-28","items":["Ton budget est plus bas : il part de ce que tu dépenses d'habitude, plus de tout ce qui rentre","D'où vient le montant : l'accueil montre budget moins dépensé, et « Comment c'est calculé » déplie tout, mois par mois","Conseillé pour toi se règle en une touche : serré, normal ou large","Par sortie et Des maximums ne te laissent plus dépenser tout ton revenu à côté","Tu as gardé un budget plus haut que ta vie d'habitude ? L'app te propose le sien, et tu peux dire non"]},{"version":"5.15.0","date":"2026-12-28","items":["Choisis ta façon de gérer dans Budgets : quatorze méthodes, chacune avec tes vrais montants","Conseillé pour toi : un budget calculé sur ce qui rentre et sur ce que tu vis déjà, sans épargne obligée","À la semaine, semaine et week-end, cagnotte du jour ou jusqu'à la paie : l'accueil dit combien il te reste maintenant","Par sortie : tant de sorties, de fast-foods ou de restos par mois, à tel prix, et ce qu'il en reste","Des maximums là où ça dérape, ou un peu plus pour ce que tu aimes, pris sur le reste","Pas envie de budget ? Juste une alerte si ton compte risque de descendre trop bas","Les widgets et l'écran verrouillé suivent la méthode choisie","Comment c'est calculé montre le détail de chaque méthode"]},{"version":"5.14.0","date":"2026-12-28","items":["Écris « 50 € reçus en liquide de mamie, coiffeur 15 » : l'app note les deux d'un coup, avec Siri aussi","Elle comprend « retiré 40 », « prêté 20 à Tom », « 3 kebabs 24 », « loyer 400 »","On te donne 50 € pour un coiffeur à 15 € : les 35 € qui restent comptent comme reçus","Les remboursements de la Sécu et de la mutuelle vont tout seuls sur le bon rendez-vous","Espèces : l'argent qui manque se range dans les mois où il est parti","Un retrait ou un dépôt noté à la main ne compte plus deux fois quand le relevé arrive","Je peux ? regarde aussi ce que tu as en poche","Prévision plus juste : le loyer n'est plus compté deux fois, et un paiement en retard reste à venir","Budget 50 / 30 / 20 : les charges d'abord, puis des montants proches de tes habitudes"]},{"version":"5.13.0","date":"2026-12-28","items":["Une erreur s'affiche sous le champ à corriger, en rouge, et dit quoi écrire","Claude, la synchro et l'import disent ce qui a coincé, avec le bouton pour réessayer ou régler","Moins de messages en bas : l'app ne t'annonce plus ce que tu viens de faire","Les écrans s'affichent d'un coup, sans fondu","Mêmes titres, arrondis, espaces et boutons Ajouter partout","Barres et montants bien alignés, et l'écart avec le mois d'avant dans une pastille","Des mots plus simples : « Tout sauvegarder », « Exporter pour Excel », « Vérifier les calculs »"]},{"version":"5.12.0","date":"2026-12-28","items":["170 nouvelles phrases sur l'accueil, dans le style « T'investis beaucoup. Dans les autres. »","Plus courtes, sans chiffres, et elles sortent plus souvent","L'app aussi a deux mots à te dire"]},{"version":"5.11.0","date":"2026-12-28","items":["Noms et catégories en entier : plus rien n'est coupé en fin de ligne","Dépenses par jour : un gros achat n'écrase plus les autres jours, sa barre est coupée et chiffrée","L'accueil prévient quand il y a moins sur ton compte que ce qui te reste de budget","Taille du texte au choix : Normal, Grand ou Géant (Réglages, Apparence)","Ajouter une règle ou un compte directement dans les Réglages","Une habitude ou un commerçant ouvre toutes ses opérations, et seulement les siennes","Boutons, filtres et cases plus faciles à toucher, couleurs plus lisibles","« Annuler » passe en haut quand une fenêtre est ouverte, il ne cache plus ses boutons"]},{"version":"5.10.0","date":"2026-12-28","items":["Plus de 300 nouvelles phrases en haut de l'accueil : courtes, drôles, faites pour la capture","Fini le relevé lu à voix haute : tes habitudes choisissent le sujet, les chiffres se font rares et jamais deux de suite","Nouvelle série « T'as le salaire d'un stagiaire… » quand ton train de vie dépasse ta paie","Les cartes à partager piochent dans les mêmes phrases"]},{"version":"5.9.1","date":"2026-12-27","items":["Une phrase du haut un peu trop longue a été raccourcie"]},{"version":"5.9.0","date":"2026-12-27","items":["Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites","En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles","Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes","Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"]},{"version":"5.8.0","date":"2026-12-26","items":["Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir","Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris","Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »","bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant","Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"]},{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
@@ -56084,9 +56788,18 @@ function wDaily(from, n) {
 // Un paiement reçu app fermée baisse ce compteur : le widget suit sans attendre la page.
 let wLive = false,
   wUnits = {};
+// Le même chiffre que l'accueil : quand l'argent manque avant le budget, c'est lui qui compte.
+function wReal(s) {
+  const f = frontOn() && s.live && !s.roll && !mtFace(s) ? frontFace(s) : null;
+  return f?.byCash && s.rav >= 0 ? f : null;
+}
 function wLeft(s, i, ups) {
   const F = mtFace(s, i),
-    days = F?.days || s.dl - i,
+    c0 = wReal(s),
+    // Après la paie, l'argent du compte ne dit plus rien : on revient au budget
+    C = c0 && i < c0.days ? c0 : null,
+    rest = C ? C.v : s.rav,
+    days = F?.days || (C ? C.days : s.dl) - i,
     over = F ? F.over : s.rav < 0,
     bare = F && F.r == null,
     part = bare ? 0 : (F?.r ?? s.sp.tot / Math.max(1, s.dispo)),
@@ -56097,18 +56810,22 @@ function wLeft(s, i, ups) {
       ? F.each
       : over || s.roll
         ? `${f0(s.sp.tot)} dépensés`
-        : wLive
-          ? `{reste/${Math.max(1, days)}} par jour`
-          : `${f0(Math.round(s.rav / Math.max(1, days)))} par jour`,
+        : !dayTight(rest, days)
+          ? C?.pay
+            ? `jusqu'à la paie`
+            : `jusqu'au ${dSay(dkey(addD(s.b, -1)))}`
+          : wLive && !!C === !!c0
+            ? `{reste/${Math.max(1, days)}} par jour`
+            : `${f0(Math.round(rest / Math.max(1, days)))} par jour`,
     left = days > 1 ? `encore ${days} jours` : 'dernier jour',
     title = F ? F.w : over ? 'Au-dessus du budget' : 'Il te reste',
     value = unit
       ? `{u${String.fromCharCode(97 + i)}}`
       : F
         ? f0(Math.abs(F.left))
-        : wLive && !over
+        : wLive && !over && !!C === !!c0
           ? '{reste}'
-          : f0(Math.abs(s.rav));
+          : f0(Math.abs(rest));
   const face = size => [
     wText(title, 13, { weight: 'semibold', color: W_SOFT }),
     wText(value, size, { weight: 'heavy', color: 'white', secret: true }),
@@ -57248,7 +57965,7 @@ function widgetsDraw() {
   wUnits = {};
   const left = daily(days, (now, i) => wLeft(s, i, upAt(now)));
   return {
-    ...(wLive && { counters: { reste: Math.round(s.rav), ...wUnits } }),
+    ...(wLive && { counters: { reste: Math.round(wReal(s)?.v ?? s.rav), ...wUnits } }),
     widgets: [
       {
         id: 'reste',
@@ -57776,7 +58493,7 @@ function renderSet() {
       .map(o => `<option value="${o[0]}" ${VAN() === o[0] ? 'selected' : ''}>${o[1]}</option>`)
       .join(
         '',
-      )}</select></div><div><label class="f" for="sQh">Devine sur l'accueil</label><select id="sQh" data-set="qhome" data-t="txt"><option value="oui" ${S.qhome !== 'non' ? 'selected' : ''}>Affiché</option><option value="non" ${S.qhome === 'non' ? 'selected' : ''}>Masqué</option></select></div></div></div>`,
+      )}</select></div><div><label class="f" for="sHo">Accueil</label><select id="sHo" data-set="home" data-t="txt"><option value="" ${frontOn() ? 'selected' : ''}>Nouveau</option><option value="avant" ${S.home === 'avant' ? 'selected' : ''}>Ancien</option></select></div><div><label class="f" for="sQh">Devine sur l'accueil</label><select id="sQh" data-set="qhome" data-t="txt"><option value="oui" ${S.qhome !== 'non' ? 'selected' : ''}>Affiché</option><option value="non" ${S.qhome === 'non' ? 'selected' : ''}>Masqué</option></select></div></div></div>`,
     argent: `<div class="card"><div class="g2">${NUMF.slice(0, 4).map(fld).join('')}</div><details class="adv"><summary>Calculs avancés</summary><div class="g2">${NUMF.slice(4).map(fld).join('')}</div></details><button class="soft wide" id="obRe" style="margin-top:12px">Refaire la configuration</button></div>`,
     comptes: `<div class="card"><h2>Comptes</h2>${S.accounts.map(a => `<div class="rl"><input data-acn="${esc(a.id)}" value="${esc(a.name || '')}" aria-label="Nom du compte"><span class="sm mut tn">${esc(a.num ? mask(a.num) : 'saisi')}</span></div>`).join('') || ''}<button class="soft" id="acAdd" style="margin-top:12px"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter un compte</button>
     <h2 style="margin-top:16px">Règles</h2>${S.rules.map((r, i) => `<div class="rl"><span>« ${esc(cap(r.m))} » ${r.s === '+' ? '(entrées)' : ''} ${r.acct ? '(' + esc(acctName(r.acct)) + ')' : ''} → <b>${esc(CAT[r.c]?.n)}</b> <span class="sm mut">${TX.filter(t => ruleHit(t, r)).length} opérations</span></span><button class="ghost dan" data-rdel="${i}">Supprimer</button></div>`).join('') || ''}<button class="soft" id="rAdd" style="margin-top:12px"><svg class="i" style="vertical-align:-4px"><use href="#i-plus"/></svg> Ajouter une règle</button></div>`,
