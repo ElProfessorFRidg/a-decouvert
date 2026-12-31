@@ -27,10 +27,8 @@ enum MapPicture {
         let options = MKMapSnapshotter.Options()
         options.mapRect = zone
         options.size = CGSize(width: ask.width, height: ask.height)
-        options.traitCollection = UITraitCollection(traitsFrom: [
-            UITraitCollection(userInterfaceStyle: ask.dark ? .dark : .light),
-            UITraitCollection(displayScale: 2),
-        ])
+        // Plans dessine toujours à la finesse de l'écran
+        options.traitCollection = UITraitCollection(userInterfaceStyle: ask.dark ? .dark : .light)
         guard let shot = try? await MKMapSnapshotter(options: options).start(),
             let data = shot.image.jpegData(compressionQuality: 0.8)
         else { return nil }

@@ -393,7 +393,7 @@ final class PageTests: XCTestCase {
         let answer = try await js("return nativeApp.tell('map', { \(zone) }).catch(() => null)")
         guard let shot = answer as? [String: Any] else { throw XCTSkip("Plans ne répond pas") }
         let data = try XCTUnwrap(Data(base64Encoded: shot["image"] as? String ?? ""))
-        XCTAssertEqual(UIImage(data: data)?.size.width, 600)
+        XCTAssertEqual(UIImage(data: data)?.size.width, 300 * UIScreen.main.scale)
         XCTAssertEqual(try XCTUnwrap(shot["x"] as? Double), 0.508, accuracy: 0.0005)
         XCTAssertEqual(try XCTUnwrap(shot["w"] as? Double), 0.001, accuracy: 0.0005)
     }
