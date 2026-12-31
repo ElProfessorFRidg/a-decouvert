@@ -507,8 +507,7 @@ precision highp float;in vec3 c0,c1;in float sd,al;uniform float ED,HW,OP;unifor
       ink = '#0c4a35',
       pap = '#ecf8e2',
       f = (w, s, st = '100%') => {
-        c.font = `${w} ${s}px "Mona W",system-ui,sans-serif`;
-        if ('fontStretch' in c) c.fontStretch = st === '100%' ? 'normal' : 'semi-expanded';
+        c.font = `${w} ${s}px "${st === '100%' ? 'Mona W' : 'Mona X'}",system-ui,sans-serif`;
       },
       ls = v => {
         if ('letterSpacing' in c) c.letterSpacing = v + 'px';
@@ -714,7 +713,7 @@ precision highp float;in vec3 c0,c1;in float sd,al;uniform float ED,HW,OP;unifor
     cls: 'e26',
     big: 0.22,
     plus: { quiz: 1, sem: 1, heure: 1 },
-    fonts: ['760 40px "Mona W"', '520 16px "Mona W"', '840 90px "Mona W"'],
+    fonts: ['760 40px "Mona W"', '760 40px "Mona X"', '520 16px "Mona W"', '840 90px "Mona W"'],
     pal,
     eng,
     png,

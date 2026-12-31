@@ -342,6 +342,15 @@ Aïe.
 C'était le même jour.`,
   ],
 };
+// Avant une chute qui n'a pas de constat
+const CD_OPEN = `Faut qu'on parle.
+T'as deux minutes ?
+Assieds-toi.
+C'est pas une question.
+J'ai refait les calculs.
+Tu vas pas aimer.
+!Pose ton téléphone. Enfin non, lis d'abord.
+!J'ai montré tes comptes à personne. Par pitié.`;
 const CD_SMSEND = `Bonne nuit.
 Je dis ça, je dis rien.
 !Je t'aime bien. Mais je témoignerai.

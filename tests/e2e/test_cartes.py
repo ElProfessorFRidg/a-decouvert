@@ -65,6 +65,19 @@ with sync_playwright() as p:
     box = pg.evaluate("(()=>{const r=document.getElementById('cdS').getBoundingClientRect();return [r.bottom<=innerHeight,document.documentElement.scrollWidth<=innerWidth]})()")
     ok('le bouton Partager est visible sans défiler', all(box), box)
 
+    ok('le gros texte est condensé, dans Safari aussi', pg.evaluate("(()=>{const c=document.createElement('canvas').getContext('2d'),w=f=>{c.font=f;return c.measureText('HEUREUSEMENT').width};return w('850 100px \"Archivo C\"')/w('850 100px \"Archivo W\"')})()") < 0.7)
+    W(700)
+    mini = pg.evaluate("[...document.querySelectorAll('.cdk canvas')].map(c=>{const d=c.getContext('2d').getImageData(0,0,200,200).data,s=new Set();for(let i=0;i<d.length;i+=404)s.add(d[i]+','+d[i+1]+','+d[i+2]+','+d[i+3]);return s.size})")
+    ok('chaque modèle montre sa carte', len(mini) == 10 and all(n > 3 for n in mini), mini)
+    fit = pg.evaluate("[...document.querySelectorAll('.cdk button,.cda button')].map(b=>b.getBoundingClientRect()).every(r=>r.left>=0&&r.right<=innerWidth&&r.width>=44&&r.height>=44)")
+    ok('tout se voit et se touche sans glisser de côté', fit and pg.evaluate("(e=>e.scrollWidth<=e.clientWidth)(document.querySelector('.cdk'))"))
+    px = "[...document.getElementById('cdV').getContext('2d').getImageData(4,4,1,1).data].join()"
+    a, col = said(), pg.evaluate(px)
+    pg.click('#cdC')
+    ok('Couleur change le fond, pas le texte', said() == a and pg.evaluate(px) != col)
+    lum = T("CD_PAL.map(p=>{const L=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]},a=L(p[0]),b=L(p[1]);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)})")
+    ok('chaque couleur laisse lire son texte', min(lum) >= 4.5, lum)
+
     draw = r"""([k,n])=>{const out=[];document.querySelector('[data-cdk='+k+']').click();for(let i=0;i<n;i++){__W.length=0;document.getElementById('cdR').click();out.push([document.getElementById('cdV').getAttribute('aria-label'),__W.slice()])}return out}"""
     vulg = re.compile(r'\b(putain|merde|con|conne|abruti|foutu|foutre|gueule|chier)\b', re.I)
     for lvl in ['trash', 'hard', 'soft']:

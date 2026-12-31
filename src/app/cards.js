@@ -5,8 +5,29 @@ const CD_W = 1080,
   // Les apps de stories posent leurs boutons au-dessus et au-dessous
   CD_TOP = 250,
   CD_BOT = 1600;
+/** Safari ignore la largeur d'une police variable dans un canvas : on la fixe sous un autre nom. */
+function fontAt(name, from, stretch) {
+  for (const sheet of document.styleSheets) {
+    let R = [];
+    try {
+      R = sheet.cssRules;
+    } catch {
+      // Feuille d'un autre site : illisible, et la police n'y est pas
+    }
+    for (const r of R)
+      if (r.type === 5 && r.style.getPropertyValue('font-family').replace(/["']/g, '') === from)
+        return document.fonts.add(
+          new FontFace(name, r.style.getPropertyValue('src'), {
+            weight: r.style.getPropertyValue('font-weight'),
+            stretch,
+          }),
+        );
+  }
+}
+fontAt('Archivo C', 'Archivo W', '62%');
+fontAt('Mona X', 'Mona W', '112.5%');
 const CD_F = {
-  big: s => `850 extra-condensed ${s}px "Archivo W",Impact,system-ui,sans-serif`,
+  big: s => `850 ${s}px "Archivo C",Impact,system-ui,sans-serif`,
   wide: s => `850 ${s}px "Archivo W",system-ui,sans-serif`,
   ui: s => `600 ${s}px Inter,system-ui,sans-serif`,
   bold: s => `800 ${s}px Inter,system-ui,sans-serif`,
@@ -25,7 +46,7 @@ const CD_PAL = [
   ['#0d5b3c', '#f4ffe9', '#ffc2e2'],
   ['#ff9ed0', '#3b0219', '#9c0038'],
   ['#cdb8ff', '#1d0b4b', '#5b1fd6'],
-  ['#111111', '#ffffff', '#ff5a4f'],
+  ['#7a1036', '#fff0e2', '#ffc83d'],
   ['#d9ff43', '#111111', '#4a2bff'],
 ];
 // Un texte entre ces deux marques se dessine en barre noire
@@ -126,8 +147,10 @@ const cdLine = (c, x1, y1, x2, y2, col, w = 3, dash = []) => {
 const cdShade = (c, f) => {
   c.save();
   c.shadowColor = 'rgba(0,0,0,.28)';
-  c.shadowBlur = 60;
-  c.shadowOffsetY = 26;
+  // L'ombre ne suit pas l'échelle du canvas : les vignettes la réduisent elles-mêmes
+  const k = c.getTransform().a;
+  c.shadowBlur = 60 * k;
+  c.shadowOffsetY = 26 * k;
   f();
   c.restore();
 };
@@ -250,35 +273,47 @@ const CARDS = {
         m = !end && t.match(/^(.{12,}?[.?!»]) (?=[A-ZÀ-Ý«])(.+)$/);
       return end
         ? { a: t.slice(0, -end.length).trim(), b: end }
-        : { a: m ? m[1] : '', b: m ? m[2] : t };
+        : { a: m ? m[1] : cdPick(CD_OPEN), b: m ? m[2] : t };
     },
     draw(c, x, P, h) {
-      const [bg, ink, two] = P;
+      const [bg, ink] = P,
+        A = { w: 816, size: 50, font: CD_F.ui, lh: 1.28, h: 330, fill: '#17181c' },
+        B = { w: 920, font: CD_F.big, lh: 0.94, up: true, even: true, min: 70, fill: ink };
       c.fillStyle = bg;
       c.fillRect(0, 0, CD_W, CD_H);
-      const A = { w: 920, size: 62, font: CD_F.bold, lh: 1.24, h: 420, even: true, fill: two },
-        B = {
-          w: 920,
-          size: 230,
-          font: CD_F.big,
-          lh: 0.98,
-          up: true,
-          even: true,
-          h: 860,
-          min: 70,
-          fill: ink,
-        },
-        ha = x.a ? cdText(c, h(x.a), 0, 0, { ...A, dry: true }).h + 56 : 0,
-        hb = cdText(c, h(x.b), 0, 0, { ...B, dry: true }).h;
-      let y = Math.max(CD_TOP + 110, (CD_TOP + CD_BOT - ha - hb) / 2 + 30);
-      cdText(c, "Mon appli de budget m'a dit :", 80, CD_TOP, {
-        w: 920,
-        size: 40,
-        font: CD_F.ui,
+      // Le constat arrive comme une notification, la chute remplit le reste
+      const hn = 150 + cdText(c, h(x.a), 0, 0, { ...A, dry: true }).h,
+        gap = 72;
+      Object.assign(B, { size: 440, h: CD_BOT - CD_TOP - hn - gap });
+      const hb = cdText(c, h(x.b), 0, 0, { ...B, dry: true }).h;
+      let y = (CD_TOP + CD_BOT - hn - gap - hb) / 2;
+      cdBox(c, 60, y, 960, hn, 56, '#ffffff');
+      cdBox(c, 100, y + 38, 64, 64, 18, bg);
+      cdText(c, '€', 100, y + 42, {
+        w: 64,
+        size: 46,
+        font: CD_F.bold,
         fill: ink,
+        align: 'center',
+        n: 1,
       });
-      if (x.a) cdText(c, h(x.a), 80, y, A);
-      y += ha;
+      cdText(c, 'Mon appli de budget', 186, y + 46, {
+        w: 520,
+        size: 38,
+        font: CD_F.bold,
+        fill: '#17181c',
+        n: 1,
+      });
+      cdText(c, 'maintenant', 720, y + 48, {
+        w: 260,
+        size: 34,
+        font: CD_F.ui,
+        fill: '#666a73',
+        align: 'right',
+        n: 1,
+      });
+      cdText(c, h(x.a), 100, y + 114, A);
+      y += hn + gap;
       cdText(c, h(x.b), 80, y, B);
     },
   },
@@ -652,10 +687,10 @@ const CARDS = {
       return { L, ai: used, avg: L.reduce((a, x) => a + x[1], 0) / L.length };
     },
     draw(c, x, P, h) {
-      c.fillStyle = '#f1f0ec';
+      const [bg, top] = P;
+      c.fillStyle = bg;
       c.fillRect(0, 0, CD_W, CD_H);
       const ink = '#17181c',
-        mut = '#666a73',
         gold = '#f2a100',
         off = '#d9d8d2',
         size = { w: 780, size: 44, font: CD_F.ui, lh: 1.32, h: 176, even: true },
@@ -666,7 +701,7 @@ const CARDS = {
         w: 560,
         size: 104,
         font: CD_F.bold,
-        fill: ink,
+        fill: top,
         n: 1,
         lh: 1.1,
       });
@@ -675,7 +710,7 @@ const CARDS = {
         w: 400,
         size: 104,
         font: CD_F.bold,
-        fill: ink,
+        fill: top,
         align: 'right',
         n: 1,
         lh: 1.1,
@@ -684,10 +719,10 @@ const CARDS = {
         w: 500,
         size: 36,
         font: CD_F.ui,
-        fill: mut,
+        fill: top,
         n: 1,
       });
-      cdStars(c, Math.round(x.avg), 790, y + 128, 19, gold, off);
+      cdStars(c, Math.round(x.avg), 790, y + 128, 19, top, top + '40');
       y += 210;
       x.L.forEach((l, i) => {
         cdBox(c, 70, y, 940, hs[i], 36, '#ffffff');
@@ -738,31 +773,33 @@ const CARDS = {
       return { L };
     },
     draw(c, x, P, h) {
-      const dark = P[0] === '#111111' || P[0] === '#2436ff' || P[0] === '#0d5b3c',
-        bg = dark ? '#000000' : '#ffffff',
-        ink = dark ? '#ffffff' : '#0b0b0c',
-        gray = dark ? '#26262a' : '#e9e9ec',
-        T = { w: 640, size: 46, font: CD_F.ui, lh: 1.26 };
+      const [bg, ink, two] = P,
+        // Encre claire : mes bulles se confondraient avec les siennes, blanches
+        mine = parseInt(ink.slice(1, 3), 16) > 200 ? two : ink;
       c.fillStyle = bg;
       c.fillRect(0, 0, CD_W, CD_H);
-      const B = x.L.map(([me, t], i) => {
+      // Une longue conversation s'écrit plus petit plutôt que de sortir de la zone visible
+      let T = { w: 700, size: 60, font: CD_F.ui, lh: 1.24 },
+        B,
+        H;
+      do {
+        T = { ...T, size: T.size - 2 };
+        B = x.L.map(([me, t], i) => {
           const r = cdText(c, h(t), 0, 0, { ...T, dry: true });
-          return { me, t, h: r.h + 44, w: r.w + 68, gap: x.L[i + 1]?.[0] === me ? 10 : 30 };
-        }),
-        H = 270 + B.reduce((a, b) => a + b.h + b.gap, 0);
+          return { me, t, h: r.h + 52, w: r.w + 76, gap: x.L[i + 1]?.[0] === me ? 10 : 30 };
+        });
+        H = 236 + B.reduce((a, b) => a + b.h + b.gap, 0);
+      } while (H > CD_BOT - CD_TOP + 40 && T.size > 34);
       let y = Math.max(CD_TOP - 10, (CD_H - H) / 2 - 20);
-      const g = c.createLinearGradient(0, y, 0, y + 130);
-      g.addColorStop(0, '#a5abb8');
-      g.addColorStop(1, '#7c828f');
       c.beginPath();
       c.arc(CD_W / 2, y + 66, 66, 0, 7);
-      c.fillStyle = g;
+      c.fillStyle = '#ffffff';
       c.fill();
       cdText(c, '€', CD_W / 2 - 66, y + 20, {
         w: 132,
         size: 76,
         font: CD_F.bold,
-        fill: '#fff',
+        fill: '#17181c',
         align: 'center',
         n: 1,
       });
@@ -777,8 +814,8 @@ const CARDS = {
       y += 236;
       B.forEach(b => {
         const bx = b.me ? CD_W - 60 - b.w : 60;
-        cdBox(c, bx, y, b.w, b.h, 40, b.me ? '#0a6cff' : gray);
-        cdText(c, h(b.t), bx + 34, y + 20, { ...T, fill: b.me ? '#ffffff' : ink });
+        cdBox(c, bx, y, b.w, b.h, 48, b.me ? mine : '#ffffff');
+        cdText(c, h(b.t), bx + 38, y + 26, { ...T, fill: b.me ? bg : '#17181c' });
         y += b.h + b.gap;
       });
     },
@@ -967,19 +1004,11 @@ const CARDS = {
       c.fillRect(440, y + 104, 200, 14);
       c.restore();
       y += ph + 34;
-      x.L.forEach(t => {
-        y +=
-          cdText(c, h(t), X, y, {
-            w,
-            size: 48,
-            font: CD_F.serif,
-            fill: ink,
-            align: 'center',
-            lh: 1.2,
-            h: 116,
-            even: true,
-          }).h + 12;
-      });
+      const T = { w, size: 50, font: CD_F.serif, fill: ink, align: 'center', lh: 1.2, even: true },
+        tall = () => x.L.reduce((a, t) => a + cdText(c, h(t), X, 0, { ...T, dry: true }).h + 12, 0);
+      do T.size -= 2;
+      while (tall() > 260 && T.size > 34);
+      x.L.forEach(t => (y += cdText(c, h(t), X, y, T).h + 12));
       y += 10;
       y +=
         cdText(c, x.signe, X, y, {
@@ -1053,7 +1082,7 @@ const CARDS = {
         X = 90,
         w = 900,
         C = { w: 760, fill: ink, align: 'center', even: true };
-      c.fillStyle = '#22211f';
+      c.fillStyle = P[0];
       c.fillRect(0, 0, CD_W, CD_H);
       // Plus il y a à dire, plus on écrit petit : le cadre ne sort pas de la zone visible
       let k = 1.06,
@@ -1092,45 +1121,85 @@ async function cardsSheet(k = 'phrase', first = '') {
     made = {},
     get = k => (made[k] ??= CARDS[k].make(D, k === 'phrase' ? first : '')),
     can = Object.keys(CARDS).filter(get);
-  let pal = Math.floor(Math.random() * CD_PAL.length);
-  const eye = (id, on, t) =>
-    `<button data-cde="${id}" aria-pressed="${!on}" aria-label="${t} visibles">${svgI(on ? 'i-eyeoff' : 'i-eye', 18)}<span>${t}</span></button>`;
+  const n = CD_PAL.length,
+    from = Math.floor(Math.random() * n),
+    // Chaque modèle a sa couleur : la vignette montre ce qu'on aura
+    pal = Object.fromEntries(can.map((x, i) => [x, (from + i * 3) % n])),
+    act = (at, ic, t) => `<button ${at}>${svgI(ic, 22)}<span>${t}</span></button>`,
+    eye = (id, on, t) =>
+      act(
+        `data-cde="${id}" aria-pressed="${!on}" aria-label="${t} visibles"`,
+        on ? 'i-eyeoff' : 'i-eye',
+        t,
+      );
   openSheet(
-    `${HEAD('À partager')}<button class="cdz" id="cdN" aria-label="Une autre"><canvas id="cdV" width="${CD_W}" height="${CD_H}" role="img"></canvas></button>
-    <div class="cdk" role="group" aria-label="Modèle">${can.map(x => `<button data-cdk="${x}" aria-pressed="${x === k}">${CARDS[x].n}</button>`).join('')}</div>
-    <div class="cda"><button id="cdR">${svgI('i-redo', 18)}<span>Une autre</span></button>${eye('cdV', S.cdV, 'Montants')}${eye('cdN', S.cdN, 'Noms')}</div>
+    `${HEAD('À partager')}<div class="cdm"><button class="cdz" id="cdN" aria-label="Une autre"><canvas id="cdV" width="${CD_W}" height="${CD_H}" role="img"></canvas></button>
+    <div class="cda">${act('id="cdR"', 'i-redo', 'Une autre')}<button id="cdC"><i></i><span>Couleur</span></button>${eye('cdV', S.cdV, 'Montants')}${eye('cdN', S.cdN, 'Noms')}</div></div>
+    <div class="cdk" role="group" aria-label="Modèle">${can.map(x => `<button data-cdk="${x}" aria-pressed="${x === k}" aria-label="${CARDS[x].n}"><canvas width="200" height="200" aria-hidden="true"></canvas></button>`).join('')}</div>
     <div class="sfoot"><button class="pri" id="cdS">Partager</button></div>`,
     'À partager',
   );
   const cv = $('cdV'),
-    c = cv.getContext('2d');
+    c = cv.getContext('2d'),
+    hide = t => cdHide(t, D);
   // Sans la police, le premier dessin sortirait dans une autre
   await Promise.all(
-    ['850 90px "Archivo W"', '800 40px Inter', '600 40px Inter'].map(f =>
+    ['850 90px "Archivo C"', '850 90px "Archivo W"', '800 40px Inter', '600 40px Inter'].map(f =>
       document.fonts.load(f, 'Aé€'),
     ),
   ).catch(() => {});
-  const draw = () => {
-    if (!cv.isConnected) return;
-    cdSaid = [];
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, CD_W, CD_H);
-    const x = get(k);
-    CARDS[k].draw(c, x, CD_PAL[pal], t => cdHide(t, D));
-    if (x.ai?.some(a => !a.u)) {
-      x.ai.forEach(a => (a.u = 1));
-      save();
-    }
-    cv.setAttribute('aria-label', cdSaid.join(' '));
-  };
-  const next = () => {
-    first = '';
-    made[k] = CARDS[k].make(D);
-    cardsAsk().catch(() => {});
-    pal = (pal + 1 + Math.floor(Math.random() * (CD_PAL.length - 1))) % CD_PAL.length;
-    draw();
-  };
+  const mini = x => {
+      const m = $('sheet').querySelector(`[data-cdk="${x}"] canvas`),
+        g = m?.getContext('2d'),
+        z = m?.width / CD_W;
+      if (!m) return;
+      g.setTransform(z, 0, 0, z, 0, -210 * z);
+      CARDS[x].draw(g, get(x), CD_PAL[pal[x]], hide);
+    },
+    // Une vignette par image : la carte, elle, est déjà là
+    minis = L => {
+      const [x, ...rest] = L;
+      if (!x || !cv.isConnected) return;
+      mini(x);
+      setTimeout(minis, 0, rest);
+    },
+    draw = () => {
+      if (!cv.isConnected) return;
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.clearRect(0, 0, CD_W, CD_H);
+      const x = get(k);
+      cdSaid = [];
+      CARDS[k].draw(c, x, CD_PAL[pal[k]], hide);
+      cv.setAttribute('aria-label', cdSaid.join(' '));
+      if (x.ai?.some(a => !a.u)) {
+        x.ai.forEach(a => (a.u = 1));
+        save();
+      }
+      // Le journal et l'affiche ont leur papier
+      $('cdC').disabled = k === 'une' || k === 'recherche';
+      $('cdC').firstElementChild.style.background = CD_PAL[(pal[k] + 1) % n][0];
+    },
+    pop = () =>
+      RM() ||
+      cv.animate([{ transform: 'scale(.96)' }, { transform: 'none' }], {
+        duration: 180,
+        easing: 'ease-out',
+      }),
+    next = () => {
+      first = '';
+      made[k] = CARDS[k].make(D);
+      cardsAsk().catch(() => {});
+      pal[k] = (pal[k] + 1) % n;
+      draw();
+      mini(k);
+      pop();
+    };
   $('cdN').onclick = $('cdR').onclick = next;
+  $('cdC').onclick = () => {
+    pal[k] = (pal[k] + 1) % n;
+    draw();
+    mini(k);
+  };
   $('sheet')
     .querySelectorAll('[data-cdk]')
     .forEach(
@@ -1140,12 +1209,8 @@ async function cardsSheet(k = 'phrase', first = '') {
           $('sheet')
             .querySelectorAll('[data-cdk]')
             .forEach(x => x.setAttribute('aria-pressed', x === b));
-          b.scrollIntoView({
-            inline: 'center',
-            block: 'nearest',
-            behavior: RM() ? 'auto' : 'smooth',
-          });
           draw();
+          pop();
         }),
     );
   $('sheet')
@@ -1159,9 +1224,12 @@ async function cardsSheet(k = 'phrase', first = '') {
           b.querySelector('use').setAttribute('href', S[id] ? '#i-eyeoff' : '#i-eye');
           save();
           draw();
+          minis(can);
         }),
     );
   $('cdS').onclick = e => imgSave(() => cv, `carte-${k}.png`, e.currentTarget);
   draw();
+  // Après l'ouverture de la feuille, pour ne pas la faire saccader
+  setTimeout(minis, RM() ? 0 : 320, can);
   cardsAsk().catch(() => {});
 }
