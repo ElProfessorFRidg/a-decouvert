@@ -10,7 +10,7 @@ final class Native: NSObject, UITabBarDelegate {
     /// Donné à la page, qui n'utilise que ce que cet IPA connaît.
     static let abilities = [
         "bar", "menu", "widgets", "reminders", "shortcuts", "badge", "owner", "live", "night", "go",
-        "place", "roast",
+        "place", "roast", "map",
     ]
 
     struct Bar: Decodable {
@@ -134,6 +134,9 @@ final class Native: NSObject, UITabBarDelegate {
                 "allowed": await Place.shared.set(
                     on: value["on"] ?? false, ask: value["ask"] ?? false)
             ]
+        case "map":
+            guard let value = read(MapPicture.Ask.self) else { return nil }
+            return await MapPicture.take(value)
         case "night":
             guard #available(iOS 16.2, *) else { return ["on": false] }
             return ["on": await Night.show(read(Night.Plan.self))]

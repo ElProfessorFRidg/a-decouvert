@@ -138,6 +138,7 @@ function renderYou() {
   ${canQ() || S.asks?.length ? `<div class="bh2"><h2>Tes questions</h2>${canQ() ? `<button class="nb" data-act="write">Demander${svgI('i-r', 18)}</button>` : ''}</div>${askRows(3)}` : ''}
   <div class="bh2"><h2>Le reste</h2></div>
   ${row('data-act="quiz"', 'i-eye', 'Devine tes dépenses')}
+  ${row('href="#carte"', 'i-map', 'Carte')}
   ${row('href="#analyse"', 'i-chart', 'Analyse')}
   ${row('data-act="cash"', 'g-cash', 'Espèces', W.on ? f0(W.bal) : '')}
   ${row('href="#imports"', 'i-in', 'Imports', held ? `${held} à vérifier` : '', held ? 'hi' : '')}

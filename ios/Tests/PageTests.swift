@@ -385,6 +385,19 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(spot.lat, 50.6366, accuracy: 0.01)
     }
 
+    func testMapPicture() async throws {
+        // Lille, dans la projection de la page
+        let zone = "x: 0.508, y: 0.3375, w: 0.001, h: 0.001, width: 300, height: 300, dark: false"
+        let wrong = zone.replacingOccurrences(of: "0.508", with: "7")
+        try await check("await nativeApp.tell('map', { \(wrong) }).then(() => false, () => true)")
+        let answer = try await js("return nativeApp.tell('map', { \(zone) }).catch(() => null)")
+        guard let shot = answer as? [String: Any] else { throw XCTSkip("Plans ne répond pas") }
+        let data = try XCTUnwrap(Data(base64Encoded: shot["image"] as? String ?? ""))
+        XCTAssertEqual(UIImage(data: data)?.size.width, 600)
+        XCTAssertEqual(try XCTUnwrap(shot["x"] as? Double), 0.508, accuracy: 0.0005)
+        XCTAssertEqual(try XCTUnwrap(shot["w"] as? Double), 0.001, accuracy: 0.0005)
+    }
+
     func testMenuShortcutsAndRefusals() async throws {
         _ = try await js(
             "window.pick = nativeApp.tell('menu', { title: 'Choix', items: [{ id: 'x', title: 'X' }] }); return true")

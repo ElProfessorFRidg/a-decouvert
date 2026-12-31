@@ -75,6 +75,8 @@ const scripts = [
   'bill-you',
   'live',
   'place',
+  'map-data',
+  'map',
   'night',
   'work',
   'dues',
@@ -114,6 +116,7 @@ const styles = [
   'incoming',
   'classic',
   'front',
+  'map',
 ];
 
 const read = file => readFile(new URL(file, import.meta.url), 'utf8');

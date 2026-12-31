@@ -49,6 +49,7 @@ function renderPlus() {
   $('v-plus').innerHTML = `<div class="menu">${[
     ['#trier', 'i-sort', 'À trier', ''],
     ['#budgets', 'i-target', 'Budgets et objectifs', "Enveloppes, objectifs d'épargne"],
+    ['#carte', 'i-map', 'Carte de tes dépenses', ''],
     ['#abonnements', 'i-repeat', 'Abonnements', 'Ce que tu paies chaque mois'],
     [
       '@accts',

@@ -54,6 +54,10 @@ Siri et Raccourcis ont aussi « Noter une dépense », « Combien il me reste »
 
 Pour répondre app fermée, le budget restant est gardé hors du chiffrement, comme pour les widgets. Éteindre le réglage l'efface.
 
+## Carte
+
+« Carte » montre où part l'argent : un paiement reçu en direct est posé à l'endroit exact, une ligne du relevé à la ville écrite dedans, en pointillé. Sur iPhone le fond vient de Plans : Apple reçoit la zone regardée, jamais les paiements. Ailleurs, ou sans réseau, l'app dessine elle-même les pays et les villes, d'après [Natural Earth](https://www.naturalearthdata.com) et [GeoNames](https://www.geonames.org) (CC BY 4.0).
+
 ## Boulot et dettes
 
 Ces écrans sont ceux de l'interface « Billet ».

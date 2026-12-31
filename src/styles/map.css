@@ -1,0 +1,147 @@
+/* La carte des dépenses */
+.mapt {
+  margin-top: 0;
+}
+.mapb {
+  --sea: light-dark(#bcd3ff, #14245c);
+  --town: light-dark(#3b4560, #cfd8f5);
+  position: relative;
+  overflow: hidden;
+  height: clamp(280px, 52vh, 520px);
+  margin-bottom: 12px;
+  border-radius: 26px;
+  background: var(--sea);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+.mapb.none {
+  display: none;
+}
+.mapb canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mapb > img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+}
+.mapp {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mapp button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 11px 0 8px;
+  border: 2px solid #ffffff;
+  border-radius: 16px;
+  background: var(--k);
+  color: var(--f);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  font-size: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.mapp button::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: calc(50% - 6px);
+  border: 6px solid transparent;
+  border-top-color: #ffffff;
+  border-bottom: 0;
+}
+.mapp .rough {
+  border-style: dashed;
+}
+.mapp .on {
+  z-index: 2;
+  border-color: #ffc02e;
+}
+.mapp .on::after {
+  border-top-color: #ffc02e;
+}
+.mapp em {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #11131a;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.mapz {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  gap: 8px;
+}
+.mapz button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 15px;
+  background: var(--surf);
+  color: var(--ink);
+  box-shadow: 0 1px 5px rgb(0 0 0 / 0.25);
+}
+.mapc {
+  position: absolute;
+  bottom: 8px;
+  left: 12px;
+  color: var(--town);
+  font-weight: 650;
+}
+.mapa {
+  margin-bottom: 12px;
+}
+.fci.town {
+  background: light-dark(#dfe7fb, #27376f);
+  color: light-dark(#23408f, #cfd8f5);
+}
+.maph {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 6px;
+}
+.maph .sp {
+  min-width: 0;
+}
+.maph .sp :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.maph small {
+  color: var(--mut);
+}
+.maph > .tn {
+  font-size: 19px;
+}
+@media (min-width: 900px) {
+  .mapb {
+    height: 560px;
+  }
+}

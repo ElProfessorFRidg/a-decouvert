@@ -199,6 +199,18 @@ const B = csv([
     'direct : même montant et même jour, nom différent, rattaché seul',
     y.H.length === 1 && y.H[0].linked && y.H[0].mer === 'Le Comptoir' && y.H[0].bd === '2026-11-12',
   );
+  {
+    const geo = { lat: 50.64, lon: 3.06, r: 8, city: 'Lille' },
+      z = imp(
+        [{ ...live('d1', 'Le Comptoir', -1250, '2026-11-10T22:40'), geo }],
+        [csv([['2026-11-12', 'CARTE 10/11/26 SARL JMB LILLE', '-12,50']])],
+      ).H;
+    ok(
+      "direct : le lieu et l'heure restent après le relevé",
+      z.length === 1 && z[0].geo?.lat === 50.64 && z[0].ud === '2026-11-10T22:40',
+      JSON.stringify(z),
+    );
+  }
   y = imp(
     [live('d1', 'Le Comptoir', -1250, '2026-11-10T22:40')],
     [

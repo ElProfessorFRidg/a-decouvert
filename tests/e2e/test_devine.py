@@ -53,7 +53,10 @@ with sync_playwright() as p:
     pg.click('#qz [data-qz=next]')
     r = T("[S.qday.d===dkey(new Date()),S.qday.n,(S.quiz||[]).length,S.qh.length,QZ]")
     ok("la réponse compte pour aujourd'hui, pas comme une partie", r == [True, 1, 0, 1, None], r)
-    ok('on arrive sur le jeu, question faite', pg.query_selector('#qz.hub .day[data-qz]') is None)
+    ok("la question finie, c'est fini : retour à l'accueil", not pg.is_visible('#qz') and T('view') == 'accueil' and not T("document.querySelector('#app').inert"))
+    ok("et l'accueil ne la repropose pas", not pg.query_selector('.qzc'))
+    T('quizHome()')
+    ok('sur le jeu non plus', pg.query_selector('#qz.hub .day') and pg.query_selector('#qz.hub .day[data-qz]') is None)
     r = T(
         "(()=>{const D=k=>dkey(addD(new Date(),-k)),o=S.qday,f=d=>{S.qday={d,p:5,n:4};quizDayDone(9);return S.qday.n};const r=[f(D(1)),f(D(2)),f(D(0))];S.qday=o;return r})()"
     )

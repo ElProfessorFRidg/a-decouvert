@@ -730,8 +730,9 @@ function quizPause() {
 }
 function quizBack() {
   const el = $('qz');
-  if (el._hub && el.className !== 'hub') quizHome();
-  else quizClose();
+  if (el._hub && el.className !== 'hub') return quizHome();
+  quizClose();
+  render();
 }
 const quizBar = () =>
   `<header><button class="qx" data-qz="x" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>${
@@ -967,7 +968,7 @@ function quizAnswer(a) {
       });
   };
   el.querySelector('footer').innerHTML =
-    `<button class="qgo" data-qz="next">${st.day ? 'Continuer' : st.i + 1 >= st.Q.length ? 'Voir le bilan' : 'Suivante'}</button>`;
+    `<button class="qgo" data-qz="next">${st.day ? 'Terminer' : st.i + 1 >= st.Q.length ? 'Voir le bilan' : 'Suivante'}</button>`;
   const s = el.querySelectorAll('.qseg i')[st.i];
   if (s) {
     s.className = '';
@@ -1030,7 +1031,11 @@ function quizStep(quiet) {
   }
   st.end = true;
   if (!st.day) quizTally(st);
-  if (!quiet) st.day ? quizHome() : quizEnd();
+  if (quiet) return;
+  if (!st.day) return quizEnd();
+  // Une question par jour, puis c'est fini : retour à l'écran d'où l'on vient
+  quizClose();
+  render();
 }
 /** Le score est gardé dès la dernière réponse, même si on ferme sans lire le bilan. */
 function quizTally(st) {
@@ -1094,6 +1099,10 @@ function quizClick(e) {
     x: quizBack,
     ok: () => quizAnswer(st.val),
     next: () => quizStep(),
+    fin: () => {
+      quizClose();
+      render();
+    },
     again: () => {
       const g = st.g;
       QZ = null;
@@ -1249,7 +1258,7 @@ function quizEnd() {
      .map(row)
      .join(
        '',
-     )}</ul></main><footer class="two">${bet ? `<button class="qgo alt" data-qz="betg" data-g="${esc(bet)}">Parier</button>` : ''}<button class="qgo" data-qz="again">Rejouer</button></footer>`;
+     )}</ul></main><footer class="two">${bet ? `<button class="qgo alt" data-qz="betg" data-g="${esc(bet)}">Parier</button>` : ''}<button class="qgo alt" data-qz="again">Rejouer</button><button class="qgo" data-qz="fin">Terminer</button></footer>`;
   const n = $('qzS');
   if (!RM()) {
     let t0 = 0;

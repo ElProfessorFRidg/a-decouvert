@@ -1,5 +1,17 @@
 [
   {
+    "version": "5.26.0",
+    "date": "2026-12-31",
+    "items": [
+      "Carte de tes dépenses : chaque endroit avec son total, touche une étiquette pour voir les opérations, le jour et l'heure",
+      "Les paiements Apple Pay s'y placent à l'adresse exacte si « Lieu des paiements » est allumé, les autres à la ville écrite sur ton relevé",
+      "Haut de l'accueil refait : ce que tu as dépensé sur ton budget, aujourd'hui, ton rythme et ce qui va tomber, chacun dans sa case",
+      "Quatre raccourcis sous le chiffre : où ça part, carte, budgets, abonnements. « Je peux ? » reste dans Plus",
+      "Dernières opérations rangées par jour, « Ça dérape » montre la part en trop, « Plus de détails » a trois parties",
+      "Question du jour : une fois répondue, « Terminer » te ramène à l'accueil"
+    ]
+  },
+  {
     "version": "5.25.1",
     "date": "2026-12-31",
     "items": [

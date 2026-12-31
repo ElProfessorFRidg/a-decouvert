@@ -42,6 +42,7 @@ const UPOF = {
   sortie: 'mois',
   boulot: 'plan',
   dettes: 'plan',
+  carte: 'toi',
 };
 // Chemin parcouru depuis un onglet : « retour » ramène d'où l'on vient, pas à un menu.
 let trail = [];

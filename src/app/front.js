@@ -74,15 +74,26 @@ function frontFace(s) {
     tone: left <= 0 ? 'r' : old ? 'g' : pace && ends < 0 ? 'y' : 'b',
   };
 }
+/** Une icône pleine : la couleur du thème, assez foncée ou claire pour que le dessin se voie. */
+const frontIc = g => {
+  const s = quizSkin(GROUPS[g]?.[1]);
+  return `<span class="fci" style="--k:${s.k};--f:${s.f}" aria-hidden="true">${grpI(g, 20)}</span>`;
+};
+/** Les icônes pâles d'une liste passent en couleur pleine, comme celles d'à côté. */
+function icFull(el) {
+  el.querySelectorAll('.ic').forEach(i => {
+    const c = i.style.getPropertyValue('--c');
+    if (c[0] === '#') quizPaint(i, c);
+  });
+}
+const frontBar = (r, l, x) =>
+  `<div class="fjour"><p><b>${l}</b><span>${x}</span></p><span><i style="width:${(100 * clamp01(r)).toFixed(1)}%"></i></span></div>`;
+/** Sous le chiffre : ce qu'il veut dire, en une phrase. */
 function frontSay(s, f) {
-  const bar = (r, l, x) =>
-      `<div class="fjour"><p><b>${l}</b><span>${x}</span></p><span><i style="width:${(100 * clamp01(r)).toFixed(1)}%"></i></span></div>`,
-    row = (l, x) => `<p><span>${l}</span><b>${x}</b></p>`,
-    note = f.note ? `<p class="fsub">${esc(f.note)}</p>` : '';
+  const note = f.note ? `<p class="fsub2">${esc(f.note)}</p>` : '';
   if (!s.live)
     return `<p class="fsub">${f.over ? `${esc(f0(-s.rav))} de trop` : `restés sur ${esc(f0(s.dispo))}`}</p>`;
-  if (f.F)
-    return `<p class="fsub">${esc(f.F.t)}</p><p class="fsub2">${f.F.sub}</p>${note}${f.F.r == null ? '' : bar(f.F.r, esc(f.F.l), esc(f.F.rr))}`;
+  if (f.F) return `<p class="fsub">${esc(f.F.t)}</p><p class="fsub2">${f.F.sub}</p>${note}`;
   if (s.roll)
     return `<p class="fsub">${f.over ? 'de trop sur ton dernier mois' : 'à dépenser, sur ton dernier mois'}</p>${note}`;
   const until = f.pay ? `ta paie du ${dSay(f.to)}` : `au ${dSay(dkey(addD(E.pYMD(f.to), -1)))}`;
@@ -92,20 +103,48 @@ function frontSay(s, f) {
     return `<p class="fsub">${f.left > -50 ? `Plus rien, ${n}` : `${f.byCash ? `Il manque ${esc(x)}` : `${esc(x)} de trop`}, ${n}`}</p>`;
   }
   if (f.old) return `<p class="fsub">à dépenser, compté le ${esc(dSay(f.old))}</p>`;
-  const when = f.days === 1 ? "jusqu'à ce soir" : `jusqu'${f.pay ? 'à ' : ''}${esc(until)}`,
-    // Un montant par jour n'aide que s'il oblige à ralentir
-    pace =
-      !f.pace || f.days === 1
-        ? ''
-        : f.rest < 0
-          ? row('Pour tenir', `${esc(f0(f.left / f.days))} par jour, pas ${esc(f0(f.pace))}`)
-          : row(
-              `À ton rythme, ${f.pay ? 'avant la paie' : 'fin du mois'}`,
-              `≈ ${esc(f0(f.rest < 10000 ? f.rest : Math.round(f.rest / 1000) * 1000))}`,
-            ),
-    out = f.out ? row("Dépensé aujourd'hui", esc(f0(f.out))) : '';
-  return `<p class="fsub">${f.days === 1 && !f.pay ? 'restent ce mois-ci, nouveau budget demain' : `à dépenser ${when}`}</p>${out || pace ? `<div class="fjour frow">${out}${pace}</div>` : ''}`;
+  return `<p class="fsub">${f.days === 1 && !f.pay ? 'restent ce mois-ci, nouveau budget demain' : `à dépenser ${f.days === 1 ? "jusqu'à ce soir" : `jusqu'${f.pay ? 'à ' : ''}${esc(until)}`}`}</p>`;
 }
+/** Le chiffre découpé : le budget entamé, puis aujourd'hui, le rythme et ce qui va tomber. */
+function frontParts(s, f) {
+  if (!s.live) return '';
+  if (f.F) return f.F.r == null ? '' : frontBar(f.F.r, esc(f.F.l), esc(f.F.rr));
+  if (s.roll || f.old || f.out == null) return '';
+  const part = (a, ic, v, l) =>
+      `<button ${a}>${svgI(ic, 18)}<b class="tn">${v}</b><small>${l}</small></button>`,
+    T = [part('data-front="today"', 'i-sun', esc(f0(f.out)), "dépensés aujourd'hui")];
+  // Un montant par jour n'aide que s'il oblige à ralentir
+  if (f.pace && f.days > 1 && f.left > 0)
+    T.push(
+      f.rest < 0
+        ? part(
+            'data-front="why"',
+            'i-pace',
+            `${esc(f0(f.left / f.days))}/jour`,
+            `pour tenir, pas ${esc(f0(f.pace))}`,
+          )
+        : part(
+            'data-front="why"',
+            'i-pace',
+            `≈ ${esc(f0(f.rest < 10000 ? f.rest : Math.round(f.rest / 1000) * 1000))}`,
+            `${f.pay ? 'avant la paie' : 'fin du mois'}, à ton rythme`,
+          ),
+    );
+  if (f.pace && f.left <= 0)
+    T.push(part('data-front="why"', 'i-pace', `${esc(f0(f.pace))}/jour`, "d'habitude"));
+  if (s.up >= 50) T.push(part('data-goto="calendrier"', 'i-cal', esc(f0(s.up)), 'vont tomber'));
+  return `${f.byCash || !(s.dispo > 0) ? '' : frontBar(s.sp.tot / s.dispo, `${esc(f0(s.sp.tot))} dépensés`, `sur ${esc(f0(s.dispo))}`)}<div class="ftri">${T.join('')}</div>`;
+}
+/** Les écrans d'à côté, toujours à la même place. */
+const frontLinks = () =>
+  `<nav class="flink" aria-label="Raccourcis">${[
+    ['data-front="where"', 'i-pie', 'Où ça part', 'a'],
+    ['data-goto="carte"', 'i-map', 'Carte', 'b'],
+    ['data-goto="budgets"', 'i-target', 'Budgets', 'c'],
+    ['data-goto="abonnements"', 'i-repeat', 'Abos', 'd'],
+  ]
+    .map(([a, ic, l, k]) => `<button ${a} class="l-${k}"><i>${svgI(ic, 24)}</i>${l}</button>`)
+    .join('')}</nav>`;
 /** La chose à faire, une seule : la plus pressée. */
 function frontTodo(s) {
   const n = TX.filter(t => toCheck(t) && !t.userCat).length,
@@ -152,20 +191,37 @@ function frontHero(s, f) {
         : `${dShort(s.as)} → ${dShort(dkey(addD(s.b, -1)))}`,
     arrow = (d, ic, l, ok) =>
       `<button data-mo="${d}" aria-label="${l}" ${ok ? '' : 'disabled'}><svg class="i"><use href="#${ic}"/></svg></button>`,
-    num = f0(f.v).replace(/\s*€/, ''),
-    red = f.tone === 'r' && !f.F?.still;
+    num = f0(f.v).replace(/\s*€/, '');
   return `<section class="front t-${f.tone}"><div class="ftop"><button class="fmon" data-act="period">${esc(name)}<svg class="i"><use href="#i-down"/></svg></button>${s.roll ? '' : arrow(-1, 'i-l', 'Mois précédent', homeCan(-1)) + arrow(1, 'i-r', 'Mois suivant', past)}</div>
    <button class="fnum${num.length > 5 ? ' xl' : num.length > 3 ? ' lg' : ''}" data-front="why" aria-label="${esc(f0(f.v))}, voir le calcul"><span class="hv">${esc(num)}</span><i>€</i></button>
-   ${frontSay(s, f)}<div class="fvan"></div>${past ? '' : red ? '<button class="fgo" data-front="where">Où c\'est passé ?</button>' : '<button class="fgo" data-goto="jepeux">Je peux l\'acheter ?</button>'}</section>`;
+   ${frontSay(s, f)}${frontParts(s, f)}<div class="fvan"></div></section>${past ? '' : frontLinks()}`;
+}
+/** Des opérations rangées par jour, la plus récente en haut. */
+function dayRows(L) {
+  const today = dkey(new Date()),
+    yest = dkey(addD(new Date(), -1));
+  let was = '';
+  return `<div class="fdays">${L.map(t => {
+    const d = t.d.slice(0, 10),
+      head =
+        d === was
+          ? ''
+          : `<h4>${d === today ? "Aujourd'hui" : d === yest ? 'Hier' : esc(cap(dLong(d)))}</h4>`;
+    was = d;
+    return head + rowHTML(t, lastImpId());
+  }).join('')}</div>`;
 }
 const frontRows = {
   slip(s) {
     const L = budAlerts(s).slice(0, 3);
     return L.length
-      ? `<div class="card fsec"><h3>Ça dérape</h3>${L.map(a => {
-          const bad = a.v > a.b;
-          return `<button class="fcat" data-go="g:${esc(a.g)}">${icon(a.g, 's')}<span class="sp"><span class="fln"><b>${esc(GROUPS[a.g][0])}</b><b class="tn${bad ? ' neg' : ''}">${bad ? `${esc(f0(a.v - a.b))} de trop` : `reste ${esc(f0(a.b - a.v))}`}</b></span><span class="fbr"><i class="${bad ? 'bad' : ''}" style="width:${(100 * clamp01(a.r)).toFixed(1)}%"></i></span></span></button>`;
-        }).join('')}</div>`
+      ? `<div class="card fsec"><div class="row"><h3 class="sp">Ça dérape</h3><a class="fall" href="#budgets">Budgets</a></div>${L.map(
+          a => {
+            const bad = a.v > a.b,
+              all = Math.max(a.v, a.b);
+            return `<button class="fcat" data-go="g:${esc(a.g)}">${frontIc(a.g)}<span class="sp"><span class="fln"><b>${esc(GROUPS[a.g][0])}</b><b class="tn${bad ? ' neg' : ''}">${bad ? `+${esc(f0(a.v - a.b))}` : `reste ${esc(f0(a.b - a.v))}`}</b></span><span class="fbr"><i style="width:${((100 * Math.min(a.v, a.b)) / all).toFixed(1)}%"></i>${bad ? `<i class="bad" style="width:${((100 * (a.v - a.b)) / all).toFixed(1)}%"></i>` : ''}</span><small>${esc(f0(a.v))} sur ${esc(f0(a.b))}</small></span></button>`;
+          },
+        ).join('')}</div>`
       : '';
   },
   last() {
@@ -173,9 +229,9 @@ const frontRows = {
       TX.filter(t => !t.demo || demo)
         .slice()
         .sort((a, b) => b.d.localeCompare(a.d) || b.id.localeCompare(a.id)),
-    ).slice(0, 3);
+    ).slice(0, 4);
     return L.length
-      ? `<div class="card fsec flast"><div class="row"><h3 class="sp">Dernières opérations</h3><a class="fall" href="#operations">Tout voir</a></div><div class="list">${L.map(t => rowHTML(t, lastImpId())).join('')}</div></div>`
+      ? `<div class="card fsec flast"><div class="row"><h3 class="sp">Dernières opérations</h3><a class="fall" href="#operations">Tout voir</a></div>${dayRows(L)}</div>`
       : '';
   },
   up(s) {
@@ -188,7 +244,7 @@ const frontRows = {
         )
           .map(
             o =>
-              `<button class="fcat" data-goto="abonnements">${icon(grp(o.s.cat) || 'abo', 's')}<span class="sp"><b>${esc(o.s.name)}</b><small>${esc((ymd(o.d) < today ? 'attendu le ' : 'le ') + dSay(ymd(o.d)))}${o.s.status !== 'confirmé' ? ', estimé' : ''}</small></span><b class="tn">−${esc(fm(o.s.amt))}</b></button>`,
+              `<button class="fcat" data-goto="abonnements">${frontIc(grp(o.s.cat) || 'abo')}<span class="sp"><b>${esc(o.s.name)}</b><small>${esc((ymd(o.d) < today ? 'attendu le ' : 'le ') + dSay(ymd(o.d)))}${o.s.status !== 'confirmé' ? ', estimé' : ''}</small></span><b class="tn">−${esc(fm(o.s.amt))}</b></button>`,
           )
           .join(
             '',
@@ -219,8 +275,13 @@ function renderFront() {
     top.insertAdjacentHTML('beforeend', live ? l.innerHTML : frontTodo(s));
     top.append(...d.querySelectorAll(':scope > .mts'));
     const R = f.tone === 'y' || f.tone === 'r' ? ['slip', 'last', 'up'] : ['last', 'slip', 'up'];
-    top.insertAdjacentHTML('beforeend', R.map(k => frontRows[k](s)).join('') + quizCard());
-    top.append(...d.querySelectorAll(':scope > .recap'));
+    top.insertAdjacentHTML(
+      'beforeend',
+      R.map(k => frontRows[k](s)).join('') + `<div class="fduo">${quizCard()}</div>`,
+    );
+    const duo = top.lastElementChild;
+    duo.append(...d.querySelectorAll(':scope > .recap'));
+    if (!duo.children.length) duo.remove();
     // Dits plus haut, en mieux
     d.querySelectorAll(
       ':scope > :is(.alrt, .cta, .rmd[data-act="import"], .dk:not(.wide))',
@@ -232,14 +293,25 @@ function renderFront() {
       'beforeend',
       fold('accueil', 'Plus de détails', '<div class="dash"></div>', 'homef'),
     );
-    top.lastElementChild.lastElementChild.append(...d.children);
+    const more = top.lastElementChild.lastElementChild;
+    for (const [name, sel] of [
+      ['Ce mois-ci', '.tiles, .chartc'],
+      ['Où ça part', '.cats, .dk'],
+      ['Ton argent', '*'],
+    ]) {
+      const L = d.querySelectorAll(`:scope > :is(${sel})`);
+      if (!L.length) continue;
+      more.insertAdjacentHTML('beforeend', `<h3 class="fsh">${name}</h3>`);
+      more.append(...L);
+    }
     if (!demo)
-      top.lastElementChild.lastElementChild.insertAdjacentHTML(
+      more.insertAdjacentHTML(
         'beforeend',
         `<button class="rmd" data-act="import">${icon('transferts', 's')}<span class="sp"><b>Importer un relevé</b></span><svg class="i"><use href="#i-up"/></svg></button>`,
       );
   }
   d.prepend(...top.children);
+  icFull(d);
   if (peeking) return;
   document.documentElement.dataset.accueil = frontFull() ? f.tone : 'n';
   frontHead(view);
@@ -287,7 +359,7 @@ function frontWhere() {
     `${HEAD("Où c'est passé")}<div class="fwhere">${L.map(([g, v]) => {
       const b = envOf(g),
         bad = b && v > b;
-      return `<button class="fcat" data-fgo="${esc(g)}">${icon(g, 's')}<span class="sp"><b>${esc(GROUPS[g][0])}</b><small>${b ? (bad ? `${esc(f0(v - b))} de trop` : `sur ${esc(f0(b))}`) : `${pct(v, s.sp.tot)} % de tes dépenses`}</small></span><b class="tn${bad ? ' neg' : ''}">${esc(f0(v))}</b></button>`;
+      return `<button class="fcat" data-fgo="${esc(g)}">${frontIc(g)}<span class="sp"><b>${esc(GROUPS[g][0])}</b><small>${b ? (bad ? `${esc(f0(v - b))} de trop` : `sur ${esc(f0(b))}`) : `${pct(v, s.sp.tot)} % de tes dépenses`}</small></span><b class="tn${bad ? ' neg' : ''}">${esc(f0(v))}</b></button>`;
     }).join('')}</div>`,
     "Où c'est passé",
   );
@@ -299,7 +371,11 @@ function frontWhere() {
       }),
   );
 }
+const frontToday = () => {
+  const d = dkey(new Date());
+  showList({ period: 'custom', from: d, to: d });
+};
 $('dash').addEventListener('click', e => {
   const b = e.target.closest('[data-front]');
-  if (b) (b.dataset.front === 'why' ? frontWhy : frontWhere)();
+  if (b) ({ why: frontWhy, where: frontWhere, today: frontToday })[b.dataset.front]();
 });

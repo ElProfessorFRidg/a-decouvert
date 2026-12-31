@@ -19,6 +19,7 @@ const VIEWS = {
   sortie: 'Ce soir',
   boulot: 'Boulot',
   dettes: 'Dettes',
+  carte: 'Carte',
 };
 const ALIAS = { transactions: 'accueil', apercu: 'accueil' };
 let view = 'accueil';
@@ -175,6 +176,7 @@ const DRAW = {
   sortie: renderNight,
   boulot: renderWork,
   dettes: renderDues,
+  carte: renderCarte,
 };
 function renderView() {
   _ba = null;

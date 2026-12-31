@@ -1387,6 +1387,11 @@
   display: flex;
   gap: 8px;
 }
+#qz .two .qgo {
+  min-width: 0;
+  padding: 0 6px;
+  font-size: min(18px, 4.7vw);
+}
 #qz .qgo.alt {
   background: var(--o);
   color: var(--f);
