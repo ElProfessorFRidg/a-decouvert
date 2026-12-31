@@ -186,7 +186,7 @@ function renderAna() {
    </div>`,
   )}${anaPane(
     'habitudes',
-    `${habitsCard()}
+    `${statsCard()}${habitsCard()}
    <div class="g2c" style="margin-top:12px"><div class="card"><h3>Alimentation (30 jours${cov30 < 30 ? ', ' + cov30 + " j d'historique" : ''})</h3>
     <div class="kg">${[
       [
@@ -339,6 +339,8 @@ $('v-analyse').addEventListener('click', e => {
     if (homeOff === 0) kpiExplain('proj');
     return;
   }
+  const st = e.target.closest('[data-st]');
+  if (st) return statsOpen(st.dataset.st);
   const hb = e.target.closest('[data-hab]');
   if (hb) {
     habitSheet(hb.dataset.hab);

@@ -168,8 +168,7 @@ function mapList(P, lost) {
   if (p) {
     const L = p.L.slice().sort((a, b) => b.d.localeCompare(a.d));
     $('mapL').innerHTML =
-      `<div class="card fsec"><div class="maph">${frontIc(p.g)}<span class="sp"><b>${esc(p.name)}</b><small>${esc([p.town, many(p.L.length)].filter(Boolean).join(', '))}</small></span><b class="tn">${esc(f0(p.v))}</b><button class="ib ghost" data-mx aria-label="Tous les endroits">${svgI('i-x')}</button></div>${dayRows(L.slice(0, 40))}${L.length > 40 ? `<p class="sm mut">Et ${L.length - 40} de plus</p>` : ''}</div>`;
-    icFull($('mapL'));
+      `<div class="card fsec"><div class="maph">${icon(p.g, 's')}<span class="sp"><b>${esc(p.name)}</b><small>${esc([p.town, many(p.L.length)].filter(Boolean).join(', '))}</small></span><b class="tn">${esc(f0(p.v))}</b><button class="ib ghost" data-mx aria-label="Tous les endroits">${svgI('i-x')}</button></div>${dayRows(L.slice(0, 40))}${L.length > 40 ? `<p class="sm mut">Et ${L.length - 40} de plus</p>` : ''}</div>`;
     return;
   }
   const more = MAP.more === MAP.span ? P.length : 8,
@@ -183,7 +182,7 @@ function mapList(P, lost) {
         )
           .map(
             p =>
-              `<button class="fcat" data-mp="${esc(p.key)}">${p.rough ? `<span class="fci town">${svgI('i-pin', 20)}</span>` : frontIc(p.g)}<span class="sp"><span class="fln"><b>${esc(p.name)}</b><b class="tn">${esc(f0(p.v))}</b></span><small>${esc(p.rough ? `${many(p.L.length)}, ville du relevé` : [p.town, many(p.L.length)].filter(Boolean).join(', '))}</small><span class="fbr"><i class="cool" style="width:${((100 * p.v) / max).toFixed(1)}%"></i></span></span></button>`,
+              `<button class="fcat" data-mp="${esc(p.key)}">${p.rough ? `<span class="ic s" style="--c:var(--acc)">${svgI('i-pin')}</span>` : icon(p.g, 's')}<span class="sp"><span class="fln"><b>${esc(p.name)}</b><b class="tn">${esc(f0(p.v))}</b></span><small>${esc(p.rough ? `${many(p.L.length)}, ville du relevé` : [p.town, many(p.L.length)].filter(Boolean).join(', '))}</small><span class="fbr"><i style="width:${((100 * p.v) / max).toFixed(1)}%"></i></span></span></button>`,
           )
           .join(
             '',
@@ -214,9 +213,8 @@ function mapPaint() {
   MAP.C = C;
   const pins = box.querySelector('.mapp');
   pins.innerHTML = C.map((c, i) => {
-    const s = quizSkin(GROUPS[c.g][1]),
-      name = c.P.length > 1 ? `${c.P.length} endroits` : c.P[0].name;
-    return `<button data-mc="${i}" class="${c.P.every(p => p.rough) ? 'rough' : ''}${on && c.P.includes(on) ? ' on' : ''}" style="--k:${s.k};--f:${s.f};transform:translate(${c.l.toFixed(1)}px,${c.t.toFixed(1)}px) translate(-50%,-100%)" aria-label="${esc(name)}, ${esc(f0(c.v))}">${grpI(c.g, 15)}<b class="tn">${esc(f0(c.v))}</b>${c.P.length > 1 ? `<em>${c.P.length}</em>` : ''}</button>`;
+    const name = c.P.length > 1 ? `${c.P.length} endroits` : c.P[0].name;
+    return `<button data-mc="${i}" class="${c.P.every(p => p.rough) ? 'rough' : ''}${on && c.P.includes(on) ? ' on' : ''}" style="--c:${GROUPS[c.g][1]};transform:translate(${c.l.toFixed(1)}px,${c.t.toFixed(1)}px) translate(-50%,-100%)" aria-label="${esc(name)}, ${esc(f0(c.v))}">${grpI(c.g, 15)}<b class="tn">${esc(f0(c.v))}</b>${c.P.length > 1 ? `<em>${c.P.length}</em>` : ''}</button>`;
   }).join('');
   mapGround(box, W, H, C);
   mapShot(box, W, H);
@@ -228,7 +226,7 @@ const mapDark = () =>
 // Une toile ne lit pas light-dark() : ses couleurs sont ici
 const MAP_INK = {
   light: { sea: '#bcd3ff', land: '#f3efe2', edge: '#a9b9da', town: '#3b4560' },
-  dark: { sea: '#14245c', land: '#27376f', edge: '#4a5c9c', town: '#cfd8f5' },
+  dark: { sea: '#0f1a38', land: '#1f2026', edge: '#454857', town: '#d5d7de' },
 };
 let _land = null;
 /** Le fond dessiné : pays et noms de villes. */

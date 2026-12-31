@@ -174,6 +174,9 @@ function cdData() {
     const m = recatName(t);
     if (!m) return;
     names.add(m);
+    // « Le Gambrinus » devient « au Gambrinus » : sans son article, il se cache encore
+    const core = m.replace(NAME_ART, '');
+    if (core.length > 2) names.add(core);
     if (!TU_OK(t.cat)) return;
     const b = (by[m] = by[m] || { m, n: 0, v: 0, c: t.cat });
     b.n++;
@@ -1029,7 +1032,7 @@ const CARDS = {
           .filter(x => x.n >= 2)
           .sort((a, b) => b.n - a.n)
           .slice(0, 2)
-          .map(x => cdTrip(`${x.n} passages chez ${x.m}`, x.c));
+          .map(x => cdTrip(`${x.n} passages ${nameAt(x.m, x.c)}`, x.c));
       return {
         t,
         a,

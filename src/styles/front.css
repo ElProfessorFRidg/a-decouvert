@@ -236,8 +236,8 @@ body[data-view="accueil"] .main {
   align-items: flex-start;
   justify-content: flex-start;
   min-width: 0;
-  min-height: 84px;
-  padding: 11px 11px 10px;
+  min-height: 64px;
+  padding: 11px;
   border-radius: 18px;
   background: rgb(0 0 0 / 0.17);
   text-align: left;
@@ -246,7 +246,6 @@ body[data-view="accueil"] .main {
   background: rgb(255 255 255 / 0.42);
 }
 .ftri b {
-  margin-top: 6px;
   font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -267,51 +266,13 @@ body[data-view="accueil"] .main {
   flex-direction: column;
   align-items: center;
   gap: 7px;
-  min-height: 84px;
+  min-height: 72px;
   padding: 4px 0;
   border: 0;
   background: none;
   box-shadow: none;
   font-size: 13px;
   font-weight: 650;
-}
-.flink i {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  max-width: 76px;
-  height: 54px;
-  border-radius: 19px;
-}
-.l-a i {
-  background: #ffc02e;
-  color: #231a00;
-}
-.l-b i {
-  background: #0f7a5a;
-  color: #ffffff;
-}
-.l-c i {
-  background: #ff9d52;
-  color: #2e1200;
-}
-.l-d i {
-  background: #2a57c4;
-  color: #ffffff;
-}
-.fci {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: var(--k);
-  color: var(--f);
-}
-.ic[style*="--k"] {
-  background: var(--k);
-  color: var(--f);
 }
 .homef .cat:last-child:nth-child(odd) {
   grid-column: 1/-1;
@@ -334,13 +295,6 @@ body[data-view="accueil"] .main {
 .fduo > * {
   margin: 0;
   min-height: 72px;
-}
-.fduo > .recap {
-  background: #ff9d52;
-  color: #2e1200;
-}
-.fduo > .recap .i {
-  fill: #2e1200 !important;
 }
 /* À deux de front, chacun se passe de sa flèche */
 .fduo > .qzc:not(:only-child) > .i {
@@ -392,9 +346,6 @@ body[data-view="accueil"] .main {
 .fbr i {
   border-radius: 3px;
   background: light-dark(#c98500, #ffc02e);
-}
-.fbr i.cool {
-  background: light-dark(#0f7a5a, #35b98c);
 }
 .fln b:first-child {
   overflow: hidden;

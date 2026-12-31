@@ -276,7 +276,7 @@ function habits() {
 function habitsCard() {
   const H = habits();
   if (!H.length) return '';
-  return `<div class="card" style="margin-top:12px"><h2>Tes habitudes</h2>${H.map(h => `<button class="hab" data-hab="${esc(h.k)}">${cic(h.cat, 's')}<span class="sp"><b>${esc(h.name)}</b><small>${h.n} fois en 3 mois${h.day ? ' · surtout le ' + h.day : ''} · ${h.min === h.max ? esc(fm(h.avg)) : esc(fm(h.min)) + ' à ' + esc(fm(h.max))}</small>${h.svM >= 100 ? `<small class="pos">${h.alt ? 'chez ' + esc(h.alt.name) : 'au prix le plus bas'} : −${esc(f0(h.svM))}/mois · −${esc(f0(h.svY))}/an</small>` : ''}</span><b class="tn">${esc(f0(h.tot))}</b></button>`).join('')}</div>`;
+  return `<div class="card" style="margin-top:12px"><h2>Tes habitudes</h2>${H.map(h => `<button class="hab" data-hab="${esc(h.k)}">${cic(h.cat, 's')}<span class="sp"><b>${esc(h.name)}</b><small>${h.n} fois en 3 mois${h.day ? ' · surtout le ' + h.day : ''} · ${h.min === h.max ? esc(fm(h.avg)) : esc(fm(h.min)) + ' à ' + esc(fm(h.max))}</small>${h.svM >= 100 ? `<small class="pos">${h.alt ? esc(nameAt(h.alt.name, h.cat)) : 'au prix le plus bas'} : −${esc(f0(h.svM))}/mois · −${esc(f0(h.svY))}/an</small>` : ''}</span><b class="tn">${esc(f0(h.tot))}</b></button>`).join('')}</div>`;
 }
 function habitSheet(k) {
   const h = habits().find(x => x.k === k);

@@ -164,8 +164,8 @@ function triDone(v) {
    <div class="tdact">${TX.length ? '<a class="pri" href="#operations"><svg class="i"><use href="#i-list"/></svg>Voir les opérations</a>' : ''}<button data-act="import"${TX.length ? '' : ' class="pri"'}><svg class="i"><use href="#i-up"/></svg>Importer un relevé</button>${bill() ? '' : '<a class="gh" href="#accueil">Retour à l\'accueil</a>'}</div></div>
    ${
      R.length || A.length
-       ? `<div class="tdg ${R.length && A.length ? 'two' : ''}">
-    ${R.length ? `<div class="card tdr"><div class="row" style="flex-wrap:nowrap"><span class="ic s" style="--c:var(--pos)"><svg><use href="#i-link"/></svg></span><h2 class="sp">Remboursements</h2><span class="pill ${sg.length ? 'a' : 'w'}">${R.length} à associer</span></div><div>${R.slice(0, 5).map(rrow).join('')}</div><button class="pri" data-lkrev style="width:100%;margin-top:12px">${R.length > 5 ? `Tout voir (${R.length})` : 'Voir le détail'}</button></div>` : ''}
+       ? `<div class="tdg ${R.length && A.length ? 'pair' : ''}">
+    ${R.length ? `<div class="card tdr"><div class="row" style="flex-wrap:nowrap"><span class="ic s" style="--c:var(--pos)"><svg><use href="#i-link"/></svg></span><h2 class="sp">Remboursements</h2><span class="pill ${sg.length ? 'a' : 'w'}">${R.length}</span></div><div>${R.slice(0, 5).map(rrow).join('')}</div><button class="pri" data-lkrev style="width:100%;margin-top:12px">${R.length > 5 ? `Tout voir (${R.length})` : 'Voir le détail'}</button></div>` : ''}
     ${A.length ? `<div class="card tdr"><div class="row" style="flex-wrap:nowrap"><span class="ic s" style="--c:var(--acc)"><svg><use href="#i-spark"/></svg></span><h2 class="sp">Classées toutes seules</h2><span class="pill a">${nA}</span></div><div>${A.map(arow).join('')}</div></div>` : ''}</div>`
        : ''
    }</div>`;

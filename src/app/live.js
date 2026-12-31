@@ -233,11 +233,11 @@ function liveBook() {
     until: Math.min(s.b.getTime(), F?.until || Infinity),
     open: n ? 'sortie' : 'act:live',
     lines: {
-      paye: [{ text: '{montant} chez {commerce}' }],
+      paye: [{ text: '{montant}, {commerce}' }],
       'paye.nu': [{ text: '{montant} payés' }],
       'paye.suite': after,
       'paye.nu.suite': after,
-      inconnu: [{ text: 'Paiement chez {commerce}' }],
+      inconnu: [{ text: 'Paiement : {commerce}' }],
       'inconnu.nu': [{ text: 'Nouveau paiement' }],
       'inconnu.suite': lack,
       'inconnu.nu.suite': lack,

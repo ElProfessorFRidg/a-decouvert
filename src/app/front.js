@@ -74,18 +74,6 @@ function frontFace(s) {
     tone: left <= 0 ? 'r' : old ? 'g' : pace && ends < 0 ? 'y' : 'b',
   };
 }
-/** Une icône pleine : la couleur du thème, assez foncée ou claire pour que le dessin se voie. */
-const frontIc = g => {
-  const s = quizSkin(GROUPS[g]?.[1]);
-  return `<span class="fci" style="--k:${s.k};--f:${s.f}" aria-hidden="true">${grpI(g, 20)}</span>`;
-};
-/** Les icônes pâles d'une liste passent en couleur pleine, comme celles d'à côté. */
-function icFull(el) {
-  el.querySelectorAll('.ic').forEach(i => {
-    const c = i.style.getPropertyValue('--c');
-    if (c[0] === '#') quizPaint(i, c);
-  });
-}
 const frontBar = (r, l, x) =>
   `<div class="fjour"><p><b>${l}</b><span>${x}</span></p><span><i style="width:${(100 * clamp01(r)).toFixed(1)}%"></i></span></div>`;
 /** Sous le chiffre : ce qu'il veut dire, en une phrase. */
@@ -110,40 +98,40 @@ function frontParts(s, f) {
   if (!s.live) return '';
   if (f.F) return f.F.r == null ? '' : frontBar(f.F.r, esc(f.F.l), esc(f.F.rr));
   if (s.roll || f.old || f.out == null) return '';
-  const part = (a, ic, v, l) =>
-      `<button ${a}>${svgI(ic, 18)}<b class="tn">${v}</b><small>${l}</small></button>`,
-    T = [part('data-front="today"', 'i-sun', esc(f0(f.out)), "dépensés aujourd'hui")];
+  const part = (a, v, l) => `<button ${a}><b class="tn">${v}</b><small>${l}</small></button>`,
+    T = [part('data-front="today"', esc(f0(f.out)), "dépensés aujourd'hui")];
   // Un montant par jour n'aide que s'il oblige à ralentir
   if (f.pace && f.days > 1 && f.left > 0)
     T.push(
       f.rest < 0
         ? part(
             'data-front="why"',
-            'i-pace',
             `${esc(f0(f.left / f.days))}/jour`,
             `pour tenir, pas ${esc(f0(f.pace))}`,
           )
         : part(
             'data-front="why"',
-            'i-pace',
             `≈ ${esc(f0(f.rest < 10000 ? f.rest : Math.round(f.rest / 1000) * 1000))}`,
             `${f.pay ? 'avant la paie' : 'fin du mois'}, à ton rythme`,
           ),
     );
   if (f.pace && f.left <= 0)
-    T.push(part('data-front="why"', 'i-pace', `${esc(f0(f.pace))}/jour`, "d'habitude"));
-  if (s.up >= 50) T.push(part('data-goto="calendrier"', 'i-cal', esc(f0(s.up)), 'vont tomber'));
+    T.push(part('data-front="why"', `${esc(f0(f.pace))}/jour`, "d'habitude"));
+  if (s.up >= 50) T.push(part('data-goto="calendrier"', esc(f0(s.up)), 'vont tomber'));
   return `${f.byCash || !(s.dispo > 0) ? '' : frontBar(s.sp.tot / s.dispo, `${esc(f0(s.sp.tot))} dépensés`, `sur ${esc(f0(s.dispo))}`)}<div class="ftri">${T.join('')}</div>`;
 }
 /** Les écrans d'à côté, toujours à la même place. */
 const frontLinks = () =>
   `<nav class="flink" aria-label="Raccourcis">${[
-    ['data-front="where"', 'i-pie', 'Où ça part', 'a'],
-    ['data-goto="carte"', 'i-map', 'Carte', 'b'],
-    ['data-goto="budgets"', 'i-target', 'Budgets', 'c'],
-    ['data-goto="abonnements"', 'i-repeat', 'Abos', 'd'],
+    ['data-front="where"', 'i-chart', 'Où ça part'],
+    ['data-goto="carte"', 'i-pin', 'Carte'],
+    ['data-goto="budgets"', 'i-target', 'Budgets'],
+    ['data-goto="abonnements"', 'i-repeat', 'Abos'],
   ]
-    .map(([a, ic, l, k]) => `<button ${a} class="l-${k}"><i>${svgI(ic, 24)}</i>${l}</button>`)
+    .map(
+      ([a, ic, l]) =>
+        `<button ${a}><span class="ic" style="--c:var(--acc)">${svgI(ic)}</span>${l}</button>`,
+    )
     .join('')}</nav>`;
 /** La chose à faire, une seule : la plus pressée. */
 function frontTodo(s) {
@@ -219,7 +207,7 @@ const frontRows = {
           a => {
             const bad = a.v > a.b,
               all = Math.max(a.v, a.b);
-            return `<button class="fcat" data-go="g:${esc(a.g)}">${frontIc(a.g)}<span class="sp"><span class="fln"><b>${esc(GROUPS[a.g][0])}</b><b class="tn${bad ? ' neg' : ''}">${bad ? `+${esc(f0(a.v - a.b))}` : `reste ${esc(f0(a.b - a.v))}`}</b></span><span class="fbr"><i style="width:${((100 * Math.min(a.v, a.b)) / all).toFixed(1)}%"></i>${bad ? `<i class="bad" style="width:${((100 * (a.v - a.b)) / all).toFixed(1)}%"></i>` : ''}</span><small>${esc(f0(a.v))} sur ${esc(f0(a.b))}</small></span></button>`;
+            return `<button class="fcat" data-go="g:${esc(a.g)}">${icon(a.g, 's')}<span class="sp"><span class="fln"><b>${esc(GROUPS[a.g][0])}</b><b class="tn${bad ? ' neg' : ''}">${bad ? `+${esc(f0(a.v - a.b))}` : `reste ${esc(f0(a.b - a.v))}`}</b></span><span class="fbr"><i style="width:${((100 * Math.min(a.v, a.b)) / all).toFixed(1)}%"></i>${bad ? `<i class="bad" style="width:${((100 * (a.v - a.b)) / all).toFixed(1)}%"></i>` : ''}</span><small>${esc(f0(a.v))} sur ${esc(f0(a.b))}</small></span></button>`;
           },
         ).join('')}</div>`
       : '';
@@ -244,7 +232,7 @@ const frontRows = {
         )
           .map(
             o =>
-              `<button class="fcat" data-goto="abonnements">${frontIc(grp(o.s.cat) || 'abo')}<span class="sp"><b>${esc(o.s.name)}</b><small>${esc((ymd(o.d) < today ? 'attendu le ' : 'le ') + dSay(ymd(o.d)))}${o.s.status !== 'confirmé' ? ', estimé' : ''}</small></span><b class="tn">−${esc(fm(o.s.amt))}</b></button>`,
+              `<button class="fcat" data-goto="abonnements">${icon(grp(o.s.cat) || 'abo', 's')}<span class="sp"><b>${esc(o.s.name)}</b><small>${esc((ymd(o.d) < today ? 'attendu le ' : 'le ') + dSay(ymd(o.d)))}${o.s.status !== 'confirmé' ? ', estimé' : ''}</small></span><b class="tn">−${esc(fm(o.s.amt))}</b></button>`,
           )
           .join(
             '',
@@ -311,7 +299,6 @@ function renderFront() {
       );
   }
   d.prepend(...top.children);
-  icFull(d);
   if (peeking) return;
   document.documentElement.dataset.accueil = frontFull() ? f.tone : 'n';
   frontHead(view);
@@ -359,7 +346,7 @@ function frontWhere() {
     `${HEAD("Où c'est passé")}<div class="fwhere">${L.map(([g, v]) => {
       const b = envOf(g),
         bad = b && v > b;
-      return `<button class="fcat" data-fgo="${esc(g)}">${frontIc(g)}<span class="sp"><b>${esc(GROUPS[g][0])}</b><small>${b ? (bad ? `${esc(f0(v - b))} de trop` : `sur ${esc(f0(b))}`) : `${pct(v, s.sp.tot)} % de tes dépenses`}</small></span><b class="tn${bad ? ' neg' : ''}">${esc(f0(v))}</b></button>`;
+      return `<button class="fcat" data-fgo="${esc(g)}">${icon(g, 's')}<span class="sp"><b>${esc(GROUPS[g][0])}</b><small>${b ? (bad ? `${esc(f0(v - b))} de trop` : `sur ${esc(f0(b))}`) : `${pct(v, s.sp.tot)} % de tes dépenses`}</small></span><b class="tn${bad ? ' neg' : ''}">${esc(f0(v))}</b></button>`;
     }).join('')}</div>`,
     "Où c'est passé",
   );

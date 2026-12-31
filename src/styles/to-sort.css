@@ -20,7 +20,7 @@
   gap: 12px;
 }
 @media (min-width: 900px) {
-  .tdg.two {
+  .tdg.pair {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
   }
@@ -517,5 +517,20 @@
 @media (min-width: 1024px) {
   .stick {
     bottom: 16px;
+  }
+}
+@media (max-width: 350px) {
+  .tdl [data-tdl] {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .tdr .tdm {
+    gap: 8px;
+  }
+  .tdst div {
+    padding: 12px 10px;
+  }
+  .tdst b {
+    font-size: 18px;
   }
 }

@@ -168,15 +168,11 @@ function vanPool(F = vanFacts()) {
       );
     }
     if (F.bar && F.bar[1] >= 3) {
-      A(
-        'a7',
-        `${F.bar[0]}, ${F.bar[1]} fois ${p}. Le patron te compte dans son business plan.`,
-        0,
-        2,
-      );
+      const bar = cap(nameThe(F.bar[0], 'bar'));
+      A('a7', `${bar}, ${F.bar[1]} fois ${p}. Le patron te compte dans son business plan.`, 0, 2);
       A(
         'a8',
-        `${F.bar[0]} t'a vu ${F.bar[1]} fois ${p}. Ton prof de maths peut pas en dire autant.`,
+        `${bar} t'a vu ${F.bar[1]} fois ${p}. Ton prof de maths peut pas en dire autant.`,
         1,
         2,
       );
@@ -207,8 +203,9 @@ function vanPool(F = vanFacts()) {
       );
     }
     if (F.gr && F.gr[1] >= 3) {
-      A('f6', `${F.gr[0]}, ${F.gr[1]} fois ${p}. Ils vont finir par te demander un loyer.`, 0, 2);
-      A('f7', `${F.gr[0]} a payé une nouvelle hotte grâce à toi.`, 1);
+      const gr = cap(nameThe(F.gr[0], 'fastfood'));
+      A('f6', `${gr}, ${F.gr[1]} fois ${p}. Ils vont finir par te demander un loyer.`, 0, 2);
+      A('f7', `${gr} a payé une nouvelle hotte grâce à toi.`, 1);
     }
   }
   if (on.sapes && F.fr >= 3000) {
@@ -386,7 +383,7 @@ function vanNext({ punch, mine, you, fete, any, life }) {
       [10, calm(punch)],
       [3, calm(life)],
       [2.5, calm(mine)],
-      [1.5, calm(you)],
+      [5, calm(you)],
       [0.7, calm(fete)],
       [1.5, calm(any)],
     ];

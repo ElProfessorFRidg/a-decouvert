@@ -86,7 +86,7 @@ function hardFacts(F, H) {
     if (F.bar && F.bar[1] >= 3)
       A(
         'ha5',
-        `${F.bar[0]}, ${F.bar[1]} fois ${p}. À ce stade, fais-toi livrer ton courrier là-bas, bordel.`,
+        `${cap(nameThe(F.bar[0], 'bar'))}, ${F.bar[1]} fois ${p}. À ce stade, fais-toi livrer ton courrier là-bas, bordel.`,
       );
   }
   if (on.gras && F.ff >= 1000) {
@@ -94,7 +94,10 @@ function hardFacts(F, H) {
     A('hf1', `${v} de bouffe grasse ${p}. Une casserole coûte quinze balles, abruti.`);
     A('hf2', `${v} de fast-food ${p}. Même la friteuse te trouve lourd.`);
     if (F.gr && F.gr[1] >= 3)
-      A('hf3', `${F.gr[0]}, ${F.gr[1]} fois ${p}. Apprends à cuire un œuf, putain.`);
+      A(
+        'hf3',
+        `${cap(nameThe(F.gr[0], 'fastfood'))}, ${F.gr[1]} fois ${p}. Apprends à cuire un œuf, putain.`,
+      );
   }
   if (F.nuitG >= 2)
     A(

@@ -18,7 +18,8 @@ function cdClean(t, F, max) {
   if (!t || t.length > max || /https?:|[<>{}]/.test(t) || !vanNums(t, F.facts)) return '';
   if ((t.match(/\[[^\]]*\]/g) || []).some(x => !F.names[x.slice(1, -1)])) return '';
   if (/\b(hier|aujourd.hui|ce soir|ce matin|cette nuit)\b/i.test(t)) return '';
-  return t.replace(/\[([^\]]*)\]/g, (x, k) => F.names[k]);
+  // Seul, le repère signe un avis : le nom tel quel
+  return F.names[t.slice(1, -1)] || namePut(t, k => F.names[k] && [F.names[k]]);
 }
 function cdcRead(r, F) {
   const at = Date.now(),

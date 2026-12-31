@@ -1,9 +1,8 @@
 // Phrases sur un fait précis. Même écriture que `MIX` : les constats, « = », puis des chutes qui
-// marchent après chacun. Seulement les faits qui font rire en trois mots : une date, un pourcentage
-// ou une moyenne devant la chute, et c'est un relevé. Les autres servent aux cartes et à Claude.
+// marchent après chacun. Un seul chiffre et peu de mots devant la chute, sinon c'est un relevé.
 const TU = {
   fid: `{m}, {n} fois en un mois.
-{n} fois {m} en un mois.
+{n} fois chez {m} en un mois.
 =
 Y'a des couples qui se voient moins que ça.
 À ce stade, t'es sur la photo de groupe du personnel.
@@ -58,6 +57,71 @@ On dirait un électrocardiogramme.
 !Chaque bip, t'as dit « c'est moi qui régale ». Personne a lutté.
 #T'as mitraillé le terminal comme un forcené, bordel.
 #Ton ange gardien a posé sa dém à la moitié, putain.`,
+  jour: `Le {d}, tu claques {v} en moyenne.
+Ton jour le plus cher, c'est le {d}.
+=
+Ton compte met une alarme la veille.
+!Ce jour-là, ta carte fait des heures sup.
+!Les six autres jours, c'est l'échauffement.
+!Ta banque pose un RTT pour pas voir ça.
+#Les six autres, tu fais semblant d'être un adulte, abruti.
+#Ce jour-là, reste au lit, putain. Vraiment.`,
+  we: `{n} % de ton argent part le week-end.
+=
+Le lundi, y'a plus que des miettes.
+!Cinq jours pour gagner, deux pour tout cramer.
+!Le samedi, ta carte se prend pour quelqu'un d'autre.
+#T'es riche du lundi au jeudi, abruti.`,
+  heure: `{n} paiements entre {h} et {x}, en un mois.
+=
+L'heure où ton cerveau passe la main à ta carte.
+!Même ton réveil est moins ponctuel.
+!Planque ta carte à cette heure-là. Et oublie où.
+#T'as pas une faiblesse, t'as un créneau, abruti.`,
+  part: `{n} % de ton argent part en {x}.
+=
+Le reste essaie de survivre.
+!T'as pas un budget, t'as une passion.
+!Le reste regarde, et prend des notes.
+#Le reste, tu l'as perdu en route, abruti.`,
+  record: `{D}, {v} en une journée.
+{n} paiements en une seule journée.
+=
+Le terminal a demandé une pause.
+!On devrait en faire un jour férié.
+!T'as pas passé une journée, t'as passé ta carte.
+#Quelqu'un aurait dû te plaquer au sol, putain.`,
+  suite: `{n} jours d'affilée à payer un truc.
+=
+Même ta carte réclame son dimanche.
+!Dieu, lui, a fait une pause au bout de six.
+#T'es allergique à ton propre argent, abruti.`,
+  zero: `{n} jours sans rien dépenser sur 30.
+=
+T'étais malade ?
+!Les autres jours ont bien rattrapé.
+!Ta carte a cru que t'étais mort.
+#De la tenue, enfin, putain. Ça a pas duré.`,
+  hausse: `{X} : {n} % de plus en un mois.
+=
+Y'a que là que tu progresses.
+!Continue, on pourra t'introduire en Bourse.
+#Belle courbe. C'est ton compte qui descend, abruti.`,
+  duel: `{v} {a}, {w} {b}.
+=
+Dans cet ordre. On a vérifié.
+!Tes priorités sont en arrêt maladie.
+#Même un gosse ferait mieux ses comptes, putain.`,
+  annee: `{v} {x} depuis janvier.
+=
+Dit comme ça, hein.
+!C'étaient des vacances. Au soleil. Avec piscine.
+#Voilà ce que coûte un con à l'année, abruti.`,
+  double: `{m}, {n} fois le même jour.
+=
+T'avais oublié ta dignité ?
+!La deuxième fois, ils ont fait semblant de pas te reconnaître.
+#Dors sur place, abruti, ce sera plus simple.`,
 };
 // Les mêmes faits, avec des chutes qui ne marchent que pour ce genre d'endroit. `une` : après un
 // passage, `fois` : après plusieurs.
@@ -269,7 +333,7 @@ function tuFacts(F, H, ia = false) {
     .filter(([, l]) => sum(l) >= 2500)
     .sort((a, b) => sum(b[1]) - sum(a[1]))
     .slice(0, 2)
-    .forEach(([m, l]) => A('rythme', m, { m, v: f0(sum(l)), x: f0(sum(l) * 12.17) }));
+    .forEach(([m, l]) => A('rythme', m, { c: l[0].cat, m, v: f0(sum(l)), x: f0(sum(l) * 12.17) }));
   Object.entries(by)
     .flatMap(([m, l]) => {
       const c = {};
@@ -363,6 +427,8 @@ function tuFacts(F, H, ia = false) {
       d = Array.from({ length: 7 }, (x, k) => back(k)).find(d => E.pYMD(d).getDay() === i);
     if (wd[i] >= avg * 1.6 && wd[i] / (span / 7) >= 1500)
       A('jour', i, { d: dLong(d).split(' ')[0], v: f0(wd[i] / (span / 7)) });
+    const we = Math.round((100 * (wd[0] + wd[6])) / (avg * 7));
+    if (we >= 45) A('we', '', { n: we });
   }
   const T = {};
   for (const k in TU_NOM) T[k] = [of(M, k), span >= 55 ? of(P, k) : 0];
@@ -438,7 +504,9 @@ function tuFacts(F, H, ia = false) {
 }
 // « le 16 déc. » en fin de phrase apporte déjà son point
 const tuFill = (t, o) =>
-  t.replace(/\{(\w)\}/g, (x, c) => o[c] ?? x).replace(/\.{2,}/g, x => (x.length > 2 ? x : '.'));
+  (o.m ? namePut(t, k => k === 'm' && [o.m, o.c || '']) : t)
+    .replace(/\{(\w)\}/g, (x, c) => o[c] ?? x)
+    .replace(/\.{2,}/g, x => (x.length > 2 ? x : '.'));
 // Les mêmes faits pour Claude. Un endroit devient [L1], [L2]… avec son genre : son nom reste ici.
 const TU_IA = {
   der: 'Achat récent : {m}, {v}, {q}',
@@ -446,6 +514,7 @@ const TU_IA = {
   apres: 'Paie arrivée {q}. Le même jour : {m}, {v}',
   jour: 'Jour le plus cher : le {d}, {v} en moyenne hors factures',
   heure: '{n} paiements entre {h} et {x} en 30 jours',
+  we: '{n} % de ses dépenses tombent le week-end',
   hausse: '{X} : {n} % de plus que les 30 jours d’avant',
   baisse: '{X} : {n} % de moins que les 30 jours d’avant',
   gros: 'Plus gros achat shopping en 30 jours : {m}, {v}',

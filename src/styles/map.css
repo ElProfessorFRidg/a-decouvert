@@ -3,8 +3,8 @@
   margin-top: 0;
 }
 .mapb {
-  --sea: light-dark(#bcd3ff, #14245c);
-  --town: light-dark(#3b4560, #cfd8f5);
+  --sea: light-dark(#bcd3ff, #0f1a38);
+  --town: light-dark(#3b4560, #d5d7de);
   position: relative;
   overflow: hidden;
   height: clamp(280px, 52vh, 520px);
@@ -45,14 +45,17 @@
   gap: 4px;
   min-height: 32px;
   padding: 0 11px 0 8px;
-  border: 2px solid #ffffff;
+  border: 2px solid var(--surf);
   border-radius: 16px;
-  background: var(--k);
-  color: var(--f);
+  background: var(--surf);
+  color: var(--ink);
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
   font-size: 14px;
   white-space: nowrap;
   pointer-events: none;
+}
+.mapp button > svg {
+  color: var(--c);
 }
 .mapp button::after {
   content: "";
@@ -60,25 +63,25 @@
   bottom: -8px;
   left: calc(50% - 6px);
   border: 6px solid transparent;
-  border-top-color: #ffffff;
+  border-top-color: var(--surf);
   border-bottom: 0;
 }
 .mapp .rough {
-  border-style: dashed;
+  border: 2px dashed var(--mut);
 }
 .mapp .on {
   z-index: 2;
-  border-color: #ffc02e;
+  border-color: var(--acc);
 }
 .mapp .on::after {
-  border-top-color: #ffc02e;
+  border-top-color: var(--acc);
 }
 .mapp em {
   min-width: 18px;
   padding: 0 5px;
   border-radius: 9px;
-  background: #ffffff;
-  color: #11131a;
+  background: var(--surf2);
+  color: var(--ink);
   font-size: 12px;
   font-style: normal;
   font-weight: 700;
@@ -115,10 +118,6 @@
 .mapa {
   margin-bottom: 12px;
 }
-.fci.town {
-  background: light-dark(#dfe7fb, #27376f);
-  color: light-dark(#23408f, #cfd8f5);
-}
 .maph {
   display: flex;
   align-items: center;
@@ -144,4 +143,7 @@
   .mapb {
     height: 560px;
   }
+}
+#mapL .fbr i {
+  background: var(--acc);
 }

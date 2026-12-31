@@ -151,7 +151,7 @@ function lifeText(t, F) {
     /%|\bpar an\b|\d+ ?jours\b/.test(t)
   )
     return '';
-  t = t.replace(/\[([^\]]*)\]/g, (x, k) => F.names[k]);
+  t = namePut(t, k => F.names[k] && [F.names[k]]);
   return t.length <= 110 ? t : '';
 }
 // À augmenter quand la consigne change de ton : les phrases gardées ne ressortent plus

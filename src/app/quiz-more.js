@@ -96,12 +96,12 @@ function quizMore(X, P, { push, by, est, gT, cT, mT }) {
         const g = rnd(A);
         return more(
           gT(g),
-          `${H}, ça fait combien de passages chez ${o.name} ?`,
+          `${H}, ça fait combien de passages ${nameAt(o.name)} ?`,
           Math.round(g.v / one),
           'passages',
           [
             [GROUPS[g.k][0], g.v],
-            ['Un passage chez ' + o.name, one],
+            ['Un passage ' + nameAt(o.name), one],
           ],
           g.L,
         );
