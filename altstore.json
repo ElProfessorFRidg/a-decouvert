@@ -1,7 +1,7 @@
 {
   "name": "Budget perso",
   "subtitle": "Ton budget, sur ton iPhone et nulle part ailleurs",
-  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-91/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-101/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
   "website": "https://github.com/ElProfessorFRidg/a-decouvert",
   "tintColor": "#2f5bff",
   "apps": [
@@ -11,23 +11,23 @@
       "developerName": "ElProfessorFRidg",
       "subtitle": "Importe tes relevés, vois où part ton argent",
       "localizedDescription": "Tu importes ton relevé bancaire, elle trie tes dépenses et te chambre dessus.\n\nImport CSV ou ZIP sans doublon, abonnements détectés, budgets, espèces, voyages, un jeu sur tes propres chiffres et un bilan par année.\n\nTout reste sur ton iPhone, chiffré si tu crées un code. L'app marche sans réseau.",
-      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-91/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-101/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
       "tintColor": "#2f5bff",
       "category": "utilities",
       "screenshots": [
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-91/docs/iphone/accueil.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-91/docs/iphone/operations.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-91/docs/iphone/devine.jpg"
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-101/docs/iphone/accueil.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-101/docs/iphone/operations.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-101/docs/iphone/devine.jpg"
       ],
       "versions": [
         {
-          "version": "0.1.91",
-          "buildVersion": "91",
-          "date": "2026-12-30T18:58:25Z",
-          "localizedDescription": "Version 5.21.1\n\n- Paiement reçu app fermée : la notification trouve le vrai nom du commerce, avec la dernière version de l'app\n- Un commerce que tu as déjà corrigé garde son nom dans la notification\n\nPR 1, commit 4579049",
-          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-91/BudgetPerso-0.1.91.ipa",
-          "size": 1465864,
-          "sha256": "d2a13a72c8dedac206ba18ecd9e596f2fde88be7ba7f10e6145074eb4495649d",
+          "version": "0.1.101",
+          "buildVersion": "101",
+          "date": "2026-12-31T10:36:20Z",
+          "localizedDescription": "Version 5.26.0\n\n- Carte de tes dépenses : chaque endroit avec son total, touche une étiquette pour voir les opérations, le jour et l'heure\n- Les paiements Apple Pay s'y placent à l'adresse exacte si « Lieu des paiements » est allumé, les autres à la ville écrite sur ton relevé\n- Haut de l'accueil refait : ce que tu as dépensé sur ton budget, aujourd'hui, ton rythme et ce qui va tomber, chacun dans sa case\n- Quatre raccourcis sous le chiffre : où ça part, carte, budgets, abonnements. « Je peux ? » reste dans Plus\n- Dernières opérations rangées par jour, « Ça dérape » montre la part en trop, « Plus de détails » a trois parties\n- Question du jour : une fois répondue, « Terminer » te ramène à l'accueil\n\nPR 1, commit 21ff5ec",
+          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-101/BudgetPerso-0.1.101.ipa",
+          "size": 1563168,
+          "sha256": "67f6f4cda2146ca6c560dcb86065e514cc173738543c40a1ab63b4155d0886c7",
           "minOSVersion": "16.0"
         }
       ],
