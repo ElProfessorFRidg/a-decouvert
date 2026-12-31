@@ -9,6 +9,7 @@ const scripts = [
   'refunds-income',
   'periods-subscriptions',
   'ui',
+  'scroll-lock',
   'storage',
   'encryption',
   'lock-screen',

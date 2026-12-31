@@ -1,5 +1,13 @@
 [
   {
+    "version": "5.29.1",
+    "date": "2026-12-31",
+    "items": [
+      "Toucher l'onglet Opérations enlève les filtres",
+      "Une fenêtre ouverte ne fait plus défiler l'écran derrière"
+    ]
+  },
+  {
     "version": "5.29.0",
     "date": "2026-12-31",
     "items": [

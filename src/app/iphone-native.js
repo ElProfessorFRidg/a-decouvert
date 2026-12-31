@@ -112,6 +112,7 @@ function phoneGo(target, tab) {
     b.remove();
   } else if (Object.hasOwn(VIEWS, target)) {
     target = homeOf(target);
+    if (tab) tabFresh(target);
     if (tab && !bill()) return tabGo(target);
     if (target === view && target === 'mois' && mDay) return dayGo(mToday());
     if (target === view && target === 'accueil' && homeOff < 0) {

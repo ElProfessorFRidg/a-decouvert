@@ -127,7 +127,8 @@ function goNow(h) {
 }
 document.querySelector('.bnav').addEventListener('click', e => {
   const a = e.target.closest('a');
-  if (!a || bill()) return;
+  if (!a) return;
+  if (bill()) return tabFresh(a.getAttribute('href').slice(1));
   e.preventDefault();
   phoneGo(a.getAttribute('href').slice(1), true);
 });

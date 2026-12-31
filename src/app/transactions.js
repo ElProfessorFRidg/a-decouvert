@@ -405,6 +405,13 @@ function resetF() {
   Object.assign(F, F0());
   $('q').value = '';
 }
+/** L'onglet Opérations, touché, montre toujours tout. Un lien vers une liste filtrée, lui, la garde. */
+function tabFresh(h) {
+  if (h !== 'operations' || !(activeF() || F.q)) return;
+  resetF();
+  delete scrolls.operations;
+  if (view === h) renderTx();
+}
 $('chips').onclick = e => {
   const b = e.target.closest('[data-q]');
   if (!b) return;
