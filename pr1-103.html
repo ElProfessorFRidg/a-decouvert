@@ -4985,7 +4985,7 @@ body::before {
   gap: 12px;
 }
 @media (min-width: 900px) {
-  .tdg.two {
+  .tdg.pair {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
   }
@@ -5484,6 +5484,21 @@ body::before {
     bottom: 16px;
   }
 }
+@media (max-width: 350px) {
+  .tdl [data-tdl] {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .tdr .tdm {
+    gap: 8px;
+  }
+  .tdst div {
+    padding: 12px 10px;
+  }
+  .tdst b {
+    font-size: 18px;
+  }
+}
 
 .det {
   display: none;
@@ -5778,6 +5793,70 @@ details.more > div {
 }
 .notes li + li {
   margin-top: 6px;
+}
+.stats {
+  margin-bottom: 12px;
+}
+.stats > p {
+  margin: 0;
+}
+.stats .stop {
+  margin: 12px 0 4px;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.stw {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+  margin: 12px 0 8px;
+  text-align: center;
+}
+.stw b {
+  font-size: 13px;
+}
+.stw i {
+  display: block;
+  margin: 4px 0 6px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--acc) 30%, var(--surf2));
+}
+.stw .on i {
+  background: var(--acc);
+}
+.stw small {
+  color: var(--mut);
+  font-size: 12.5px;
+}
+.strow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.strow .sp {
+  min-width: 0;
+}
+.strow .sp > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.strow small {
+  color: var(--mut);
+  font-size: 13px;
+}
+.strow > .tn {
+  flex: none;
 }
 
 .ov {
@@ -15353,8 +15432,8 @@ body[data-view="accueil"] .main {
   align-items: flex-start;
   justify-content: flex-start;
   min-width: 0;
-  min-height: 84px;
-  padding: 11px 11px 10px;
+  min-height: 64px;
+  padding: 11px;
   border-radius: 18px;
   background: rgb(0 0 0 / 0.17);
   text-align: left;
@@ -15363,7 +15442,6 @@ body[data-view="accueil"] .main {
   background: rgb(255 255 255 / 0.42);
 }
 .ftri b {
-  margin-top: 6px;
   font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -15384,51 +15462,13 @@ body[data-view="accueil"] .main {
   flex-direction: column;
   align-items: center;
   gap: 7px;
-  min-height: 84px;
+  min-height: 72px;
   padding: 4px 0;
   border: 0;
   background: none;
   box-shadow: none;
   font-size: 13px;
   font-weight: 650;
-}
-.flink i {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  max-width: 76px;
-  height: 54px;
-  border-radius: 19px;
-}
-.l-a i {
-  background: #ffc02e;
-  color: #231a00;
-}
-.l-b i {
-  background: #0f7a5a;
-  color: #ffffff;
-}
-.l-c i {
-  background: #ff9d52;
-  color: #2e1200;
-}
-.l-d i {
-  background: #2a57c4;
-  color: #ffffff;
-}
-.fci {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: var(--k);
-  color: var(--f);
-}
-.ic[style*="--k"] {
-  background: var(--k);
-  color: var(--f);
 }
 .homef .cat:last-child:nth-child(odd) {
   grid-column: 1/-1;
@@ -15451,13 +15491,6 @@ body[data-view="accueil"] .main {
 .fduo > * {
   margin: 0;
   min-height: 72px;
-}
-.fduo > .recap {
-  background: #ff9d52;
-  color: #2e1200;
-}
-.fduo > .recap .i {
-  fill: #2e1200 !important;
 }
 
 .fduo > .qzc:not(:only-child) > .i {
@@ -15514,14 +15547,6 @@ body[data-view="accueil"] .main {
 .fbr i{background: #c98500}
 .fbr i:where([data-app-theme="dark"],[data-app-theme="dark"] *,[data-tone="nuit"],[data-tone="nuit"] *){background: #ffc02e}
 @media (prefers-color-scheme: dark) {.fbr i:where(:root:not([data-app-theme="light"]),:root:not([data-app-theme="light"]) *){background: #ffc02e}}
-}
-.fbr i.cool {
-  background: light-dark(#0f7a5a, #35b98c);
-}
-@supports not (color: light-dark(red, red)) {
-.fbr i.cool{background: #0f7a5a}
-.fbr i.cool:where([data-app-theme="dark"],[data-app-theme="dark"] *,[data-tone="nuit"],[data-tone="nuit"] *){background: #35b98c}
-@media (prefers-color-scheme: dark) {.fbr i.cool:where(:root:not([data-app-theme="light"]),:root:not([data-app-theme="light"]) *){background: #35b98c}}
 }
 .fln b:first-child {
   overflow: hidden;
@@ -15615,8 +15640,8 @@ body[data-view="accueil"] .main {
   margin-top: 0;
 }
 .mapb {
-  --sea: light-dark(#bcd3ff, #14245c);
-  --town: light-dark(#3b4560, #cfd8f5);
+  --sea: light-dark(#bcd3ff, #0f1a38);
+  --town: light-dark(#3b4560, #d5d7de);
   position: relative;
   overflow: hidden;
   height: clamp(280px, 52vh, 520px);
@@ -15629,8 +15654,8 @@ body[data-view="accueil"] .main {
 }
 @supports not (color: light-dark(red, red)) {
 .mapb{--sea: #bcd3ff;--town: #3b4560}
-.mapb:where([data-app-theme="dark"],[data-app-theme="dark"] *,[data-tone="nuit"],[data-tone="nuit"] *){--sea: #14245c;--town: #cfd8f5}
-@media (prefers-color-scheme: dark) {.mapb:where(:root:not([data-app-theme="light"]),:root:not([data-app-theme="light"]) *){--sea: #14245c;--town: #cfd8f5}}
+.mapb:where([data-app-theme="dark"],[data-app-theme="dark"] *,[data-tone="nuit"],[data-tone="nuit"] *){--sea: #0f1a38;--town: #d5d7de}
+@media (prefers-color-scheme: dark) {.mapb:where(:root:not([data-app-theme="light"]),:root:not([data-app-theme="light"]) *){--sea: #0f1a38;--town: #d5d7de}}
 }
 .mapb.none {
   display: none;
@@ -15662,14 +15687,17 @@ body[data-view="accueil"] .main {
   gap: 4px;
   min-height: 32px;
   padding: 0 11px 0 8px;
-  border: 2px solid #ffffff;
+  border: 2px solid var(--surf);
   border-radius: 16px;
-  background: var(--k);
-  color: var(--f);
+  background: var(--surf);
+  color: var(--ink);
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
   font-size: 14px;
   white-space: nowrap;
   pointer-events: none;
+}
+.mapp button > svg {
+  color: var(--c);
 }
 .mapp button::after {
   content: "";
@@ -15677,25 +15705,25 @@ body[data-view="accueil"] .main {
   bottom: -8px;
   left: calc(50% - 6px);
   border: 6px solid transparent;
-  border-top-color: #ffffff;
+  border-top-color: var(--surf);
   border-bottom: 0;
 }
 .mapp .rough {
-  border-style: dashed;
+  border: 2px dashed var(--mut);
 }
 .mapp .on {
   z-index: 2;
-  border-color: #ffc02e;
+  border-color: var(--acc);
 }
 .mapp .on::after {
-  border-top-color: #ffc02e;
+  border-top-color: var(--acc);
 }
 .mapp em {
   min-width: 18px;
   padding: 0 5px;
   border-radius: 9px;
-  background: #ffffff;
-  color: #11131a;
+  background: var(--surf2);
+  color: var(--ink);
   font-size: 12px;
   font-style: normal;
   font-weight: 700;
@@ -15732,15 +15760,6 @@ body[data-view="accueil"] .main {
 .mapa {
   margin-bottom: 12px;
 }
-.fci.town {
-  background: light-dark(#dfe7fb, #27376f);
-  color: light-dark(#23408f, #cfd8f5);
-}
-@supports not (color: light-dark(red, red)) {
-.fci.town{background: #dfe7fb;color: #23408f}
-.fci.town:where([data-app-theme="dark"],[data-app-theme="dark"] *,[data-tone="nuit"],[data-tone="nuit"] *){background: #27376f;color: #cfd8f5}
-@media (prefers-color-scheme: dark) {.fci.town:where(:root:not([data-app-theme="light"]),:root:not([data-app-theme="light"]) *){background: #27376f;color: #cfd8f5}}
-}
 .maph {
   display: flex;
   align-items: center;
@@ -15767,6 +15786,9 @@ body[data-view="accueil"] .main {
     height: 560px;
   }
 }
+#mapL .fbr i {
+  background: var(--acc);
+}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -15790,10 +15812,6 @@ body[data-view="accueil"] .main {
  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s7-6.2 7-11.7a7 7 0 1 0-14 0c0 5.500 7 11.700 7 11.700z"/><circle cx="12" cy="9.800" r="2.500"/></symbol><!-- icônes Lucide, licence ISC, lucide.dev/license --><symbol id="c-epicerie" viewBox="0 0 24 24"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></symbol><symbol id="c-nightshop" viewBox="0 0 24 24"><path d="M18 5h4"/><path d="M20 3v4"/><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol><symbol id="c-energy" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></symbol><symbol id="c-sodas" viewBox="0 0 24 24"><path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8"/><path d="M5 8h14"/><path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/><path d="m12 8 1-6h2"/></symbol><symbol id="c-snacks" viewBox="0 0 24 24"><path d="M10 7v10.9"/><path d="M14 6.1V17"/><path d="M16 7V3a1 1 0 0 1 1.707-.707 2.5 2.5 0 0 0 2.152.717 1 1 0 0 1 1.131 1.131 2.5 2.5 0 0 0 .717 2.152A1 1 0 0 1 21 8h-4"/><path d="M16.536 7.465a5 5 0 0 0-7.072 0l-2 2a5 5 0 0 0 0 7.07 5 5 0 0 0 7.072 0l2-2a5 5 0 0 0 0-7.07"/><path d="M8 17v4a1 1 0 0 1-1.707.707 2.5 2.5 0 0 0-2.152-.717 1 1 0 0 1-1.131-1.131 2.5 2.5 0 0 0-.717-2.152A1 1 0 0 1 3 16h4"/></symbol><symbol id="c-distrib" viewBox="0 0 24 24"><path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 10h14"/><path d="M15 7v6"/></symbol><symbol id="c-glace" viewBox="0 0 24 24"><path d="m7 11 4.08 10.35a1 1 0 0 0 1.84 0L17 11"/><path d="M17 7A5 5 0 0 0 7 7"/><path d="M17 7a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4"/></symbol><symbol id="c-boucherie" viewBox="0 0 24 24"><path d="M16.4 13.7A6.5 6.5 0 1 0 6.28 6.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3"/><path d="m18.5 6 1.754 3.5a6.48 6.48 0 0 1-1.854 8.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5"/><circle cx="12.5" cy="8.5" r="2.5"/></symbol><symbol id="c-marche" viewBox="0 0 24 24"><path d="M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3"/><path d="M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7"/><path d="m8 15-2.58-2.58"/></symbol><symbol id="c-pizza" viewBox="0 0 24 24"><path d="m12 14-1 1"/><path d="m13.75 18.25-1.25 1.42"/><path d="M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12"/><path d="M18.8 9.3a1 1 0 0 0 2.1 7.7"/><path d="M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z"/></symbol><symbol id="c-sushi" viewBox="0 0 24 24"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6s6.06 2.54 7 6c-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/><path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"/><path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"/></symbol><symbol id="c-bubbletea" viewBox="0 0 24 24"><path d="M8 2h8"/><path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/><path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/></symbol><symbol id="c-traiteur" viewBox="0 0 24 24"><path d="M19.496 12a2.5 2.5 0 0 0 .399-2.214A2 2 0 0 0 20.32 6.5 2 2 0 0 0 19 3a2 2 0 0 0-1.5.68 2 2 0 0 0-3.287.424 2.5 2.5 0 0 0-3.189 2.06A3 3 0 0 0 12 12l4-4"/><path d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z"/><path d="M7 21h10"/><path d="M9.85 6.907A3.5 3.5 0 0 0 5.05 12"/></symbol><symbol id="c-bio" viewBox="0 0 24 24"><path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"/><path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13"/></symbol><symbol id="c-entree_soiree" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></symbol><symbol id="c-vestiaire" viewBox="0 0 24 24"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"/></symbol><symbol id="c-vape" viewBox="0 0 24 24"><path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/></symbol><symbol id="c-cigarettes" viewBox="0 0 24 24"><path d="M17 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h14"/><path d="M18 8c0-2.5-2-2.5-2-5"/><path d="M21 16a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M22 8c0-2.5-2-2.5-2-5"/><path d="M7 12v4"/></symbol><symbol id="c-orga_soiree" viewBox="0 0 24 24"><path d="M10 2.015a3 3 0 0 1 .836 3.216"/><path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2"/><path d="M15 2h.01"/><path d="M21 16h.01"/><path d="M22 11.764a3 3 0 0 0-4.246.247"/><path d="M22 7h.01"/><path d="M3.828 15.828 8.13 20.13"/><path d="m5.46 11.462 7.001 7"/><path d="M6 3h.01"/><path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z"/></symbol><symbol id="c-gala" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></symbol><symbol id="c-billard" viewBox="0 0 24 24"><path d="M21 17a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><path d="M6 15v-2"/><path d="M12 15V9"/><circle cx="12" cy="6" r="3"/></symbol><symbol id="c-recharge" viewBox="0 0 24 24"><path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"/><path d="m2 22 3-3"/><path d="M7.5 13.5 10 11"/><path d="M10.5 16.5 13 14"/><path d="m18 3-4 4h6l-4 4"/></symbol><symbol id="c-lavage" viewBox="0 0 24 24"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"/><path d="M7 14h.01"/><path d="M17 14h.01"/><rect width="18" height="8" x="3" y="10" rx="2"/><path d="M5 18v2"/><path d="M19 18v2"/></symbol><symbol id="c-pieces" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></symbol><symbol id="c-ct" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol><symbol id="c-velo" viewBox="0 0 24 24"><path d="M12 17.5v-2.672a2 2 0 0 0-.586-1.414l-2.006-2.006a.5.5 0 0 1 .053-.754l3.116-2.337a.5.5 0 0 1 .716.123l1.113 1.67a2 2 0 0 0 1.664.89H17"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/></symbol><symbol id="c-covoit" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></symbol><symbol id="c-ferry" viewBox="0 0 24 24"><path d="M12 2v2"/><path d="M12 9.189V13"/><path d="M19 12V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M19.38 19A11.6 11.6 0 0 0 21 13l-8.188-3.639a2 2 0 0 0-1.624 0L3 13.001a11.6 11.6 0 0 0 2.81 7.76"/><path d="M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></symbol><symbol id="c-bagages" viewBox="0 0 24 24"><path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2"/><path d="M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14"/><path d="M10 20h4"/><circle cx="16" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></symbol><symbol id="c-abo_box" viewBox="0 0 24 24"><path d="M12 22v-9"/><path d="M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.66 1.66 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z"/><path d="M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13"/><path d="M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.64 1.64 0 0 0 1.63 0z"/></symbol><symbol id="c-abo_vpn" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="c-abo_rencontre" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></symbol><symbol id="c-abo_livraison" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol><symbol id="c-abo_site" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="c-abo_createur" viewBox="0 0 24 24"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></symbol><symbol id="c-abo_sport_tv" viewBox="0 0 24 24"><path d="m17 2-5 5-5-5"/><rect width="20" height="15" x="2" y="7" rx="2"/></symbol><symbol id="c-chaussettes" viewBox="0 0 24 24"><path d="M9 3h7v9.200l-5.300 5.300a3.500 3.500 0 0 1-5-5L9 9.200z"/><path d="M9 6.500h7"/><path d="M19 6v7.500l-6.500 6.500"/></symbol><symbol id="c-chaussures" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0"/><path d="M16 17h4"/><path d="M4 13h4"/></symbol><symbol id="c-sacs" viewBox="0 0 24 24"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></symbol><symbol id="c-telephone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></symbol><symbol id="c-pc" viewBox="0 0 24 24"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"/><path d="M20.054 15.987H3.946"/></symbol><symbol id="c-audio" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="c-photo_video" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></symbol><symbol id="c-console" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"/></symbol><symbol id="c-cartes" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol><symbol id="c-figurines" viewBox="0 0 24 24"><rect width="18" height="12" x="3" y="8" rx="1"/><path d="M10 8V5c0-.6-.4-1-1-1H6a1 1 0 0 0-1 1v3"/><path d="M19 8V5c0-.6-.4-1-1-1h-3a1 1 0 0 0-1 1v3"/></symbol><symbol id="c-occasion" viewBox="0 0 24 24"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.79 1.79 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.78 1.78 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.78 1.78 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/></symbol><symbol id="c-impression" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol><symbol id="c-fleurs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5"/><path d="M12 7.5V9"/><path d="M7.5 12H9"/><path d="M16.5 12H15"/><path d="M12 16.5V15"/><path d="m8 8 1.88 1.88"/><path d="M14.12 9.88 16 8"/><path d="m8 16 1.88-1.88"/><path d="M14.12 14.12 16 16"/></symbol><symbol id="c-perso" viewBox="0 0 24 24"><path d="m11 10 3 3"/><path d="M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z"/><path d="M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031"/></symbol><symbol id="c-bazar" viewBox="0 0 24 24"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></symbol><symbol id="c-gadgets" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol><symbol id="c-sexshop" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></symbol><symbol id="c-montres" viewBox="0 0 24 24"><path d="M12 10v2.2l1.6 1"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/><circle cx="12" cy="12" r="6"/></symbol><symbol id="c-retouche" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></symbol><symbol id="c-bon_achat" viewBox="0 0 24 24"><path d="M2 9a3 3 0 1 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 1 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M9 9h.01"/><path d="m15 9-6 6"/><path d="M15 15h.01"/></symbol><symbol id="c-deguisement" viewBox="0 0 24 24"><path d="M18 11c-1.5 0-2.5.5-3 2"/><path d="M4 6a2 2 0 0 0-2 2v4a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V8a2 2 0 0 0-2-2h-3a8 8 0 0 0-5 2 8 8 0 0 0-5-2z"/><path d="M6 11c1.5 0 2.5.5 3 2"/></symbol><symbol id="c-festival" viewBox="0 0 24 24"><circle cx="4" cy="4" r="2"/><path d="m14 5 3-3 3 3"/><path d="m14 10 3-3 3 3"/><path d="M17 14V2"/><path d="M17 14H7l-5 8h20Z"/><path d="M8 14v8"/><path d="m9 14 5 8"/></symbol><symbol id="c-parc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 2v4"/><path d="m6.8 15-3.5 2"/><path d="m20.7 7-3.5 2"/><path d="M6.8 9 3.3 7"/><path d="m20.7 17-3.5-2"/><path d="m9 22 3-8 3 8"/><path d="M8 22h8"/><path d="M18 18.7a9 9 0 1 0-12 0"/></symbol><symbol id="c-piscine" viewBox="0 0 24 24"><path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"/></symbol><symbol id="c-foire" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/></symbol><symbol id="c-theatre" viewBox="0 0 24 24"><path d="M10 11h.01"/><path d="M14 6h.01"/><path d="M18 6h.01"/><path d="M6.5 13.1h.01"/><path d="M22 5c0 9-4 12-6 12s-6-3-6-12q0-3 6-3c6 0 6 1 6 3"/><path d="M17.4 9.9c-.8.8-2 .8-2.8 0"/><path d="M10.1 7.1C9 7.2 7.7 7.7 6 8.6c-3.5 2-4.7 3.9-3.7 5.6 4.5 7.8 9.5 8.4 11.2 7.4.9-.5 1.9-2.1 1.9-4.7"/><path d="M9.1 16.5c.3-1.1 1.4-1.7 2.4-1.4"/></symbol><symbol id="c-jeux_societe" viewBox="0 0 24 24"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/></symbol><symbol id="c-skins" viewBox="0 0 24 24"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></symbol><symbol id="c-gratter" viewBox="0 0 24 24"><path d="M16.17 7.83 2 22"/><path d="M4.02 12a2.827 2.827 0 1 1 3.81-4.17A2.827 2.827 0 1 1 12 4.02a2.827 2.827 0 1 1 4.17 3.81A2.827 2.827 0 1 1 19.98 12a2.827 2.827 0 1 1-3.81 4.17A2.827 2.827 0 1 1 12 19.98a2.827 2.827 0 1 1-4.17-3.81A1 1 0 1 1 4 12"/><path d="m7.83 7.83 8.34 8.34"/></symbol><symbol id="c-concours" viewBox="0 0 24 24"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></symbol><symbol id="c-souvenirs" viewBox="0 0 24 24"><path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-6 0c0 2 1 2 1 3.5V13"/><path d="M20 15.5a2.5 2.5 0 0 0-2.5-2.5h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1z"/><path d="M5 22h14"/></symbol><symbol id="c-camping" viewBox="0 0 24 24"><path d="M3.5 21 14 3"/><path d="M20.5 21 10 3"/><path d="M15.5 21 12 15l-3.5 6"/><path d="M2 21h20"/></symbol><symbol id="c-ski" viewBox="0 0 24 24"><path d="m4.557 12.585 3.161 3.1a1 1 0 0 0 1.475-.082l1.835-2.248a1 1 0 0 1 1.49-.068l1.407 1.438a1 1 0 0 0 1.347.076l3.821-3.114"/><path d="M9.895 2.553a1 1 0 0 0-1.777-.021l-.06.135-6 17A1 1 0 0 0 3.001 21h18a1 1 0 0 0 .941-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z"/></symbol><symbol id="c-plage" viewBox="0 0 24 24"><path d="M12 13v7a2 2 0 0 0 4 0"/><path d="M12 2v2"/><path d="M20.992 13a1 1 0 0 0 .97-1.274 10.284 10.284 0 0 0-19.923 0A1 1 0 0 0 3 13z"/></symbol><symbol id="c-instrument" viewBox="0 0 24 24"><path d="m11.9 12.1 4.514-4.514"/><path d="M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4z"/><path d="m6 16 2 2"/><path d="M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z"/></symbol><symbol id="c-dessin" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></symbol><symbol id="c-peche" viewBox="0 0 24 24"><path d="M2 16s9-15 20-4C11 23 2 8 2 8"/></symbol><symbol id="c-electronique" viewBox="0 0 24 24"><path d="M12 20v2"/><path d="M12 2v2"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><path d="M7 20v2"/><path d="M7 2v2"/><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol><symbol id="c-concours_sport" viewBox="0 0 24 24"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/></symbol><symbol id="c-licence" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76"/><path d="m16 9-5.5 5.5L8 12"/></symbol><symbol id="c-equitation" viewBox="0 0 24 24"><path d="M7 20H4.500v-2.500l1-.5A10.500 10.500 0 0 1 5 13a7 7 0 0 1 14 0 10.500 10.500 0 0 1-.5 4l1 .5V20H17l-1-2a9 9 0 0 0 1-5 5 5 0 0 0-10 0 9 9 0 0 0 1 5z"/><path d="M12 6v.010M6.200 11v.010M17.800 11v.010"/></symbol><symbol id="c-terrain" viewBox="0 0 24 24"><path d="M12 13V2l8 4-8 4"/><path d="M20.561 10.222a9 9 0 1 1-12.55-5.29"/><path d="M8.002 9.997a5 5 0 1 0 8.9 2.02"/></symbol><symbol id="c-tenue_sport" viewBox="0 0 24 24"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"/></symbol><symbol id="c-nutrition" viewBox="0 0 24 24"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/><path d="m2.5 21.5 1.4-1.4"/><path d="m20.1 3.9 1.4-1.4"/><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"/><path d="m9.6 14.4 4.8-4.8"/></symbol><symbol id="c-coach" viewBox="0 0 24 24"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/></symbol><symbol id="c-escalade" viewBox="0 0 24 24"><path d="M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z"/></symbol><symbol id="c-course" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol><symbol id="c-combat" viewBox="0 0 24 24"><path d="M12.035 17.012a3 3 0 0 0-3-3l-.311-.002a.72.72 0 0 1-.505-1.229l1.195-1.195A2 2 0 0 1 10.828 11H12a2 2 0 0 0 0-4H9.243a3 3 0 0 0-2.122.879l-2.707 2.707A4.83 4.83 0 0 0 3 14a8 8 0 0 0 8 8h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v2a2 2 0 1 0 4 0"/><path d="M13.888 9.662A2 2 0 0 0 17 8V5a2 2 0 1 0-4 0"/><path d="M9 5a2 2 0 1 0-4 0v5"/><path d="M9 7V4a2 2 0 1 1 4 0v3.268"/></symbol><symbol id="c-depl_sport" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol><symbol id="c-dentiste" viewBox="0 0 24 24"><path d="M15 10V9"/><path d="M16.472 15a6 6 0 0 1-8.943 0"/><path d="M9 10V9"/><circle cx="12" cy="12" r="10"/></symbol><symbol id="c-analyses" viewBox="0 0 24 24"><path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/></symbol><symbol id="c-hopital" viewBox="0 0 24 24"><path d="M12 7v4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M14 9h-4"/><path d="M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2"/><path d="M18 21V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16"/></symbol><symbol id="c-parfum" viewBox="0 0 24 24"><path d="m12 19 8-3"/><path d="M14 6h-2"/><path d="M18 8.172V5a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3.172"/><path d="m20 11-8 3"/><path d="M20 20a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-9a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3z"/><path d="M4 10h.01"/><path d="M4 2h.01"/><path d="M4 6h.01"/><path d="M8 4h.01"/><path d="M8 8h.01"/></symbol><symbol id="c-maquillage" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol><symbol id="c-soins" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05"/><path d="M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></symbol><symbol id="c-ongles" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol><symbol id="c-tatouage" viewBox="0 0 24 24"><path d="m18 13-.654-4.736a4 4 0 0 0-2.756-3.266l-9.163-2.9a2 2 0 0 0-2.017.493l-.82.819a2 2 0 0 0-.492 2.017l2.9 9.163a4 4 0 0 0 3.266 2.756L13 18"/><path d="M18.648 12.352a1.205 1.205 0 0 1 1.704 0l1.296 1.296a1.205 1.205 0 0 1 0 1.704l-6.296 6.296a1.205 1.205 0 0 1-1.704 0l-1.296-1.296a1.205 1.205 0 0 1 0-1.704z"/><path d="m3 3 6.586 6.586"/><circle cx="11" cy="11" r="2"/></symbol><symbol id="c-massage" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1"/><circle cx="12" cy="8" r="2"/><path d="M12 10v12"/><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5"/><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5"/></symbol><symbol id="c-contraception" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M9 12h6"/><path d="M12 9v6"/></symbol><symbol id="c-fournitures" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></symbol><symbol id="c-livres_sco" viewBox="0 0 24 24"><path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></symbol><symbol id="c-sortie_sco" viewBox="0 0 24 24"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></symbol><symbol id="c-photo_classe" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol><symbol id="c-concours_ecole" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></symbol><symbol id="c-inscription" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol><symbol id="c-internat" viewBox="0 0 24 24"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/></symbol><symbol id="c-tenue_ecole" viewBox="0 0 24 24"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M14 6a6 6 0 0 1 6 6v3"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><rect x="2" y="15" width="20" height="4" rx="1"/></symbol><symbol id="c-code_route" viewBox="0 0 24 24"><path d="M16.05 10.966a5 2.5 0 0 1-8.1 0"/><path d="m16.923 14.049 4.48 2.04a1 1 0 0 1 .001 1.831l-8.574 3.9a2 2 0 0 1-1.66 0l-8.574-3.91a1 1 0 0 1 0-1.83l4.484-2.04"/><path d="M16.949 14.14a5 2.5 0 1 1-9.9 0L10.063 3.5a2 2 0 0 1 3.874 0z"/><path d="M9.194 6.57a5 2.5 0 0 0 5.61 0"/></symbol><symbol id="c-emballage" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="c-commission" viewBox="0 0 24 24"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol><symbol id="c-echantillon" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/></symbol><symbol id="c-site_pro" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="c-compta" viewBox="0 0 24 24"><path d="M12 17V7"/><path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></symbol><symbol id="c-remb_client" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></symbol><symbol id="c-caution" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol><symbol id="c-agence" viewBox="0 0 24 24"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></symbol><symbol id="c-demenagement" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol><symbol id="c-coloc" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></symbol><symbol id="c-chauffage" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></symbol><symbol id="c-alarme" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/></symbol><symbol id="c-garde_meuble" viewBox="0 0 24 24"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></symbol><symbol id="c-bricolage" viewBox="0 0 24 24"><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></symbol><symbol id="c-linge" viewBox="0 0 24 24"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></symbol><symbol id="c-vaisselle" viewBox="0 0 24 24"><path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/></symbol><symbol id="c-laverie" viewBox="0 0 24 24"><path d="M3 6h3"/><path d="M17 6h.01"/><rect width="18" height="20" x="3" y="2" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M12 18a2.5 2.5 0 0 0 0-5 2.5 2.5 0 0 1 0-5"/></symbol><symbol id="c-depannage" viewBox="0 0 24 24"><path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z"/><path d="M17 21v-2"/><path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10"/><path d="M21 21v-2"/><path d="M3 5V3"/><path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z"/><path d="M7 5V3"/></symbol><symbol id="c-luminaire" viewBox="0 0 24 24"><path d="M12 12v6"/><path d="M4.077 10.615A1 1 0 0 0 5 12h14a1 1 0 0 0 .923-1.385l-3.077-7.384A2 2 0 0 0 15 2H9a2 2 0 0 0-1.846 1.23Z"/><path d="M8 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z"/></symbol><symbol id="c-babysit" viewBox="0 0 24 24"><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M15 12h.01"/><path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/><path d="M9 12h.01"/></symbol><symbol id="c-bebe" viewBox="0 0 24 24"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/></symbol><symbol id="c-anniversaire" viewBox="0 0 24 24"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></symbol><symbol id="c-cadeau_commun" viewBox="0 0 24 24"><path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/><path d="M16 10h.01"/><path d="M2 8v1a2 2 0 0 0 2 2h1"/></symbol><symbol id="c-adhesion" viewBox="0 0 24 24"><path d="M13 19a4 4 0 0 0-8 0"/><path d="M16 10h2"/><path d="M16 14h2"/><circle cx="9" cy="12" r="3"/><rect x="2" y="5" width="20" height="14" rx="2"/></symbol><symbol id="c-veto" viewBox="0 0 24 24"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></symbol><symbol id="c-croquettes" viewBox="0 0 24 24"><path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/></symbol><symbol id="c-pret" viewBox="0 0 24 24"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></symbol><symbol id="c-pourboire" viewBox="0 0 24 24"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/><path d="M15 6h1v4"/><path d="m6.134 14.768.866-.5 2 3.464"/><circle cx="16" cy="8" r="6"/></symbol><symbol id="c-perdu" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></symbol><symbol id="c-arnaque" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="c-toilettes" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="c-change" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol><symbol id="c-cotis_carte" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/><path d="M6 14h2"/></symbol><symbol id="c-rejet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></symbol><symbol id="c-identite" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></symbol><symbol id="c-courrier" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></symbol><symbol id="c-visa" viewBox="0 0 24 24"><path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-6 0c0 2 1 2 1 3.5V13"/><path d="M20 15.5a2.5 2.5 0 0 0-2.5-2.5h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1z"/><path d="M5 22h14"/></symbol><symbol id="c-tenue_pro" viewBox="0 0 24 24"><path d="M12 12h.01"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M22 13a18.15 18.15 0 0 1-20 0"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol><symbol id="c-depl_pro" viewBox="0 0 24 24"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></symbol><symbol id="c-rev_petits" viewBox="0 0 24 24"><path d="M11 12h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 14"/><path d="m7 18 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 13 6 6"/></symbol><symbol id="c-rev_gain" viewBox="0 0 24 24"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></symbol><symbol id="c-rev_stage" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol><symbol id="c-rev_pourboire" viewBox="0 0 24 24"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/><path d="M15 6h1v4"/><path d="m6.134 14.768.866-.5 2 3.464"/><circle cx="16" cy="8" r="6"/></symbol><symbol id="c-rev_caution" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol><symbol id="c-rev_cashback" viewBox="0 0 24 24"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h3.5"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="m12 2 8 5H4z"/></symbol>
  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
- <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3.6 6.3A1 1 0 0 0 3 7.2v11.3a1 1 0 0 0 1.4.9L9 17.5l6 2.5 5.4-2.3a1 1 0 0 0 .6-.9V5.5a1 1 0 0 0-1.4-.9L15 6.5z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
- <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21 15.5A9.5 9.5 0 1 1 8.5 3"/><path d="M21.5 11A8.5 8.5 0 0 0 13 2.5V11z"/></symbol>
- <symbol id="i-pace" viewBox="0 0 24 24"><path d="M4.6 18.5a9.5 9.5 0 1 1 14.8 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14.5" r="1.4"/></symbol>
- <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
  <symbol id="i-list" viewBox="0 0 24 24"><rect x="3" y="4.5" width="3.5" height="3.5" rx="1"/><rect x="3" y="10.25" width="3.5" height="3.5" rx="1"/><rect x="3" y="16" width="3.5" height="3.5" rx="1"/><path d="M10 6.25h11M10 12h11M10 17.75h7"/></symbol>
  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
@@ -26137,8 +26155,8 @@ function triDone(v) {
    <div class="tdact">${TX.length ? '<a class="pri" href="#operations"><svg class="i"><use href="#i-list"/></svg>Voir les opérations</a>' : ''}<button data-act="import"${TX.length ? '' : ' class="pri"'}><svg class="i"><use href="#i-up"/></svg>Importer un relevé</button>${bill() ? '' : '<a class="gh" href="#accueil">Retour à l\'accueil</a>'}</div></div>
    ${
      R.length || A.length
-       ? `<div class="tdg ${R.length && A.length ? 'two' : ''}">
-    ${R.length ? `<div class="card tdr"><div class="row" style="flex-wrap:nowrap"><span class="ic s" style="--c:var(--pos)"><svg><use href="#i-link"/></svg></span><h2 class="sp">Remboursements</h2><span class="pill ${sg.length ? 'a' : 'w'}">${R.length} à associer</span></div><div>${R.slice(0, 5).map(rrow).join('')}</div><button class="pri" data-lkrev style="width:100%;margin-top:12px">${R.length > 5 ? `Tout voir (${R.length})` : 'Voir le détail'}</button></div>` : ''}
+       ? `<div class="tdg ${R.length && A.length ? 'pair' : ''}">
+    ${R.length ? `<div class="card tdr"><div class="row" style="flex-wrap:nowrap"><span class="ic s" style="--c:var(--pos)"><svg><use href="#i-link"/></svg></span><h2 class="sp">Remboursements</h2><span class="pill ${sg.length ? 'a' : 'w'}">${R.length}</span></div><div>${R.slice(0, 5).map(rrow).join('')}</div><button class="pri" data-lkrev style="width:100%;margin-top:12px">${R.length > 5 ? `Tout voir (${R.length})` : 'Voir le détail'}</button></div>` : ''}
     ${A.length ? `<div class="card tdr"><div class="row" style="flex-wrap:nowrap"><span class="ic s" style="--c:var(--acc)"><svg><use href="#i-spark"/></svg></span><h2 class="sp">Classées toutes seules</h2><span class="pill a">${nA}</span></div><div>${A.map(arow).join('')}</div></div>` : ''}</div>`
        : ''
    }</div>`;
@@ -32750,7 +32768,7 @@ function habits() {
 function habitsCard() {
   const H = habits();
   if (!H.length) return '';
-  return `<div class="card" style="margin-top:12px"><h2>Tes habitudes</h2>${H.map(h => `<button class="hab" data-hab="${esc(h.k)}">${cic(h.cat, 's')}<span class="sp"><b>${esc(h.name)}</b><small>${h.n} fois en 3 mois${h.day ? ' · surtout le ' + h.day : ''} · ${h.min === h.max ? esc(fm(h.avg)) : esc(fm(h.min)) + ' à ' + esc(fm(h.max))}</small>${h.svM >= 100 ? `<small class="pos">${h.alt ? 'chez ' + esc(h.alt.name) : 'au prix le plus bas'} : −${esc(f0(h.svM))}/mois · −${esc(f0(h.svY))}/an</small>` : ''}</span><b class="tn">${esc(f0(h.tot))}</b></button>`).join('')}</div>`;
+  return `<div class="card" style="margin-top:12px"><h2>Tes habitudes</h2>${H.map(h => `<button class="hab" data-hab="${esc(h.k)}">${cic(h.cat, 's')}<span class="sp"><b>${esc(h.name)}</b><small>${h.n} fois en 3 mois${h.day ? ' · surtout le ' + h.day : ''} · ${h.min === h.max ? esc(fm(h.avg)) : esc(fm(h.min)) + ' à ' + esc(fm(h.max))}</small>${h.svM >= 100 ? `<small class="pos">${h.alt ? esc(nameAt(h.alt.name, h.cat)) : 'au prix le plus bas'} : −${esc(f0(h.svM))}/mois · −${esc(f0(h.svY))}/an</small>` : ''}</span><b class="tn">${esc(f0(h.tot))}</b></button>`).join('')}</div>`;
 }
 function habitSheet(k) {
   const h = habits().find(x => x.k === k);
@@ -37569,6 +37587,201 @@ function mtTipBind(d) {
   };
 }
 
+// Le nom d'un endroit dans une phrase : « au Beffroi », « à l'Opera Corner », « chez Lidl ».
+// Une enseigne se dit « chez », un lieu prend son article d'après son premier mot, ou le dernier
+// quand le nom est anglais. Sans indice, « chez » reste juste.
+const NAME_M =
+    'beffroi bar cafe pub club corner snack restaurant resto bistrot bistro comptoir kebab tabac casino cinema theatre stade musee parc zoo bowling billard marche magasin garage camping hotel palais chateau moulin port quai jardin salon grill diner food truck fournil petrin four relais troquet bouchon caveau cellier carre cercle labo lab studio store shop market house hall room lounge spot temple garden center centre drive express zinc square loft bunker hangar dock macumba network'.split(
+      ' ',
+    ),
+  NAME_F =
+    'boulangerie brasserie pizzeria taverne cave boutique pharmacie patisserie epicerie superette friterie creperie sandwicherie boucherie librairie laverie station cantine guinguette cabane maison ferme piscine patinoire salle place gare rotisserie rhumerie cidrerie discotheque alimentation cafeteria trattoria cantina bodega plage villa fabrique cuisine table chope mousse pinte halle galerie fnac poste sncf ratp'.split(
+      ' ',
+    ),
+  NAME_S = 'halles arcades galeries caves docks copains freres'.split(' '),
+  NAME_G = new Map([
+    ...NAME_M.map(w => [w, 'le ']),
+    ...NAME_F.map(w => [w, 'la ']),
+    ...NAME_S.map(w => [w, 'les ']),
+  ]),
+  // Ici, un nom inconnu est un lieu, pas une enseigne
+  NAME_PLACE = new Set('bar boite chicha billard cine theatre musee festival parc'.split(' ')),
+  NAME_ART = /^(le |la |les |l['’] ?)(?=\S)/i,
+  // « Au Bureau », « Chez Marcel » : le nom contient déjà le mot
+  NAME_AT = /^(au|aux|chez|à la|a la|à l['’]) ?/i;
+const nameCat = n => TX.find(t => t.amt < 0 && recatName(t) === n)?.cat;
+/** [article, reste du nom] ; l'article est vide pour une enseigne ou une personne. */
+function nameBits(name, cat = nameCat(name)) {
+  const own = name.match(NAME_ART);
+  if (own) return [own[1].toLowerCase().replace(/['’] ?$/, "'"), name.slice(own[0].length)];
+  if (name[0] === '[' || NAME_AT.test(name)) return ['', name];
+  const W = plain(name)
+      .replace(/[^a-z0-9' ]/g, ' ')
+      .split(' ')
+      .filter(Boolean),
+    first = W[0] || '';
+  // « 3 Brasseurs », « Trois Rois »
+  const many = W.length > 1 && /^([2-9]|1\d|deux|trois|quatre|cinq|sept)$/.test(first),
+    g =
+      NAME_G.get(first) ||
+      NAME_G.get(W.at(-1)) ||
+      (NAME_PLACE.has(cat)
+        ? many
+          ? 'les '
+          : /(erie|ette|elle|ance|tion|iere|euse)$/.test(first)
+            ? 'la '
+            : 'le '
+        : '');
+  if (!g || g === 'les ') return [g, name];
+  return [
+    /^([aeiou](?!')|h(otel|opital|orloge|uitre|ippo|eure|erbe))/.test(first) && first !== 'onze'
+      ? "l'"
+      : g,
+    name,
+  ];
+}
+const NAME_CHEZ = { 'le ': 'au ', 'la ': 'à la ', "l'": "à l'", 'les ': 'aux ' },
+  NAME_DE = { 'le ': 'du ', 'la ': 'de la ', "l'": "de l'", 'les ': 'des ' };
+/** « le Beffroi », « Lidl » */
+const nameThe = (n, c) => nameBits(n, c).join('');
+/** « au Beffroi », « chez Lidl » */
+function nameAt(n, c) {
+  const [a, x] = nameBits(n, c);
+  return a ? NAME_CHEZ[a] + x : NAME_AT.test(n) ? n[0].toLowerCase() + n.slice(1) : 'chez ' + n;
+}
+/** « du Beffroi », « d'Amazon » */
+function nameOf(n, c) {
+  const [a, x] = nameBits(n, c);
+  return a ? NAME_DE[a] + x : (/^[aeiou]/.test(plain(n)) ? "d'" : 'de ') + n;
+}
+/** Pose un nom dans un texte à trous : `find` rend le nom du trou, ou rien. */
+const namePut = (t, find) =>
+  t.replace(/(?<![\p{L}\d])(?:(chez|à|de) )?(\{m\}|\[[^\]]*\])/giu, (all, prep, hole, at) => {
+    const [n, c] = find(hole.slice(1, -1)) || [];
+    if (!n) return all;
+    const p = prep?.toLowerCase(),
+      said = p === 'de' ? nameOf(n, c) : p ? nameAt(n, c) : nameThe(n, c),
+      // Une enseigne garde son écriture ; seul l'article prend la majuscule du début de phrase
+      start = p ? prep[0] !== p[0] : said !== n && /(^|\n|[.!?|] )$/.test(t.slice(0, at));
+    return start ? cap(said) : said;
+  });
+
+// Tes stats : le jour, l'heure, l'endroit et la journée où l'argent part vraiment, hors factures.
+const STATS_DAYS = 90,
+  STATS_G = new Set(['bouffe', 'soiree', 'transport', 'shopping', 'loisirs', 'sport', 'divers']);
+function statsData() {
+  const now = new Date(),
+    td = dkey(now),
+    from = dkey(addD(now, 1 - STATS_DAYS)),
+    day = t => E.effDate(t),
+    L = TX.filter(
+      t =>
+        t.amt < 0 &&
+        (demo || !t.demo) &&
+        !isTr(t.cat) &&
+        STATS_G.has(grp(t.cat)) &&
+        day(t) >= from &&
+        day(t) <= td,
+    );
+  if (L.length < 15) return null;
+  const sum = L => L.reduce((a, t) => a - t.amt, 0),
+    first = L.reduce((a, t) => (day(t) < a ? day(t) : a), td),
+    last = L.reduce((a, t) => (day(t) > a ? day(t) : a), first),
+    N = E.dayDiff(last, first) + 1,
+    tot = sum(L),
+    most = (o, f) => Object.entries(o).sort((a, b) => f(b[1]) - f(a[1]))[0],
+    by = f => {
+      const o = {};
+      L.forEach(t => {
+        const k = f(t);
+        if (k !== '') (o[k] ||= []).push(t);
+      });
+      return o;
+    },
+    days = by(day),
+    // Lundi d'abord. Divisé par le nombre de lundis : un mois en compte parfois cinq
+    week = Array.from({ length: 7 }, () => ({ v: 0, n: 0 }));
+  let run = 0,
+    best = 0,
+    empty = 0;
+  for (let i = 0; i < N; i++) {
+    const d = dkey(addD(E.pYMD(first), i)),
+      w = week[(E.pYMD(d).getDay() + 6) % 7];
+    w.n++;
+    w.v += sum(days[d] || []);
+    if (days[d]) best = Math.max(best, ++run);
+    else {
+      run = 0;
+      empty++;
+    }
+  }
+  const timed = L.filter(t => !t.noTime),
+    names = by(t => recatName(t)),
+    hours = by(t => (t.noTime ? '' : +t.d.slice(11, 13))),
+    night = timed.filter(t => +t.d.slice(11, 13) < 5),
+    big = L.slice().sort((a, b) => a.amt - b.amt)[0];
+  return {
+    L,
+    N,
+    n: L.length,
+    tot,
+    week: week.map(w => (w.n ? w.v / w.n : 0)),
+    we: tot ? (week[5].v + week[6].v) / tot : 0,
+    hour: timed.length >= 10 ? most(hours, l => l.length) : null,
+    fid: most(names, l => l.length),
+    rich: most(names, sum),
+    rec: most(days, sum),
+    big,
+    night,
+    empty,
+    best,
+    sum,
+    first,
+    last,
+  };
+}
+const STATS_WD = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+function statsCard() {
+  const s = statsData();
+  if (!s) return '';
+  const top = Math.max(...s.week),
+    i = s.week.indexOf(top),
+    low = s.week.indexOf(Math.min(...s.week)),
+    row = (k, l, x, v) =>
+      `<${k ? `button data-st="${esc(k)}"` : 'div'} class="strow"><span class="sp"><small>${l}</small><b>${esc(x)}</b></span>${v ? `<b class="tn">${esc(v)}</b>` : ''}</${k ? 'button' : 'div'}>`,
+    rev = lifeRev(),
+    pay = rev && !demo && lastPay(rev),
+    half = pay && halfOf(pay),
+    H = s.hour,
+    many = n => `${n} fois`;
+  return `<div class="card stats"><h2>Tes stats</h2><p class="sm mut">${s.N >= 85 ? '3 mois' : `${s.N} jours`}, hors factures</p>
+   <p class="stop"><b>Le ${STATS_WD[i]}</b>, ton jour le plus cher : ${esc(f0(top))} en moyenne</p>
+   <div class="stw" role="img" aria-label="${esc(s.week.map((v, k) => `${STATS_WD[k]} ${f0(v)}`).join(', '))}">${s.week
+     .map(
+       (v, k) =>
+         `<span class="${k === i ? 'on' : ''}"><b class="tn">${esc(f0(v).replace(/\s*€/, ''))}</b><i style="height:${Math.max(3, Math.round((84 * v) / (top || 1)))}px"></i><small>${cap(STATS_WD[k].slice(0, 3))}</small></span>`,
+     )
+     .join('')}</div>
+   ${row('', 'Ton jour le plus calme', cap(STATS_WD[low]), f0(s.week[low]))}
+   ${H ? row('', 'Ton heure', `${H[0]} h à ${(+H[0] + 1) % 24} h`, `${H[1].length} paiements`) : ''}
+   ${s.fid && s.fid[1].length >= 3 ? row('m:' + s.fid[0], 'Où tu vas le plus', s.fid[0], many(s.fid[1].length)) : ''}
+   ${s.rich ? row('m:' + s.rich[0], 'Où tu laisses le plus', s.rich[0], f0(s.sum(s.rich[1]))) : ''}
+   ${row('d:' + s.rec[0], 'Ta pire journée', cap(dLong(s.rec[0])), f0(s.sum(s.rec[1])))}
+   ${row('t:' + s.big.id, 'Ton plus gros achat', disp(s.big), f0(-s.big.amt))}
+   ${row('', 'Paiement moyen', fm(Math.round(s.tot / s.n)), `${(s.n / s.N).toFixed(1).replace('.', ',')} par jour`)}
+   ${row('', 'Le week-end', `${Math.round(100 * s.we)} % de tes dépenses`)}
+   ${s.night.length ? row('', 'Entre minuit et 5 h', f0(s.sum(s.night)), `${s.night.length} paiement${s.night.length > 1 ? 's' : ''}`) : ''}
+   ${row('', 'Jours sans rien dépenser', `${s.empty} sur ${s.N}`)}
+   ${s.best >= 3 ? row('', "Jours de dépense d'affilée", String(s.best)) : ''}
+   ${half ? row('', 'La moitié de ta dernière paie', `partie en ${half} jour${half > 1 ? 's' : ''}`) : ''}</div>`;
+}
+function statsOpen(k) {
+  const v = k.slice(2);
+  if (k[0] === 't') return openDetail(v);
+  if (k[0] === 'd') return showList({ period: 'custom', from: v, to: v });
+  showList({ q: v, period: '90' });
+}
+
 // Vannes : des phrases drôles tirées de tes vrais chiffres
 // Réglage S.vannes : hard, trash (défaut), soft, non. En trash et en hard, les phrases gentilles
 // ne sortent que quand il n'y a plus de clash à servir. Jamais sur la santé, la famille, les dettes,
@@ -37739,15 +37952,11 @@ function vanPool(F = vanFacts()) {
       );
     }
     if (F.bar && F.bar[1] >= 3) {
-      A(
-        'a7',
-        `${F.bar[0]}, ${F.bar[1]} fois ${p}. Le patron te compte dans son business plan.`,
-        0,
-        2,
-      );
+      const bar = cap(nameThe(F.bar[0], 'bar'));
+      A('a7', `${bar}, ${F.bar[1]} fois ${p}. Le patron te compte dans son business plan.`, 0, 2);
       A(
         'a8',
-        `${F.bar[0]} t'a vu ${F.bar[1]} fois ${p}. Ton prof de maths peut pas en dire autant.`,
+        `${bar} t'a vu ${F.bar[1]} fois ${p}. Ton prof de maths peut pas en dire autant.`,
         1,
         2,
       );
@@ -37778,8 +37987,9 @@ function vanPool(F = vanFacts()) {
       );
     }
     if (F.gr && F.gr[1] >= 3) {
-      A('f6', `${F.gr[0]}, ${F.gr[1]} fois ${p}. Ils vont finir par te demander un loyer.`, 0, 2);
-      A('f7', `${F.gr[0]} a payé une nouvelle hotte grâce à toi.`, 1);
+      const gr = cap(nameThe(F.gr[0], 'fastfood'));
+      A('f6', `${gr}, ${F.gr[1]} fois ${p}. Ils vont finir par te demander un loyer.`, 0, 2);
+      A('f7', `${gr} a payé une nouvelle hotte grâce à toi.`, 1);
     }
   }
   if (on.sapes && F.fr >= 3000) {
@@ -37957,7 +38167,7 @@ function vanNext({ punch, mine, you, fete, any, life }) {
       [10, calm(punch)],
       [3, calm(life)],
       [2.5, calm(mine)],
-      [1.5, calm(you)],
+      [5, calm(you)],
       [0.7, calm(fete)],
       [1.5, calm(any)],
     ];
@@ -38791,7 +39001,7 @@ function hardFacts(F, H) {
     if (F.bar && F.bar[1] >= 3)
       A(
         'ha5',
-        `${F.bar[0]}, ${F.bar[1]} fois ${p}. À ce stade, fais-toi livrer ton courrier là-bas, bordel.`,
+        `${cap(nameThe(F.bar[0], 'bar'))}, ${F.bar[1]} fois ${p}. À ce stade, fais-toi livrer ton courrier là-bas, bordel.`,
       );
   }
   if (on.gras && F.ff >= 1000) {
@@ -38799,7 +39009,10 @@ function hardFacts(F, H) {
     A('hf1', `${v} de bouffe grasse ${p}. Une casserole coûte quinze balles, abruti.`);
     A('hf2', `${v} de fast-food ${p}. Même la friteuse te trouve lourd.`);
     if (F.gr && F.gr[1] >= 3)
-      A('hf3', `${F.gr[0]}, ${F.gr[1]} fois ${p}. Apprends à cuire un œuf, putain.`);
+      A(
+        'hf3',
+        `${cap(nameThe(F.gr[0], 'fastfood'))}, ${F.gr[1]} fois ${p}. Apprends à cuire un œuf, putain.`,
+      );
   }
   if (F.nuitG >= 2)
     A(
@@ -39012,7 +39225,7 @@ function lifeText(t, F) {
     /%|\bpar an\b|\d+ ?jours\b/.test(t)
   )
     return '';
-  t = t.replace(/\[([^\]]*)\]/g, (x, k) => F.names[k]);
+  t = namePut(t, k => F.names[k] && [F.names[k]]);
   return t.length <= 110 ? t : '';
 }
 // À augmenter quand la consigne change de ton : les phrases gardées ne ressortent plus
@@ -40302,11 +40515,10 @@ function punchLines(H) {
 }
 
 // Phrases sur un fait précis. Même écriture que `MIX` : les constats, « = », puis des chutes qui
-// marchent après chacun. Seulement les faits qui font rire en trois mots : une date, un pourcentage
-// ou une moyenne devant la chute, et c'est un relevé. Les autres servent aux cartes et à Claude.
+// marchent après chacun. Un seul chiffre et peu de mots devant la chute, sinon c'est un relevé.
 const TU = {
   fid: `{m}, {n} fois en un mois.
-{n} fois {m} en un mois.
+{n} fois chez {m} en un mois.
 =
 Y'a des couples qui se voient moins que ça.
 À ce stade, t'es sur la photo de groupe du personnel.
@@ -40361,6 +40573,71 @@ On dirait un électrocardiogramme.
 !Chaque bip, t'as dit « c'est moi qui régale ». Personne a lutté.
 #T'as mitraillé le terminal comme un forcené, bordel.
 #Ton ange gardien a posé sa dém à la moitié, putain.`,
+  jour: `Le {d}, tu claques {v} en moyenne.
+Ton jour le plus cher, c'est le {d}.
+=
+Ton compte met une alarme la veille.
+!Ce jour-là, ta carte fait des heures sup.
+!Les six autres jours, c'est l'échauffement.
+!Ta banque pose un RTT pour pas voir ça.
+#Les six autres, tu fais semblant d'être un adulte, abruti.
+#Ce jour-là, reste au lit, putain. Vraiment.`,
+  we: `{n} % de ton argent part le week-end.
+=
+Le lundi, y'a plus que des miettes.
+!Cinq jours pour gagner, deux pour tout cramer.
+!Le samedi, ta carte se prend pour quelqu'un d'autre.
+#T'es riche du lundi au jeudi, abruti.`,
+  heure: `{n} paiements entre {h} et {x}, en un mois.
+=
+L'heure où ton cerveau passe la main à ta carte.
+!Même ton réveil est moins ponctuel.
+!Planque ta carte à cette heure-là. Et oublie où.
+#T'as pas une faiblesse, t'as un créneau, abruti.`,
+  part: `{n} % de ton argent part en {x}.
+=
+Le reste essaie de survivre.
+!T'as pas un budget, t'as une passion.
+!Le reste regarde, et prend des notes.
+#Le reste, tu l'as perdu en route, abruti.`,
+  record: `{D}, {v} en une journée.
+{n} paiements en une seule journée.
+=
+Le terminal a demandé une pause.
+!On devrait en faire un jour férié.
+!T'as pas passé une journée, t'as passé ta carte.
+#Quelqu'un aurait dû te plaquer au sol, putain.`,
+  suite: `{n} jours d'affilée à payer un truc.
+=
+Même ta carte réclame son dimanche.
+!Dieu, lui, a fait une pause au bout de six.
+#T'es allergique à ton propre argent, abruti.`,
+  zero: `{n} jours sans rien dépenser sur 30.
+=
+T'étais malade ?
+!Les autres jours ont bien rattrapé.
+!Ta carte a cru que t'étais mort.
+#De la tenue, enfin, putain. Ça a pas duré.`,
+  hausse: `{X} : {n} % de plus en un mois.
+=
+Y'a que là que tu progresses.
+!Continue, on pourra t'introduire en Bourse.
+#Belle courbe. C'est ton compte qui descend, abruti.`,
+  duel: `{v} {a}, {w} {b}.
+=
+Dans cet ordre. On a vérifié.
+!Tes priorités sont en arrêt maladie.
+#Même un gosse ferait mieux ses comptes, putain.`,
+  annee: `{v} {x} depuis janvier.
+=
+Dit comme ça, hein.
+!C'étaient des vacances. Au soleil. Avec piscine.
+#Voilà ce que coûte un con à l'année, abruti.`,
+  double: `{m}, {n} fois le même jour.
+=
+T'avais oublié ta dignité ?
+!La deuxième fois, ils ont fait semblant de pas te reconnaître.
+#Dors sur place, abruti, ce sera plus simple.`,
 };
 // Les mêmes faits, avec des chutes qui ne marchent que pour ce genre d'endroit. `une` : après un
 // passage, `fois` : après plusieurs.
@@ -40572,7 +40849,7 @@ function tuFacts(F, H, ia = false) {
     .filter(([, l]) => sum(l) >= 2500)
     .sort((a, b) => sum(b[1]) - sum(a[1]))
     .slice(0, 2)
-    .forEach(([m, l]) => A('rythme', m, { m, v: f0(sum(l)), x: f0(sum(l) * 12.17) }));
+    .forEach(([m, l]) => A('rythme', m, { c: l[0].cat, m, v: f0(sum(l)), x: f0(sum(l) * 12.17) }));
   Object.entries(by)
     .flatMap(([m, l]) => {
       const c = {};
@@ -40666,6 +40943,8 @@ function tuFacts(F, H, ia = false) {
       d = Array.from({ length: 7 }, (x, k) => back(k)).find(d => E.pYMD(d).getDay() === i);
     if (wd[i] >= avg * 1.6 && wd[i] / (span / 7) >= 1500)
       A('jour', i, { d: dLong(d).split(' ')[0], v: f0(wd[i] / (span / 7)) });
+    const we = Math.round((100 * (wd[0] + wd[6])) / (avg * 7));
+    if (we >= 45) A('we', '', { n: we });
   }
   const T = {};
   for (const k in TU_NOM) T[k] = [of(M, k), span >= 55 ? of(P, k) : 0];
@@ -40741,7 +41020,9 @@ function tuFacts(F, H, ia = false) {
 }
 // « le 16 déc. » en fin de phrase apporte déjà son point
 const tuFill = (t, o) =>
-  t.replace(/\{(\w)\}/g, (x, c) => o[c] ?? x).replace(/\.{2,}/g, x => (x.length > 2 ? x : '.'));
+  (o.m ? namePut(t, k => k === 'm' && [o.m, o.c || '']) : t)
+    .replace(/\{(\w)\}/g, (x, c) => o[c] ?? x)
+    .replace(/\.{2,}/g, x => (x.length > 2 ? x : '.'));
 // Les mêmes faits pour Claude. Un endroit devient [L1], [L2]… avec son genre : son nom reste ici.
 const TU_IA = {
   der: 'Achat récent : {m}, {v}, {q}',
@@ -40749,6 +41030,7 @@ const TU_IA = {
   apres: 'Paie arrivée {q}. Le même jour : {m}, {v}',
   jour: 'Jour le plus cher : le {d}, {v} en moyenne hors factures',
   heure: '{n} paiements entre {h} et {x} en 30 jours',
+  we: '{n} % de ses dépenses tombent le week-end',
   hausse: '{X} : {n} % de plus que les 30 jours d’avant',
   baisse: '{X} : {n} % de moins que les 30 jours d’avant',
   gros: 'Plus gros achat shopping en 30 jours : {m}, {v}',
@@ -41706,7 +41988,8 @@ function cdClean(t, F, max) {
   if (!t || t.length > max || /https?:|[<>{}]/.test(t) || !vanNums(t, F.facts)) return '';
   if ((t.match(/\[[^\]]*\]/g) || []).some(x => !F.names[x.slice(1, -1)])) return '';
   if (/\b(hier|aujourd.hui|ce soir|ce matin|cette nuit)\b/i.test(t)) return '';
-  return t.replace(/\[([^\]]*)\]/g, (x, k) => F.names[k]);
+  // Seul, le repère signe un avis : le nom tel quel
+  return F.names[t.slice(1, -1)] || namePut(t, k => F.names[k] && [F.names[k]]);
 }
 function cdcRead(r, F) {
   const at = Date.now(),
@@ -41964,6 +42247,9 @@ function cdData() {
     const m = recatName(t);
     if (!m) return;
     names.add(m);
+    // « Le Gambrinus » devient « au Gambrinus » : sans son article, il se cache encore
+    const core = m.replace(NAME_ART, '');
+    if (core.length > 2) names.add(core);
     if (!TU_OK(t.cat)) return;
     const b = (by[m] = by[m] || { m, n: 0, v: 0, c: t.cat });
     b.n++;
@@ -42819,7 +43105,7 @@ const CARDS = {
           .filter(x => x.n >= 2)
           .sort((a, b) => b.n - a.n)
           .slice(0, 2)
-          .map(x => cdTrip(`${x.n} passages chez ${x.m}`, x.c));
+          .map(x => cdTrip(`${x.n} passages ${nameAt(x.m, x.c)}`, x.c));
       return {
         t,
         a,
@@ -44319,12 +44605,12 @@ function quizMore(X, P, { push, by, est, gT, cT, mT }) {
         const g = rnd(A);
         return more(
           gT(g),
-          `${H}, ça fait combien de passages chez ${o.name} ?`,
+          `${H}, ça fait combien de passages ${nameAt(o.name)} ?`,
           Math.round(g.v / one),
           'passages',
           [
             [GROUPS[g.k][0], g.v],
-            ['Un passage chez ' + o.name, one],
+            ['Un passage ' + nameAt(o.name), one],
           ],
           g.L,
         );
@@ -46117,18 +46403,6 @@ function frontFace(s) {
     tone: left <= 0 ? 'r' : old ? 'g' : pace && ends < 0 ? 'y' : 'b',
   };
 }
-/** Une icône pleine : la couleur du thème, assez foncée ou claire pour que le dessin se voie. */
-const frontIc = g => {
-  const s = quizSkin(GROUPS[g]?.[1]);
-  return `<span class="fci" style="--k:${s.k};--f:${s.f}" aria-hidden="true">${grpI(g, 20)}</span>`;
-};
-/** Les icônes pâles d'une liste passent en couleur pleine, comme celles d'à côté. */
-function icFull(el) {
-  el.querySelectorAll('.ic').forEach(i => {
-    const c = i.style.getPropertyValue('--c');
-    if (c[0] === '#') quizPaint(i, c);
-  });
-}
 const frontBar = (r, l, x) =>
   `<div class="fjour"><p><b>${l}</b><span>${x}</span></p><span><i style="width:${(100 * clamp01(r)).toFixed(1)}%"></i></span></div>`;
 /** Sous le chiffre : ce qu'il veut dire, en une phrase. */
@@ -46153,40 +46427,40 @@ function frontParts(s, f) {
   if (!s.live) return '';
   if (f.F) return f.F.r == null ? '' : frontBar(f.F.r, esc(f.F.l), esc(f.F.rr));
   if (s.roll || f.old || f.out == null) return '';
-  const part = (a, ic, v, l) =>
-      `<button ${a}>${svgI(ic, 18)}<b class="tn">${v}</b><small>${l}</small></button>`,
-    T = [part('data-front="today"', 'i-sun', esc(f0(f.out)), "dépensés aujourd'hui")];
+  const part = (a, v, l) => `<button ${a}><b class="tn">${v}</b><small>${l}</small></button>`,
+    T = [part('data-front="today"', esc(f0(f.out)), "dépensés aujourd'hui")];
   // Un montant par jour n'aide que s'il oblige à ralentir
   if (f.pace && f.days > 1 && f.left > 0)
     T.push(
       f.rest < 0
         ? part(
             'data-front="why"',
-            'i-pace',
             `${esc(f0(f.left / f.days))}/jour`,
             `pour tenir, pas ${esc(f0(f.pace))}`,
           )
         : part(
             'data-front="why"',
-            'i-pace',
             `≈ ${esc(f0(f.rest < 10000 ? f.rest : Math.round(f.rest / 1000) * 1000))}`,
             `${f.pay ? 'avant la paie' : 'fin du mois'}, à ton rythme`,
           ),
     );
   if (f.pace && f.left <= 0)
-    T.push(part('data-front="why"', 'i-pace', `${esc(f0(f.pace))}/jour`, "d'habitude"));
-  if (s.up >= 50) T.push(part('data-goto="calendrier"', 'i-cal', esc(f0(s.up)), 'vont tomber'));
+    T.push(part('data-front="why"', `${esc(f0(f.pace))}/jour`, "d'habitude"));
+  if (s.up >= 50) T.push(part('data-goto="calendrier"', esc(f0(s.up)), 'vont tomber'));
   return `${f.byCash || !(s.dispo > 0) ? '' : frontBar(s.sp.tot / s.dispo, `${esc(f0(s.sp.tot))} dépensés`, `sur ${esc(f0(s.dispo))}`)}<div class="ftri">${T.join('')}</div>`;
 }
 /** Les écrans d'à côté, toujours à la même place. */
 const frontLinks = () =>
   `<nav class="flink" aria-label="Raccourcis">${[
-    ['data-front="where"', 'i-pie', 'Où ça part', 'a'],
-    ['data-goto="carte"', 'i-map', 'Carte', 'b'],
-    ['data-goto="budgets"', 'i-target', 'Budgets', 'c'],
-    ['data-goto="abonnements"', 'i-repeat', 'Abos', 'd'],
+    ['data-front="where"', 'i-chart', 'Où ça part'],
+    ['data-goto="carte"', 'i-pin', 'Carte'],
+    ['data-goto="budgets"', 'i-target', 'Budgets'],
+    ['data-goto="abonnements"', 'i-repeat', 'Abos'],
   ]
-    .map(([a, ic, l, k]) => `<button ${a} class="l-${k}"><i>${svgI(ic, 24)}</i>${l}</button>`)
+    .map(
+      ([a, ic, l]) =>
+        `<button ${a}><span class="ic" style="--c:var(--acc)">${svgI(ic)}</span>${l}</button>`,
+    )
     .join('')}</nav>`;
 /** La chose à faire, une seule : la plus pressée. */
 function frontTodo(s) {
@@ -46262,7 +46536,7 @@ const frontRows = {
           a => {
             const bad = a.v > a.b,
               all = Math.max(a.v, a.b);
-            return `<button class="fcat" data-go="g:${esc(a.g)}">${frontIc(a.g)}<span class="sp"><span class="fln"><b>${esc(GROUPS[a.g][0])}</b><b class="tn${bad ? ' neg' : ''}">${bad ? `+${esc(f0(a.v - a.b))}` : `reste ${esc(f0(a.b - a.v))}`}</b></span><span class="fbr"><i style="width:${((100 * Math.min(a.v, a.b)) / all).toFixed(1)}%"></i>${bad ? `<i class="bad" style="width:${((100 * (a.v - a.b)) / all).toFixed(1)}%"></i>` : ''}</span><small>${esc(f0(a.v))} sur ${esc(f0(a.b))}</small></span></button>`;
+            return `<button class="fcat" data-go="g:${esc(a.g)}">${icon(a.g, 's')}<span class="sp"><span class="fln"><b>${esc(GROUPS[a.g][0])}</b><b class="tn${bad ? ' neg' : ''}">${bad ? `+${esc(f0(a.v - a.b))}` : `reste ${esc(f0(a.b - a.v))}`}</b></span><span class="fbr"><i style="width:${((100 * Math.min(a.v, a.b)) / all).toFixed(1)}%"></i>${bad ? `<i class="bad" style="width:${((100 * (a.v - a.b)) / all).toFixed(1)}%"></i>` : ''}</span><small>${esc(f0(a.v))} sur ${esc(f0(a.b))}</small></span></button>`;
           },
         ).join('')}</div>`
       : '';
@@ -46287,7 +46561,7 @@ const frontRows = {
         )
           .map(
             o =>
-              `<button class="fcat" data-goto="abonnements">${frontIc(grp(o.s.cat) || 'abo')}<span class="sp"><b>${esc(o.s.name)}</b><small>${esc((ymd(o.d) < today ? 'attendu le ' : 'le ') + dSay(ymd(o.d)))}${o.s.status !== 'confirmé' ? ', estimé' : ''}</small></span><b class="tn">−${esc(fm(o.s.amt))}</b></button>`,
+              `<button class="fcat" data-goto="abonnements">${icon(grp(o.s.cat) || 'abo', 's')}<span class="sp"><b>${esc(o.s.name)}</b><small>${esc((ymd(o.d) < today ? 'attendu le ' : 'le ') + dSay(ymd(o.d)))}${o.s.status !== 'confirmé' ? ', estimé' : ''}</small></span><b class="tn">−${esc(fm(o.s.amt))}</b></button>`,
           )
           .join(
             '',
@@ -46354,7 +46628,6 @@ function renderFront() {
       );
   }
   d.prepend(...top.children);
-  icFull(d);
   if (peeking) return;
   document.documentElement.dataset.accueil = frontFull() ? f.tone : 'n';
   frontHead(view);
@@ -46402,7 +46675,7 @@ function frontWhere() {
     `${HEAD("Où c'est passé")}<div class="fwhere">${L.map(([g, v]) => {
       const b = envOf(g),
         bad = b && v > b;
-      return `<button class="fcat" data-fgo="${esc(g)}">${frontIc(g)}<span class="sp"><b>${esc(GROUPS[g][0])}</b><small>${b ? (bad ? `${esc(f0(v - b))} de trop` : `sur ${esc(f0(b))}`) : `${pct(v, s.sp.tot)} % de tes dépenses`}</small></span><b class="tn${bad ? ' neg' : ''}">${esc(f0(v))}</b></button>`;
+      return `<button class="fcat" data-fgo="${esc(g)}">${icon(g, 's')}<span class="sp"><b>${esc(GROUPS[g][0])}</b><small>${b ? (bad ? `${esc(f0(v - b))} de trop` : `sur ${esc(f0(b))}`) : `${pct(v, s.sp.tot)} % de tes dépenses`}</small></span><b class="tn${bad ? ' neg' : ''}">${esc(f0(v))}</b></button>`;
     }).join('')}</div>`,
     "Où c'est passé",
   );
@@ -51519,7 +51792,7 @@ function renderYou() {
   ${canQ() || S.asks?.length ? `<div class="bh2"><h2>Tes questions</h2>${canQ() ? `<button class="nb" data-act="write">Demander${svgI('i-r', 18)}</button>` : ''}</div>${askRows(3)}` : ''}
   <div class="bh2"><h2>Le reste</h2></div>
   ${row('data-act="quiz"', 'i-eye', 'Devine tes dépenses')}
-  ${row('href="#carte"', 'i-map', 'Carte')}
+  ${row('href="#carte"', 'i-pin', 'Carte')}
   ${row('href="#analyse"', 'i-chart', 'Analyse')}
   ${row('data-act="cash"', 'g-cash', 'Espèces', W.on ? f0(W.bal) : '')}
   ${row('href="#imports"', 'i-in', 'Imports', held ? `${held} à vérifier` : '', held ? 'hi' : '')}
@@ -51884,11 +52157,11 @@ function liveBook() {
     until: Math.min(s.b.getTime(), F?.until || Infinity),
     open: n ? 'sortie' : 'act:live',
     lines: {
-      paye: [{ text: '{montant} chez {commerce}' }],
+      paye: [{ text: '{montant}, {commerce}' }],
       'paye.nu': [{ text: '{montant} payés' }],
       'paye.suite': after,
       'paye.nu.suite': after,
-      inconnu: [{ text: 'Paiement chez {commerce}' }],
+      inconnu: [{ text: 'Paiement : {commerce}' }],
       'inconnu.nu': [{ text: 'Nouveau paiement' }],
       'inconnu.suite': lack,
       'inconnu.nu.suite': lack,
@@ -52508,8 +52781,7 @@ function mapList(P, lost) {
   if (p) {
     const L = p.L.slice().sort((a, b) => b.d.localeCompare(a.d));
     $('mapL').innerHTML =
-      `<div class="card fsec"><div class="maph">${frontIc(p.g)}<span class="sp"><b>${esc(p.name)}</b><small>${esc([p.town, many(p.L.length)].filter(Boolean).join(', '))}</small></span><b class="tn">${esc(f0(p.v))}</b><button class="ib ghost" data-mx aria-label="Tous les endroits">${svgI('i-x')}</button></div>${dayRows(L.slice(0, 40))}${L.length > 40 ? `<p class="sm mut">Et ${L.length - 40} de plus</p>` : ''}</div>`;
-    icFull($('mapL'));
+      `<div class="card fsec"><div class="maph">${icon(p.g, 's')}<span class="sp"><b>${esc(p.name)}</b><small>${esc([p.town, many(p.L.length)].filter(Boolean).join(', '))}</small></span><b class="tn">${esc(f0(p.v))}</b><button class="ib ghost" data-mx aria-label="Tous les endroits">${svgI('i-x')}</button></div>${dayRows(L.slice(0, 40))}${L.length > 40 ? `<p class="sm mut">Et ${L.length - 40} de plus</p>` : ''}</div>`;
     return;
   }
   const more = MAP.more === MAP.span ? P.length : 8,
@@ -52523,7 +52795,7 @@ function mapList(P, lost) {
         )
           .map(
             p =>
-              `<button class="fcat" data-mp="${esc(p.key)}">${p.rough ? `<span class="fci town">${svgI('i-pin', 20)}</span>` : frontIc(p.g)}<span class="sp"><span class="fln"><b>${esc(p.name)}</b><b class="tn">${esc(f0(p.v))}</b></span><small>${esc(p.rough ? `${many(p.L.length)}, ville du relevé` : [p.town, many(p.L.length)].filter(Boolean).join(', '))}</small><span class="fbr"><i class="cool" style="width:${((100 * p.v) / max).toFixed(1)}%"></i></span></span></button>`,
+              `<button class="fcat" data-mp="${esc(p.key)}">${p.rough ? `<span class="ic s" style="--c:var(--acc)">${svgI('i-pin')}</span>` : icon(p.g, 's')}<span class="sp"><span class="fln"><b>${esc(p.name)}</b><b class="tn">${esc(f0(p.v))}</b></span><small>${esc(p.rough ? `${many(p.L.length)}, ville du relevé` : [p.town, many(p.L.length)].filter(Boolean).join(', '))}</small><span class="fbr"><i style="width:${((100 * p.v) / max).toFixed(1)}%"></i></span></span></button>`,
           )
           .join(
             '',
@@ -52554,9 +52826,8 @@ function mapPaint() {
   MAP.C = C;
   const pins = box.querySelector('.mapp');
   pins.innerHTML = C.map((c, i) => {
-    const s = quizSkin(GROUPS[c.g][1]),
-      name = c.P.length > 1 ? `${c.P.length} endroits` : c.P[0].name;
-    return `<button data-mc="${i}" class="${c.P.every(p => p.rough) ? 'rough' : ''}${on && c.P.includes(on) ? ' on' : ''}" style="--k:${s.k};--f:${s.f};transform:translate(${c.l.toFixed(1)}px,${c.t.toFixed(1)}px) translate(-50%,-100%)" aria-label="${esc(name)}, ${esc(f0(c.v))}">${grpI(c.g, 15)}<b class="tn">${esc(f0(c.v))}</b>${c.P.length > 1 ? `<em>${c.P.length}</em>` : ''}</button>`;
+    const name = c.P.length > 1 ? `${c.P.length} endroits` : c.P[0].name;
+    return `<button data-mc="${i}" class="${c.P.every(p => p.rough) ? 'rough' : ''}${on && c.P.includes(on) ? ' on' : ''}" style="--c:${GROUPS[c.g][1]};transform:translate(${c.l.toFixed(1)}px,${c.t.toFixed(1)}px) translate(-50%,-100%)" aria-label="${esc(name)}, ${esc(f0(c.v))}">${grpI(c.g, 15)}<b class="tn">${esc(f0(c.v))}</b>${c.P.length > 1 ? `<em>${c.P.length}</em>` : ''}</button>`;
   }).join('');
   mapGround(box, W, H, C);
   mapShot(box, W, H);
@@ -52568,7 +52839,7 @@ const mapDark = () =>
 // Une toile ne lit pas light-dark() : ses couleurs sont ici
 const MAP_INK = {
   light: { sea: '#bcd3ff', land: '#f3efe2', edge: '#a9b9da', town: '#3b4560' },
-  dark: { sea: '#14245c', land: '#27376f', edge: '#4a5c9c', town: '#cfd8f5' },
+  dark: { sea: '#0f1a38', land: '#1f2026', edge: '#454857', town: '#d5d7de' },
 };
 let _land = null;
 /** Le fond dessiné : pays et noms de villes. */
@@ -55993,7 +56264,7 @@ function renderAna() {
    </div>`,
   )}${anaPane(
     'habitudes',
-    `${habitsCard()}
+    `${statsCard()}${habitsCard()}
    <div class="g2c" style="margin-top:12px"><div class="card"><h3>Alimentation (30 jours${cov30 < 30 ? ', ' + cov30 + " j d'historique" : ''})</h3>
     <div class="kg">${[
       [
@@ -56146,6 +56417,8 @@ $('v-analyse').addEventListener('click', e => {
     if (homeOff === 0) kpiExplain('proj');
     return;
   }
+  const st = e.target.closest('[data-st]');
+  if (st) return statsOpen(st.dataset.st);
   const hb = e.target.closest('[data-hab]');
   if (hb) {
     habitSheet(hb.dataset.hab);
@@ -57490,7 +57763,7 @@ async function loadDevices() {
   });
 }
 
-const NOTES = [{"version":"5.26.0","date":"2026-12-31","items":["Carte de tes dépenses : chaque endroit avec son total, touche une étiquette pour voir les opérations, le jour et l'heure","Les paiements Apple Pay s'y placent à l'adresse exacte si « Lieu des paiements » est allumé, les autres à la ville écrite sur ton relevé","Haut de l'accueil refait : ce que tu as dépensé sur ton budget, aujourd'hui, ton rythme et ce qui va tomber, chacun dans sa case","Quatre raccourcis sous le chiffre : où ça part, carte, budgets, abonnements. « Je peux ? » reste dans Plus","Dernières opérations rangées par jour, « Ça dérape » montre la part en trop, « Plus de détails » a trois parties","Question du jour : une fois répondue, « Terminer » te ramène à l'accueil"]},{"version":"5.25.1","date":"2026-12-31","items":["Accueil : la barre qui surgissait en descendant est partie, et la couleur monte jusqu'à l'heure","Fini le « encore 30 € sur 150 € » : à la place, ce que tu as dépensé aujourd'hui et ce qu'il te restera à ton rythme","Un montant par jour ne s'affiche que s'il faut ralentir, à côté de ce que tu dépenses d'habitude","Ton argent est compté jusqu'à ta prochaine paie, même quand elle tombe le mois d'après","Le graphique des dépenses compare chaque jour à ta moyenne"]},{"version":"5.25.0","date":"2026-12-30","items":["Nouvel accueil : bleu quand ça va, jaune quand c'est serré, rouge quand c'est fini, gris quand ton relevé est trop vieux","Le gros chiffre est ce que tu peux vraiment dépenser : le plus petit entre ton budget et l'argent que tu as. Touche-le pour voir le calcul","Le widget « Il te reste » affiche le même chiffre que l'accueil","Ta journée a sa jauge : ce qu'il te reste aujourd'hui","« Je peux l'acheter ? » est juste en dessous, et devient « Où c'est passé ? » quand il n'y a plus rien","Une seule chose à faire à la fois, puis tes dernières opérations, ce qui dérape et ce qui va tomber","Tout le reste est dans « Plus de détails ». L'ancien accueil se remet dans Réglages, Apparence"]},{"version":"5.24.0","date":"2026-12-30","items":["Devine a son accueil : combien tu connais de tes dépenses, thème par thème, avec ce que tu disais et le vrai chiffre","Question du jour, sur l'accueil : une seule par jour, avec ta série","Parie sur ton week-end, ta semaine ou ton mois : l'app compte toute seule et tranche à la fin","Touche un thème pour jouer cinq questions dessus","Devine : vraies couleurs par thème, règle qui démarre au bon ordre de grandeur, chiffre au-dessus de l'aiguille","Bilan de Devine : ce que tu as gagné en connaissance, et chaque opération s'ouvre pour la corriger"]},{"version":"5.23.0","date":"2026-12-30","items":["Chaque onglet se souvient de la page où tu étais, de ta place et de ce que tu avais déplié","Touche l'onglet où tu es déjà pour revenir à son début"]},{"version":"5.22.2","date":"2026-12-30","items":["Le conseil de budget quitte l'Accueil et ne propose plus moins que ce que tu as déjà dépensé","Le montant par jour ne dépasse plus ce que tu as vraiment sur le compte et en espèces"]},{"version":"5.22.1","date":"2026-12-30","items":["En glissant d'Opérations vers l'Accueil, l'Accueil arrive déjà rempli au lieu d'un écran noir","Si tu gardes ton doigt posé au milieu d'un glissé, l'écran reste sous ton doigt"]},{"version":"5.22.0","date":"2026-12-30","items":["Glisser marche de n'importe où sur l'écran, même si ton pouce part un peu de travers","L'écran d'à côté suit ton doigt et repart à sa vitesse quand tu lâches","Ouvrir un écran ou revenir en arrière s'anime comme dans les apps de l'iPhone"]},{"version":"5.21.1","date":"2026-12-30","items":["Paiement reçu app fermée : la notification trouve le vrai nom du commerce, avec la dernière version de l'app","Un commerce que tu as déjà corrigé garde son nom dans la notification"]},{"version":"5.21.0","date":"2026-12-30","items":["Glisser à gauche ou à droite : le mois ou l'écran d'à côté suit ton doigt","Glisser passe aussi d'un onglet à l'autre : Accueil, Opérations, Analyse, Plus","Dans un écran ouvert, glisser vers la droite revient en arrière","Calendrier : glisser sur le mois pour en changer"]},{"version":"5.20.1","date":"2026-12-30","items":["Accueil : appui long sur la phrase pour la partager, le bouton est parti"]},{"version":"5.20.0","date":"2026-12-30","items":["Les vannes de paiement sont toutes réécrites : une vraie blague d'abord, l'insulte par-dessus"]},{"version":"5.19.1","date":"2026-12-30","items":["La notification d'un paiement ne dit plus ce qu'il te reste : juste la vanne"]},{"version":"5.19.0","date":"2026-12-29","items":["Nom de terminal obscur (« AM CARD ») : l'app cherche le bon commerce parmi ceux autour de toi, et tu corriges d'un appui (Lieu des paiements, nouvel IPA à installer)","Claude reçoit ces commerces quand le nom ne dit rien, jamais ta position","Un paiement que Raccourcis envoie vide à côté du vrai ne réclame plus de montant"]},{"version":"5.18.0","date":"2026-12-29","items":["Chaque paiement Apple Pay te vaut une vanne en notification, selon l'endroit, l'heure, la somme et tes habitudes (nouvel IPA à installer)","En « Sans pitié », elle t'insulte pour de vrai","Avec Claude connecté, elle est écrite exprès pour ce paiement","« Voir une vanne en notification » dans Paiements en direct, pour essayer sans payer"]},{"version":"5.17.1","date":"2026-12-29","items":["Lieu des paiements : fiche plus aérée, « Effacer les lieux gardés » seulement quand c'est éteint"]},{"version":"5.17.0","date":"2026-12-29","items":["Lieu des paiements : allume-le dans Paiements en direct, et chaque paiement Apple Pay garde son adresse (nouvel IPA à installer)","Le type de commerce, donné par Plans, range le paiement tout seul","Quand Apple Pay oublie le nom, l'app reconnaît un endroit où tu vas souvent, ou te propose les commerces autour","Tes voyages se repèrent aussi avec les villes où tu as payé"]},{"version":"5.16.2","date":"2026-12-29","items":["Apple Pay : un paiement reçu n'est plus jamais perdu, il attend même si Paiements en direct est éteint (nouvel IPA à installer)"]},{"version":"5.16.1","date":"2026-12-28","items":["Retours à la ligne plus propres partout : un guillemet, un « ? » ou un « € » reste collé à son mot","Les phrases du haut se coupent en lignes équilibrées, sans mot tout seul à la fin"]},{"version":"5.16.0","date":"2026-12-28","items":["Ton budget est plus bas : il part de ce que tu dépenses d'habitude, plus de tout ce qui rentre","D'où vient le montant : l'accueil montre budget moins dépensé, et « Comment c'est calculé » déplie tout, mois par mois","Conseillé pour toi se règle en une touche : serré, normal ou large","Par sortie et Des maximums ne te laissent plus dépenser tout ton revenu à côté","Tu as gardé un budget plus haut que ta vie d'habitude ? L'app te propose le sien, et tu peux dire non"]},{"version":"5.15.0","date":"2026-12-28","items":["Choisis ta façon de gérer dans Budgets : quatorze méthodes, chacune avec tes vrais montants","Conseillé pour toi : un budget calculé sur ce qui rentre et sur ce que tu vis déjà, sans épargne obligée","À la semaine, semaine et week-end, cagnotte du jour ou jusqu'à la paie : l'accueil dit combien il te reste maintenant","Par sortie : tant de sorties, de fast-foods ou de restos par mois, à tel prix, et ce qu'il en reste","Des maximums là où ça dérape, ou un peu plus pour ce que tu aimes, pris sur le reste","Pas envie de budget ? Juste une alerte si ton compte risque de descendre trop bas","Les widgets et l'écran verrouillé suivent la méthode choisie","Comment c'est calculé montre le détail de chaque méthode"]},{"version":"5.14.0","date":"2026-12-28","items":["Écris « 50 € reçus en liquide de mamie, coiffeur 15 » : l'app note les deux d'un coup, avec Siri aussi","Elle comprend « retiré 40 », « prêté 20 à Tom », « 3 kebabs 24 », « loyer 400 »","On te donne 50 € pour un coiffeur à 15 € : les 35 € qui restent comptent comme reçus","Les remboursements de la Sécu et de la mutuelle vont tout seuls sur le bon rendez-vous","Espèces : l'argent qui manque se range dans les mois où il est parti","Un retrait ou un dépôt noté à la main ne compte plus deux fois quand le relevé arrive","Je peux ? regarde aussi ce que tu as en poche","Prévision plus juste : le loyer n'est plus compté deux fois, et un paiement en retard reste à venir","Budget 50 / 30 / 20 : les charges d'abord, puis des montants proches de tes habitudes"]},{"version":"5.13.0","date":"2026-12-28","items":["Une erreur s'affiche sous le champ à corriger, en rouge, et dit quoi écrire","Claude, la synchro et l'import disent ce qui a coincé, avec le bouton pour réessayer ou régler","Moins de messages en bas : l'app ne t'annonce plus ce que tu viens de faire","Les écrans s'affichent d'un coup, sans fondu","Mêmes titres, arrondis, espaces et boutons Ajouter partout","Barres et montants bien alignés, et l'écart avec le mois d'avant dans une pastille","Des mots plus simples : « Tout sauvegarder », « Exporter pour Excel », « Vérifier les calculs »"]},{"version":"5.12.0","date":"2026-12-28","items":["170 nouvelles phrases sur l'accueil, dans le style « T'investis beaucoup. Dans les autres. »","Plus courtes, sans chiffres, et elles sortent plus souvent","L'app aussi a deux mots à te dire"]},{"version":"5.11.0","date":"2026-12-28","items":["Noms et catégories en entier : plus rien n'est coupé en fin de ligne","Dépenses par jour : un gros achat n'écrase plus les autres jours, sa barre est coupée et chiffrée","L'accueil prévient quand il y a moins sur ton compte que ce qui te reste de budget","Taille du texte au choix : Normal, Grand ou Géant (Réglages, Apparence)","Ajouter une règle ou un compte directement dans les Réglages","Une habitude ou un commerçant ouvre toutes ses opérations, et seulement les siennes","Boutons, filtres et cases plus faciles à toucher, couleurs plus lisibles","« Annuler » passe en haut quand une fenêtre est ouverte, il ne cache plus ses boutons"]},{"version":"5.10.0","date":"2026-12-28","items":["Plus de 300 nouvelles phrases en haut de l'accueil : courtes, drôles, faites pour la capture","Fini le relevé lu à voix haute : tes habitudes choisissent le sujet, les chiffres se font rares et jamais deux de suite","Nouvelle série « T'as le salaire d'un stagiaire… » quand ton train de vie dépasse ta paie","Les cartes à partager piochent dans les mêmes phrases"]},{"version":"5.9.1","date":"2026-12-27","items":["Une phrase du haut un peu trop longue a été raccourcie"]},{"version":"5.9.0","date":"2026-12-27","items":["Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites","En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles","Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes","Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"]},{"version":"5.8.0","date":"2026-12-26","items":["Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir","Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris","Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »","bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant","Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"]},{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
+const NOTES = [{"version":"5.27.0","date":"2026-12-31","items":["« Tout est trié » : les remboursements et les opérations classées ne se marchent plus dessus","Tes stats dans Analyse, Habitudes : ton jour le plus cher, ton heure, où tu vas le plus, ta pire journée","Les phrases de l'accueil se servent aussi de ces chiffres","Les phrases disent « au Beffroi » et « à l'Opera Corner », plus « chez » partout","Les icônes et les couleurs d'avant sont de retour sur l'accueil et la carte"]},{"version":"5.26.0","date":"2026-12-31","items":["Carte de tes dépenses : chaque endroit avec son total, touche une étiquette pour voir les opérations, le jour et l'heure","Les paiements Apple Pay s'y placent à l'adresse exacte si « Lieu des paiements » est allumé, les autres à la ville écrite sur ton relevé","Haut de l'accueil refait : ce que tu as dépensé sur ton budget, aujourd'hui, ton rythme et ce qui va tomber, chacun dans sa case","Quatre raccourcis sous le chiffre : où ça part, carte, budgets, abonnements. « Je peux ? » reste dans Plus","Dernières opérations rangées par jour, « Ça dérape » montre la part en trop, « Plus de détails » a trois parties","Question du jour : une fois répondue, « Terminer » te ramène à l'accueil"]},{"version":"5.25.1","date":"2026-12-31","items":["Accueil : la barre qui surgissait en descendant est partie, et la couleur monte jusqu'à l'heure","Fini le « encore 30 € sur 150 € » : à la place, ce que tu as dépensé aujourd'hui et ce qu'il te restera à ton rythme","Un montant par jour ne s'affiche que s'il faut ralentir, à côté de ce que tu dépenses d'habitude","Ton argent est compté jusqu'à ta prochaine paie, même quand elle tombe le mois d'après","Le graphique des dépenses compare chaque jour à ta moyenne"]},{"version":"5.25.0","date":"2026-12-30","items":["Nouvel accueil : bleu quand ça va, jaune quand c'est serré, rouge quand c'est fini, gris quand ton relevé est trop vieux","Le gros chiffre est ce que tu peux vraiment dépenser : le plus petit entre ton budget et l'argent que tu as. Touche-le pour voir le calcul","Le widget « Il te reste » affiche le même chiffre que l'accueil","Ta journée a sa jauge : ce qu'il te reste aujourd'hui","« Je peux l'acheter ? » est juste en dessous, et devient « Où c'est passé ? » quand il n'y a plus rien","Une seule chose à faire à la fois, puis tes dernières opérations, ce qui dérape et ce qui va tomber","Tout le reste est dans « Plus de détails ». L'ancien accueil se remet dans Réglages, Apparence"]},{"version":"5.24.0","date":"2026-12-30","items":["Devine a son accueil : combien tu connais de tes dépenses, thème par thème, avec ce que tu disais et le vrai chiffre","Question du jour, sur l'accueil : une seule par jour, avec ta série","Parie sur ton week-end, ta semaine ou ton mois : l'app compte toute seule et tranche à la fin","Touche un thème pour jouer cinq questions dessus","Devine : vraies couleurs par thème, règle qui démarre au bon ordre de grandeur, chiffre au-dessus de l'aiguille","Bilan de Devine : ce que tu as gagné en connaissance, et chaque opération s'ouvre pour la corriger"]},{"version":"5.23.0","date":"2026-12-30","items":["Chaque onglet se souvient de la page où tu étais, de ta place et de ce que tu avais déplié","Touche l'onglet où tu es déjà pour revenir à son début"]},{"version":"5.22.2","date":"2026-12-30","items":["Le conseil de budget quitte l'Accueil et ne propose plus moins que ce que tu as déjà dépensé","Le montant par jour ne dépasse plus ce que tu as vraiment sur le compte et en espèces"]},{"version":"5.22.1","date":"2026-12-30","items":["En glissant d'Opérations vers l'Accueil, l'Accueil arrive déjà rempli au lieu d'un écran noir","Si tu gardes ton doigt posé au milieu d'un glissé, l'écran reste sous ton doigt"]},{"version":"5.22.0","date":"2026-12-30","items":["Glisser marche de n'importe où sur l'écran, même si ton pouce part un peu de travers","L'écran d'à côté suit ton doigt et repart à sa vitesse quand tu lâches","Ouvrir un écran ou revenir en arrière s'anime comme dans les apps de l'iPhone"]},{"version":"5.21.1","date":"2026-12-30","items":["Paiement reçu app fermée : la notification trouve le vrai nom du commerce, avec la dernière version de l'app","Un commerce que tu as déjà corrigé garde son nom dans la notification"]},{"version":"5.21.0","date":"2026-12-30","items":["Glisser à gauche ou à droite : le mois ou l'écran d'à côté suit ton doigt","Glisser passe aussi d'un onglet à l'autre : Accueil, Opérations, Analyse, Plus","Dans un écran ouvert, glisser vers la droite revient en arrière","Calendrier : glisser sur le mois pour en changer"]},{"version":"5.20.1","date":"2026-12-30","items":["Accueil : appui long sur la phrase pour la partager, le bouton est parti"]},{"version":"5.20.0","date":"2026-12-30","items":["Les vannes de paiement sont toutes réécrites : une vraie blague d'abord, l'insulte par-dessus"]},{"version":"5.19.1","date":"2026-12-30","items":["La notification d'un paiement ne dit plus ce qu'il te reste : juste la vanne"]},{"version":"5.19.0","date":"2026-12-29","items":["Nom de terminal obscur (« AM CARD ») : l'app cherche le bon commerce parmi ceux autour de toi, et tu corriges d'un appui (Lieu des paiements, nouvel IPA à installer)","Claude reçoit ces commerces quand le nom ne dit rien, jamais ta position","Un paiement que Raccourcis envoie vide à côté du vrai ne réclame plus de montant"]},{"version":"5.18.0","date":"2026-12-29","items":["Chaque paiement Apple Pay te vaut une vanne en notification, selon l'endroit, l'heure, la somme et tes habitudes (nouvel IPA à installer)","En « Sans pitié », elle t'insulte pour de vrai","Avec Claude connecté, elle est écrite exprès pour ce paiement","« Voir une vanne en notification » dans Paiements en direct, pour essayer sans payer"]},{"version":"5.17.1","date":"2026-12-29","items":["Lieu des paiements : fiche plus aérée, « Effacer les lieux gardés » seulement quand c'est éteint"]},{"version":"5.17.0","date":"2026-12-29","items":["Lieu des paiements : allume-le dans Paiements en direct, et chaque paiement Apple Pay garde son adresse (nouvel IPA à installer)","Le type de commerce, donné par Plans, range le paiement tout seul","Quand Apple Pay oublie le nom, l'app reconnaît un endroit où tu vas souvent, ou te propose les commerces autour","Tes voyages se repèrent aussi avec les villes où tu as payé"]},{"version":"5.16.2","date":"2026-12-29","items":["Apple Pay : un paiement reçu n'est plus jamais perdu, il attend même si Paiements en direct est éteint (nouvel IPA à installer)"]},{"version":"5.16.1","date":"2026-12-28","items":["Retours à la ligne plus propres partout : un guillemet, un « ? » ou un « € » reste collé à son mot","Les phrases du haut se coupent en lignes équilibrées, sans mot tout seul à la fin"]},{"version":"5.16.0","date":"2026-12-28","items":["Ton budget est plus bas : il part de ce que tu dépenses d'habitude, plus de tout ce qui rentre","D'où vient le montant : l'accueil montre budget moins dépensé, et « Comment c'est calculé » déplie tout, mois par mois","Conseillé pour toi se règle en une touche : serré, normal ou large","Par sortie et Des maximums ne te laissent plus dépenser tout ton revenu à côté","Tu as gardé un budget plus haut que ta vie d'habitude ? L'app te propose le sien, et tu peux dire non"]},{"version":"5.15.0","date":"2026-12-28","items":["Choisis ta façon de gérer dans Budgets : quatorze méthodes, chacune avec tes vrais montants","Conseillé pour toi : un budget calculé sur ce qui rentre et sur ce que tu vis déjà, sans épargne obligée","À la semaine, semaine et week-end, cagnotte du jour ou jusqu'à la paie : l'accueil dit combien il te reste maintenant","Par sortie : tant de sorties, de fast-foods ou de restos par mois, à tel prix, et ce qu'il en reste","Des maximums là où ça dérape, ou un peu plus pour ce que tu aimes, pris sur le reste","Pas envie de budget ? Juste une alerte si ton compte risque de descendre trop bas","Les widgets et l'écran verrouillé suivent la méthode choisie","Comment c'est calculé montre le détail de chaque méthode"]},{"version":"5.14.0","date":"2026-12-28","items":["Écris « 50 € reçus en liquide de mamie, coiffeur 15 » : l'app note les deux d'un coup, avec Siri aussi","Elle comprend « retiré 40 », « prêté 20 à Tom », « 3 kebabs 24 », « loyer 400 »","On te donne 50 € pour un coiffeur à 15 € : les 35 € qui restent comptent comme reçus","Les remboursements de la Sécu et de la mutuelle vont tout seuls sur le bon rendez-vous","Espèces : l'argent qui manque se range dans les mois où il est parti","Un retrait ou un dépôt noté à la main ne compte plus deux fois quand le relevé arrive","Je peux ? regarde aussi ce que tu as en poche","Prévision plus juste : le loyer n'est plus compté deux fois, et un paiement en retard reste à venir","Budget 50 / 30 / 20 : les charges d'abord, puis des montants proches de tes habitudes"]},{"version":"5.13.0","date":"2026-12-28","items":["Une erreur s'affiche sous le champ à corriger, en rouge, et dit quoi écrire","Claude, la synchro et l'import disent ce qui a coincé, avec le bouton pour réessayer ou régler","Moins de messages en bas : l'app ne t'annonce plus ce que tu viens de faire","Les écrans s'affichent d'un coup, sans fondu","Mêmes titres, arrondis, espaces et boutons Ajouter partout","Barres et montants bien alignés, et l'écart avec le mois d'avant dans une pastille","Des mots plus simples : « Tout sauvegarder », « Exporter pour Excel », « Vérifier les calculs »"]},{"version":"5.12.0","date":"2026-12-28","items":["170 nouvelles phrases sur l'accueil, dans le style « T'investis beaucoup. Dans les autres. »","Plus courtes, sans chiffres, et elles sortent plus souvent","L'app aussi a deux mots à te dire"]},{"version":"5.11.0","date":"2026-12-28","items":["Noms et catégories en entier : plus rien n'est coupé en fin de ligne","Dépenses par jour : un gros achat n'écrase plus les autres jours, sa barre est coupée et chiffrée","L'accueil prévient quand il y a moins sur ton compte que ce qui te reste de budget","Taille du texte au choix : Normal, Grand ou Géant (Réglages, Apparence)","Ajouter une règle ou un compte directement dans les Réglages","Une habitude ou un commerçant ouvre toutes ses opérations, et seulement les siennes","Boutons, filtres et cases plus faciles à toucher, couleurs plus lisibles","« Annuler » passe en haut quand une fenêtre est ouverte, il ne cache plus ses boutons"]},{"version":"5.10.0","date":"2026-12-28","items":["Plus de 300 nouvelles phrases en haut de l'accueil : courtes, drôles, faites pour la capture","Fini le relevé lu à voix haute : tes habitudes choisissent le sujet, les chiffres se font rares et jamais deux de suite","Nouvelle série « T'as le salaire d'un stagiaire… » quand ton train de vie dépasse ta paie","Les cartes à partager piochent dans les mêmes phrases"]},{"version":"5.9.1","date":"2026-12-27","items":["Une phrase du haut un peu trop longue a été raccourcie"]},{"version":"5.9.0","date":"2026-12-27","items":["Les phrases du haut refont rire : les constats sérieux sont partis, presque toutes les chutes sur tes achats sont réécrites","En Trash et en Sans pitié, tu n'as plus que du clash : les phrases gentilles restent pour le mode Gentilles","Bar, fast-food, livraison, fringues, VTC, café, boulangerie et jeux ont chacun leurs vannes","Claude n'écrit plus que des vannes et des clashs, et ses anciennes phrases sont jetées"]},{"version":"5.8.0","date":"2026-12-26","items":["Le vrai fichier Excel de BNP Paribas (.xls) se lit directement, sans le convertir","Un relevé BNP Paribas livré sans ligne de titres est reconnu, même avec une seule opération, et son solde est repris","Quand la banque laisse le libellé vide, l'app prend le type d'opération ou le nom au lieu de « (sans libellé) »","bunq, Qonto, Shine et les anciens fichiers Caisse d'Épargne et N26 : bon libellé, bon compte, bon montant","Tu peux réimporter un relevé déjà entré : rien n'est ajouté deux fois"]},{"version":"5.7.0","date":"2026-12-26","items":["Claude écrit aussi les cartes à partager : SMS avec ton compte, unes de journal, avis et appréciations du bulletin, sur tes vraies habitudes","Chacune ne sort qu'une fois, puis il en écrit d'autres, trois fois par jour au plus","Comme pour les phrases du haut, il ne reçoit pas le nom des commerces : l'iPhone les remet à leur place"]},{"version":"5.6.1","date":"2026-12-26","items":["Sur un iPhone resté en iOS 16 ou au début d'iOS 17, l'app s'ouvre et garde ses couleurs","Dans les cartes SMS, « ... » s'affiche en entier"]},{"version":"5.6.0","date":"2026-12-26","items":["Cartes à partager : dix images au format story remplies avec tes vrais chiffres, du ticket de caisse à l'avis de décès de ta paie","Touche l'icône de partage à côté de la phrase du haut pour en faire une affiche, ou ouvre Cartes à partager dans Plus","Touche l'image pour en avoir une autre : chute, couleur et conversation changent","Montants et Noms se cachent d'un geste avant d'envoyer, et ton choix reste"]},{"version":"5.5.0","date":"2026-12-26","items":["Les phrases du haut parlent de tes vrais achats : l'endroit, l'heure, ton jour le plus cher, ta paie qui file, ce que ça fait en heures de boulot","Même après 80 touches, elles restent sur toi au lieu de tourner en rond","Trois tons se mélangent : la vanne, le constat sérieux et le clash, avec de vraies insultes en Sans pitié","Claude en écrit vingt d'un coup et en remet quand tu as tout vu ; pour ces phrases, il ne reçoit pas le nom des commerces"]},{"version":"5.4.3","date":"2026-12-26","items":["Un essai gratuit ne compte plus dans ton total d'abonnements sur l'accueil et dans le widget tant qu'il n'est pas payant"]},{"version":"5.4.2","date":"2026-12-26","items":["Mettre, changer ou retirer ton code ne peut plus rendre tes données illisibles si l'app se ferme au mauvais moment"]},{"version":"5.4.1","date":"2026-12-26","items":["Une fois l'app réinstallée depuis AltStore, un relevé Excel, OFX ou QIF se partage aussi directement depuis Fichiers ou l'app de ta banque"]},{"version":"5.4.0","date":"2026-12-26","items":["Dans Plus, Comptes : ton compte courant, tes livrets et tes espèces au même endroit, avec le total","Le solde d'un livret se met à jour quand tu importes son relevé, ou à la main","Essai gratuit : note-le dans Abonnements, l'app te prévient deux jours avant qu'il devienne payant","Un essai qui se termine dans les trois jours s'affiche aussi sur l'accueil"]},{"version":"5.3.0","date":"2026-12-25","items":["Achats payés en 3x, 4x ou plus : dis-le depuis la dépense, l'app sait ce qu'il reste à payer et quand","Ces paiements comptent dans tes prévisions et tes rappels, et s'arrêtent tout seuls après le dernier","Avec des années de relevés, les écrans s'ouvrent deux à quatre fois plus vite","Tes données prennent dix fois moins de place quand tu as des milliers d'opérations","Restaurer une sauvegarde ou tout effacer peut s'annuler juste après","Réglages te dit depuis quand tu n'as pas fait de sauvegarde","Un écran en panne le dit clairement, sans toucher à tes données"]},{"version":"5.2.0","date":"2026-12-25","items":["L'app lit les relevés de bien plus de banques, dont BNP, Société Générale, Crédit Agricole, LCL, La Banque Postale, Caisse d'Épargne, Crédit Mutuel, Revolut, N26, Wise et PayPal","Tu peux importer un fichier Excel, OFX ou QIF, plus seulement un CSV","La même opération importée en CSV puis en OFX n'entre qu'une fois","Un fichier refusé te dit pourquoi, et quoi télécharger à la place","Importer un livret ne remplace plus le solde de ton compte courant","L'écran de vérification va droit au but quand tout est nouveau","Sans relevé, l'app te propose par quoi commencer au lieu d'afficher un budget que tu n'as pas choisi"]},{"version":"5.1.0","date":"2026-12-25","items":["Dans Plus, de nouveaux outils : Je peux ?, Calendrier, Dettes, Boulot, Ce soir et Claude","Je peux ? : tape un prix, l'app te dit oui, serré ou non, et ce qu'il te restera","Dettes : qui te doit combien, depuis quand, et un partage en deux touches","Boulot : pose tes créneaux, ta prochaine paie se calcule toute seule","Ce soir : fixe une somme avant de sortir et suis ce qu'il reste","Les phrases de l'accueil parlent de tes vraies habitudes : un fast-food par mois ou un repas du midi ne comptent plus","Le bouton retour ramène à l'écran d'où tu viens"]},{"version":"5.0.2","date":"2026-12-25","items":["L'interface d'avant est de retour, avec tes données","La phrase du haut ne disparaît plus derrière « Tu sors ce soir ? »"]},{"version":"5.0.1","date":"2026-12-25","items":["L'app s'ouvre plus vite quand tu as des années de relevés","Le Plan, le contrôle des opérations et les widgets répondent plus vite"]},{"version":"5.0.0","date":"2026-12-25","items":["Boulot : pose tes heures au doigt sur la semaine, étire ou déplace un créneau, le prix suit","Prends ton planning en photo, Claude pose tes créneaux et tu valides","Pendant que tu bosses, l'app compte ce que tu gagnes en direct, jusque sur l'écran verrouillé","Ta prochaine paie est calculée avec tes vraies heures, et ta prévision la suit","Quand elle tombe, l'app la compare : s'il manque de l'argent, elle te dit combien d'heures et prépare le message","Dimanches, jours fériés et nuits majorés, si ton boulot les paie plus","Où sont passées tes heures : combien d'heures de boulot part dans chaque dépense","Dettes : qui te doit quoi, ce que tu dois, et le solde par personne","Partage une dépense en tirant sur une barre, à deux ou à dix","Relance prête à envoyer : gentil, cash ou sans pitié","Le virement d'un pote solde sa dette tout seul, et l'app te demande quand elle n'est pas sûre","Écrire comprend « boulot samedi 14h-20h », « Paul me doit 12 resto » et « partage 30 avec Tom et Léa »","Un widget Boulot avec ton prochain service","Un paiement Apple Pay envoyé deux fois par Raccourcis ne compte plus qu'une fois","Devine : plus rien de coupé sur les petits iPhone","Le nom de tes potes ne part jamais chez Claude"]},{"version":"4.0.0","date":"2026-12-25","items":["Paiements en direct : ton Apple Pay arrive dans l'app dès que tu paies, à activer dans Réglages, iPhone","Une notification te dit combien il te reste, sans ouvrir l'app","Quand tu importes ton relevé, chaque ligne rejoint son paiement, sans doublon","Un paiement que ta banque ne montre jamais t'est signalé","Ce soir : choisis une somme, la page se vide à chaque verre, avec tes prix habituels en un appui","Ta soirée s'affiche sur l'écran verrouillé et dans la Dynamic Island","Dis à Siri de noter une dépense, demande-lui combien il te reste ou si tu peux t'acheter un truc","Écrire et Je peux ? s'ajoutent au Centre de contrôle","Le solde reste juste quand une saisie rejoint la ligne du relevé","Claude compare mieux deux périodes, et répond plus vite","Le direct, Siri et le Centre de contrôle demandent le nouvel IPA, le reste marche déjà"]},{"version":"3.0.0","date":"2026-12-25","items":["Demande à Claude : écris une vraie question dans Écrire, il répond avec tes chiffres","« Pourquoi je dépense plus ce mois-ci ? », « Où je peux gratter 50 € ? », « Si j'arrête la livraison, je pars quand ? »","Claude choisit quoi calculer, l'app fait les calculs : un chiffre qui n'existe pas chez toi n'est jamais affiché","Touche « D'où viennent ces chiffres » pour voir chaque calcul","Il propose un geste quand il y en a un : fixer un budget, lancer un défi, prévoir un achat","Enchaîne avec « Et en octobre ? », tes questions restent dans Toi","Seuls les totaux et les noms de commerçants partent, jamais le nom d'une personne","Au premier lancement, le bouton Importer ne passe plus sous l'heure"]},{"version":"2.0.0","date":"2026-12-25","items":["Une toute nouvelle app : cinq écrans, Mois, Relevé, Écrire, Plan et Toi","Mois : ton argent dessiné à l'échelle, ce qui est parti en haut, ce qu'il te reste en bas","Fais glisser les jours pour revoir hier ou voir ton compte dans trois mois","Glisse une part verte sur une autre pour déplacer de l'argent d'un budget à l'autre","« Je peux ? » : écris « casque 89 », l'app répond oui, serré ou non, et dit quand ça passera","Écrire : une seule barre pour noter une dépense, chercher, régler un budget ou créer un objectif","Plan : la date de ton objectif, et des curseurs pour voir ce qui la rapproche","Achats prévus : note ce que tu veux acheter, l'app te dit à partir de quand c'est bon","Défis : une semaine sans livraison, ou un montant à ne pas dépasser","Chaque commerçant a sa page : combien, quand, et ce que tu gagnerais à arrêter","L'ancienne interface est toujours là : Réglages, Apparence, Classique. Tes données sont les mêmes"]},{"version":"0.22.0","date":"2026-12-25","items":["À trier : fermer une opération te laisse dans ta liste, au même endroit","Chaque écran garde ta place, tes filtres et le mois affiché quand tu en changes","Une opération ouverte depuis une fenêtre y revient quand tu la fermes","Claude continue si tu changes d'écran, si tu verrouilles l'iPhone ou si l'app redémarre","Ses réponses sont gardées et se retrouvent dans « À trier »","Contrôle, bilan écrit et conseil sur les abonnements restent lisibles plus tard","Une opération en cours de saisie n'est plus perdue si tu fermes la fenêtre"]},{"version":"0.21.1","date":"2026-12-25","items":["Une mise à jour ratée rend toujours la main à la page d'avant"]},{"version":"0.21.0","date":"2026-12-25","items":["Budgets refait : ce qu'il te reste, combien par jour, et si tu tiens à ce rythme","Tout ton budget est réparti : charges, enveloppes et tout le reste. Plus d'argent caché","Les enveloppes sont calculées sur tes dépenses à toi : seules tes grosses catégories en ont une","Une enveloppe dépassée n'est plus une alerte rouge si le reste du budget suffit","Un abonnement déjà payé ne déclenche plus d'alerte","Touche une enveloppe pour la fixer toi-même ou la remettre en auto","Le texte ne passe plus sous l'heure de l'iPhone"]},{"version":"0.20.0","date":"2026-12-25","items":["Touche « Il te reste » pour voir comment c'est calculé : revenus, épargne, dépenses, prélèvements","Chaque revenu a son montant : salaire, argent de poche, cadeau. Tu peux en décocher un","Dans Budgets, touche une catégorie pour voir tes mois d'avant et d'où vient son enveloppe","Budget plus juste : un cadeau compte tout de suite, un salaire tombé deux fois ne compte qu'une fois","Un mois incomplet ou un gros achat rare ne fausse plus ta moyenne"]},{"version":"0.19.1","date":"2026-12-25","items":["Phrases du haut : Claude les écrit avec un meilleur modèle, elles tapent plus juste"]},{"version":"0.19.0","date":"2026-12-25","items":["Phrases du haut : Claude en écrit chaque jour sur ta vraie vie, ton salaire face à ton train de vie","Phrases du haut : nettement plus méchantes en « Trash » et « Sans pitié »"]},{"version":"0.18.1","date":"2026-12-25","items":["Devine : la jauge de « Plus ou moins » se lit mieux et dit l'écart avec le montant proposé"]},{"version":"0.18.0","date":"2026-12-25","items":["Devine : vrai ou faux, qui suis-je, l'intrus, tes jours sans dépense et d'autres nouvelles questions","Devine : l'ordre change à chaque partie et les mêmes questions reviennent beaucoup moins","Devine : des écrans mieux remplis, avec de grandes icônes et une jauge","Devine : Claude écrit des questions sur mesure et se relit","Réglages, Claude : ce que Claude a coûté ce mois-ci et pour quoi"]},{"version":"0.17.0","date":"2026-12-25","items":["Nouveau niveau de vannes « Sans pitié », avec des gros mots : Réglages, puis Apparence"]},{"version":"0.16.0","date":"2026-12-25","items":["Un commerçant sous plusieurs noms, comme Claude.ai et Anthropic : Claude le repère et l'app te propose de les regrouper","Tu coches les noms à regrouper, et tu peux les séparer depuis la fiche d'une opération","Beaucoup plus de phrases drôles sur l'accueil, avec Noël, le nouvel an, Pâques, Halloween et d'autres jours","Toucher la phrase ne fait plus l'effet d'un bouton","Quelques surprises sont cachées dans l'app"]},{"version":"0.15.2","date":"2026-12-25","items":["VoiceOver lit maintenant les montants de la grande carte de l'accueil"]},{"version":"0.15.1","date":"2026-12-25","items":["Plus : la liste d'abord, en plus court, « Réglages » n'est plus caché sous la barre du bas"]},{"version":"0.15.0","date":"2026-12-25","items":["Réglages : une liste courte, et chaque sujet a sa page","Analyse : quatre onglets, Répartition, Comparer, Habitudes et Projection, au lieu d'un seul long écran","Abonnements : une ligne chacun, touche pour voir le détail et modifier","Accueil plus court : l'essentiel d'abord, le reste sous « Plus de détails »","Un bouton retour en haut des écrans ouverts depuis Plus"]},{"version":"0.14.0","date":"2026-12-25","items":["Changer une catégorie ne touche plus aux autres opérations sans te demander : une fenêtre les liste, tu coches celles à changer","Deux commerces qui partagent juste le premier mot ne sont plus confondus, le nom proche est seulement proposé","Une règle cherche des mots entiers et te montre ce qu'elle va changer avant d'être créée","Au tri aussi, une case par opération quand il y en a plusieurs du même nom","Dix-neuf nouveaux widgets : solde, budgets, calendrier, abonnements, paie, objectifs, espèces…"]},{"version":"0.13.0","date":"2026-12-25","items":["Petites vibrations au toucher : boutons, curseurs, graphiques, cartes glissées. À couper dans Réglages, carte iPhone","Import un week-end ou un jour férié : l'app te dit quels jours peuvent manquer et quand réimporter","Rappel d'import chaque semaine, un jour où la banque est à jour","L'effet d'un bouton ne reste plus affiché sur l'écran suivant","Un widget ou un rappel touché ferme la fiche restée ouverte"]},{"version":"0.12.1","date":"2026-12-25","items":["Un nom de commerçant déjà cherché par Claude n'est plus redemandé après chaque tri"]},{"version":"0.12.0","date":"2026-12-25","items":["Notes de version : ouvre « Nouveautés » dans Réglages pour voir ce que chaque version ajoute","Claude consomme moins : catégories envoyées une seule fois, réponses plus courtes, extraits de pages plus courts","Le plafond du mois compte enfin les vrais tarifs : il surestimait la dépense"]},{"version":"0.11.0","date":"2026-12-24","items":["Import : deux opérations ne peuvent plus se remplacer l'une l'autre sur un très gros fichier"]},{"version":"0.10.0","date":"2026-12-24","items":["Barre du bas, menus et raccourcis natifs de l'iPhone","Widgets pour l'écran d'accueil et l'écran verrouillé, à activer dans Réglages","Rappels avant les prélèvements","Barre, menus et widgets se mettent à jour sans réinstaller"]},{"version":"0.9.0","date":"2026-12-24","items":["Mises à jour servies et signées par ton serveur","Un nom réécrit par Claude ne garde plus le préfixe du terminal de paiement"]},{"version":"0.8.0","date":"2026-12-24","items":["Tri par Claude : le libellé du relevé et le nom donné par la banque sont lus ensemble"]},{"version":"0.7.0","date":"2026-12-24","items":["Synchro chiffrée entre tes appareils, avec sa propre section","L'app se met à jour toute seule, sans nouvel IPA","Une app d'essai pour chaque modification, dans la source AltStore"]},{"version":"0.6.0","date":"2026-12-24","items":["Fichiers piégés refusés à l'import : zip mal formés, bombes, faux CSV","Claude ne répond plus qu'aux tâches de l'app, et seulement à tes appareils"]},{"version":"0.5.0","date":"2026-12-24","items":["Copie chiffrée de tes données sur ton serveur"]},{"version":"0.4.0","date":"2026-12-24","items":["Claude cherche sur internet les commerçants qu'il ne reconnaît pas"]},{"version":"0.3.0","date":"2026-12-24","items":["Claude dans l'app iPhone, avec un code et un plafond par mois"]},{"version":"0.2.0","date":"2026-12-24","items":["Première version iPhone : import de fichiers, Face ID, mode hors ligne"]}];
 function notesSheet() {
   const day = d =>
     new Date(d + 'T12:00').toLocaleDateString('fr-FR', {
@@ -59333,7 +59606,7 @@ function renderPlus() {
   $('v-plus').innerHTML = `<div class="menu">${[
     ['#trier', 'i-sort', 'À trier', ''],
     ['#budgets', 'i-target', 'Budgets et objectifs', "Enveloppes, objectifs d'épargne"],
-    ['#carte', 'i-map', 'Carte de tes dépenses', ''],
+    ['#carte', 'i-pin', 'Carte de tes dépenses', ''],
     ['#abonnements', 'i-repeat', 'Abonnements', 'Ce que tu paies chaque mois'],
     [
       '@accts',
