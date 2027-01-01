@@ -134,6 +134,26 @@ with sync_playwright() as p:
     T("S.home='';render()")
     ok('et le nouveau aussi', pg.is_visible('.front') and tone() == 'b')
     ok('aucune erreur', not errs, errs[:3])
+
+    # Le 1er janvier, la question, le mois et l'année tombent ensemble
+    ny = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='fr-FR', timezone_id='Europe/Paris', reduced_motion='reduce').new_page()
+    ny.on('pageerror', lambda e: errs.append(str(e)))
+    ny.add_init_script(NOW.replace('2026,9,18,12', '2027,0,1,12'))
+    ny.goto(TMP_URL + '/accueil.html')
+    ny.wait_for_function("window.__T&&!document.getElementById('boot')")
+    ny.evaluate("() => { location.hash = '#accueil'; }")
+    ny.evaluate('x=>window.__T(x)', DATA + "t('d1','2026-12-05','CB LIDL',-3000,'courses');t('d2','2026-12-30','CB LIDL',-3000,'courses');reindex();render()")
+    DUO = """()=>{const B=[...document.querySelectorAll('.fduo > *')],out=[];
+      for(const b of B){const r=b.getBoundingClientRect(),ic=b.querySelector(':scope > .i')?.getBoundingClientRect(),w=document.createTreeWalker(b,4);
+        while(w.nextNode()){const g=document.createRange();g.selectNodeContents(w.currentNode);for(const q of g.getClientRects())
+          if(q.width&&(q.left<r.left||q.right>r.right+.5||(ic?.width&&q.right>ic.left&&q.left<ic.right&&q.bottom>ic.top&&q.top<ic.bottom)))out.push(w.currentNode.data)}}
+      return [B.length,out]}"""
+    for w in (390, 320):
+        ny.set_viewport_size({'width': w, 'height': 844})
+        ny.wait_for_timeout(200)
+        d = ny.evaluate(DUO)
+        ok(f'1er janvier, {w} px : trois cartes, aucun texte ne déborde', d == [3, []], d)
+        ny.locator('.fduo').screenshot(path=f'.tmp/duo{w}.png')
     b.close()
 print('ÉCHECS :', fails if fails else 'aucun')
 sys.exit(1 if fails else 0)

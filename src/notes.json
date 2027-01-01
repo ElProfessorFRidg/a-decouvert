@@ -1,5 +1,12 @@
 [
   {
+    "version": "5.30.2",
+    "date": "2027-01-01",
+    "items": [
+      "Accueil : « Question du jour », « Ton mois » et « Ton année » ne se serrent plus sur une ligne"
+    ]
+  },
+  {
     "version": "5.30.1",
     "date": "2027-01-01",
     "items": ["Une notif de paiement ne commence plus par un point quand la rue n'est pas connue"]
