@@ -127,6 +127,35 @@ const calcul = object({
   gain: spare(number(0, 1e6), 0),
 });
 
+// Les seuls jours que Claude peut relever. Un jour ordinaire n'est pas annoncé : il en ferait une manie.
+const OCCASIONS = {
+  '01-01': 'le 1er janvier, lendemain de réveillon',
+  '01-06': "l'Épiphanie",
+  '02-14': 'la Saint-Valentin',
+  '03-17': 'la Saint-Patrick',
+  '04-01': 'le 1er avril',
+  '05-01': '1er mai, férié',
+  '06-21': 'la Fête de la musique',
+  '07-14': 'le 14 juillet',
+  '10-31': 'Halloween',
+  '12-24': 'le réveillon de Noël',
+  '12-25': 'le jour de Noël',
+  '12-31': 'le réveillon du Nouvel An',
+};
+/** Ce que ce moment a de spécial, ou ''. Avant 6 h, la nuit appartient encore à la veille. */
+export function occasion(date, hour) {
+  const day = date.slice(5);
+  if (hour >= 6) return OCCASIONS[day] || '';
+  if (day === '01-01') return 'la nuit du Nouvel An';
+  if (day === '12-25') return 'la nuit du réveillon de Noël';
+  const eve = new Date(`${date}T12:00:00Z`);
+  eve.setUTCDate(eve.getUTCDate() - 1);
+  const before = OCCASIONS[eve.toISOString().slice(5, 10)];
+  return before ? `la nuit d'après : la veille, c'était ${before}` : '';
+}
+const paris = () =>
+  new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(new Date());
+
 /**
  * `search` : nombre de recherches permises, 0 sans internet. `keep` : les données qui reviennent
  * à l'identique d'une demande à l'autre, envoyées en premier pour que Claude les garde en cache ;
@@ -422,9 +451,9 @@ Exemples du ton : « Tu pensais 50 €, c'est 23. T'es moins fêtard que tu le r
         [],
       ),
     }),
-    rules: (web, { ton, autour }) =>
+    rules: (web, { ton, autour, heure }, fete = occasion(paris(), heure)) =>
       `Un jeune en France vient de payer sans contact. Il a demandé à se faire démonter par une notification à chaque paiement. Écris LA phrase qui s'affiche sur son écran. Ton : ${TON_VANNES[ton]}. Tutoiement, français parlé.
-D'abord, comprends où il est : commerce est le nom au terminal ou sur le plan, genre et ville aident. Reconnais l'enseigne, ce qu'on y vend, sa réputation, le genre de gens qu'on y croise. Puis attrape LE détail qui fait mal : cet endroit à cette heure-là, cette somme pour ça, ce jour-là, la énième fois du mois (fois compte celle-ci). Un détail, pas trois.
+D'abord, comprends où il est : commerce est le nom au terminal ou sur le plan, genre et ville aident. Reconnais l'enseigne, ce qu'on y vend, sa réputation, le genre de gens qu'on y croise. Puis attrape LE détail qui fait mal : cet endroit à cette heure-là, cette somme pour ça, ce jour-là, la énième fois du mois (fois compte celle-ci). Un détail, pas trois.${fete ? `\nAujourd'hui : ${fete}. C'est une piste parmi d'autres : sers-t'en si ça rend cet achat-là plus drôle, jamais si une phrase de deja en parle déjà.` : ''}
 Une ou deux phrases, 110 caractères max. On comprend en une seconde, sur le trottoir. Le mot drôle arrive en dernier et ça s'arrête dessus.
 L'humour passe avant l'insulte : sans gros mot, la phrase doit déjà faire rire. Ce qui marche : une scène minuscule que tout le monde a vécue dans ce genre d'endroit (la caissière qui soulève la salade, « juste un, vite fait »), un objet ou un employé qui réagit comme un humain, une réplique citée puis démontée, une logique absurde dite très sérieusement, une chute qui part ailleurs que prévu. La scène peut être inventée si ça se voit.${ton === 'cru' ? " Ensuite seulement, une insulte de pote par-dessus (abruti, bouffon, pigeon, connard, putain), une seule, parfois aucune. Une insulte collée sur une phrase plate, c'est raté." : ''}
 Exemples du niveau, à ne pas reprendre : « La salade que t'as prise a déjà écrit son testament, assassin. » « Le patron s'achète une piscine. T'as payé le petit bain, connard. T'es même pas invité. » « Un pigeon t'a regardé manger. Il a eu de la peine. Un pigeon, abruti. »
@@ -476,6 +505,25 @@ Moque-toi de ses choix, de son train de vie et de sa mauvaise foi, jamais de son
 Exemples du niveau attendu, à ne pas reprendre : « Le vendeur a dit bonjour, t'as répondu par carte. » « T'as négocié une fois. À la hausse. » « Ta cuisine te vouvoie. » « Le barman connaît ton prénom, ton verre et ta version des faits. » « T'as demandé l'addition comme un PDG. Tu l'as lue comme un stagiaire. » « Petit, tu jouais à la marchande. T'étais déjà le client. »`,
     review: `Relis tes 20 phrases comme un humoriste qui jette les trois quarts de ses vannes. Pour chacune : un inconnu rit sans avoir vu le compte ? on comprend en une lecture ? ça se dit à voix haute ? le mot drôle est à la fin ? Réécris celles qui récitent un relevé, qui citent une date ou deux chiffres, qui sont molles, longues, bancales, répétées ou proches des exemples. Vérifie les chiffres, les repères entre crochets et la longueur. Rends les 20, sous la même forme.`,
     output: object({ phrases: list(text(160), 20, { loose: true }) }),
+  },
+
+  moment: {
+    input: object({
+      ton: oneOf(() => Object.keys(TON_VANNES)),
+      date: pattern(DATE, { strict: true }),
+      heure: number(0, 23),
+      faits: list(text(120), 20),
+      deja: list(text(160), 20),
+    }),
+    rules: (web, { ton, date, heure }, fete = occasion(date, heure)) =>
+      `Écris 4 phrases d'accueil pour le propriétaire d'une app de budget, un jeune en France qui a demandé à se faire démonter sur sa façon de dépenser. Elles s'affichent maintenant, et plus jamais après. Ton : ${TON_VANNES[ton]}. Tutoiement, français parlé, comme un texto.
+On est ${JOURS_NOMS[new Date(`${date}T12:00:00Z`).getUTCDay()]}, il est ${Math.floor(heure)} h.${fete ? ` C'est ${fete}.` : ''} faits : ce qu'il a payé depuis hier soir, et rien d'autre.
+Chaque phrase part d'un achat précis de faits et imagine la scène : ce qu'il foutait là, à cette heure-là, pour cette somme, et la tête qu'il a maintenant. C'est du direct : il doit se dire que l'app l'a vu.
+${fete ? "Une ou deux phrases mélangent l'occasion et l'achat (le bar à 2 h, puis la gueule du lendemain). Les autres n'en parlent pas." : "Une seule phrase peut jouer sur l'heure ou le jour. Les autres n'en parlent pas."} Quatre angles différents, jamais deux fois la même chute.
+Entre 30 et 110 caractères, une ou deux phrases. Un seul chiffre au plus par phrase, recopié de faits. Le mot drôle arrive en dernier, et ça s'arrête dessus. Réciter l'achat sans blaguer, c'est raté.
+Les repères entre crochets ([L1], [L2]) sont des noms propres que l'app remplit : garde-les tels quels, sans article ni « au » devant. Tu peux dire « cette nuit » ou « aujourd'hui », jamais « hier », « demain » ni « ce soir ». N'affirme pas avec qui il était, ni combien il lui reste. Rien qui ressemble à deja.
+Moque-toi de ses choix et de sa mauvaise foi, jamais de son physique, sa santé, sa famille, ses origines, sa religion, sa sexualité ou sa pauvreté. Rien de sexuel. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de morale.${ton === 'cru' ? ' Une insulte de pote dans une phrase sur deux au plus, jamais à la place de la blague.' : ''}`,
+    output: object({ phrases: list(text(160), 4, { loose: true }) }),
   },
 
   cartes: {

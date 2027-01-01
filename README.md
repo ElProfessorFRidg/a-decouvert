@@ -50,6 +50,8 @@ Ce qu'Apple impose : seulement les paiements sans contact en magasin, pas ceux s
 
 La notification te chambre selon l'endroit, la rue, l'heure, la somme, le nombre de passages et les paiements de la soirée, au niveau réglé dans « Vannes ». Les phrases sont dans l'app et marchent sans réseau. Si ton relais Claude est connecté, il en écrit une sur mesure : il reçoit le nom et le type du commerce, la ville, la somme, le jour et l'heure. Rien sur la santé.
 
+En haut de l'accueil, Claude peut aussi blaguer sur ce que tu viens de payer. Deux fois par jour au plus, il reçoit la date, l'heure et tes achats depuis hier soir : le type, la somme et l'heure, jamais le nom du commerce.
+
 Siri et Raccourcis ont aussi « Noter une dépense », « Combien il me reste » et « Je peux me l'acheter ? ». Sur iOS 18, « Écrire » et « Je peux ? » vont dans le Centre de contrôle.
 
 Pour répondre app fermée, le budget restant est gardé hors du chiffrement, comme pour les widgets. Avec les vannes, les noms des commerces que tu as rangés ou où tu reviens le sont aussi, avec leur type, jamais le nom d'une personne. Éteindre le réglage l'efface.

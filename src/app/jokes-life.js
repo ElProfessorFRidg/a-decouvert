@@ -204,6 +204,91 @@ Relis-toi avant de répondre et réécris ce qui est plat. Réponds UNIQUEMENT e
   S.vIP = { lv, v: LIFE_V, L: [...old, ...L].slice(-80) };
   save();
 }
+// Ce que tu viens de payer, pendant que c'est chaud. Quelques phrases à part : elles se mêlent aux
+// autres sans les remplacer, et se jettent au bout de cinq heures.
+const MOM_MAX = 2,
+  MOM_TTL = 5 * 36e5,
+  MOM_GAP = 2 * 36e5;
+let momTry = 0;
+/** Les achats depuis hier soir, l'heure en clair, chaque commerce remplacé par un repère. */
+function momFacts(now = new Date()) {
+  const td = dkey(now),
+    eve = dkey(addD(now, -1)),
+    F = { facts: [], names: {}, sig: '' },
+    sum = { nuit: 0, jour: 0 };
+  inR(eve, td + 'T99')
+    .filter(t => t.amt < 0 && !isTr(t.cat) && VANG.has(grp(t.cat)))
+    .map(t => {
+      const d = E.effDate(t),
+        h = t.noTime ? null : +t.d.slice(11, 13);
+      if (d === eve) return h >= 19 ? { t, h, w: 'nuit' } : null;
+      return { t, h, w: h != null && h < 6 ? 'nuit' : 'jour' };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.t.d.localeCompare(a.t.d))
+    .slice(0, 8)
+    .forEach(({ t, h, w }, i) => {
+      const nm = recatName(t),
+        what = (CAT[t.cat]?.n || GROUPS[grp(t.cat)][0]).slice(0, 40);
+      if (nm) F.names['L' + (i + 1)] = nm;
+      sum[w] -= t.amt;
+      F.sig += t.id + ' ';
+      F.facts.push(
+        `${w === 'nuit' ? 'Cette nuit' : "Aujourd'hui"}${h == null ? '' : ` à ${h} h`} : ${nm ? `[L${i + 1}], ` : ''}${what}, ${f0(-t.amt)}`,
+      );
+    });
+  if (F.facts.length > 1)
+    for (const [k, n] of [
+      ['nuit', 'Cette nuit'],
+      ['jour', "Aujourd'hui"],
+    ])
+      if (sum[k]) F.facts.push(`${n} en tout : ${f0(sum[k])}`);
+  return F;
+}
+function momText(t, F, hour) {
+  t = vanCheck(t, [...F.facts, hour]);
+  const tags = t.match(/\[[^\]]*\]/g) || [];
+  if (!t || tags.some(x => !F.names[x.slice(1, -1)]) || LIFE_NON.test(t)) return '';
+  if (/\b(hier|demain|ce soir)\b/i.test(t)) return '';
+  t = namePut(t, k => F.names[k] && [F.names[k]]);
+  return t.length <= 130 ? t : '';
+}
+async function momAsk() {
+  const now = Date.now(),
+    lv = VAN(),
+    d = new Date(now),
+    td = dkey(d);
+  // La tâche n'existe que sur le relais
+  if (!vanAI() || !sample.task || document.hidden || now - momTry < LIFE_GAP) return;
+  const used = S.vMn?.d === td ? S.vMn.n : 0,
+    F = momFacts(d);
+  if (used >= MOM_MAX || !F.facts.length || S.vM?.sig === F.sig || now - (S.vM?.at || 0) < MOM_GAP)
+    return;
+  momTry = now;
+  const r = await ask('', { cache: false }, 'accueil', () => [
+    'moment',
+    {
+      ton: vanTon(),
+      date: td,
+      heure: d.getHours(),
+      faits: F.facts,
+      deja: (S.vM?.L || []).map(x => x.k.slice(0, 160)),
+    },
+  ]);
+  S.vMn = { d: td, n: used + 1 };
+  if (VAN() !== lv) return;
+  const L = (Array.isArray(r?.phrases) ? r.phrases : [])
+    .map(k => ({ k: String(k), t: momText(k, F, d.getHours()) }))
+    .filter(x => x.t);
+  S.vM = { lv, at: now, sig: F.sig, L };
+  save();
+}
+const momPool = () =>
+  S.vM?.lv === VAN() && Date.now() - S.vM.at < MOM_TTL
+    ? S.vM.L.map(x => ['im' + S.vM.at.toString(36) + x.t.slice(0, 40), x.t]).filter(
+        x => !(S.vq || []).includes(x[0]),
+      )
+    : [];
 const LIFE_ASK = `Écris 20 phrases d'accueil pour le propriétaire d'une app de budget, un jeune en France qui a demandé à se faire démonter sur sa façon de dépenser. Il touche la phrase pour voir la suivante et envoie les meilleures à ses potes. Tutoiement, français parlé.
 Des punchlines courtes, qui font rire un inconnu qui n'a pas vu le compte. Les faits disent de quoi parler, pas quoi réciter : choisis le sujet, oublie le relevé, fais la blague. Un thème absent des faits ne le concerne pas. 16 phrases sans aucun chiffre ni nom d'endroit ; 4 au plus en citent un, en trois mots, avant la chute. Jamais de date, d'heure, de pourcentage ni de moyenne. Une image absurde et concrète, le mot drôle à la fin.
 Entre 30 et 90 caractères. Aucun chiffre qui ne soit pas dans les faits. Les repères entre crochets ([L1], [BAR]…) sont des noms propres : garde-les tels quels, sans article ni « au » devant. Jamais « hier », « aujourd'hui » ou « ce soir ». Moque-toi de ses choix et de son train de vie, jamais de son physique, sa santé, sa famille, ses origines ou sa sexualité. Rien de sexuel, aucune image avec un mineur. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de conseil.`;

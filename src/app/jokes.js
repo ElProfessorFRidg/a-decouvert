@@ -321,6 +321,7 @@ function vanPool(F = vanFacts()) {
     fete: [...jokesFest(), ...(hard ? hardFest() : [])].filter(ok),
     any: [...jokesAny(), ...mixAny(H)].filter(ok),
     life: lifePool().filter(ok),
+    now: momPool(),
   };
 }
 // Une phrase et ses variantes parlent du même fait
@@ -367,7 +368,7 @@ function vanHome(F) {
   vanWasFig = vanFig(t);
   return t;
 }
-function vanNext({ punch, mine, you, fete, any, life }) {
+function vanNext({ punch, mine, you, fete, any, life, now = [] }) {
   const td = dkey(new Date()),
     clash = VAN() !== 'soft',
     calm = L => (vanWasFig ? L.filter(x => !vanFig(x[1])) : L);
@@ -377,11 +378,18 @@ function vanNext({ punch, mine, you, fete, any, life }) {
     const t = (clash && vanTurn(fete, true)) || vanTurn(fete);
     if (t) return t;
   }
+  // Ce que tu viens de payer passe une fois d'office, puis se mêle au reste
+  if (now.length && S.vMs !== S.vM.at) {
+    S.vMs = S.vM.at;
+    const t = vanTurn(now);
+    if (t) return t;
+  }
   // Surtout des punchlines : une capture doit faire rire quelqu'un qui n'a pas vu le compte
   for (const only of clash ? [true, false] : [false]) {
     const P = [
       [10, calm(punch)],
       [3, calm(life)],
+      [3, calm(now)],
       [2.5, calm(mine)],
       [5, calm(you)],
       [0.7, calm(fete)],
@@ -396,7 +404,7 @@ function vanNext({ punch, mine, you, fete, any, life }) {
         t =
           vanTurn(P[i][1], only) ||
           // Tout le stock est passé : les plus anciennes reviennent, plutôt que des phrases à chiffres
-          (only && !i && P.length === 6 ? vanPick(P[i][1].filter(x => x[2])) : '');
+          (only && !i && P.length === 7 ? vanPick(P[i][1].filter(x => x[2])) : '');
       if (t) return t;
       P.splice(i, 1);
     }
@@ -459,7 +467,11 @@ function vanBar(d) {
   );
   vanHold(d.querySelector('.vanne'), () => cardsSheet('phrase', _van));
   festDay();
-  if (!peeking) setTimeout(() => lifeAsk().catch(() => {}), 2500);
+  if (!peeking)
+    setTimeout(() => {
+      lifeAsk().catch(() => {});
+      momAsk().catch(() => {});
+    }, 2500);
   // Les chiffres ne changent pas entre deux touches : les recompter à chaque fois se sentirait
   let F;
   d.querySelector('.vanne').onclick = e => {
