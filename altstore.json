@@ -1,7 +1,7 @@
 {
   "name": "Budget perso",
   "subtitle": "Ton budget, sur ton iPhone et nulle part ailleurs",
-  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-107/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+  "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-109/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
   "website": "https://github.com/ElProfessorFRidg/a-decouvert",
   "tintColor": "#2f5bff",
   "apps": [
@@ -11,23 +11,23 @@
       "developerName": "ElProfessorFRidg",
       "subtitle": "Importe tes relevés, vois où part ton argent",
       "localizedDescription": "Tu importes ton relevé bancaire, elle trie tes dépenses et te chambre dessus.\n\nImport CSV ou ZIP sans doublon, abonnements détectés, budgets, espèces, voyages, un jeu sur tes propres chiffres et un bilan par année.\n\nTout reste sur ton iPhone, chiffré si tu crées un code. L'app marche sans réseau.",
-      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-107/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-109/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
       "tintColor": "#2f5bff",
       "category": "utilities",
       "screenshots": [
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-107/docs/iphone/accueil.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-107/docs/iphone/operations.jpg",
-        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-107/docs/iphone/devine.jpg"
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-109/docs/iphone/accueil.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-109/docs/iphone/operations.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-1-109/docs/iphone/devine.jpg"
       ],
       "versions": [
         {
-          "version": "0.1.107",
-          "buildVersion": "107",
-          "date": "2026-12-31T11:58:59Z",
-          "localizedDescription": "Version 5.29.1\n\n- Toucher l'onglet Opérations enlève les filtres\n- Une fenêtre ouverte ne fait plus défiler l'écran derrière\n\nPR 1, commit 328b50b",
-          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-107/BudgetPerso-0.1.107.ipa",
-          "size": 1582197,
-          "sha256": "0d5526d13a785dc992ecc8ffa7f53bffb58d1b06ccbfb02bc997256f7034393f",
+          "version": "0.1.109",
+          "buildVersion": "109",
+          "date": "2027-01-01T03:46:21Z",
+          "localizedDescription": "Version 5.30.0\n\n- Les notifs de paiement parlent du lieu, de la rue, de l'heure et de ta soirée\n- Un bar que Plans prend pour un café est reconnu le soir\n- « Redemander à Claude » lui donne aussi la ville et le type du lieu\n- Carte Bulletin : le tampon ne dépasse plus de l'image\n\nPR 1, commit 74fdc35",
+          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-1-109/BudgetPerso-0.1.109.ipa",
+          "size": 1596423,
+          "sha256": "18350acc7b96b01868ed7501ded332b2dc86a5a720269ad46b4ee3b110a74fdb",
           "minOSVersion": "16.0"
         }
       ],
