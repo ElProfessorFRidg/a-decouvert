@@ -1933,7 +1933,7 @@ const Engine = (() => {
         ' ',
       ),
     MAPS =
-      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP vIPn vIC vICn revOff recat aud sim pals qday lieux'.split(
+      'mem bud subs profiles aiModels models alts audOk autoBud budLock daybal qk cash memP memN notNight same sameP sameSeen aiSpend vIP vIPn vM vMn vIC vICn revOff recat aud sim pals qday lieux'.split(
         ' ',
       );
   const DAYS = ['bd', 'ud', 'pdate', 'vd', 'dOverride', 'legacyDate'];
@@ -1997,6 +1997,11 @@ const Engine = (() => {
     if (S.vIP) {
       const L = Array.isArray(S.vIP.L) ? S.vIP.L : [];
       S.vIP.L = L.filter(x => plainObj(x) && ['k', 't'].every(c => typeof x[c] === 'string'));
+    }
+    if (S.vM) {
+      const L = Array.isArray(S.vM.L) ? S.vM.L : [];
+      S.vM.L = L.filter(x => plainObj(x) && ['k', 't'].every(c => typeof x[c] === 'string'));
+      if (!Number.isFinite(S.vM.at)) delete S.vM;
     }
     if (S.vIC) {
       const str = (x, L) =>

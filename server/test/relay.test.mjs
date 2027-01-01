@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
 import { createDevice, createGate } from '../auth.mjs';
 import { createRelay } from '../relay.mjs';
-
+import { occasion } from '../tasks.mjs';
 const CODE = 'un-code-de-test-de-plus-de-trente-deux-caracteres';
 const CATS = [
   { id: 'resto', nom: 'Restaurant', famille: 'Sorties' },
@@ -634,4 +634,32 @@ test('budget : vide ou mal formé, refusé', async t => {
   for (const data of [{ ton: 'poète' }, { revenus: 'beaucoup' }, { familles: 'toutes' }])
     assert.equal((await ask(repartir(data))).status, 400);
   assert.equal(sent.length, 0);
+});
+
+test('occasion : les vrais jours de fête, la nuit compte avec la veille', () => {
+  assert.equal(occasion('2027-01-01', 2), 'la nuit du Nouvel An');
+  assert.match(occasion('2027-01-01', 13), /1er janvier/);
+  assert.match(occasion('2026-12-31', 22), /réveillon du Nouvel An/);
+  assert.match(occasion('2027-07-15', 3), /14 juillet/);
+  assert.equal(occasion('2027-01-12', 13), '');
+  assert.equal(occasion('2027-01-12', 2), '');
+});
+
+test('moment : la date et la fête dans la consigne, les achats dans les données', async t => {
+  const data = {
+    ton: 'cru',
+    date: '2027-01-01',
+    heure: 13,
+    faits: ['Cette nuit à 2 h : [L1], Boîte de nuit, 50 €'],
+    deja: [],
+  };
+  const { ask, sent } = await start(t, [{ phrases: ['Une.'] }, { phrases: ['Deux.'] }]);
+  const go = more => ask({ task: 'moment', modelTier: 'default', data: { ...data, ...more } });
+  assert.deepEqual((await go()).value, { phrases: ['Une.'] });
+  assert.match(sent[0].system, /vendredi, il est 13 h\. C'est le 1er janvier/);
+  assert.doesNotMatch(sent[0].system, /Boîte de nuit/);
+  await go({ date: '2027-01-12' });
+  assert.doesNotMatch(sent[1].system, /réveillon|occasion/);
+  for (const faux of [{ date: 'demain' }, { heure: 'tard' }, { ton: 'libre' }])
+    assert.equal((await go(faux)).status, 400);
 });

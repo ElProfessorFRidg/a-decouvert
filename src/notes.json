@@ -1,6 +1,6 @@
 [
   {
-    "version": "5.32.0",
+    "version": "5.33.0",
     "date": "2027-01-01",
     "items": [
       "La carte glisse mieux et garde les photos déjà vues",
@@ -8,6 +8,14 @@
       "Un lieu ouvert montre ce qu'il y a à côté",
       "La liste suit ce que la carte affiche",
       "Les images à partager sont refaites"
+    ]
+  },
+  {
+    "version": "5.32.0",
+    "date": "2027-01-01",
+    "items": [
+      "La phrase du haut peut se moquer de ce que tu viens de payer, avec l'heure et la fête du jour",
+      "Les notifs de paiement écrites par Claude connaissent les fêtes, sans en parler à chaque fois"
     ]
   },
   {

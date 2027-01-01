@@ -56,6 +56,7 @@ const AITASK = {
   vannes: 'Vannes',
   devine: 'Devine',
   accueil: "Phrases de l'accueil",
+  moment: 'Phrases du jour',
   cartes: 'Cartes à partager',
   repondre: 'Tes questions',
   budget: 'Ton budget',
