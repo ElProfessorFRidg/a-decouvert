@@ -303,6 +303,12 @@ body[data-view="accueil"] .main {
 .fduo > .recap > .i {
   flex: none;
 }
+/* Sur un petit écran, le nom du mois a besoin de la place de l'étoile */
+@media (max-width: 385px) {
+  .fduo > .recap:not(:only-child) > .i {
+    display: none;
+  }
+}
 @media (max-width: 359px) {
   .fduo > .recap b {
     font-size: 16px;

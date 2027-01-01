@@ -148,12 +148,15 @@ with sync_playwright() as p:
         while(w.nextNode()){const g=document.createRange();g.selectNodeContents(w.currentNode);for(const q of g.getClientRects())
           if(q.width&&(q.left<r.left||q.right>r.right+.5||(ic?.width&&q.right>ic.left&&q.left<ic.right&&q.bottom>ic.top&&q.top<ic.bottom)))out.push(w.currentNode.data)}}
       return [B.length,out]}"""
-    for w in (390, 320):
+    for w in (390, 375, 320):
         ny.set_viewport_size({'width': w, 'height': 844})
         ny.wait_for_timeout(200)
         d = ny.evaluate(DUO)
         ok(f'1er janvier, {w} px : trois cartes, aucun texte ne déborde', d == [3, []], d)
         ny.locator('.fduo').screenshot(path=f'.tmp/duo{w}.png')
+        # Le mois le plus long, dans une police un peu plus large que celle d'ici
+        d = ny.evaluate("f=>{const b=document.querySelector('.fduo .recap b'),t=b.textContent;b.textContent='Septembre 2026';b.style.letterSpacing='.4px';const r=eval(f)();b.textContent=t;b.style.letterSpacing='';return r}", DUO)
+        ok(f'{w} px : le mois le plus long tient', d == [3, []], d)
     b.close()
 print('ÉCHECS :', fails if fails else 'aucun')
 sys.exit(1 if fails else 0)
