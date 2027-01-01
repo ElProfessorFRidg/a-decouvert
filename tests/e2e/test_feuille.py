@@ -112,9 +112,13 @@ with sync_playwright() as p:
     send('touchStart', [(0, 150, top)])
     move(150, top, top + 300, 15, 20)
     W(150)
+    pg.evaluate("""()=>{const s=document.getElementById('sheet'),L=window.__Y=[];(function f(){
+if(document.getElementById('ov').hidden)return;L.push(Math.round(s.getBoundingClientRect().top));requestAnimationFrame(f)})()}""")
     send('touchEnd', [])
     W(400)
     ok('tirée loin : fermée', shut())
+    Y = pg.evaluate('window.__Y')
+    ok('tirée loin : descend sans remonter', len(Y) > 3 and Y == sorted(Y) and Y[-1] > Y[0], Y)
 
     # Depuis le contenu
     fresh()
