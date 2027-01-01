@@ -394,11 +394,12 @@ function sheetOver(open, again) {
 function openSheet(html, label = 'Fenêtre') {
   sheetNext = null;
   clearTimeout(shT);
-  ov.classList.remove('out');
+  ov.classList.remove('out', 'flick');
+  sh.style.removeProperty('--dy');
+  sh.dragReset();
   sheetBack = document.activeElement;
 
   if (!FINE()) html = html.replace(/\sautofocus(?=[\s>])/g, ' data-af');
-  sh.style.animation = '';
   sh.innerHTML = html;
   sh.setAttribute('aria-label', label);
   ov.hidden = false;
@@ -442,70 +443,121 @@ function closeSheet(force) {
 ov.addEventListener('mousedown', e => {
   if (e.target === ov) closeSheet();
 });
-// Tirer la feuille par son en-tête : elle suit le doigt, le fond s'éclaircit, un geste sec ou
-// assez long la ferme
-(() => {
-  let g = null;
-  const lo = () => {
-    sh.style.transform = '';
-    sh.style.animation = '';
-    ov.style.background = '';
+/**
+ * Tirer une feuille vers le bas pour la fermer. Les règles sont celles de Vaul : la feuille se
+ * rattrape en plein mouvement, seule la vitesse des derniers instants compte (remonter avant de
+ * lâcher, c'est changer d'avis), et le contenu défile d'abord s'il n'est pas tout en haut.
+ * `dim` reçoit la part encore visible, de 0 à 1. `close` rend faux si la feuille doit rester.
+ */
+function dragDown(el, { grip, can = () => true, dim = () => {}, close }) {
+  let g = null,
+    back = null;
+  const at = () => new DOMMatrix(getComputedStyle(el).transform).m42,
+    put = y => (el.style.transform = y ? `translateY(${y}px)` : ''),
+    hold = y => {
+      el.style.animation = el.style.transition = 'none';
+      back?.cancel();
+      back = null;
+      put(y);
+    },
+    free = t => {
+      if (t.closest(grip)) return true;
+      for (; t; t = t.parentElement) {
+        if (t.scrollTop > 0 || t.onpointermove || t.matches('canvas,[type=range]')) return false;
+        if (t === el) return true;
+      }
+      return false;
+    },
+    settle = y => {
+      dim(1, true);
+      put(0);
+      if (y && !RM() && el.animate)
+        back = el.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], {
+          duration: 420,
+          easing: 'cubic-bezier(.32,.72,0,1)',
+        });
+    };
+  el.dragReset = () => {
+    g = null;
+    back?.cancel();
+    back = null;
+    el.style.transform = el.style.animation = el.style.transition = '';
+    dim(1);
   };
-  sh.addEventListener('pointerdown', e => {
-    if (
-      e.pointerType === 'mouse' ||
-      innerWidth >= 760 ||
-      !e.target.closest('.sh-h') ||
-      e.target.closest('button,input')
-    )
-      return;
-    g = { y: e.clientY, dy: 0, t: e.timeStamp, id: e.pointerId };
+  el.addEventListener('pointerdown', e => {
+    if (g || e.pointerType === 'mouse' || !can()) return;
+    const y = at();
+    g = { id: e.pointerId, x: e.clientX, y: e.clientY, base: 0, dy: 0, t: e.target, L: [] };
+    if (y > 1) {
+      g.base = g.dy = y;
+      g.held = true;
+      hold(y);
+    }
   });
-  sh.addEventListener('pointermove', e => {
+  el.addEventListener('pointermove', e => {
     if (!g || e.pointerId !== g.id) return;
-    const d = e.clientY - g.y;
-    g.dy = d > 0 ? d : -10 * (1 - Math.exp(d / 40));
-    if (Math.abs(d) < 4 && !g.on) return;
+    const dy = e.clientY - g.y;
     if (!g.on) {
+      const dx = Math.abs(e.clientX - g.x);
+      if (!g.held) {
+        if (Math.max(dx, Math.abs(dy)) < 6) return;
+        if (dy < dx || !free(g.t)) return (g = null);
+      }
       g.on = true;
-      sh.style.animation = 'none';
+      // Sans les 6 px d'attente, la feuille ferait un saut au départ
+      if (!g.held) g.y += 6;
+      hold(g.base);
       try {
-        sh.setPointerCapture(g.id);
+        el.setPointerCapture(g.id);
       } catch (_) {}
     }
-    sh.style.transform = `translateY(${g.dy}px)`;
-    if (g.dy > 120 && !g.far) buzz(6);
-    g.far = g.dy > 120;
-    ov.style.background = `rgba(3,6,14,${(0.5 * Math.max(0, 1 - g.dy / 500)).toFixed(3)})`;
+    g.dy = Math.max(0, g.base + e.clientY - g.y);
+    g.L.push([e.timeStamp, e.clientY]);
+    while (g.L.length > 2 && e.timeStamp - g.L[0][0] > 80) g.L.shift();
+    put(g.dy);
+    const h = el.offsetHeight,
+      far = g.dy > h / 4;
+    dim(Math.max(0, 1 - g.dy / h));
+    if (far && !g.far) buzz(6);
+    g.far = far;
   });
   const end = e => {
-    if (!g) return;
-    const k = g;
+    if (!g || e.pointerId !== g.id) return;
+    const { dy, on, far, held, L } = g;
     g = null;
-    if (!k.on) return;
-    const v = k.dy / Math.max(1, e.timeStamp - k.t);
-    if (e.type === 'pointerup' && (k.dy > 120 || (v > 0.6 && k.dy > 30))) {
-      sh.style.setProperty('--dy', k.dy + 'px');
-      lo();
-      closeSheet();
-      if (ov.hidden || ov.classList.contains('out')) {
-        setTimeout(() => sh.style.removeProperty('--dy'), 260);
-        return;
-      }
-      sh.style.removeProperty('--dy');
-    }
-    lo();
-    if (!RM() && sh.animate) {
-      sh.style.animation = 'none';
-      sh.animate([{ transform: `translateY(${k.dy}px)` }, { transform: 'none' }], {
-        duration: 360,
-        easing: 'cubic-bezier(.34,1.4,.64,1)',
-      });
-    }
+    if (!on) return void (held && settle(dy));
+    // Le doigt qui se relève n'appuie pas sur ce qu'il y a dessous
+    const kill = ev => (ev.preventDefault(), ev.stopPropagation());
+    document.addEventListener('click', kill, { capture: true, once: true });
+    setTimeout(() => document.removeEventListener('click', kill, true), 60);
+    const R = L.filter(x => e.timeStamp - x[0] <= 80),
+      [a, b] = [R[0], R.at(-1)],
+      v = R.length > 1 ? (b[1] - a[1]) / Math.max(1, b[0] - a[0]) : 0;
+    if (e.type === 'pointerup' && (v > 0.4 || (far && v > -0.1)) && close(dy)) return;
+    settle(dy);
   };
-  sh.addEventListener('pointerup', end);
-  sh.addEventListener('pointercancel', end);
-})();
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+}
+dragDown(sh, {
+  grip: '.sh-h',
+  can: () => innerWidth < 760 && !ov.classList.contains('out'),
+  dim: (p, soft) => {
+    ov.style.transition = soft ? 'background-color .3s' : 'none';
+    if (p < 1) ov.style.setProperty('--ob', (0.5 * p).toFixed(3));
+    else ov.style.removeProperty('--ob');
+  },
+  close: dy => {
+    sh.style.setProperty('--dy', dy + 'px');
+    sh.style.transform = sh.style.animation = '';
+    ov.classList.add('flick');
+    closeSheet();
+    if (ov.hidden || ov.classList.contains('out')) return true;
+    ov.classList.remove('flick');
+    sh.style.removeProperty('--dy');
+    return false;
+  },
+});
 const HEAD = (t, extra = '') =>
   `<div class="sh-h"><h2 class="sp">${t}</h2>${extra}<button class="ib ghost" data-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button></div>`;
 function confirmBox(title, body, okLabel, fn, danger) {

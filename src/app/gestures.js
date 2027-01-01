@@ -65,45 +65,28 @@ $('v-trier').addEventListener(
   },
   true,
 );
-let dd = null;
-$('det').addEventListener('pointerdown', e => {
-  if (matchMedia('(min-width:1024px)').matches || e.button > 0) return;
-  if (!e.target.closest('.dbar') || e.target.closest('button')) return;
-  dd = { y: e.clientY, dy: 0, id: e.pointerId };
-});
-$('det').addEventListener('pointermove', e => {
-  if (!dd) return;
-  dd.dy = Math.max(0, e.clientY - dd.y);
-  if (dd.dy > 6) {
-    try {
-      $('det').setPointerCapture(dd.id);
-    } catch (_) {}
-    $('det').style.transition = 'none';
-    $('det').style.transform = `translateY(${dd.dy}px)`;
-    if (dd.dy > 110 && !dd.far) buzz(6);
-    dd.far = dd.dy > 110;
-  }
-});
-const ddEnd = () => {
-  if (!dd) return;
-  const y = dd.dy;
-  dd = null;
-  const d = $('det');
-  d.style.transition = 'transform .2s';
-  if (y > 110) {
+dragDown($('det'), {
+  grip: '.dbar',
+  can: () => !matchMedia('(min-width:1024px)').matches,
+  dim: (p, soft) => {
+    $('dscrim').style.transition = soft ? 'opacity .3s' : 'none';
+    $('dscrim').style.opacity = p < 1 ? p.toFixed(3) : '';
+  },
+  close: () => {
+    const d = $('det'),
+      id = detId;
+    if (editing && dirty) return void closeDetail();
+    d.style.transition = 'transform .21s cubic-bezier(.2,.6,.35,1)';
     d.style.transform = 'translateY(100%)';
+    $('dscrim').style.transition = 'opacity .21s';
+    $('dscrim').style.opacity = 0;
     setTimeout(() => {
-      d.style.transform = '';
-      d.style.transition = '';
-      closeDetail();
-    }, 180);
-  } else {
-    d.style.transform = '';
-    setTimeout(() => (d.style.transition = ''), 200);
-  }
-};
-$('det').addEventListener('pointerup', ddEnd);
-$('det').addEventListener('pointercancel', ddEnd);
+      if (detId === id) closeDetail();
+      d.dragReset();
+    }, 200);
+    return true;
+  },
+});
 let lp = null,
   lpAt = 0;
 $('list').addEventListener('pointerdown', e => {

@@ -100,7 +100,8 @@ with sync_playwright() as p:
         ok(f'{lvl} : textes complets', not bad, bad[:3])
         ok(f'{lvl} : rien ne déborde', not out, out[:5])
         ok(f'{lvl} : tout se lit', not small, small[:5])
-        ok(f'{lvl} : ça change à chaque fois', all(n >= 8 for n in seen.values()) and seen['phrase'] >= 23, seen)
+        # Début janvier, l'avis de décès n'a qu'un titre et douze versions : 25 tirages en redonnent forcément
+        ok(f'{lvl} : ça change à chaque fois', all(n >= (5 if k == 'deces' else 8) for k, n in seen.items()) and seen['phrase'] >= 23, seen)
         if lvl == 'soft':
             ok('niveau gentil : pas de gros mots', not rude, rude[:3])
 

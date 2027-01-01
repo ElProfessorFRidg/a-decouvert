@@ -1,6 +1,6 @@
 [
   {
-    "version": "5.31.0",
+    "version": "5.32.0",
     "date": "2027-01-01",
     "items": [
       "La carte glisse mieux et garde les photos déjà vues",
@@ -8,6 +8,16 @@
       "Un lieu ouvert montre ce qu'il y a à côté",
       "La liste suit ce que la carte affiche",
       "Les images à partager sont refaites"
+    ]
+  },
+  {
+    "version": "5.31.0",
+    "date": "2027-01-01",
+    "items": [
+      "Budgets : « Faire mon budget avec Claude » répartit ton mois, tu corriges puis tu appliques",
+      "Claude : les questions proposées répondent enfin quand tu les touches",
+      "Les fenêtres du bas suivent ton doigt, se rattrapent en route et reviennent si tu changes d'avis",
+      "Feu d'artifice au Nouvel An, neige à Noël : touche la phrase du haut pour les relancer"
     ]
   },
   {

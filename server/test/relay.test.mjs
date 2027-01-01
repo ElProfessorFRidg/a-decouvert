@@ -598,3 +598,40 @@ test('question : ni autre usage, ni date libre, ni trop long', async t => {
     assert.equal((await ask(demander(data))).status, 400);
   assert.equal(sent.length, 0);
 });
+
+const partage = {
+  ton: 'cash',
+  revenus: 400,
+  de_cote: 30,
+  a_repartir: 281,
+  jours: 31,
+  charges: [{ famille: 'Abonnements', montant: 89 }],
+  familles: [
+    { famille: 'Alimentation', moyenne: 180, deja: 0, garder: true },
+    { famille: 'Sorties et alcool', moyenne: 120, deja: 35, garder: false },
+  ],
+};
+const repartir = (data = {}) => ({
+  task: 'budget',
+  modelTier: 'default',
+  data: { ...partage, ...data },
+});
+
+test('budget : des parts pour les familles données, rien d’autre', async t => {
+  const part = { i: 0, montant: 170, pourquoi: 'Manger passe avant' };
+  const { ask, sent } = await start(t, [
+    { texte: 'Les sorties prennent.', parts: [part, { ...part, i: 7 }, { ...part, i: 1, cle: 1 }] },
+  ]);
+  const { value } = await ask(repartir());
+  assert.deepEqual(value.parts, [part, { ...part, i: 1 }]);
+  assert.doesNotMatch(sent[0].system, /Alimentation/);
+});
+
+test('budget : vide ou mal formé, refusé', async t => {
+  const un = await start(t, [{ texte: 'Rien.', parts: [] }]);
+  assert.equal((await un.ask(repartir())).status, 502);
+  const { ask, sent } = await start(t);
+  for (const data of [{ ton: 'poète' }, { revenus: 'beaucoup' }, { familles: 'toutes' }])
+    assert.equal((await ask(repartir(data))).status, 400);
+  assert.equal(sent.length, 0);
+});

@@ -101,7 +101,7 @@ Il est tard. Rien d'urgent s'achète à cette heure-ci.`,
 // [clé, effet, phrases] ; l'effet passe une fois par jour, à la première ouverture
 const JOKES_FEST = {
   avent: [
-    '',
+    'neige',
     `Noël approche. Ton compte a déjà ouvert toutes les cases.
 « Cette année, on fait des petits cadeaux. » Tout le monde ment.
 Encore quelques jours avant Noël. La livraison express se frotte les mains.
@@ -129,7 +129,7 @@ Souris au cadeau. Vinted est ouvert demain.
 !Le Père Noël bosse un jour par an et il est moins à sec que toi.`,
   ],
   entre: [
-    '',
+    'neige',
     `Entre Noël et le nouvel an, personne sait quel jour on est. Ton compte non plus.
 Il reste des chocolats. Donc il reste à manger. Donc pas de livraison.
 Les échanges de cadeaux sont ouverts. Le remords, c'est gratuit.
@@ -137,7 +137,7 @@ Dernière ligne droite de l'année. Essaie de pas te vautrer à la fin.
 !Tu manges des restes depuis trois jours. Enfin une bonne gestion.`,
   ],
   sylvestre: [
-    'confettis',
+    'feu',
     `31 décembre. À minuit, tous tes excès deviennent « l'an dernier ».
 Ce soir, tout est permis. Demain, tout est débité.
 Bonne résolution numéro un : retrouver ta carte demain matin.
@@ -145,7 +145,7 @@ Dernier jour de l'année pour faire n'importe quoi. Pas une obligation.
 !Ce soir tu vas embrasser l'année et le découvert en même temps.`,
   ],
   nouvelan: [
-    'confettis',
+    'feu',
     `Bonne année ! Compteurs à zéro. Comme ton envie de te lever.
 Bonne année, bonne santé, et surtout bon courage à ta carte.
 1er janvier. Pour l'instant, t'as tenu toutes tes résolutions. Bouge plus.
@@ -234,7 +234,7 @@ Ce soir, un voisin va jouer Wonderwall. C'est gratuit, et c'est cher payé.
 Fête de la musique. Ta carte connaît déjà la chanson.`,
   ],
   juillet: [
-    'confettis',
+    'feu',
     `14 juillet. Le seul truc qui doit partir en fumée ce soir, c'est le feu d'artifice.
 Liberté, égalité, relevé de compte.
 Feu d'artifice gratuit. Regarde bien : c'est ton budget, en plus joli.
@@ -370,8 +370,80 @@ function jokeTap() {
   _tapN = now - _tapAt < 5000 ? _tapN + 1 : 1;
   _tapAt = now;
   const t = JOKES_TAP[_tapN];
-  if (t) festRain(JOKES_FEST[festOf()]?.[0] || 'pieces');
+  // Un jour de fête, toucher la phrase relance la fête
+  const fest = JOKES_FEST[festOf()]?.[0];
+  if (t || fest) festRain(fest || 'pieces');
   return t;
+}
+/** Un feu d'artifice dessiné devant la page : des fusées montent, éclatent et retombent. */
+function festFire(box) {
+  const c = document.createElement('canvas'),
+    x = c.getContext('2d'),
+    w = innerWidth,
+    h = innerHeight,
+    q = Math.min(2, devicePixelRatio || 1),
+    C = ['#ff5b6e', '#ffb020', '#2fbf71', '#a66bff', '#7fb4ff'],
+    r = Math.random,
+    P = [];
+  c.width = w * q;
+  c.height = h * q;
+  box.appendChild(c);
+  x.scale(q, q);
+  const R = Array.from({ length: 9 }, (_, i) => ({
+    at: i * 420,
+    x: w * (0.15 + 0.7 * r()),
+    y: h * (0.14 + 0.38 * r()),
+    c: C[i % C.length],
+  }));
+  let t0 = 0,
+    last = 0;
+  requestAnimationFrame(function f(now) {
+    if (!box.isConnected) return;
+    t0 ||= now;
+    const dt = Math.min(0.04, (now - (last || now)) / 1000);
+    last = now;
+    x.clearRect(0, 0, w, h);
+    for (const o of R) {
+      const k = (now - t0 - o.at) / 650;
+      if (k < 0 || o.done) continue;
+      if (k < 1) {
+        const y = h - (h - o.y) * (1 - (1 - k) ** 2);
+        x.globalAlpha = 1;
+        x.fillStyle = o.c;
+        x.fillRect(o.x - 1.5, y, 3, 14 * (1 - k) + 4);
+        continue;
+      }
+      o.done = true;
+      for (let i = 0; i < 72; i++) {
+        const a = r() * 6.283,
+          v = (60 + 170 * Math.sqrt(r())) * (w < 500 ? 0.9 : 1.2);
+        P.push({
+          x: o.x,
+          y: o.y,
+          a: Math.cos(a) * v,
+          b: Math.sin(a) * v,
+          l: 0.9 + r() * 0.7,
+          n: 0,
+          c: i % 6 ? o.c : '#fff3c4',
+        });
+      }
+    }
+    for (const p of P) {
+      p.n += dt;
+      if (p.n > p.l) continue;
+      const s = Math.exp(-1.7 * dt);
+      p.a *= s;
+      p.b = p.b * s + 75 * dt;
+      p.x += p.a * dt;
+      p.y += p.b * dt;
+      x.globalAlpha = 1 - (p.n / p.l) ** 2;
+      x.fillStyle = p.c;
+      x.beginPath();
+      x.arc(p.x, p.y, 3, 0, 6.283);
+      x.fill();
+    }
+    requestAnimationFrame(f);
+  });
 }
 /** Quelques formes qui tombent devant la page, sans jamais gêner un appui. */
 function festRain(kind) {
@@ -379,19 +451,21 @@ function festRain(kind) {
   const box = document.createElement('div');
   box.className = 'fest ' + kind;
   box.setAttribute('aria-hidden', 'true');
-  for (let i = 0; i < 26; i++) {
-    const s = document.createElement('i'),
-      r = Math.random;
-    s.style.cssText = `left:${(r() * 100).toFixed(1)}%;--s:${(0.6 + r() * 0.8).toFixed(2)};--x:${Math.round(r() * 80 - 40)}px;--r:${Math.round(r() * 540 - 270)}deg;--h:${i % 5};animation-delay:${(r() * 1.4).toFixed(2)}s;animation-duration:${(2.2 + r() * 1.6).toFixed(2)}s`;
-    s.className = 'h' + (i % 5);
-    box.appendChild(s);
-  }
+  if (kind === 'feu') festFire(box);
+  else
+    for (let i = 0; i < 26; i++) {
+      const s = document.createElement('i'),
+        r = Math.random;
+      s.style.cssText = `left:${(r() * 100).toFixed(1)}%;--s:${(0.6 + r() * 0.8).toFixed(2)};--x:${Math.round(r() * 80 - 40)}px;--r:${Math.round(r() * 540 - 270)}deg;--h:${i % 5};animation-delay:${(r() * 1.4).toFixed(2)}s;animation-duration:${(2.2 + r() * 1.6).toFixed(2)}s`;
+      s.className = 'h' + (i % 5);
+      box.appendChild(s);
+    }
   document.body.appendChild(box);
   setTimeout(() => box.remove(), 5600);
 }
 function festDay() {
   const kind = JOKES_FEST[festOf()]?.[0],
-    day = dkey(new Date());
+    day = `${dkey(new Date())} ${kind}`;
   try {
     if (!kind || localStorage.getItem('budget-perso-fete') === day) return;
     localStorage.setItem('budget-perso-fete', day);
@@ -406,6 +480,8 @@ const JOKES_SEARCH = {
   million: 'Cherche encore. Mais ailleurs.',
   economies: 'Elles étaient là hier.',
   'pere noel': 'Il paye en liquide. Aucune trace.',
+  noel: 'Ho ho ho. Ton relevé est sur la liste.',
+  'bonne annee': 'Bonne année. Ta carte, elle, redoute déjà la suite.',
   42: 'La réponse à tout. Sauf à « où est passé mon argent ».',
   regrets: 'Trop de résultats pour tout afficher.',
   bonheur: "Ça s'achète pas. T'as pourtant essayé.",
@@ -417,6 +493,11 @@ let _seaT = null;
 document.addEventListener('input', e => {
   if (e.target.id !== 'q') return;
   clearTimeout(_seaT);
-  const t = JOKES_SEARCH[E.normSearch(e.target.value.trim())];
-  if (t && vanOn()) _seaT = setTimeout(() => toast(t), 700);
+  const q = E.normSearch(e.target.value.trim()),
+    t = JOKES_SEARCH[q];
+  if (!t || !vanOn()) return;
+  _seaT = setTimeout(() => {
+    toast(t);
+    festRain({ noel: 'neige', 'pere noel': 'neige', 'bonne annee': 'feu' }[q]);
+  }, 700);
 });

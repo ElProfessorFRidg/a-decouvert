@@ -35,7 +35,7 @@ with sync_playwright() as p:
         W(400)
         cdp = pg.context.new_cdp_session(pg) if ENG == 'chromium' else None
 
-        def swipe(x, y, dy, dx=0):
+        def swipe(x, y, dy, dx=0, sheet=''):
             """Glisse, et dit si l'app a gardé le geste pour elle."""
             if cdp:
                 cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
@@ -43,6 +43,10 @@ with sync_playwright() as p:
                     cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x + dx * i / 8, 'y': y + dy * i / 8}]})
                 cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
                 W(250)
+            # Tirée vers le bas, la fenêtre a pu se fermer : elle revient pour le geste suivant
+            if sheet and T('ov.hidden'):
+                T(f'openSheet({sheet});1')
+                W(300)
             return pg.evaluate("""([x,y,dx,dy])=>{const el=document.elementFromPoint(x,y),ev=(n,X,Y)=>{const e=new Event(n,{bubbles:true,cancelable:true});e.touches=n==='touchend'?[]:[{clientX:X,clientY:Y}];e.changedTouches=[{clientX:X,clientY:Y}];el.dispatchEvent(e);return e.defaultPrevented};
               ev('touchstart',x,y);const r=ev('touchmove',x+dx/8,y+dy/8);ev('touchend',x+dx/8,y+dy/8);return r}""", [x, y, dx, dy])
 
@@ -56,7 +60,7 @@ with sync_playwright() as p:
         T(f"openSheet({SHORT});1")
         W(300)
         box = pg.locator('#in').bounding_box()
-        kept = [swipe(200, box['y'] + 5, -300), swipe(200, box['y'] + 5, 200), swipe(200, 80, -60), swipe(200, 80, 300)]
+        kept = [swipe(200, y0, dy, sheet=SHORT) for y0, dy in [(box['y'] + 5, -300), (box['y'] + 5, 200), (80, -60), (80, 300)]]
         ok(f'{nom} : petite fenêtre et voile, rien ne bouge derrière', all(kept) and Y() == y, (kept, y, Y()))
         r = pg.locator('#rg').bounding_box()
         ok(f'{nom} : un curseur se règle encore', not swipe(r['x'] + r['width'] / 2, r['y'] + r['height'] / 2, 0, 60))
@@ -67,7 +71,7 @@ with sync_playwright() as p:
         T('sheet.scrollTop=1e6;1')
         a = swipe(200, 600, -200)
         T('sheet.scrollTop=0;1')
-        c = swipe(200, 600, 60)
+        c = swipe(200, 600, 60, sheet=LONG)
         ok(f'{nom} : au bout, elle ne passe pas la main', a and c and Y() == y, (a, c, y, Y()))
         T('closeSheet(true);1')
         # N'importe quoi de fixe, même inconnu de l'app

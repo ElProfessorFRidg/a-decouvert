@@ -372,24 +372,21 @@ function selOpen(sel, trig) {
       it[0]?.click();
     }
   };
-  if (sheet) {
-    let y0 = null;
-    c.addEventListener('pointerdown', e => {
-      if (e.target.closest('.mgrab') || L.scrollTop <= 0) y0 = e.clientY;
+  if (sheet)
+    dragDown(c, {
+      grip: '.mgrab',
+      dim: (v, soft) => {
+        const b = p.querySelector('.msb');
+        b.style.transition = soft ? '' : 'none';
+        b.style.opacity = v < 1 ? v.toFixed(3) : '';
+      },
+      close: () => {
+        c.style.transition = 'transform .2s cubic-bezier(.2,.6,.35,1)';
+        c.style.transform = 'translateY(100%)';
+        setTimeout(selClose, 180);
+        return true;
+      },
     });
-    c.addEventListener('pointermove', e => {
-      if (y0 == null) return;
-      const d = e.clientY - y0;
-      if (d > 0) c.style.transform = `translateY(${d}px)`;
-    });
-    c.addEventListener('pointerup', e => {
-      if (y0 == null) return;
-      const d = e.clientY - y0;
-      y0 = null;
-      if (d > 90) selClose();
-      else c.style.transform = '';
-    });
-  }
 }
 
 const openBox = async o => {

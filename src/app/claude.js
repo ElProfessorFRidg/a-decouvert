@@ -58,6 +58,7 @@ const AITASK = {
   accueil: "Phrases de l'accueil",
   cartes: 'Cartes à partager',
   repondre: 'Tes questions',
+  budget: 'Ton budget',
 };
 function aiSpendHTML() {
   const s = S.aiSpend,
