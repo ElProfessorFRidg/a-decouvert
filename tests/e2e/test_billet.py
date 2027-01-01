@@ -1,7 +1,7 @@
 # Interface Billet : chemins entre écrans, règle des jours, parts à glisser, Écrire, « Je peux ? », Plan, Toi, tri. Données synthétiques.
 import sys
 from playwright.sync_api import sync_playwright
-from common import TMP_URL, billet
+from common import TMP_URL, billet, plein_mois
 
 ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
 fails = []
@@ -42,7 +42,7 @@ OPS = """() => {
 }"""
 
 with sync_playwright() as p:
-    g = getattr(p, ENG).launch().new_context(viewport={'width': 390, 'height': 844}, locale='fr-FR', reduced_motion='reduce').new_page()
+    g = plein_mois(getattr(p, ENG).launch().new_context(viewport={'width': 390, 'height': 844}, locale='fr-FR', reduced_motion='reduce').new_page())
     errs = []
     g.on('pageerror', lambda e: errs.append(str(e)))
     g.goto(TMP_URL + '/billet.html')

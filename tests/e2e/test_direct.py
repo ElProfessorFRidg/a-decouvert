@@ -270,6 +270,26 @@ with sync_playwright() as p:
     ok('jamais deux fois la même', len({l['text'] for l in hard}) == len(hard))
     ok('« {n} fois » attend le bon passage, « {heure} » une heure ou non', all('n' in l for l in hard if '{n}' in l['text']))
     ok('chaque thème a une phrase à toute heure, toute somme', all(any(l['c'] == c and not {'from', 'min', 'max', 'n'} & set(l) for l in L) for L in (hard, T("payLines('soft')") or hard) for c in ('bar', 'resto', 'courses', 'rien') if any(l['c'] == c for l in L)))
+    ok('un iPhone pas à jour ne reçoit ni {lieu} ni {rue}', not any('{rue}' in l['text'] or '{lieu}' in l['text'] or 's' in l for l in hard))
+    T("(()=>{window._can=nativeApp.can;nativeApp.can=n=>n==='roast2'||_can(n);payK=''})()")
+    own = T("payLines('hard')")
+    ok('le lieu, la rue et la soirée dans les vannes', all(any('{' + w + '}' in l['text'] for l in own) for w in ('lieu', 'rue', 'total', 'soir', 'soirv')) and not (set(__import__('re').findall(r'{(.*?)}', ' '.join(l['text'] for l in own))) - {'montant', 'heure', 'n', 'lieu', 'rue', 'total', 'soir', 'soirv'}), len(own))
+    ok('« {soir} » attend le 2e paiement de la soirée', all(l.get('s', 0) >= 2 for l in own if '{soir' in l['text']) and all(l.get('n', 0) >= 2 for l in own if '{total}' in l['text']))
+    ok('courtes, sans tiret long', all(len(l['text']) <= 110 and '—' not in l['text'] for l in own if '{lieu}' in l['text'] or '{rue}' in l['text']))
+    ok('les derniers paiements partent pour compter la soirée', all(len(x) == 2 and x[1] > 0 for x in r['recent']) and all(isinstance(x['v'], int) for x in r['shops'].values()), r['recent'])
+    T("nativeApp.can=_can;payK=''")
+    night = T("['2026-03-06T22:00:00','2026-03-06T15:00:00'].map(d=>placeGuess({d,geo:{k:'Cafe'}}).cat)")
+    ok('un café de Plans est un bar le soir', night == ['bar', 'cafe'], night)
+    sent = T("""(()=>{const d=dkey(new Date())+'T12:00:00',mk=(i,lbl,x)=>({...BYID.get('dP1'),id:'zz'+i,lbl,mer:'',live:undefined,geo:undefined,sug:'',d,amt:-500,cat:'bar',csrc:'dictionnaire',conf:.9,userCat:false,...x}),
+      L=[mk(1,'ZORBAK'),mk(2,'ZORBAK'),mk(3,'ZORBAK'),mk(4,'KIRMOUL'),mk(5,'PLOUMIX',{userCat:true}),mk(6,'VIR JEAN DUPONT',{userCat:true,cat:'vir_pote'})];
+      TX.push(...L);const s=payBook().shops;TX.splice(-L.length);return [s.zorbak?.c,s.kirmoul||null,s.ploumix?.c,Object.keys(s).some(k=>/dupont/.test(k))]})()""")
+    ok('un commerce bien connu du relevé part, pas un inconnu ni une personne', sent == ['bar', None, 'bar', False], sent)
+    ctx = T("ctxOf({...BYID.get('dP1'),geo:{lat:50.63,lon:3.06,k:'Cafe',city:'Lille',place:'12 Rue Neuve'}})")
+    ok('Claude revérifie avec la ville et le type, jamais la rue', 'payé à Lille' in ctx and 'aussi des bars' in ctx and 'Neuve' not in ctx and '50.6' not in ctx, ctx)
+    old = T("""(()=>{const mk=(id,d)=>({...BYID.get('dP1'),id,d,lbl:'ZARZUELA KO',mer:'',userCat:false,cat:'cafe',csrc:'lieu',conf:.86,geo:{lat:50.63,lon:3.06,r:9,k:'Cafe'}}),
+      a=mk('dN1','2026-03-06T22:00:00'),b=mk('dN2','2026-03-06T15:00:00'),c={...mk('dN3','2026-03-06T22:00:00'),userCat:true};
+      TX.push(a,b,c);const x=liveSweep(),y=liveSweep();TX.splice(-3);return [x,y,a.cat,b.cat,c.cat]})()""")
+    ok('un bar déjà rangé en café change, sauf choix de la personne', old == [True, False, 'bar', 'cafe', 'cafe'], old)
     T("(()=>{S.vannes='non';liveSend()})()"); g.wait_for_timeout(200)
     ok('« Aucune » : pas de vanne', 'roast' not in g.evaluate(LAST, 'live'))
     T("(()=>{S.vannes='hard';liveSend()})()"); g.wait_for_timeout(200)

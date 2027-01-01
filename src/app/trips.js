@@ -341,6 +341,7 @@ function ctxOf(t) {
   }
   return [
     s,
+    placeSaid(t),
     placeCtx(t),
     tripCtx(t),
     t.hint ? "précision de l'utilisateur : " + hintSan(t) : '',

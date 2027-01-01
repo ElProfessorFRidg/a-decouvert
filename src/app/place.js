@@ -34,7 +34,10 @@ const PLACE_CAT = {
 const NONAME = 'Paiement Apple Pay';
 const placeCan = () => phoneCan('place');
 function placeGuess(t) {
-  const [cat, conf] = (t.geo && Object.hasOwn(PLACE_CAT, t.geo.k) && PLACE_CAT[t.geo.k]) || [];
+  let [cat, conf] = (t.geo && Object.hasOwn(PLACE_CAT, t.geo.k) && PLACE_CAT[t.geo.k]) || [];
+  const h = t.noTime ? 12 : +String(t.d).slice(11, 13);
+  // Plans range beaucoup de bars en cafés : à 22 h, personne n'y prend un allongé
+  if (cat === 'cafe' && (h >= 19 || h < 6)) [cat, conf] = ['bar', conf];
   return cat && CAT[cat] ? { cat, src: 'lieu', conf, why: "d'après Plans" } : null;
 }
 function meters(a, b) {
@@ -149,6 +152,19 @@ function placeLbl(t) {
   return E.placeOf(s) ? s : t.lbl;
 }
 // Pour Claude, quand le nom ne dit rien : des noms et des distances, jamais l'adresse
+// La ville et le type aident Claude quand il revérifie
+const placeSaid = t => {
+  const g = t.geo,
+    c = g && Object.hasOwn(PLACE_CAT, g.k) && PLACE_CAT[g.k][0];
+  return [
+    g?.city && `payé à ${String(g.city).slice(0, 40)}`,
+    c &&
+      CAT[c] &&
+      `type selon Plans : ${CAT[c].n}${c === 'cafe' || c === 'resto' ? ' (Plans y range aussi des bars)' : ''}`,
+  ]
+    .filter(Boolean)
+    .join(', ');
+};
 const placeCtx = t =>
   t.geo?.near?.length && toCheck(t)
     ? `commerces autour selon Plans : ${t.geo.near.map(s => `${String(s.name).slice(0, 40)}${s.k ? ' (' + s.k + ')' : ''}${s.m != null ? ' à ' + s.m + ' m' : ''}`).join(', ')}`.slice(

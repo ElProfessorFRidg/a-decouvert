@@ -20,3 +20,15 @@ def billet():
     html = classique()
     assert html.count("const UI0 = 'classique';") == 1
     return html.replace("const UI0 = 'classique';", "const UI0 = 'neuf';")
+
+
+def plein_mois(page):
+    """Dans les premiers jours d'un mois, des données calées sur « il y a n jours » laissent le mois vide.
+
+    Ces tests-ci ont besoin d'un mois entamé : l'horloge recule alors jusqu'au 20 du mois d'avant.
+    """
+    page.add_init_script("""(()=>{const D=Date,n=new D();if(n.getDate()>=10)return;
+const off=n-new D(n.getFullYear(),n.getMonth()-1,20,n.getHours(),n.getMinutes());
+class S extends D{constructor(...a){a.length?super(...a):super(D.now()-off)}static now(){return D.now()-off}}
+window.Date=S})()""")
+    return page

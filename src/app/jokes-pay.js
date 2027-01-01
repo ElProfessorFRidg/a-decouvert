@@ -95,10 +95,9 @@ const PAYJ = {
 !Ils ont écrit ton prénom sur le gobelet. Enfin, un prénom.
 !>5 {montant}. Y'avait un supplément « mousse ». La mousse, c'est de l'air.
 !7-11 {heure}. T'as pas encore dit bonjour, mais t'as déjà payé.
-!18-23 Un café à {heure}. On se retrouve au plafond vers trois heures.
 #T'as dit « un allongé ». Comme ton compte en banque, abruti.
 #Tu fais « mmh » à la première gorgée. C'est de l'eau chaude, bouffon. Personne regarde.
-#T'as posé l'ordi à côté pour faire genre tu bosses. T'as ouvert une vidéo de loutres, enfoiré.
+#7-19 T'as posé l'ordi à côté pour faire genre tu bosses. T'as ouvert une vidéo de loutres, enfoiré.
 #>5 {montant}. T'as payé de l'air avec du lait autour, pigeon. Et t'as dit merci.
 #7-11 {heure}. T'as les yeux fermés et la carte ouverte, putain.
 #x5 {n} fois ce mois-ci. Avec ça t'achetais la machine et George Clooney, abruti.`,
@@ -231,6 +230,32 @@ Quelque part, un petit cochon en céramique vient de tousser.
 #<3 {montant}. T'as sorti la reconnaissance faciale pour ça. La NASA pleure, bouffon.
 #x4 {n} fois ici ce mois-ci. Ils ont fait un double des clés, abruti.`,
 };
+// Celles qui savent où et combien : elles demandent un iPhone qui remplit ces repères, et ne sortent
+// que s'il les a. « s3 » : au moins le 3e paiement de la soirée. « * » : partout où l'on vanne.
+const PAYJ_HERE = {
+  '*': `{lieu}, {rue}. Ta carte connaît le chemin.
+!{rue}. Le réverbère t'a vu passer. Il a clignoté, par pitié.
+!x2 {lieu} : {total} ce mois-ci. Demande au moins ton nom sur une chaise.
+!s3 {soir}e paiement de la soirée. Ta carte est en sueur.
+#{rue}. Ils vont poser une plaque : « Ici, un abruti a payé. »
+#{lieu}. J'ai la rue, l'heure et le montant. Dis encore que c'était pas toi, bouffon.
+#x2 {lieu} : {total} ce mois-ci. À ce prix-là t'es plus client, t'es mécène, abruti.
+#s2 Déjà {soirv} ce soir. Et t'avais dit « je dépense rien », bouffon.
+#s3 {soir}e paiement de la soirée. Ta carte chauffe plus que la salle, abruti.
+#s4 {soir} paiements ce soir, {soirv}. Ta carte a demandé l'asile, connard.`,
+  bar: `!17-6 {lieu}, {heure}. Le patron a vu ta tête. Il a réservé ses vacances.
+!{rue}. Les voisins te reconnaissent à ta façon de dire « allez, dernier ».
+#17-6 {lieu}, {heure}. Même l'enseigne a clignoté pour te dire de rentrer, bouffon.
+#{rue}. Y'a onze numéros dans la rue et t'as visé direct celui avec une tireuse, abruti.
+#0-6 {rue}, {heure}. Le seul truc qui va droit ici, c'est le trottoir, bouffon.
+#x2 {lieu}, {n} fois ce mois-ci. Le tabouret a pris la forme de ton cul, putain.
+#s2 {soir}e passage au terminal ce soir. Le barman te le tend avant le bonjour, abruti.`,
+  resto: `!{lieu}. T'as dit « je connais une adresse ». Elle était écrite sur la façade.
+#{lieu}. T'as dit « je connais le patron ». Le patron a demandé c'est qui, bouffon.`,
+  rien: `!22-6 {lieu}, {heure}. Aucune bonne histoire commence comme ça.
+#22-6 {lieu}, {heure}. Ton lit a signalé une disparition, abruti.
+#0-6 {rue}, {heure}. Y'a toi, un chat et le terminal. Le chat te juge, bouffon.`,
+};
 const PAY_THEME = {
   bar: 'bar',
   boite: 'bar',
@@ -273,19 +298,24 @@ const payKey = s =>
 function payLines(level) {
   const lv = { hard: 2, trash: 1 }[level] || 0,
     L = [];
-  for (const [c, text] of Object.entries(PAYJ))
+  const all = Object.entries(PAYJ);
+  if (phoneCan('roast2'))
+    for (const [c, text] of Object.entries(PAYJ_HERE))
+      for (const to of c === '*' ? Object.keys(PAYJ) : [c]) all.push([to, text]);
+  for (const [c, text] of all)
     for (const row of text.split('\n')) {
-      const m = row.match(/^([!#]?)(?:(\d+)-(\d+) |>(\d+) |<(\d+) |x(\d+) )?(.+)$/),
+      const m = row.match(/^([!#]?)(?:(\d+)-(\d+) |>(\d+) |<(\d+) |x(\d+) |s(\d+) )?(.+)$/),
         k = { '!': 1, '#': 2 }[m[1]] || 0;
       // Chaque niveau garde celui d'en dessous, jamais les phrases gentilles en Sans pitié
       if (k > lv || k < lv - 1) continue;
       L.push({
         c,
-        text: m[7],
+        text: m[8],
         ...(m[2] && { from: +m[2], to: +m[3] }),
         ...(m[4] && { min: +m[4] * 100 }),
         ...(m[5] && { max: +m[5] * 100 }),
         ...(m[6] && { n: +m[6] }),
+        ...(m[7] && { s: +m[7] }),
         ...(lv === 2 && k === 2 && { w: 4 }),
       });
     }
@@ -311,13 +341,40 @@ function payBook() {
   const shops = {},
     names = {},
     m = mToday().slice(0, 7);
-  for (const t of liveList().slice(0, 300)) {
+  const live = liveList().slice(0, 300),
+    // « Café » d'après Plans peut être un bar : l'iPhone tranchera avec l'heure
+    sure = t => !toCheck(t) && !(t.csrc === 'lieu' && t.geo?.k === 'Cafe');
+  for (const t of live) {
     const n = payKey(t.lbl);
     if (!n || unnamed(t)) continue;
-    const s = (shops[n] ||= { n: 0 });
-    if (t.d.slice(0, 7) === m) s.n++;
-    if (s.c == null && !toCheck(t)) s.c = payTheme(t.cat);
+    const s = (shops[n] ||= { n: 0, v: 0 });
+    if (t.d.slice(0, 7) === m) {
+      s.n++;
+      s.v -= Math.round(t.amt);
+    }
+    if (s.c == null && sure(t)) s.c = payTheme(t.cat);
     if (t.mer && !t.geo?.guess) (names[n] ||= []).push(t.mer);
+  }
+  // Le relevé connaît des commerces que le direct n'a pas su ranger, ou jamais vus. Un nouveau ne
+  // part que s'il est bien connu : rangé par toi, ou revenu trois fois.
+  const own = new Set(Object.keys(shops)),
+    old = new Map(),
+    from = dkey(addD(new Date(), -365));
+  for (const t of TX) {
+    if (t.amt >= 0 || t.d < from || isTr(t.cat) || t.cat === 'vir_pote' || !sure(t)) continue;
+    const n = payKey(disp(t));
+    if (n.length < 3) continue;
+    const o = old.get(n) || { k: 0, d: '' };
+    o.k += t.userCat ? 3 : 1;
+    if (t.d > o.d) Object.assign(o, { d: t.d, t });
+    old.set(n, o);
+  }
+  for (const [n, { t }] of [...old]
+    .filter(([n, o]) => own.has(n) || o.k >= 3)
+    .sort((a, b) => b[1].d.localeCompare(a[1].d))
+    .slice(0, 300)) {
+    if (own.has(n)) shops[n].c ??= payTheme(t.cat);
+    else if (!/\[(PERSONNE|IBAN)\]/.test(aiLabel(t))) shops[n] = { n: 0, v: 0, c: payTheme(t.cat) };
   }
   // Un nom obscur (« AM CARD ») peut servir à plusieurs terminaux : il faut deux fois le même
   for (const n in names) {
@@ -332,6 +389,10 @@ function payBook() {
   return {
     ...payV,
     shops,
+    // Ce que la page a déjà rangé de la soirée : l'iPhone n'en garde rien
+    recent: live
+      .filter(t => t.live.at > Date.now() - 13 * 36e5 && t.amt < 0)
+      .map(t => [t.live.at, -t.amt]),
     ...(sample && S.ia !== false && { ask: { ton: vanTon(), tier: 'default' } }),
   };
 }

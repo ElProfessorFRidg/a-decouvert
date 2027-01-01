@@ -351,6 +351,30 @@ final class PageTests: XCTestCase {
             print("VANNE \(line.map { Roast.fill($0, late) } ?? "rien")")
         }
         XCTAssertNil(roast.pick("", late, seen: []))
+        // Un bar que Plans range en café : pas de vanne d'ordi portable à 22 h
+        XCTAssertEqual(roast.theme(kind: "MKPOICategoryCafe", hour: 22), "bar")
+        XCTAssertEqual(roast.theme(kind: "MKPOICategoryCafe", hour: 10), "cafe")
+        XCTAssertNil(roast.theme(kind: "MKPOICategoryRestaurant", hour: 1))
+        XCTAssertEqual(
+            Roast.shop("LE ZORBA", [
+                Place.Shop(name: "Zorba Coiffure", kind: "", meters: 2),
+                Place.Shop(name: "Le Zorba", kind: "MKPOICategoryNightlife", meters: 30),
+            ])?.name, "Le Zorba", "le nom exact avant le plus proche")
+        var night = Roast.Scene(merchant: "Le Zorba", cents: 2000, hour: 22)
+        night.see(Place.Spot(lat: 0, lon: 0, r: 10, street: "12 bis Rue du Port"))
+        night.total = 6000
+        night.evening = 3
+        night.eveningCents = 4500
+        XCTAssertEqual(night.street, "Rue du Port")
+        let told = (0..<60).compactMap { _ in
+            roast.pick("bar", night, seen: []).map { Roast.fill($0, night) }
+        }
+        XCTAssertFalse(told.contains { $0.contains("{") })
+        let own = told.filter {
+            $0.contains("Le Zorba") || $0.contains("Rue du Port") || $0.contains("soir")
+        }
+        XCTAssertGreaterThan(own.count, 20, "la plupart parlent de l'endroit")
+        print("VANNES ICI \(Set(own))")
         XCTAssertEqual(
             Roast.read(#"{"text":"{\"phrase\":\"Bien joué.\",\"muet\":false}"}"#), .line("Bien joué.", nil))
         XCTAssertEqual(

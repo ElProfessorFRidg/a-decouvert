@@ -2,7 +2,7 @@
 import re
 import sys
 from playwright.sync_api import sync_playwright
-from common import TMP_URL, classique
+from common import TMP_URL, classique, plein_mois
 
 ENG = sys.argv[1] if len(sys.argv) > 1 else 'webkit'
 fails = []
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     errs = []
 
     def page(**k):
-        g = b.new_context(has_touch=True, locale='fr-FR', **k).new_page()
+        g = plein_mois(b.new_context(has_touch=True, locale='fr-FR', **k).new_page())
         g.on('pageerror', lambda e: errs.append(str(e)))
         g.goto(TMP_URL + '/acces.html')
         g.wait_for_function("window.__T&&!document.getElementById('boot')")

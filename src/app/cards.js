@@ -580,8 +580,15 @@ const CARDS = {
       y += 54;
       cdText(c, x.gen, X + 50, y, { ...G, fill: ink });
       c.save();
-      c.font = CD_F.big(80);
-      const sw = c.measureText(x.stamp.toUpperCase()).width + 60;
+      const tag = cdText(c, x.stamp, 0, 0, {
+          w: w - 260,
+          size: 80,
+          font: CD_F.big,
+          up: true,
+          n: 1,
+          dry: true,
+        }),
+        sw = tag.w + 60;
       c.translate(X + w - sw / 2 - 70, Y + H - 88);
       c.rotate(-0.09);
       c.globalAlpha = 0.88;
@@ -590,9 +597,9 @@ const CARDS = {
       c.beginPath();
       c.roundRect(-sw / 2, -56, sw, 112, 14);
       c.stroke();
-      cdText(c, x.stamp, -sw / 2, -48, {
+      cdText(c, x.stamp, -sw / 2, -tag.s * 0.6, {
         w: sw,
-        size: 80,
+        size: tag.s,
         font: CD_F.big,
         up: true,
         fill: red,

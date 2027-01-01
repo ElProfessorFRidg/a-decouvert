@@ -10,7 +10,7 @@ final class Native: NSObject, UITabBarDelegate {
     /// Donné à la page, qui n'utilise que ce que cet IPA connaît.
     static let abilities = [
         "bar", "menu", "widgets", "reminders", "shortcuts", "badge", "owner", "live", "night", "go",
-        "place", "roast", "map", "find",
+        "place", "roast", "roast2", "map", "find",
     ]
 
     struct Bar: Decodable {

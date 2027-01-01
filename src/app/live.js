@@ -81,7 +81,14 @@ const liveGhost = a =>
 function liveSweep() {
   const L = S.liveTodo || [],
     kept = L.filter(a => !liveGhost(a));
-  if (kept.length === L.length) return false;
+  // Des bars rangés en cafés avant que l'heure compte
+  let moved = false;
+  for (const t of TX)
+    if (t.csrc === 'lieu' && t.cat === 'cafe' && !t.userCat && placeGuess(t)?.cat === 'bar') {
+      classify(t);
+      moved = true;
+    }
+  if (kept.length === L.length) return moved;
   S.liveTodo = kept;
   return true;
 }

@@ -1,5 +1,15 @@
 [
   {
+    "version": "5.30.0",
+    "date": "2027-01-01",
+    "items": [
+      "Les notifs de paiement parlent du lieu, de la rue, de l'heure et de ta soirée",
+      "Un bar que Plans prend pour un café est reconnu le soir",
+      "« Redemander à Claude » lui donne aussi la ville et le type du lieu",
+      "Carte Bulletin : le tampon ne dépasse plus de l'image"
+    ]
+  },
+  {
     "version": "5.29.2",
     "date": "2026-12-31",
     "items": ["Toucher un widget au lancement ouvre toujours le bon écran"]

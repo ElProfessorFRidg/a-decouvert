@@ -1,6 +1,6 @@
 {
   "name": "budget-perso",
-  "version": "5.29.2",
+  "version": "5.30.0",
   "private": true,
   "type": "commonjs",
   "scripts": {

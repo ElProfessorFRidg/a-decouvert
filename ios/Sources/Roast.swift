@@ -12,6 +12,8 @@ struct Roast: Codable {
         var min: Int?
         var max: Int?
         var n: Int?
+        /// Au moins ce nombre de paiements dans la soirée.
+        var s: Int?
         var w: Int?
     }
 
@@ -19,8 +21,9 @@ struct Roast: Codable {
         var c: String?
         /// Le vrai nom, quand la page le connaît déjà sous celui du terminal.
         var m: String?
-        /// Paiements déjà rangés ce mois-ci.
+        /// Paiements déjà rangés ce mois-ci, et leur total en centimes.
         var n: Int
+        var v: Int?
     }
 
     struct Ask: Codable {
@@ -33,6 +36,42 @@ struct Roast: Codable {
         var cents = 0
         var hour = Calendar.current.component(.hour, from: Date())
         var times = 1
+        /// Chez ce commerce ce mois-ci, celui-ci compris.
+        var total = 0
+        /// Depuis 17 h, celui-ci compris. Zéro en journée.
+        var evening = 0
+        var eveningCents = 0
+        var street = ""
+
+        mutating func see(_ place: Place.Spot?) {
+            // Sans le numéro : « 12 bis Rue du Port » devient « Rue du Port »
+            street = (place?.street ?? "").replacingOccurrences(
+                of: #"^\d+\s*(bis|ter|quater|[A-Da-d])?\s+"#, with: "", options: .regularExpression)
+        }
+
+        var tags: [String: String] {
+            var tags = [
+                "montant": Counters.euros(cents, exact: true),
+                "heure": hour == 0 ? "minuit" : "\(hour) h", "n": "\(times)",
+            ]
+            tags["lieu"] = merchant.isEmpty ? nil : merchant
+            tags["rue"] = street.isEmpty ? nil : street
+            tags["total"] = total > cents ? Counters.euros(total) : nil
+            if evening > 1 {
+                tags["soir"] = "\(evening)"
+                tags["soirv"] = Counters.euros(eveningCents)
+            }
+            return tags
+        }
+    }
+
+    /// Le début de la soirée en cours, s'il y en a une.
+    static func evening(_ now: Date = Date()) -> Date? {
+        let calendar = Calendar.current
+        let hour = calendar.component(.hour, from: now)
+        guard hour >= 17 || hour < 6 else { return nil }
+        let day = hour < 6 ? calendar.date(byAdding: .day, value: -1, to: now) ?? now : now
+        return calendar.date(bySettingHour: 17, minute: 0, second: 0, of: day)
     }
 
     let lines: [Line]
@@ -40,6 +79,8 @@ struct Roast: Codable {
     let kinds: [String: String]
     let shops: [String: Shop]
     let ask: Ask?
+    /// Heure en millisecondes et centimes des derniers paiements rangés par la page.
+    var recent: [[Double]]?
 
     static func key(_ name: String) -> String {
         name.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "fr_FR"))
@@ -48,13 +89,24 @@ struct Roast: Codable {
     }
 
     /// Rien si le nom ne dit pas ce que c'est.
-    func theme(_ merchant: String) -> String? {
+    func theme(_ merchant: String, hour: Int = 12) -> String? {
         let key = Self.key(merchant)
         guard !key.isEmpty else { return nil }
         if let known = shops[key]?.c { return known }
-        return words.first {
+        let found = words.first {
             $0.count == 2 && key.range(of: $0[0], options: .regularExpression) != nil
         }?[1]
+        return found == "cafe" && Self.late(hour) ? "bar" : found
+    }
+
+    private static func late(_ hour: Int) -> Bool { hour >= 19 || hour < 6 }
+
+    /// Ce que Plans dit du commerce. Il range des bars en cafés, et la nuit un « restaurant » peut
+    /// être un bar comme un kebab : là, on ne tranche pas.
+    func theme(kind: String, hour: Int) -> String? {
+        let found = kinds[kind]
+        if found == "cafe", Self.late(hour) { return "bar" }
+        return found == "resto" && hour < 6 ? nil : found
     }
 
     /// Le commerce de Plans qui porte un des mots du nom, sinon rien : le plus proche n'est pas
@@ -63,7 +115,13 @@ struct Roast: Codable {
         let town = Set(key(city).split(separator: " "))
         let said = Set(key(merchant).split(separator: " ").filter { $0.count > 3 })
             .subtracting(town).subtracting(["card", "carte", "sarl", "paris", "france"])
-        return shops.first { !said.isDisjoint(with: key($0.name).split(separator: " ")) }
+        // « La Villa » est « La Villa » avant d'être « Villa Coiffure », même plus proche
+        let plain = { (text: String) in
+            key(text).split(separator: " ").filter { !["le", "la", "les", "l", "bar"].contains($0) }
+        }
+        return shops.first { plain($0.name) == plain(merchant) && !said.isEmpty }
+            ?? shops.first { !said.isEmpty && said.isSubset(of: key($0.name).split(separator: " ")) }
+            ?? shops.first { !said.isDisjoint(with: key($0.name).split(separator: " ")) }
     }
 
     private static let filler: Set<String> = [
@@ -113,9 +171,12 @@ struct Roast: Codable {
 
     func pick(_ theme: String?, _ scene: Scene, seen: [String]) -> Line? {
         let theme = theme ?? "rien"
+        let tags = scene.tags
+        let marks = { (line: Line) in Self.marks(line.text) }
         let fits = lines.filter { line in
             guard line.c == theme, scene.cents > line.min ?? -1, scene.cents < line.max ?? .max,
-                scene.times >= line.n ?? 1
+                scene.times >= line.n ?? 1, scene.evening >= line.s ?? 0,
+                marks(line).allSatisfy({ tags[$0] != nil })
             else { return false }
             guard let from = line.from, let to = line.to else { return true }
             return from < to
@@ -123,22 +184,26 @@ struct Roast: Codable {
         }
         let fresh = fits.filter { !seen.contains($0.text) }
         // Une phrase qui colle à l'heure, à la somme ou à l'habitude passe devant les autres
-        let bag = (fresh.isEmpty ? fits : fresh).flatMap { line in
-            Array(
-                repeating: line,
-                count: Swift.max(1, line.w ?? 1)
-                    * (line.from ?? line.min ?? line.max ?? line.n == nil ? 1 : 3))
+        let bag = (fresh.isEmpty ? fits : fresh).flatMap { line -> [Line] in
+            let bound = [line.from, line.min, line.max, line.n, line.s].contains { $0 != nil }
+            let own = !marks(line).isDisjoint(with: Self.personal)
+            let count: Int = Swift.max(1, line.w ?? 1) * (bound ? 3 : 1) * (own ? 4 : 1)
+            return Array(repeating: line, count: count)
         }
         return bag.randomElement()
     }
 
+    private static let personal: Set<String> = ["lieu", "rue", "total", "soir", "soirv"]
+
+    private static func marks(_ text: String) -> Set<String> {
+        Set(text.split(separator: "{").dropFirst().compactMap {
+            $0.split(separator: "}").first.map(String.init)
+        })
+    }
+
     static func fill(_ line: Line, _ scene: Scene) -> String {
-        Counters.fill(
-            line.text, [:],
-            [
-                "montant": Counters.euros(scene.cents, exact: true),
-                "heure": scene.hour == 0 ? "minuit" : "\(scene.hour) h", "n": "\(scene.times)",
-            ])
+        let text = Counters.fill(line.text, [:], scene.tags)
+        return text.prefix(1).uppercased() + text.dropFirst()
     }
 
     enum Answer: Equatable {
