@@ -118,7 +118,7 @@ $('v-demande').addEventListener('click', e => {
   let b;
   if ((b = q('[data-op]'))) return BYID.has(b.dataset.op) && openDetail(b.dataset.op);
   if (q('[data-aks]')) return qStop();
-  if ((b = q('[data-akq]'))) return askGo(b.dataset.akq, th.id);
+  if ((b = q('[data-akq]'))) return askGo(b.dataset.akq, th?.id);
   if (q('[data-akg]')) return qGest(x)?.[1]();
   if (q('[data-akr]') && x && !qBusy) {
     qBusy = { th, x, ctl: new AbortController() };
@@ -142,6 +142,7 @@ $('v-demande').addEventListener('click', e => {
 });
 $('v-demande').addEventListener('submit', e => {
   e.preventDefault();
+  if (!$('akI').value.trim()) return $('akI').focus();
   askGo($('akI').value, subView);
 });
 async function askGo(text, id) {

@@ -600,6 +600,45 @@ Ne conseille ni placement, ni crédit, ni produit financier. Si la question ne p
     },
   },
 
+  budget: {
+    input: object({
+      ton: oneOf(() => ['cash', 'neutre']),
+      revenus: number(0, 1e6),
+      de_cote: number(0, 1e6),
+      a_repartir: number(0, 1e6),
+      jours: number(0, 62),
+      charges: list(object({ famille: text(40), montant: number(0, 1e6) }), 30),
+      familles: list(
+        object({
+          famille: text(40),
+          moyenne: number(0, 1e6),
+          deja: number(0, 1e6),
+          garder: bool,
+        }),
+        12,
+      ),
+    }),
+    rules: (web, { ton }) =>
+      `Répartis le budget du mois d'un jeune en France, en euros entiers.
+revenus : ce qu'il touche ce mois-ci. de_cote et charges sont déjà retirés : il reste a_repartir pour familles, et jours jours à tenir. moyenne : ce qu'il dépense par mois d'habitude. deja : ce qu'il a déjà dépensé ce mois-ci. garder : il refuse de couper cette famille.
+parts : une ligne par famille, toutes, i = son numéro en partant de 0, montant = son plafond pour tout le mois, deja compris.
+La somme des montants ne dépasse jamais a_repartir ; si possible, laisse 5 à 10 % non répartis pour l'imprévu. Un montant n'est jamais sous deja. Manger, se déplacer et se soigner passent avant les plaisirs. Coupe d'abord ce qui est haut et pas vital, plutôt que tout raboter pareil, et vise un montant qu'il peut vraiment tenir : diviser une habitude par cinq ne marche pas, sauf s'il n'y a pas le choix. Une famille garder reste près de sa moyenne tant que ça rentre.
+pourquoi : la raison, 50 caractères max, concrète, sans chiffre.
+texte : 1 ou 2 phrases courtes qui disent le choix principal et ce qui va être dur. Ton ${ton === 'cash' ? 'direct comme un pote, sans morale' : 'neutre et simple'}, tutoiement, pas d'emoji, pas de tiret cadratin. Un chiffre y est recopié des données ou de tes montants, jamais calculé. Ne conseille ni crédit, ni placement.`,
+    output: object({
+      parts: list(
+        object({ i: line('familles'), montant: number(0, 1e6), pourquoi: text(80) }),
+        12,
+        { loose: true },
+      ),
+      texte: text(300),
+    }),
+    finish(value) {
+      if (!value.parts.length) throw new Invalid('réponse vide');
+      return value;
+    },
+  },
+
   saisie: {
     input: object({
       phrase: text(300),

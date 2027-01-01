@@ -1,5 +1,15 @@
 [
   {
+    "version": "5.31.0",
+    "date": "2027-01-01",
+    "items": [
+      "Budgets : « Faire mon budget avec Claude » répartit ton mois, tu corriges puis tu appliques",
+      "Claude : les questions proposées répondent enfin quand tu les touches",
+      "Les fenêtres du bas suivent ton doigt, se rattrapent en route et reviennent si tu changes d'avis",
+      "Feu d'artifice au Nouvel An, neige à Noël : touche la phrase du haut pour les relancer"
+    ]
+  },
+  {
     "version": "5.30.3",
     "date": "2027-01-01",
     "items": ["Accueil : le nom du mois a toute la place sur un petit écran"]

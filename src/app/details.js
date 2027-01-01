@@ -25,6 +25,7 @@ function openDetail(id) {
     .querySelector(`#list .tx[data-id="${CSS.escape(id)}"]`)
     ?.setAttribute('aria-current', 'true');
   const d = $('det');
+  if (!d.classList.contains('open')) d.dragReset();
   d.classList.add('open');
   $('app').classList.add('has-det');
   if (matchMedia('(max-width:1023px)').matches) {

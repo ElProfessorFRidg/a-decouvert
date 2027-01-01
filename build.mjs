@@ -94,6 +94,7 @@ const scripts = [
   'subscriptions',
   'budgets',
   'budget-how',
+  'budget-claude',
   'iphone',
   'iphone-widgets',
   'iphone-native',
