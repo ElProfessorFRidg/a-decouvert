@@ -2915,14 +2915,6 @@ a[href="#operations"].ghost,
     border-radius: 2px;
     background: color-mix(in srgb, var(--ink) 22%, transparent);
   }
-  @keyframes shout {
-    from {
-      transform: translateY(var(--dy, 0px));
-    }
-    to {
-      transform: translateY(100%);
-    }
-  }
 }
 .reck {
   display: grid;

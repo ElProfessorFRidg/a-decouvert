@@ -1792,9 +1792,17 @@ button.okf {
 .ov.out .sheet {
   animation: shout 0.21s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
-/* Lâchée en plein geste, la feuille garde son élan au lieu de repartir de zéro */
+/* Lâchée en plein geste, la feuille part de sous le doigt au lieu de repartir du haut */
 .ov.out.flick .sheet {
-  animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+  animation: shflick 0.21s cubic-bezier(0.2, 0.6, 0.35, 1) forwards;
+}
+@keyframes shflick {
+  from {
+    transform: translateY(var(--dy, 0px));
+  }
+  to {
+    transform: translateY(100%);
+  }
 }
 @keyframes shout {
   to {
