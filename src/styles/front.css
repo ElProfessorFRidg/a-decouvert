@@ -1,0 +1,460 @@
+/* L'accueil : le bloc de couleur va d'un bord à l'autre, sous l'heure du téléphone. */
+.t-b {
+  --f1: #2450e6;
+  --fi: #ffffff;
+}
+.t-y {
+  --f1: #ffc02e;
+  --fi: #231a00;
+}
+.t-r {
+  --f1: #c42a14;
+  --fi: #ffffff;
+}
+.t-g {
+  --f1: #4a5061;
+  --fi: #ffffff;
+}
+/* L'iPhone lit ce fond pour choisir la couleur de l'heure. */
+:root:not(.fpast)[data-accueil="b"] body[data-view="accueil"] {
+  --f0: #2450e6;
+  background: #2450e6;
+}
+:root:not(.fpast)[data-accueil="y"] body[data-view="accueil"] {
+  --f0: #ffc02e;
+  background: #ffc02e;
+}
+:root:not(.fpast)[data-accueil="r"] body[data-view="accueil"] {
+  --f0: #c42a14;
+  background: #c42a14;
+}
+:root:not(.fpast)[data-accueil="g"] body[data-view="accueil"] {
+  --f0: #4a5061;
+  background: #4a5061;
+}
+/* Le bloc passe lui-même sous l'heure ; pendant un glissé, chaque page porte la sienne. */
+:root[data-accueil]:not([data-accueil="n"], .fpast) body[data-view="accueil"]::before {
+  background: var(--f0);
+}
+:root[data-accueil].swiping body::before {
+  background: none !important;
+}
+body[data-view="accueil"] .main {
+  background: var(--bg);
+}
+.top.nohd {
+  display: none;
+}
+.top.nohd ~ .banner {
+  margin-top: calc(8px + env(safe-area-inset-top, 0));
+}
+/* De haut en bas, l'accueil respire par 8, 13 et 21 */
+.front {
+  padding: 8px 18px 21px;
+  border-radius: 34px;
+  background: var(--f1);
+  color: var(--fi);
+}
+.front button {
+  color: inherit;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.ftop {
+  display: flex;
+  align-items: center;
+}
+.front .ftop button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+.front .ftop button:last-child {
+  margin-right: -10px;
+}
+.front .ftop button:disabled {
+  opacity: 0.35;
+}
+.front .ftop .fmon {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  width: auto;
+  margin-right: auto;
+  font-size: 18px;
+  font-weight: 700;
+}
+.fmon .i {
+  width: 18px;
+  height: 18px;
+}
+.front .fnum {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  margin-left: -4px;
+  padding: 0;
+  border-radius: 12px;
+  text-align: left;
+  font-weight: 800;
+}
+.fnum .hv {
+  margin: 0;
+  font-size: min(84px, 22vw);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1.08;
+  color: inherit;
+}
+.fnum i {
+  margin: 0.24em 0 0 0.22em;
+  font-size: 34px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+.fnum.lg .hv {
+  font-size: min(72px, 19vw);
+}
+.fnum.xl .hv {
+  font-size: min(58px, 15vw);
+}
+.fnum:is(.lg, .xl) i {
+  font-size: 28px;
+}
+.front p {
+  margin: 0;
+}
+.front .fsub {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.front .fsub2 {
+  margin-top: 2px;
+  font-size: 15px;
+}
+.fjour {
+  margin-top: 21px;
+}
+.fjour p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+.fjour p > span {
+  text-align: right;
+}
+.fjour > span,
+.fbr {
+  display: block;
+  overflow: hidden;
+  height: 10px;
+  margin-top: 7px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.17);
+}
+.fjour > span {
+  margin-top: 8px;
+}
+.fjour i,
+.fbr i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: currentColor;
+}
+.front .vanne {
+  margin: 20px 0 0;
+  padding: 1px 0;
+  min-height: 45.2px;
+  white-space: pre-line;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 21.6px;
+  color: inherit;
+}
+.ftodo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--ink);
+  color: var(--bg);
+  text-align: left;
+}
+.ftodo .fic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: rgb(136 136 136 / 0.3);
+}
+.ftodo :is(b, small),
+.fcat .sp > :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ftodo .sp,
+.fcat .sp {
+  min-width: 0;
+}
+.ftodo small {
+  white-space: normal;
+  font-size: 13.5px;
+  opacity: 0.8;
+}
+.card.fsec {
+  margin: 0;
+  padding: 16px 16px 6px;
+}
+.fsec h3 {
+  font-size: 17px;
+}
+.fsec > .row {
+  flex-wrap: nowrap;
+}
+/* Le chiffre découpé, dans le bloc */
+.ftri {
+  display: flex;
+  gap: 8px;
+  margin-top: 13px;
+}
+.front .ftri button {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 64px;
+  padding: 13px;
+  border-radius: 18px;
+  background: rgb(0 0 0 / 0.17);
+  text-align: left;
+}
+.t-y .ftri button {
+  background: rgb(255 255 255 / 0.42);
+}
+.ftri b {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.ftri small {
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1.25;
+}
+.flink {
+  margin: 5px 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.flink button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-height: 72px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 650;
+}
+.homef .cat:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.fdays {
+  margin: 0 -16px;
+}
+.fdays h4 {
+  margin: 10px 16px 0;
+  color: var(--mut);
+  font-size: 13px;
+  font-weight: 650;
+}
+.fduo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.fduo > * {
+  margin: 0;
+  min-height: 72px;
+}
+/* Début janvier, la question, le mois et l'année arrivent ensemble : jamais trois de front */
+.fduo > :only-child,
+.fduo > :first-child:nth-last-child(3) {
+  grid-column: 1/-1;
+}
+.fduo > .recap > .i {
+  flex: none;
+}
+/* Sur un petit écran, le nom du mois a besoin de la place de l'étoile */
+@media (max-width: 385px) {
+  .fduo > .recap:not(:only-child) > .i {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .fduo > .recap b {
+    font-size: 16px;
+  }
+}
+/* À deux de front, chacun se passe de sa flèche */
+.fduo > .qzc:first-child:nth-last-child(2) > .i {
+  display: none;
+}
+.fsh {
+  grid-column: 1/-1;
+  margin: 12px 2px -4px;
+  font-size: 19px;
+}
+.homef .minis:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
+.fcat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 62px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.fcat + .fcat {
+  border-top: 1px solid var(--line);
+}
+.fcat small {
+  color: var(--mut);
+  font-size: 13px;
+}
+.fcat > .tn {
+  flex: none;
+}
+.fln {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.fbr {
+  height: 8px;
+  background: var(--surf2);
+}
+.fbr {
+  display: flex;
+  gap: 2px;
+}
+.fbr i {
+  border-radius: 3px;
+  background: light-dark(#c98500, #ffc02e);
+}
+.fln b:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fln b + b {
+  flex: none;
+}
+.fbr i.bad {
+  background: var(--dan);
+}
+.fsec .fall,
+.fsec .fmore {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -12px 0;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--acc);
+  text-decoration: none;
+}
+.fsec .fmore {
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.fwhy {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.fwhy > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--surf2);
+  font-size: 13.5px;
+}
+.fwhy > .on {
+  background: #2450e6;
+  color: #ffffff;
+}
+.fwhy > div > b {
+  font-size: 16px;
+}
+.fwhy span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 6px;
+}
+.fwhy em {
+  font-style: normal;
+}
+.fwhy strong {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+@media (max-width: 899px) {
+  :root:not([data-accueil="n"]) .top.nohd ~ #v-accueil .front {
+    margin: -8px -16px 0;
+    padding-top: calc(8px + env(safe-area-inset-top, 0));
+    border-radius: 0 0 34px 34px;
+  }
+}
+@media (min-width: 900px) {
+  .dash > .front {
+    grid-row: span 3;
+    align-self: start;
+  }
+  .dash > .flink {
+    align-self: start;
+  }
+  .dash > .homef {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,0 +1,186 @@
+/* La carte des dépenses */
+.mapt {
+  margin-top: 0;
+}
+.mapb {
+  --sea: light-dark(#bcd3ff, #0f1a38);
+  --town: light-dark(#3b4560, #d5d7de);
+  position: relative;
+  /* Ce qui bouge dedans ne fait pas recalculer le reste de l'écran */
+  contain: layout paint style;
+  overflow: hidden;
+  height: clamp(280px, 52vh, 520px);
+  margin-bottom: 12px;
+  border-radius: 26px;
+  background: var(--sea);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+.mapb.none {
+  display: none;
+}
+.mapb canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mapb > img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.mapp {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.mapp button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 11px 0 8px;
+  border: 2px solid var(--surf);
+  border-radius: 16px;
+  background: var(--surf);
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  font-size: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: mapin 0.18s ease-out;
+}
+@keyframes mapin {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mapp button {
+    animation: none;
+  }
+}
+.mapp span {
+  font-weight: 600;
+}
+.mapp button > svg {
+  color: var(--c);
+}
+.mapp button::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: calc(50% - 6px);
+  border: 6px solid transparent;
+  border-top-color: var(--surf);
+  border-bottom: 0;
+}
+.mapp .rough {
+  border: 2px dashed var(--mut);
+}
+/* Une ville n'est pas un point : pas de pointe */
+.mapp .rough::after {
+  display: none;
+}
+.findl {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.findl small {
+  display: block;
+  color: var(--mut);
+}
+.mapp .on {
+  z-index: 2;
+  border-color: var(--acc);
+}
+.mapp .on::after {
+  border-top-color: var(--acc);
+}
+.mapp em {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--surf2);
+  color: var(--ink);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.mapz {
+  position: absolute;
+  z-index: 3;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  gap: 8px;
+}
+.mapz button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 15px;
+  background: var(--surf);
+  color: var(--ink);
+  box-shadow: 0 1px 5px rgb(0 0 0 / 0.25);
+}
+.mapc {
+  position: absolute;
+  z-index: 1;
+  bottom: 8px;
+  left: 12px;
+  color: var(--town);
+  font-weight: 650;
+}
+.mapa {
+  margin-bottom: 12px;
+}
+.maph {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 6px;
+}
+.maph .sp {
+  min-width: 0;
+}
+.maph .sp :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.maph small {
+  color: var(--mut);
+}
+.maph > .tn {
+  font-size: 19px;
+}
+@media (min-width: 900px) {
+  .mapb {
+    height: 560px;
+  }
+}
+#mapL .card + .card {
+  margin-top: 12px;
+}
+#mapL .fbr i {
+  background: var(--acc);
+}

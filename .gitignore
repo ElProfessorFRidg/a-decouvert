@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.tmp/
+__pycache__/
+.DS_Store
+
+# relevés bancaires : jamais dans le repo
+*.csv
+*.CSV
+*.zip
+!tests/fixtures/*.csv
+
+# app iPhone
+ios/build/
+ios/*.xcodeproj/
+*.ipa

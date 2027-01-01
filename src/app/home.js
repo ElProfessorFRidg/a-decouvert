@@ -1,0 +1,225 @@
+let homeOff = 0;
+const homeP = () => {
+  if (!homeOff) return { period: 'month' };
+  const p = period(homeOff);
+  return { period: 'custom', from: p.as, to: dkey(addD(p.b, -1)) };
+};
+const homeCan = d =>
+  d > 0
+    ? homeOff < 0
+    : S.pmode !== 'glissant' && TX.length > 0 && period(homeOff - 1).bs > firstDate().slice(0, 10);
+document.addEventListener('click', e => {
+  if (e.target.closest('a[href="#accueil"]') && view === 'accueil' && homeOff < 0) {
+    homeOff = 0;
+    dashIn = true;
+    renderDash();
+    scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' });
+  }
+});
+// Configuration de départ : période, revenu, budget, épargne (relançable depuis Réglages)
+// Configuration par étapes nommées : une étape ajoutée dans une mise à jour est proposée seule
+// à ceux qui avaient déjà tout fait
+const ONB_STEPS = ['profil', 'periode', 'revenu', 'budget', 'recap'],
+  ONB_V1 = ['periode', 'revenu', 'budget', 'recap'];
+const onbDone = () => S.onbSteps || (S.onb ? ONB_V1 : []);
+const onbMissing = () => ONB_STEPS.filter(k => !onbDone().includes(k));
+let onbSeq = null;
+function onbStart() {
+  const miss = onbMissing();
+  if (!miss.length) return;
+  const full = !onbDone().length;
+  onbSeq = (full ? ONB_STEPS : miss.filter(k => k !== 'recap')).map(k => ONB_STEPS.indexOf(k));
+  if (!onbSeq.length) {
+    S.onbSteps = ONB_STEPS.slice();
+    save();
+    return;
+  }
+  onboard(onbSeq[0]);
+}
+function onbFinish() {
+  S.onbSteps = [...new Set([...onbDone(), ...ONB_STEPS])];
+  S.onb = 1;
+  save();
+  closeSheet(true);
+  render();
+}
+function onboard(step = 0) {
+  if (!onbSeq || !onbSeq.includes(step)) onbSeq = ONB_STEPS.map((_, i) => i);
+  const pos = onbSeq.indexOf(step),
+    N = onbSeq.length,
+    ri = regIncomes(),
+    st = stats(0),
+    auto = ri.reduce((x, s) => x + s.mon, 0) || st.inc,
+    dots =
+      N > 1
+        ? `<div class="dots">${Array.from({ length: N }, (_, i) => `<i class="${i === pos ? 'on' : ''}"></i>`).join('')}</div>`
+        : '';
+  const nav = (back, next = 'Suivant') => {
+    back = pos > 0;
+    if (pos === N - 1) next = 'Terminer';
+    return `<div class="nav">${back ? '<button data-ob="back">Retour</button>' : ''}<button class="pri" data-ob="next">${next}</button></div>`;
+  };
+  const eur = v => String(Math.round(v) / 100).replace('.', ',');
+  let body = '';
+  if (step === 0)
+    body = `<h2>Tu es…</h2><div style="margin-top:12px">${PROFILES.map(([k, n]) => `<button class="pmo" data-pf="${k}" aria-pressed="${(S.profile || 'lyceen') === k}"><span class="sp"><b>${n}</b></span></button>`).join('')}</div>${nav(false)}`;
+  if (step === 1) {
+    const cur = S.pmode === 'glissant' ? 'g' : (S.startDay || 1) === 1 ? 'c' : 'j',
+      jd = cur === 'j' ? S.startDay : 15,
+      f = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
+      ex = (pm, sd) => {
+        const o = [S.pmode, S.startDay];
+        S.pmode = pm;
+        S.startDay = sd;
+        const p = period();
+        [S.pmode, S.startDay] = o;
+        return `${f(p.a)} → ${f(addD(p.b, -1))}`;
+      };
+    body = `<h2>Ta période</h2><div style="margin-top:12px"><button class="pmo" data-pm="c" aria-pressed="${cur === 'c'}"><span class="sp"><b>Mois civil</b><small>${ex('mois', 1)}</small></span></button><button class="pmo" data-pm="j" aria-pressed="${cur === 'j'}"><span class="sp"><b>Du <span class="pmA">${jd}</span> au <span class="pmA">${jd}</span></b><small id="pmJ">${ex('mois', jd)}</small></span><input id="pmDay" type="number" min="1" max="31" inputmode="numeric" value="${jd}" aria-label="Jour de début" style="width:4.2em;text-align:center"></button><button class="pmo" data-pm="g" aria-pressed="${cur === 'g'}"><span class="sp"><b>Mois glissant</b><small>${ex('glissant', 1)}</small></span></button></div>${nav(true)}`;
+  } else if (step === 2)
+    body = `<h2>Ce qui rentre par mois</h2>${ri.length ? `<div style="margin-top:10px">${ri.map(x => `<div class="ri2"><span>${esc(x.name)}</span><b class="tn pos">+${esc(fm(x.mon))}</b></div>`).join('')}</div>` : ''}<label class="f" for="obRev" style="margin-top:14px">Revenu par mois (€)</label><input id="obRev" inputmode="decimal" value="${eur(S.revSet ? S.rev : auto)}">${nav(true)}`;
+  else if (step === 3) {
+    const cur = S.autoBud || S.budget != null ? mtK() : 'conseil',
+      top = ['conseil', 'semaine', 'jour', 'fois', 'libre', 'habits', 'moi'],
+      row = k => mtRow(k, cur);
+    body = `<h2>Ta façon de gérer</h2><div style="margin-top:12px">${drawOnce(
+      () =>
+        `${top.map(row).join('')}<details class="addf"${top.includes(cur) ? '' : ' open'}><summary class="soft">Les autres</summary>${MT_LIST.flatMap(
+          x => x[1],
+        )
+          .filter(k => !top.includes(k))
+          .map(row)
+          .join('')}</details>`,
+    )}</div><div id="obM" ${cur === 'moi' ? '' : 'hidden'}><label class="f" for="obBud">Ton budget par mois (€)</label><input id="obBud" inputmode="decimal" value="${eur(S.budget ?? mtAdvice(stats(0)).v)}"></div>${nav(true)}`;
+  } else if (step === 4) {
+    const s2 = stats(0);
+    body = `<h2>C'est prêt</h2><div style="margin-top:12px"><div class="ri2"><span>Période</span><b>${esc(periodName(s2).replace(/^./, c => c.toUpperCase()))}</b></div><div class="ri2"><span>Revenu</span><b class="tn">${esc(fm(S.revSet ? S.rev : auto))}</b></div><div class="ri2"><span>Façon de gérer</span><b>${esc(MT[mtK()])}</b></div><div class="ri2"><span>Budget dépenses</span><b class="tn">${esc(fm(s2.dispo))}</b></div><div class="ri2"><span>Il te reste</span><b class="tn ${s2.rav < 0 ? 'neg' : 'pos'}">${esc(fm(s2.rav))}</b></div></div>${nav(true, 'Terminer')}`;
+  }
+  openSheet(
+    `<div class="onb">${HEAD('', `<span class="sm mut">${N > 1 ? pos + 1 + '/' + N : 'Nouveau'}</span>`)}${dots}${body}</div>`,
+    'Configuration',
+  );
+  const pmD = $('pmDay');
+  if (pmD) {
+    pmD.onclick = e => e.stopPropagation();
+    pmD.oninput = () => {
+      const v = Math.min(31, Math.max(1, parseInt(pmD.value) || 1));
+      sh.querySelectorAll('.pmA').forEach(x => (x.textContent = v));
+      const o = [S.pmode, S.startDay];
+      S.pmode = 'mois';
+      S.startDay = v;
+      const p = period();
+      [S.pmode, S.startDay] = o;
+      $('pmJ').textContent =
+        `${p.a.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} → ${addD(p.b, -1).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`;
+      sh.querySelectorAll('[data-pm]').forEach(b =>
+        b.setAttribute('aria-pressed', b.dataset.pm === 'j'),
+      );
+    };
+  }
+  sh.querySelectorAll('[data-pm]').forEach(
+    b =>
+      (b.onclick = () =>
+        sh.querySelectorAll('[data-pm]').forEach(x => x.setAttribute('aria-pressed', x === b))),
+  );
+  sh.querySelectorAll('[data-mt]').forEach(
+    b =>
+      (b.onclick = () => {
+        sh.querySelectorAll('[data-mt]').forEach(x => x.setAttribute('aria-pressed', x === b));
+        $('obM').hidden = b.dataset.mt !== 'moi';
+      }),
+  );
+  sh.querySelectorAll('[data-pf]').forEach(
+    b =>
+      (b.onclick = () =>
+        sh.querySelectorAll('[data-pf]').forEach(x => x.setAttribute('aria-pressed', x === b))),
+  );
+  const apply = () => {
+    if (step === 0) {
+      S.profile = sh.querySelector('[data-pf][aria-pressed="true"]')?.dataset.pf || 'lyceen';
+    }
+    if (step === 1) {
+      const b = sh.querySelector('[data-pm][aria-pressed="true"]')?.dataset.pm || 'c';
+      if (b === 'g') S.pmode = 'glissant';
+      else {
+        S.pmode = 'mois';
+        S.startDay = b === 'c' ? 1 : Math.min(31, Math.max(1, parseInt($('pmDay').value) || 1));
+      }
+    }
+    if (step === 2) {
+      const c = cents($('obRev').value || '');
+      if (wrong(['obRev', c == null, NOAMT])) return false;
+      const v = Math.abs(c);
+      if (ri.length && Math.abs(v - auto) <= 100 && !S.revSet) {
+        S.revSet = false;
+      } else {
+        S.revSet = true;
+        S.rev = v;
+      }
+    }
+    if (step === 3) {
+      const k = sh.querySelector('[data-mt][aria-pressed="true"]').dataset.mt,
+        c = k === 'moi' ? cents($('obBud').value || '') : null;
+      if (k === 'moi' && wrong(['obBud', c == null, NOAMT])) return false;
+      if (k !== mtK() || k === 'moi')
+        mtSet(k, mtDraft(k), { ...mtBase(k), budget: c && Math.abs(c) });
+    }
+    return true;
+  };
+  sh.querySelector('[data-ob="next"]').onclick = () => {
+    if (!apply()) return;
+    save();
+    if (pos < N - 1) onboard(onbSeq[pos + 1]);
+    else onbFinish();
+  };
+  sh.querySelector('[data-ob="back"]')?.addEventListener('click', () => {
+    if (apply()) {
+      save();
+      onboard(onbSeq[pos - 1]);
+    }
+  });
+}
+
+function periodSheet() {
+  const f = d =>
+      d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace(/^1 /, '1er '),
+    cur = S.pmode === 'glissant' ? 'g' : (S.startDay || 1) === 1 ? 'c' : 'j';
+  let jd = cur === 'j' ? S.startDay : 15;
+  const ex = (pm, sd) => {
+    const o = [S.pmode, S.startDay];
+    S.pmode = pm;
+    S.startDay = sd;
+    const p = period();
+    [S.pmode, S.startDay] = o;
+    return `${f(p.a)} → ${f(addD(p.b, -1))}`;
+  };
+  const html =
+    () => `${HEAD('Période')}<button class="pmo" data-pm="c" aria-pressed="${cur === 'c'}"><span class="sp"><b>Mois civil</b><small>${ex('mois', 1)}</small></span></button>
+   <button class="pmo" data-pm="j" aria-pressed="${cur === 'j'}"><span class="sp"><b>Du <span id="pmA">${jd}</span> au <span id="pmB">${jd}</span></b><small id="pmJ">${ex('mois', jd)}</small></span><input id="pmDay" type="number" min="1" max="31" inputmode="numeric" value="${jd}" aria-label="Jour de début" style="width:4.2em;text-align:center"></button>
+   <button class="pmo" data-pm="g" aria-pressed="${cur === 'g'}"><span class="sp"><b>Mois glissant</b><small>${ex('glissant', S.startDay || 1)}</small></span></button>`;
+  openSheet(html(), 'Période');
+  const inp = $('pmDay');
+  inp.onclick = e => e.stopPropagation();
+  inp.oninput = () => {
+    const v = Math.min(31, Math.max(1, parseInt(inp.value) || 1));
+    jd = v;
+    $('pmA').textContent = v;
+    $('pmB').textContent = v;
+    $('pmJ').textContent = ex('mois', v);
+  };
+  sh.querySelectorAll('[data-pm]').forEach(
+    b =>
+      (b.onclick = () => {
+        const m = b.dataset.pm;
+        if (m === 'g') S.pmode = 'glissant';
+        else {
+          S.pmode = 'mois';
+          S.startDay = m === 'c' ? 1 : jd;
+        }
+        save();
+        closeSheet(true);
+        render();
+      }),
+  );
+}
+let onbShown = false;
