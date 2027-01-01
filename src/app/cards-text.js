@@ -1,32 +1,62 @@
 // Textes des cartes à partager. « ! » : trash, « # » : sans pitié. Les valeurs entre accolades
 // viennent de `tuFacts` : une carte ne dit rien qui ne soit pas dans les opérations.
 const CD_TICKET = {
-  shop: `Au pigeon content
-Chez Bip
-La bonne poire
-Au bout du rouleau
-Sans contact ni regret
-Craquage et fils`,
-  extra: `Dont réflexion|0 %
-Dont utile|non
-Remise dignité|épuisée
-Points fidélité|trop
-Regrets|à venir
-Sac|de nœuds
-Volonté|en rupture
-Bon sens|sur commande
-!Honte|offerte
-!Rendu cerveau|rien
-#Bordel|compris
-#Conseil gratuit|arrête, putain`,
-  foot: `Ni repris, ni échangé, ni assumé.
-Merci de votre faiblesse.
-Conservez ce ticket. Pour le procès.
-À très vite. On sait que c'est vrai.
-!Ouvert tous les jours, à cause de vous.
-!Une enquête de satisfaction est ouverte. Une enquête tout court, aussi.
-#Merci abruti, et à très vite.
-#On vous aime. Enfin, on aime votre carte, putain.`,
+  // Sous chaque achat, ce qu'on se raconte en payant. Avec {n}, il faut y être retourné
+  dit: {
+    alcool: `« Juste un verre. »
+« Je reste pas longtemps. »
+« La dernière », {n} fois
+!« Vas-y, c'est la mienne. » Encore.
+!Je voulais juste aux toilettes
+#J'ai payé pour des inconnus, putain`,
+    gras: `« Demain, je cuisine. »
+« Demain, je cuisine », {n} fois
+!« Une petite faim. » Menu maxi.
+!J'avais mangé. Ça change rien.
+#Mangé debout, dans le noir, comme un rat`,
+    livraison: `Le frigo était plein
+« Trop loin pour marcher. »
+!Le livreur m'a dit « à demain »
+!Commandé pour deux. J'étais seul.
+#Il pleuvait. Sur lui.`,
+    sapes: `L'étiquette est encore dessus
+« Je le mettrai souvent. »
+!Une taille en dessous, par optimisme
+#Le miroir du magasin ment, l'enfoiré`,
+    vtc: `Le bus arrivait dans 4 minutes
+« Je suis crevé », {n} fois
+!« C'est plus rapide. » Bouchons.
+#J'ai fait semblant de dormir`,
+    resto: `« On partage ? » J'avais pris une salade.
+« Je regarde juste le menu. »
+!J'ai dit « pas de dessert ». Deux cuillères.
+#J'ai ri à la blague du serveur, putain`,
+    cafe: `« Pour tenir. » Jusqu'au prochain.
+{n} cafés, toujours fatigué
+!J'ai payé la chaise et le wifi`,
+    boul: `« Juste une baguette. »
+!Partie entière, arrivée en miettes
+!« Et avec ça ? » J'ai craqué.`,
+    grignote: `J'avais pas faim
+!Fini avant la sortie du magasin`,
+    jeux: `Installé. Pas lancé.
+!Je perds aussi dans la version payante`,
+    tech: `L'ancien marchait
+!Il me fallait le câble qui va avec`,
+    activites: `« Ça va me changer les idées. »
+!J'ai filmé. J'ai jamais regardé.`,
+  },
+  rien: `Aucun souvenir
+« C'est pour offrir. » C'est chez moi.
+!Je sais plus ce que c'est`,
+  foot: `On m'a demandé si je voulais le ticket. J'ai dit non.
+Rien de tout ça était sur la liste.
+J'étais venu pour des piles.
+!La caissière a dit « bon courage ».
+!« Accepté », à chaque fois. J'espérais presque un refus.
+!J'ai gardé le ticket pour me faire rembourser. Par qui ?
+#« Accepté », {n} fois. Personne m'a retenu, bande de lâches.
+#J'ai tout relu. J'ai honte. J'y retourne vendredi, putain.`,
 };
 // Matière : ce qu'on lui reproche quand elle marche trop bien
 const CD_NOTES = {
@@ -427,100 +457,182 @@ Connu pour ses « petits plaisirs ».
 !Armé d'une carte. S'en sert mal.
 #Extrêmement con. Ne pas approcher avec un terminal.`,
 };
+// « ~ » : seulement là où on entre vraiment, pas chez un chauffeur ni sur un site
+// Ici repose | ce qui s'est passé, puis l'épitaphe
 const CD_DECES = {
-  suite: `La cérémonie aura lieu à la caisse.
-On lui avait dit de faire attention.
-Il était si jeune. Et si mal géré.
-!L'assassin sera présent. Il paiera sans contact.
-#Son assassin va bien, putain. Il a même repris un dessert.`,
-  fin: `Ni fleurs, ni virements.
-Une minute de silence. Pas de bip.
-!Merci de ne pas envoyer d'argent. Il le dépenserait.
-#Repose en paix. Avec lui, t'avais aucune chance, bordel.`,
+  paie: `la moitié de ma paie|{a} – {b}
+=
+Partie comme elle est venue : par virement. Puis par carte.
+Elle avait dit qu'elle tiendrait jusqu'au 30.
+!L'autre moitié dort habillée.
+!On la savait fragile. Pas à ce point.
+#Je lui avais promis un livret, à cette conne.`,
+  fid: `« C'est la dernière fois »|{n} passages chez {m} en 30 jours
+=
+Il y croyait vraiment. À chaque fois.
+!Revu le lendemain, en pleine forme.
+!Ses proches demandent qu'on arrête de le croire.
+#Même moi, je m'écoute plus, putain.`,
+  double: `« Une fois, ça suffit »|{n} fois chez {m}, le même jour
+=
+Parti trop tôt. Revenu aussitôt.
+!~Ils ont dit « déjà ? ». J'ai dit « encore ».
+#J'ai tenu quelques heures. Un héros, putain.`,
+  tard: `« Ce soir, je rentre tôt »|{D}, {h}, {m}
+=
+Vu pour la dernière fois avec son manteau.
+!Ses derniers mots : « allez, un petit truc ».
+!Il avait déjà dit au revoir à tout le monde.
+#Le lendemain, c'est moi qu'on aurait dû enterrer.`,
+  record: `{v}|Nés et morts le même jour. {D}.
+=
+{n} paiements. Ils ont rien senti.
+!Je suis rentré en disant « j'ai rien fait ».
+#Aucun survivant. J'ai dormi comme un bébé, putain.`,
+  heures: `{h} de ma vie|Échangées contre {v} {x}
+=
+Le réveil, le trajet, le chef. Tout ça pour ça.
+!Je recommence lundi.
+#J'ai dit « bonjour » à des cons pour ça.`,
+  prel: `« Je résilie demain »|{m}, {x} par an
+=
+Demain est jamais arrivé.
+!Le mot de passe est enterré avec.
+#J'ai cherché le bouton deux minutes. J'ai abandonné, putain.`,
+  serre: `mon budget|Il lui restait {v} pour {n} jours
+=
+On a tout essayé. Sauf arrêter.
+!Il bouge encore. Ne regardez pas.
+#On l'a réanimé. Il a commandé, ce con.`,
+  rythme: `« C'est pas grand-chose »|{x} par an chez {m}, à ce rythme
+=
+Tué par une multiplication.
+!Par douze, il faisait moins le malin.
+#Je savais pas compter. J'aurais préféré pas apprendre, putain.`,
 };
 // Le chiffre, ce qu'il compte, puis une ligne. Sans préfixe, elle reste sérieuse
 const CD_NUM = {
   fid: `{n}|passages chez {m} en 30 jours.
 =
-C'est plus une habitude, c'est un abonnement.
-Je les ai comptés deux fois. Même résultat.
-Et chaque fois, c'était « vite fait ».
-!Y'a des mariages avec moins de rendez-vous.
-!J'y vais plus souvent que chez mes potes.
-!Aucune carte de fidélité est assez grande.
-#Qu'ils me versent un salaire, putain.
-#Un aimant et un con. Devine lequel je suis.`,
+On me demande plus ce que je veux. On me demande si ça va.
+~Ils m'ont prévenu de leurs jours de fermeture. Personnellement.
+Chaque fois, c'était « vite fait ».
+!J'avais dit « une fois par semaine ». J'ai dû mal compter.
+!J'y pense le matin. Je tiens jusqu'au soir.
+!~Un client m'a demandé où étaient les toilettes. Je savais.
+!~Un nouveau m'a demandé si je bossais là.
+!~J'ai dit « à demain » en partant. Ça a fait rire personne.
+#~Ils ont refait la déco. De rien, bande de rats.
+#J'ai boudé deux jours. Personne l'a remarqué, putain.`,
   rythme: `{x}|par an chez {m}, si je continue comme ça.
 =
-Par petits bouts, ça faisait moins peur.
-Dit comme ça, hein.
-J'aurais préféré pas savoir.
-!C'est des vacances. Que je prendrai pas.
-!C'est presque un actionnaire, à ce stade.
-#Je me suis fait dépouiller, et j'ai dit merci.
-#Voilà ce que coûte un con à l'année. Moi, en l'occurrence.`,
+J'ai fait le calcul dans le bus. J'ai raté mon arrêt.
+J'ai vérifié deux fois. J'aurais dû m'arrêter à zéro.
+!J'ai demandé si je touchais une part. Ils ont rigolé. Pas moi.
+!~À ce prix-là, je veux un double des clés.
+#Et ils me demandent encore si j'ai la carte de fidélité, putain.
+#Je finance les vacances d'un mec qui m'appelle « chef ».`,
   heures: `{h}|de boulot pour payer {v} {x}.
 =
-Une vraie semaine passe plus vite que ça.
-Le temps, lui, il se rembourse pas.
-Je referais peut-être pas l'échange.
-!J'ai pointé pour ça.
-!Mon patron et moi, on bosse pour les mêmes gens.
-#J'ai vendu ma vie au kilo, putain.
-#Esclave, mais bien servi.`,
+J'ai souri à des clients pour ça.
+Si je démissionne, ça revient au même.
+!J'ai fait des réunions pour ça. Des réunions.
+!Mon réveil sonne pour eux.
+#Je bosse gratuitement, avec une étape en plus.
+#J'ai dit « pas de souci » à mon chef pour ça, putain.`,
   record: `{v}|en une seule journée. {D}, {n} paiements.
 =
-Une date à retenir. Ou pas.
-Je m'en souviens à peine. Mon compte, très bien.
-!Le terminal a demandé une pause.
-!On devrait en faire un jour férié.
-#Quelqu'un aurait dû me plaquer au sol.
-#C'était pas une journée, c'était un braquage.`,
+Je suis rentré en disant « j'ai rien fait aujourd'hui ».
+Le lendemain, j'ai ouvert l'appli d'un seul œil.
+!Le matin, j'avais encore une bonne image de moi.
+!J'ai cru à un piratage. C'était moi.
+#Me faire braquer, ça m'aurait coûté moins cher.
+#Et j'étais même pas en forme, putain.`,
   tard: `{h}|et je payais {v} chez {m}.
 =
-Rien de bien ne se paie à cette heure-là.
-Demain, ça faisait moins cher.
-!L'heure où on a plus d'amis, juste un sans contact.
-!Mon cerveau dormait. Ma carte, non.
-#À cette heure-là, même les voleurs dorment, putain.
-#Personne m'a arrêté. Bande de lâches.`,
+J'avais dit « je rentre tôt ». Techniquement, il était tôt.
+Le lendemain, j'ai cru à une erreur de la banque.
+!~J'ai eu mon code du premier coup. J'étais fier.
+!~On m'a dit « bon courage ». On parlait pas du trajet.
+#Plus de batterie, plus de voix, et encore ma carte.
+#~J'ai dit merci trois fois. Dont une à la porte.`,
   zero: `{n}|jours sans rien dépenser, sur 30.
 =
-Ça se voit pas de l'extérieur. Moi, je sais.
-Un jour à la fois. Ça marche.
-C'est plus que la plupart des gens.
-!On m'a demandé si j'étais malade.
-!Ma carte a cru que j'étais mort.
-#Et sans pleurer. Enfin, presque, putain.`,
+J'en parle à tout le monde. On m'invite moins.
+Je suis passé devant une vitrine. J'ai pas ralenti.
+!Ma banque a failli appeler pour prendre des nouvelles.
+!Je suis resté chez moi, sans bouger. Ça compte.
+#Sans être con, {n} jours. Pas d'affilée, faut pas déconner.
+#Personne m'a félicité, bande d'ingrats.`,
   paie: `{n} jours|pour voir partir la moitié d'une paie.
 =
-Le mois en compte trente.
-Le reste, c'est de l'apnée.
-!Un yaourt tient plus longtemps.
-!Elle avait même pas posé ses valises.
-#Je l'ai pas dépensée, je l'ai abattue.
-#Même un poisson rouge me survit, putain.`,
+Le virement était encore tiède.
+J'avais prévenu personne. Les terminaux étaient au courant.
+!« Ce mois-ci, je fais gaffe. » Puis y'a eu vendredi.
+!L'autre moitié dort habillée.
+#J'ai rien acheté de bien. J'ai cherché, putain.
+#Je l'attends un mois, elle reste une semaine. Une ex, quoi.`,
   suite: `{n}|jours d'affilée avec au moins une dépense.
 =
-Aucun jour de repos. Pour personne.
-Demain, j'essaie zéro.
-!Le seul truc que j'arrive à tenir.
-!Duolingo est jaloux.
-#Même les cons font des pauses. Moi, non.`,
-  baisse: `{n} %|de moins en {X}, en un mois.
+Même le dimanche. Même quand tout est fermé.
+Le jour où j'arrête, ma banque lance une alerte.
+!Le sport, j'ai tenu trois jours. Ça, sans forcer.
+!Aucune blessure. Un vrai professionnel.
+#Si c'était du sport, je serais insupportable.
+#Pas un jour de repos, putain. Même Dieu en a pris un.`,
+  baisse: `−{n} %|en {X}, en un mois.
 =
-Personne applaudit. Alors je le fais.
-C'est moi qui l'ai fait.
-Le plus dur, c'est le mois d'après.
-!Je me reconnais plus.
-#Pas mal, pour quelqu'un d'aussi con.`,
+J'ai rien changé. J'ai dû oublier un truc.
+Je l'ai raconté à quelqu'un. Il regardait son téléphone.
+!J'ai failli m'offrir un truc pour fêter ça.
+!J'attends que quelqu'un le remarque.
+#Ils ont dû croire que j'étais mort.
+#Ça va pas durer, mais putain, c'est beau.`,
+  hausse: `+{n} %|en {X}, en un mois.
+=
+J'ai rien senti. C'est bien fait, leur truc.
+J'ai cherché un coupable. J'étais seul dans la pièce.
+!J'avais dit « je lève le pied ». J'ai pas dit lequel.
+!Y'a une courbe. Elle sort de l'écran.
+#Personne m'a retenu. Vous étiez où, putain ?`,
   annee: `{v}|{x} depuis janvier.
 =
-Je garde ce chiffre pour moi. Enfin, je gardais.
-Un café par-ci, un petit truc par-là.
-!J'aurais pu avoir un vrai truc. J'ai eu ça.
-!Mon banquier a encadré le relevé.
-#Et je m'en souviens même pas, putain.`,
+J'ai rien à montrer. Même pas une photo nette.
+Et quand on me demande, je dis « ça va, je gère ».
+!J'aurais pu avoir un scooter. J'ai des souvenirs flous.
+!J'ai dit « une fois de temps en temps ». Y'a eu du temps.
+#Et je demande encore « on fait quoi ce soir ? ».`,
+  double: `{n} fois|chez {m}, le même jour.
+=
+J'avais oublié un truc. Moi, apparemment.
+~La deuxième fois, j'ai évité les regards.
+!~Ils ont dit « déjà ? ». J'ai dit « c'est pour un ami ».
+!~J'ai changé de veste entre les deux.
+#~Ils m'ont reconnu tout de suite, ces enfoirés.`,
+  prel: `{x}|par an pour {m}.
+=
+Je résilie demain. Ça fait un moment que c'est demain.
+J'y pense une fois par mois, le jour où ça part.
+!Je l'ouvre de temps en temps, pour qu'il se sente utile.
+#J'ai plus le mot de passe, putain.
+#On n'a jamais rompu. On se parle plus, et je paye.`,
+  we: `{n} %|de mes dépenses tombent le week-end.
+=
+Du lundi au vendredi, je suis quelqu'un de bien.
+!Le lundi, je change de vie. Ça tient quatre jours.
+!Enlevez-moi le samedi et je suis riche.
+#Deux jours sur sept, y'a plus personne là-haut, putain.`,
+  jour: `{v}|en moyenne, le {d}.
+=
+Les autres jours, je récupère.
+!Si on supprime le {d}, je suis riche.
+!J'ai rien contre le {d}. C'est lui qui a un problème avec moi.
+#Enfermez-moi le {d}, putain.`,
+  heure: `{n}|paiements entre {h} et {x}, en 30 jours.
+=
+Faut juste m'occuper une heure par jour.
+!À cette heure-là, cachez ma carte.
+#Une heure par jour, je suis con. Au moins, c'est régulier.`,
 };
 const CD_TOP5 = {
   t: `Mon top 5

@@ -490,7 +490,8 @@ function tuFacts(F, H, ia = false) {
   if (pay) {
     const d0 = day(pay),
       n = halfOf(pay);
-    if (n >= 2 && n <= 14) A('paie', d0, { n });
+    if (n >= 2 && n <= 14)
+      A('paie', d0, { n, a: dShort(d0), b: dShort(dkey(addD(E.pYMD(d0), n - 1))) });
     const t = M.filter(t => day(t) === d0 && t.d > pay.d && name(t) && !lunch(t)).at(-1);
     if (t) A('apres', t.id, { c: t.cat, q: when(d0), m: name(t), v: fm(-t.amt) });
   }

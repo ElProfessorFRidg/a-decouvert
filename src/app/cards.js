@@ -179,6 +179,16 @@ function cdPick(list, o = {}) {
   cdOld = [...cdOld, t].slice(-60);
   return tuFill(t, o);
 }
+const CD_LOIN = new Set(['vtc', 'livraison', 'en_ligne', 'shop_autre']);
+/** La chute d'un fait, sans celles qui parlent d'un lieu quand il n'y en a pas. */
+const cdEnd = (s, o) =>
+  cdPick(
+    s
+      .split('\n')
+      .filter(t => !CD_LOIN.has(o.c) || !/^[!#]?~/.test(t))
+      .map(t => t.replace('~', '')),
+    o,
+  );
 /** Les faits de la personne, rangés par genre. */
 function cdData() {
   const F = vanFacts(),
@@ -201,8 +211,9 @@ function cdData() {
     const core = m.replace(NAME_ART, '');
     if (core.length > 2) names.add(core);
     if (!TU_OK(t.cat)) return;
-    const b = (by[m] = by[m] || { m, n: 0, v: 0, c: t.cat });
+    const b = (by[m] = by[m] || { m, n: 0, v: 0, c: t.cat, T: [] });
     b.n++;
+    b.T.push(t);
     b.v -= t.amt;
   });
   for (const k in TU_NOM) T[k] = X.filter(t => HAB[k][0].includes(t.cat));
@@ -249,7 +260,8 @@ const cdEnds = () =>
     .sort((a, b) => b.length - a.length);
 
 // On ne passe pas « chez » un chauffeur
-const cdTrip = (t, cat) => (cat === 'vtc' ? t.replace('passages chez', 'trajets avec') : t);
+const cdTrip = (t, cat) =>
+  cat === 'vtc' ? t.replace('passages chez', 'trajets avec').replace('fois chez', 'fois avec') : t;
 
 // Chaque modèle : ce qu'il lui faut (`make` rend null sinon), puis son dessin
 const CARDS = {
@@ -326,19 +338,24 @@ const CARDS = {
       const fresh = all.filter(x => !cdOld.includes(id(x))),
         x = rnd(fresh.length ? fresh : all),
         [t, s] = CD_NUM[x[0]].split('\n=\n'),
-        o = x[0] === 'baisse' ? { ...x[1], X: x[1].X.toLowerCase().replace('vtc', 'VTC') } : x[1];
+        o = /^(baisse|hausse)$/.test(x[0])
+          ? { ...x[1], X: x[1].X.toLowerCase().replace('vtc', 'VTC') }
+          : x[1];
       cdOld = [...cdOld, id(x)].slice(-60);
       const [a, b] = cdTrip(tuFill(t, o), o.c).split('|');
-      return { a, b, s: cdPick(s, o) };
+      return { a, b, s: cdEnd(s, o) };
     },
     draw(c, x, P, h) {
       const [bg, ink, two] = P;
       c.fillStyle = bg;
       c.fillRect(0, 0, CD_W, CD_H);
       const A = { w: 940, size: 620, font: CD_F.big, lh: 0.86, n: 1, min: 120, fill: two },
-        B = { w: 920, size: 88, font: CD_F.bold, lh: 1.14, h: 420, fill: ink },
-        C = { w: 920, size: 52, font: CD_F.ui, lh: 1.3, h: 220, fill: ink, even: true },
-        ha = cdText(c, h(x.a), 0, 0, { ...A, dry: true }).h + 60,
+        B = { w: 920, size: 64, font: CD_F.ui, lh: 1.2, h: 300, fill: ink, even: true },
+        // La chute se lit avant le reste : c'est elle qu'on partage
+        C = { w: 920, size: 92, font: CD_F.bold, lh: 1.12, h: 440, fill: ink, even: true },
+        big = cdText(c, h(x.a), 0, 0, { ...A, dry: true }),
+        // « jours » descend sous la ligne
+        ha = big.h + 60 + (/[gjpqy]/.test(x.a) ? big.s * 0.12 : 0),
         hb = cdText(c, h(x.b), 0, 0, { ...B, dry: true }).h + 64,
         hc = cdText(c, h(x.s), 0, 0, { ...C, dry: true }).h;
       let y = (CD_TOP + CD_BOT - ha - hb - hc) / 2;
@@ -417,102 +434,101 @@ const CARDS = {
   ticket: {
     n: 'Ticket',
     make(D) {
-      const L = D.top.slice(0, 7);
+      const L = D.top.slice(0, 5);
       if (L.length < 3) return null;
-      const extra = [];
-      while (extra.length < 3) {
-        const e = cdPick(CD_TICKET.extra);
-        if (!extra.includes(e)) extra.push(e);
-      }
+      const seen = new Set(),
+        lv = { hard: 2, trash: 1 }[VAN()] || 0,
+        // Une ligne vraie sur l'heure ou le jour, sinon l'excuse
+        say = x => {
+          const late = x.T.filter(t => !t.noTime && +t.d.slice(11, 13) < 5),
+            days = x.T.map(t => E.effDate(t)),
+            twice = Math.max(...days.map(d => days.filter(y => y === d).length)),
+            k = Object.keys(CD_TICKET.dit).find(k => HAB[k][0].includes(x.c)),
+            own = (CD_TICKET.dit[k] || CD_TICKET.rien)
+              .split('\n')
+              .filter(t => mixLv(t)[0] <= lv && (x.n >= 3 || !t.includes('{n}'))),
+            vrai = [
+              late.length && x.n > 1 && `Dont ${late.length} après minuit`,
+              late.length &&
+                x.n === 1 &&
+                `À ${+late[0].d.slice(11, 13)} h ${late[0].d.slice(14, 16)}`,
+              twice > 1 && `${twice} fois le même jour`,
+            ].filter(t => t && !seen.has(t)),
+            fresh = own.filter(t => !seen.has(t)),
+            t =
+              vrai.length && Math.random() < 0.5
+                ? rnd(vrai)
+                : cdPick(fresh.length ? fresh : own, { n: x.n });
+          seen.add(t);
+          own.filter(o => tuFill(mixLv(o)[1], { n: x.n }) === t).forEach(o => seen.add(o));
+          return t;
+        },
+        n = L.reduce((a, x) => a + x.n, 0),
+        tot = L.reduce((a, x) => a + x.v, 0);
       return {
-        shop: cdPick(CD_TICKET.shop),
-        L,
-        tot: L.reduce((a, x) => a + x.v, 0),
-        extra: extra.map(e => e.split('|')),
-        foot: cdPick(CD_TICKET.foot),
-        no: Math.floor(Math.random() * 900 + 100),
+        L: L.map(({ m, n, v, ...x }) => ({ m, n, v, t: say({ n, ...x }) })),
+        tot,
+        n,
+        h: S.taux > 0 && tot >= S.taux * 2 ? `${Math.round(tot / S.taux)} h` : '',
+        foot: cdPick(CD_TICKET.foot, { n }),
       };
     },
     draw(c, x, P, h) {
       c.fillStyle = P[0];
       c.fillRect(0, 0, CD_W, CD_H);
-      const w = 820,
-        X = 130,
-        m = 56,
+      const w = 880,
+        X = 100,
+        m = 60,
         ink = '#1c1c1a',
-        row = 66,
-        H = 760 + x.L.length * row,
-        Y = Math.max(CD_TOP - 40, (CD_H - H) / 2 - 20);
-      c.save();
-      c.translate(CD_W / 2, CD_H / 2);
-      c.rotate(-0.022);
-      c.translate(-CD_W / 2, -CD_H / 2);
+        soft = '#5d5b53',
+        row = 128,
+        F = { size: 40, font: CD_F.ui, n: 3, lh: 1.25, align: 'center', even: true },
+        T = (t, y, o) => cdText(c, t, X + m, y, { w: w - 2 * m, fill: ink, n: 1, ...o }),
+        hf = T(h(x.foot), 0, { ...F, dry: true }).h,
+        H = 396 + x.L.length * row + (x.h ? 62 : 0) + hf,
+        Y = (CD_TOP + CD_BOT - H) / 2,
+        teeth = 22;
       cdShade(c, () => {
         c.beginPath();
         c.moveTo(X, Y);
-        for (let i = 0; i < 20; i++) {
-          c.lineTo(X + (i + 0.5) * (w / 20), Y - 20);
-          c.lineTo(X + (i + 1) * (w / 20), Y);
+        for (let i = 0; i < teeth; i++) {
+          c.lineTo(X + (i + 0.5) * (w / teeth), Y - 20);
+          c.lineTo(X + (i + 1) * (w / teeth), Y);
         }
         c.lineTo(X + w, Y + H);
-        for (let i = 20; i > 0; i--) {
-          c.lineTo(X + (i - 0.5) * (w / 20), Y + H + 20);
-          c.lineTo(X + (i - 1) * (w / 20), Y + H);
+        for (let i = teeth; i > 0; i--) {
+          c.lineTo(X + (i - 0.5) * (w / teeth), Y + H + 20);
+          c.lineTo(X + (i - 1) * (w / teeth), Y + H);
         }
         c.closePath();
         c.fillStyle = '#fbfaf4';
         c.fill();
       });
-      const T = (t, y, o) => cdText(c, t, X + m, y, { w: w - 2 * m, fill: ink, n: 1, ...o });
-      let y = Y + 50;
-      T(x.shop, y, { size: 84, font: CD_F.big, up: true, align: 'center', lh: 1 });
-      y += 96;
-      T(`Caisse ${x.no}, 30 derniers jours`, y, { size: 30, font: CD_F.monl, align: 'center' });
-      y += 62;
-      cdLine(c, X + m, y, X + w - m, y, ink, 3, [12, 10]);
-      y += 24;
-      const pair = (a, b, y, o = {}) => {
-        const s = o.size || 34,
-          f = o.font || CD_F.mono,
-          rb = cdText(c, b, X + m, y, {
-            w: w - 2 * m,
-            size: s,
-            font: f,
-            fill: ink,
-            align: 'right',
-            n: 1,
-          });
-        c.font = f(rb.s);
-        const bw = c.measureText(cdBare(cdGlue(b))).width;
-        T(a, y, { size: s, font: f, w: w - 2 * m - bw - 24 });
+      const pair = (a, b, y, o) => {
+        const rb = T(b, y, { ...o, align: 'right' });
+        T(a, y, { ...o, w: w - 2 * m - rb.w - 24 });
       };
+      let y = Y + 48;
+      pair('30 jours', `${x.n} passages`, y, { size: 34, font: CD_F.mono });
+      y += 64;
+      cdLine(c, X + m, y, X + w - m, y, ink, 4, [14, 12]);
+      y += 30;
       x.L.forEach(l => {
-        pair(h(l.m) + (l.n > 1 ? ` x${l.n}` : ''), h(f0(l.v)), y);
+        pair(h(l.m) + (l.n > 1 ? ` x${l.n}` : ''), h(f0(l.v)), y, { size: 46, font: CD_F.mono });
+        T(h(l.t), y + 58, { size: 37, font: CD_F.ui, fill: soft });
         y += row;
       });
-      y += 10;
-      cdLine(c, X + m, y, X + w - m, y, ink, 3, [12, 10]);
-      y += 22;
-      pair('TOTAL', h(f0(x.tot)), y, { size: 68, font: CD_F.wide });
-      y += 108;
-      x.extra.forEach(e => {
-        pair(e[0], e[1], y, { size: 30, font: CD_F.monl });
-        y += 46;
-      });
-      y += 22;
-      // Un code-barres : la même graine donne les mêmes barres
-      let bx = X + m + 60,
-        k = x.no;
-      while (bx < X + w - m - 60) {
-        k = (k * 73 + 41) % 997;
-        const bw = 3 + (k % 4) * 3;
-        c.fillStyle = ink;
-        c.fillRect(bx, y, bw, 96);
-        bx += bw + 4 + (k % 3) * 3;
+      cdLine(c, X + m, y, X + w - m, y, ink, 4, [14, 12]);
+      y += 24;
+      pair('TOTAL', h(f0(x.tot)), y, { size: 96, font: CD_F.wide });
+      y += 126;
+      if (x.h) {
+        pair('En heures de boulot', x.h, y, { size: 36, font: CD_F.mono });
+        y += 62;
       }
-      y += 118;
-      T(x.foot, y, { size: 32, font: CD_F.mono, align: 'center', n: 2, lh: 1.3 });
-      c.restore();
+      cdLine(c, X + m, y, X + w - m, y, ink, 4, [14, 12]);
+      y += 36;
+      T(h(x.foot), y, F);
     },
   },
   bulletin: {
@@ -1045,72 +1061,74 @@ const CARDS = {
     },
   },
   deces: {
-    n: 'Avis de décès',
+    n: 'Tombe',
     make(D) {
-      if (!['trash', 'hard'].includes(VAN()) || !D.H.on.claque) return null;
-      const s = D.F.s,
-        paie = D.K.paie?.[0],
-        A = [];
-      if (s.rav < 0)
-        A.push([
-          `Le budget de ${D.month.toLowerCase()}`,
-          "Parti avant la fin du mois, comme il l'avait toujours craint.",
-        ]);
-      if (paie) A.push(['Ma dernière paie', `La moitié nous a quittés en ${paie.n} jours.`]);
-      if (D.K.serre)
-        A.push([
-          'Mon reste du mois',
-          `Il tenait encore à ${D.K.serre[0].v}. ${D.K.serre[0].n} jours, c'était trop.`,
-        ]);
-      A.push(['Ma volonté', 'Partie sans contact, au milieu d’un rayon.']);
-      const [t, a] = rnd(A),
-        L = D.top
-          .filter(x => x.n >= 2)
-          .sort((a, b) => b.n - a.n)
-          .slice(0, 2)
-          .map(x => cdTrip(`${x.n} passages ${nameAt(x.m, x.c)}`, x.c));
-      return {
-        t,
-        a,
-        b: `Laisse derrière : ${L.length ? L.join(', ') : 'un frigo vide'} et beaucoup de questions.`,
-        s: cdPick(CD_DECES.suite),
-        f: cdPick(CD_DECES.fin),
-      };
+      if (!['trash', 'hard'].includes(VAN())) return null;
+      const all = Object.keys(CD_DECES).flatMap(k => (D.K[k] || []).map(o => [k, o])),
+        id = x => 'rip' + x[0] + (x[1].m || x[1].v || '');
+      if (!all.length) return null;
+      const fresh = all.filter(x => !cdOld.includes(id(x))),
+        x = rnd(fresh.length ? fresh : all),
+        [t, s] = CD_DECES[x[0]].split('\n=\n');
+      cdOld = [...cdOld, id(x)].slice(-60);
+      const [a, b] = cdTrip(tuFill(t, x[1]), x[1].c).split('|');
+      return { a, b, s: cdEnd(s, x[1]) };
     },
     draw(c, x, P, h) {
-      const ink = '#141414',
-        X = 90,
-        w = 900,
-        C = { w: 760, fill: ink, align: 'center', even: true };
-      c.fillStyle = P[0];
+      const [bg] = P,
+        stone = '#d6d4cc',
+        cut = '#25252a',
+        X = 130,
+        w = 820,
+        top = CD_TOP + 10,
+        foot = 1270,
+        C = { w: 660, fill: cut, align: 'center', even: true };
+      c.fillStyle = bg;
       c.fillRect(0, 0, CD_W, CD_H);
-      // Plus il y a à dire, plus on écrit petit : le cadre ne sort pas de la zone visible
-      let k = 1.06,
-        rows,
-        H;
-      do {
-        k -= 0.06;
-        rows = [
-          ['Avis de décès', { size: 54, font: CD_F.text, n: 1 }, 56],
-          [x.t, { size: 150, font: CD_F.serif, h: 480, lh: 1.04 }, 52],
-          [x.a, { size: 62, font: CD_F.ital, h: 300, lh: 1.28 }, 64],
-          [x.b, { size: 54, font: CD_F.text, h: 320, lh: 1.32 }, 40],
-          [x.s, { size: 54, font: CD_F.text, h: 220, lh: 1.32 }, 64],
-          [x.f, { size: 60, font: CD_F.serif, h: 240, lh: 1.24 }, 0],
-        ].map(([t, o, g]) => [h(t), { ...C, ...o, size: o.size * k }, g * k]);
-        H =
-          rows.reduce((a, [t, o, g]) => a + cdText(c, t, 0, 0, { ...o, dry: true }).h + g, 0) + 230;
-      } while (H > CD_BOT - CD_TOP && k > 0.5);
-      const Y = (CD_TOP + CD_BOT - H) / 2;
-      cdBox(c, X, Y, w, H, 4, '#faf8f2');
-      c.strokeStyle = ink;
-      c.lineWidth = 14;
-      c.strokeRect(X + 26, Y + 26, w - 52, H - 52);
-      c.lineWidth = 3;
-      c.strokeRect(X + 46, Y + 46, w - 92, H - 92);
-      let y = Y + 112;
+      // L'épaisseur de la pierre, puis sa face
+      c.beginPath();
+      c.roundRect(X + 34, top, w, foot - top + 40, [410, 410, 0, 0]);
+      c.fillStyle = '#96948d';
+      c.fill();
+      c.beginPath();
+      c.roundRect(X, top, w, foot - top + 40, [410, 410, 0, 0]);
+      c.fillStyle = stone;
+      c.fill();
+      // La terre
+      c.beginPath();
+      c.ellipse(CD_W / 2, foot + 70, 620, 90, 0, Math.PI, 0);
+      c.lineTo(CD_W, CD_H);
+      c.lineTo(0, CD_H);
+      c.closePath();
+      c.fillStyle = '#17181c';
+      c.fill();
+      const rows = [
+          [
+            /^\d/.test(x.a) ? 'Ici reposent' : 'Ici repose',
+            { size: 50, font: CD_F.ui, n: 1, w: 480 },
+            34,
+          ],
+          [x.a, { size: 168, font: CD_F.big, h: 470, lh: 0.96, up: true }, 44],
+          [x.b, { size: 48, font: CD_F.bold, h: 190, lh: 1.24 }, 0],
+        ].map(([t, o, g]) => [h(t), { ...C, ...o }, g]),
+        H = rows.reduce((a, [t, o, g]) => a + cdText(c, t, 0, 0, { ...o, dry: true }).h + g, 0);
+      let y = top + 120 + Math.max(0, (foot - 60 - top - 120 - H) / 2);
       rows.forEach(([t, o, g]) => {
-        y += cdText(c, t, X + 70, y, o).h + g;
+        y += cdText(c, t, (CD_W - o.w) / 2, y, o).h + g;
+      });
+      const bas = {
+          w: 900,
+          size: 58,
+          font: CD_F.bold,
+          lh: 1.2,
+          h: 240,
+          align: 'center',
+          even: true,
+        },
+        he = cdText(c, h(x.s), 0, 0, { ...bas, dry: true }).h;
+      cdText(c, h(x.s), 90, foot + 40 + (CD_BOT + 40 - foot - 40 - he) / 2, {
+        ...bas,
+        fill: '#fff',
       });
     },
   },

@@ -85,12 +85,12 @@ with sync_playwright() as p:
         W(350)
         have = pg.evaluate("[...document.querySelectorAll('[data-cdk]')].map(b=>b.dataset.cdk)")
         if lvl == 'soft':
-            ok("niveau gentil : pas d'avis de décès", have == MODELS[:-1], have)
+            ok("niveau gentil : pas de tombe", have == MODELS[:-1], have)
         bad, out, small, rude, seen = [], [], [], [], {}
         for k in have:
             R = pg.evaluate(draw, [k, 25])
             for label, w in R:
-                if re.search(r'(^|[^.])\.\.($|[^.])|undefined|NaN|\[object|[{}|]|\bnull\b|[\ue000\ue001]|(^|\s)[!#]\w', label):
+                if re.search(r'(^|[^.])\.\.($|[^.])|undefined|NaN|\[object|[{}|~]|\bnull\b|[\ue000\ue001]|(^|\s)[!#]\w', label):
                     bad.append((k, label))
                 out += [(k, x) for x in w if x[1] < 40 or x[2] > 1040 or x[3] < 200 or x[3] > 1660]
                 small += [(k, x) for x in w if x[4] < 24]
@@ -100,8 +100,7 @@ with sync_playwright() as p:
         ok(f'{lvl} : textes complets', not bad, bad[:3])
         ok(f'{lvl} : rien ne déborde', not out, out[:5])
         ok(f'{lvl} : tout se lit', not small, small[:5])
-        # Début janvier, l'avis de décès n'a qu'un titre et douze versions : 25 tirages en redonnent forcément
-        ok(f'{lvl} : ça change à chaque fois', all(n >= (5 if k == 'deces' else 8) for k, n in seen.items()) and seen['phrase'] >= 23, seen)
+        ok(f'{lvl} : ça change à chaque fois', all(n >= 8 for n in seen.values()) and seen['phrase'] >= 23, seen)
         if lvl == 'soft':
             ok('niveau gentil : pas de gros mots', not rude, rude[:3])
 
@@ -112,6 +111,12 @@ with sync_playwright() as p:
     tick = T('CARDS.ticket.make(cdData())')
     ok('ticket : montants et passages vrais', len(tick['L']) >= 5 and all(real[l['m']] == [l['v'], l['n']] for l in tick['L']), (tick['L'], real))
     ok('ticket : le total est la somme des lignes', tick['tot'] == sum(l['v'] for l in tick['L']) and norm(T(f"f0({tick['tot']})")) in said(), said())
+    ok('ticket : chaque ligne a la sienne', all(l['t'] for l in tick['L']) and len({l['t'] for l in tick['L']}) >= len(tick['L']) - 1, tick['L'])
+    loin = T("(()=>{const o=new Set();for(let i=0;i<300;i++)o.add(cdEnd(CD_NUM.fid.split('\\n=\\n')[1],{c:'vtc',n:5,m:'X'}));return [...o]})()")
+    ok('un chauffeur n’a ni toilettes ni déco', len(loin) >= 3 and not any(w in x for x in loin for w in ('toilettes', 'déco', 'bossais')), loin)
+    rip = T("Object.keys(CD_DECES).filter(k=>cdData().K[k])")
+    tomb = T("CARDS.deces.make(cdData())")
+    ok('tombe : un vrai fait, rien à trou', len(rip) >= 3 and tomb['a'] and tomb['b'] and '{' not in tomb['a'] + tomb['b'] + tomb['s'], tomb)
     five = T('CARDS.top.make(cdData())')
     ok('top 5 : dans l’ordre, somme vraie', [l['v'] for l in five['L']] == sorted([v[0] for v in real.values()], reverse=True)[:5] and norm(T(f"f0({sum(l['v'] for l in five['L'])})")) in norm(five['foot']), five)
     ok('pas les courses', not any('Carrefour' in l['m'] for l in tick['L']), tick['L'])
