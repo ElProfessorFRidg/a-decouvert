@@ -48,8 +48,9 @@ body[data-view="accueil"] .main {
 .top.nohd ~ .banner {
   margin-top: calc(8px + env(safe-area-inset-top, 0));
 }
+/* De haut en bas, l'accueil respire par 8, 13 et 21 */
 .front {
-  padding: 10px 18px 20px;
+  padding: 8px 18px 21px;
   border-radius: 34px;
   background: var(--f1);
   color: var(--fi);
@@ -140,7 +141,7 @@ body[data-view="accueil"] .main {
   font-size: 15px;
 }
 .fjour {
-  margin-top: 16px;
+  margin-top: 21px;
 }
 .fjour p {
   display: flex;
@@ -160,6 +161,9 @@ body[data-view="accueil"] .main {
   border-radius: 6px;
   background: rgb(0 0 0 / 0.17);
 }
+.fjour > span {
+  margin-top: 8px;
+}
 .fjour i,
 .fbr i {
   display: block;
@@ -168,8 +172,10 @@ body[data-view="accueil"] .main {
   background: currentColor;
 }
 .front .vanne {
-  margin: 14px 0 0;
-  padding: 2px 0;
+  margin: 20px 0 0;
+  padding: 1px 0;
+  min-height: calc(2.7em + 2px);
+  white-space: pre-line;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.35;
@@ -227,7 +233,7 @@ body[data-view="accueil"] .main {
 .ftri {
   display: flex;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 13px;
 }
 .front .ftri button {
   display: flex;
@@ -237,7 +243,7 @@ body[data-view="accueil"] .main {
   justify-content: flex-start;
   min-width: 0;
   min-height: 64px;
-  padding: 11px;
+  padding: 13px;
   border-radius: 18px;
   background: rgb(0 0 0 / 0.17);
   text-align: left;
@@ -257,6 +263,7 @@ body[data-view="accueil"] .main {
   line-height: 1.25;
 }
 .flink {
+  margin: 5px 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;

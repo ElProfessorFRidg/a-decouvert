@@ -362,9 +362,63 @@ function vanTurn(L, clash) {
 const vanFig = t => /\d/.test(t);
 // Deux phrases à chiffre à la suite, et on relit son compte
 let vanWasFig = false;
+// La phrase occupe toujours deux lignes : le début, puis la chute. Ce qui est dessous ne bouge donc
+// jamais. La largeur se calcule, pour trier des centaines de phrases sans toucher à la page.
+let _vanW = 0,
+  _vanX;
+const _vanL = new Map();
+function vanRoom() {
+  const d = $('dash')?.clientWidth || innerWidth - 32,
+    full = innerWidth < 900;
+  return (full ? (frontFull() ? d + 32 : d) : (d - 12) / 2) - 36;
+}
+const vanWide = t => {
+  _vanX ||= document.createElement('canvas').getContext('2d');
+  _vanX.font = '600 16px Inter, system-ui, -apple-system, sans-serif';
+  return _vanX.measureText(t).width - t.length * 0.32;
+};
+/** La phrase sur deux lignes, ou '' si elle n'y tient pas. */
+function vanTwo(t, W = vanRoom()) {
+  // Le navigateur arrondit chaque mot : deux pixels de marge évitent une ligne de plus
+  W -= 2;
+  if (W !== _vanW) {
+    _vanL.clear();
+    _vanW = W;
+  }
+  if (!_vanL.has(t))
+    _vanL.set(
+      t,
+      vanSplit(t, x => vanWide(x) <= W),
+    );
+  return _vanL.get(t);
+}
+function vanSplit(t, fits) {
+  const at = i => t.slice(0, i) + '\n' + t.slice(i + 1),
+    two = i => fits(t.slice(0, i)) && fits(t.slice(i + 1)),
+    end = [...t.matchAll(/[.?!…](?: »)? (?=[A-ZÀ-Ý«\d])/g)]
+      .map(m => m.index + m[0].length - 1)
+      .filter(two)
+      .pop();
+  if (end) return at(end);
+  // Une seule phrase : au plus près du milieu, sans laisser un petit mot en bout de ligne
+  const mid = t.length / 2,
+    bad = i => Math.abs(i - mid) + (/(^|[\s'’])[^\s'’,;:]{1,3}$/.test(t.slice(0, i)) ? 8 : 0),
+    gap = [...t.matchAll(/ (?![?!:;»])/g)]
+      .map(m => m.index)
+      .filter(i => t[i - 1] !== '«' && two(i))
+      .sort((a, b) => bad(a) - bad(b))[0];
+  return gap ? at(gap) : fits(t) ? t : '';
+}
+/** Seulement les phrases qui tiennent. Les autres servent encore ailleurs, ou sur un écran plus large. */
+function vanFit(P) {
+  if (!frontOn()) return P;
+  const W = vanRoom();
+  return Object.fromEntries(Object.entries(P).map(([k, L]) => [k, L.filter(x => vanTwo(x[1], W))]));
+}
+const vanShow = t => (frontOn() && vanTwo(t)) || t;
 function vanHome(F) {
   if (!vanOn() || demo || TX.length < 15) return '';
-  const t = vanNext(vanPool(F));
+  const t = vanNext(vanFit(vanPool(F)));
   vanWasFig = vanFig(t);
   return t;
 }
@@ -463,7 +517,7 @@ function vanBar(d) {
   if (!_van) return;
   d.insertAdjacentHTML(
     'afterbegin',
-    `<div class="vanw"><button class="vanne" aria-label="${esc(_van)} Une autre" aria-description="Appui long pour partager">${esc(_van)}</button></div>`,
+    `<div class="vanw"><button class="vanne" aria-label="${esc(_van)} Une autre" aria-description="Appui long pour partager">${esc(vanShow(_van))}</button></div>`,
   );
   vanHold(d.querySelector('.vanne'), () => cardsSheet('phrase', _van));
   festDay();
@@ -482,7 +536,7 @@ function vanBar(d) {
     lifeAsk().catch(() => {});
     b.setAttribute('aria-label', _van + ' Une autre');
     const f = () => {
-      b.textContent = _van;
+      b.textContent = vanShow(_van);
       if (!RM() && b.animate)
         b.animate(
           [
@@ -700,7 +754,7 @@ async function vanClaude(st, sc) {
     ton = vanTon();
   const r = await ask(
     `Tu écris les vannes d'une app de budget pour un jeune en France. Il vient de jouer à deviner ses propres dépenses. Ton : ${VAN_TON[ton]}, tutoiement, français parlé.
-Écris UNE vanne sur son résultat : compare ce qu'il croyait et la réalité, avec le détail le plus ridicule. Puis 5 vannes courtes pour l'écran d'accueil, sans aucun chiffre, sur ses postes de dépenses ci-dessous.
+Écris UNE vanne sur son résultat : compare ce qu'il croyait et la réalité, avec le détail le plus ridicule. Puis 5 vannes de 80 caractères max pour l'écran d'accueil, sans aucun chiffre, sur ses postes de dépenses ci-dessous.
 Règles : une phrase ou deux courtes, 120 caractères max, une vraie chute. N'invente aucun chiffre, lieu ou événement : seulement les données. Pas d'emoji, pas de tiret long, pas de morale ni de conseil. Moque-toi de ses dépenses et de sa mauvaise foi, jamais de son physique, sa santé, sa famille, ses origines, sa sexualité ou sa pauvreté. N'encourage jamais à boire.
 Exemples du ton : « Tu pensais 50 €, c'est 23. T'es moins fêtard que tu le racontes. » « Ton frigo se sent trompé. »
 Données : ${JSON.stringify(D)}

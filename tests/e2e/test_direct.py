@@ -280,7 +280,7 @@ with sync_playwright() as p:
     T("nativeApp.can=_can;payK=''")
     night = T("['2026-03-06T22:00:00','2026-03-06T15:00:00'].map(d=>placeGuess({d,geo:{k:'Cafe'}}).cat)")
     ok('un café de Plans est un bar le soir', night == ['bar', 'cafe'], night)
-    sent = T("""(()=>{const d=dkey(new Date())+'T12:00:00',mk=(i,lbl,x)=>({...BYID.get('dP1'),id:'zz'+i,lbl,mer:'',live:undefined,geo:undefined,sug:'',d,amt:-500,cat:'bar',csrc:'dictionnaire',conf:.9,userCat:false,...x}),
+    sent = T("""(()=>{const d=dkey(new Date())+'T23:59:59',mk=(i,lbl,x)=>({...BYID.get('dP1'),id:'zz'+i,lbl,mer:'',live:undefined,geo:undefined,sug:'',d,amt:-500,cat:'bar',csrc:'dictionnaire',conf:.9,userCat:false,...x}),
       L=[mk(1,'ZORBAK'),mk(2,'ZORBAK'),mk(3,'ZORBAK'),mk(4,'KIRMOUL'),mk(5,'PLOUMIX',{userCat:true}),mk(6,'VIR JEAN DUPONT',{userCat:true,cat:'vir_pote'})];
       TX.push(...L);const s=payBook().shops;TX.splice(-L.length);return [s.zorbak?.c,s.kirmoul||null,s.ploumix?.c,Object.keys(s).some(k=>/dupont/.test(k))]})()""")
     ok('un commerce bien connu du relevé part, pas un inconnu ni une personne', sent == ['bar', None, 'bar', False], sent)

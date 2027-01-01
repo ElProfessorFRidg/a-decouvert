@@ -180,7 +180,11 @@ async function lifeAsk() {
   if (!vanAI() || document.hidden || now - lifeTry < LIFE_GAP) return;
   const seen = new Set(S.vq || []),
     used = S.vIPn?.d === td ? S.vIPn.n : 0;
-  if (used >= LIFE_MAX || lifePool().filter(x => !seen.has(x[0])).length >= LIFE_LOW) return;
+  if (
+    used >= LIFE_MAX ||
+    lifePool().filter(x => !seen.has(x[0]) && vanShow(x[1])).length >= LIFE_LOW
+  )
+    return;
   const F = lifeData();
   if (F.facts.length < 5) return;
   lifeTry = now;
@@ -291,7 +295,7 @@ const momPool = () =>
     : [];
 const LIFE_ASK = `Écris 20 phrases d'accueil pour le propriétaire d'une app de budget, un jeune en France qui a demandé à se faire démonter sur sa façon de dépenser. Il touche la phrase pour voir la suivante et envoie les meilleures à ses potes. Tutoiement, français parlé.
 Des punchlines courtes, qui font rire un inconnu qui n'a pas vu le compte. Les faits disent de quoi parler, pas quoi réciter : choisis le sujet, oublie le relevé, fais la blague. Un thème absent des faits ne le concerne pas. 16 phrases sans aucun chiffre ni nom d'endroit ; 4 au plus en citent un, en trois mots, avant la chute. Jamais de date, d'heure, de pourcentage ni de moyenne. Une image absurde et concrète, le mot drôle à la fin.
-Entre 30 et 90 caractères. Aucun chiffre qui ne soit pas dans les faits. Les repères entre crochets ([L1], [BAR]…) sont des noms propres : garde-les tels quels, sans article ni « au » devant. Jamais « hier », « aujourd'hui » ou « ce soir ». Moque-toi de ses choix et de son train de vie, jamais de son physique, sa santé, sa famille, ses origines ou sa sexualité. Rien de sexuel, aucune image avec un mineur. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de conseil.`;
+Entre 30 et 80 caractères. Aucun chiffre qui ne soit pas dans les faits. Les repères entre crochets ([L1], [BAR]…) sont des noms propres : garde-les tels quels, sans article ni « au » devant. Jamais « hier », « aujourd'hui » ou « ce soir ». Moque-toi de ses choix et de son train de vie, jamais de son physique, sa santé, sa famille, ses origines ou sa sexualité. Rien de sexuel, aucune image avec un mineur. N'encourage jamais à boire. Pas d'emoji, pas de tiret long, pas de conseil.`;
 /** Une phrase qui cite un chiffre ou un jour vieillit vite : elle ne sert que trois jours. */
 const lifePool = () =>
   S.vIP?.lv === VAN() && S.vIP.v === LIFE_V
