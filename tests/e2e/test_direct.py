@@ -271,7 +271,7 @@ with sync_playwright() as p:
     ok('« {n} fois » attend le bon passage, « {heure} » une heure ou non', all('n' in l for l in hard if '{n}' in l['text']))
     ok('chaque thème a une phrase à toute heure, toute somme', all(any(l['c'] == c and not {'from', 'min', 'max', 'n'} & set(l) for l in L) for L in (hard, T("payLines('soft')") or hard) for c in ('bar', 'resto', 'courses', 'rien') if any(l['c'] == c for l in L)))
     ok('un iPhone pas à jour ne reçoit ni {lieu} ni {rue}', not any('{rue}' in l['text'] or '{lieu}' in l['text'] or 's' in l for l in hard))
-    T("(()=>{window._can=nativeApp.can;nativeApp.can=n=>n==='roast2'||_can(n);payK=''})()")
+    T("(()=>{window._can=nativeApp.can;nativeApp.can=n=>n==='here'||_can(n);payK=''})()")
     own = T("payLines('hard')")
     ok('le lieu, la rue et la soirée dans les vannes', all(any('{' + w + '}' in l['text'] for l in own) for w in ('lieu', 'rue', 'total', 'soir', 'soirv')) and not (set(__import__('re').findall(r'{(.*?)}', ' '.join(l['text'] for l in own))) - {'montant', 'heure', 'n', 'lieu', 'rue', 'total', 'soir', 'soirv'}), len(own))
     ok('« {soir} » attend le 2e paiement de la soirée', all(l.get('s', 0) >= 2 for l in own if '{soir' in l['text']) and all(l.get('n', 0) >= 2 for l in own if '{total}' in l['text']))

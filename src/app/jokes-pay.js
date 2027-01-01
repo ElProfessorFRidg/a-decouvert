@@ -299,7 +299,8 @@ function payLines(level) {
   const lv = { hard: 2, trash: 1 }[level] || 0,
     L = [];
   const all = Object.entries(PAYJ);
-  if (phoneCan('roast2'))
+  // Pas « roast2 » : cette version-là envoyait parfois la phrase sans la rue
+  if (phoneCan('here'))
     for (const [c, text] of Object.entries(PAYJ_HERE))
       for (const to of c === '*' ? Object.keys(PAYJ) : [c]) all.push([to, text]);
   for (const [c, text] of all)

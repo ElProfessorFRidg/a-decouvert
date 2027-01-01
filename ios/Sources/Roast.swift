@@ -196,7 +196,8 @@ struct Roast: Codable {
     private static let personal: Set<String> = ["lieu", "rue", "total", "soir", "soirv"]
 
     private static func marks(_ text: String) -> Set<String> {
-        Set(text.split(separator: "{").dropFirst().compactMap {
+        // Sans les vides, une phrase qui commence par un repère le perdrait
+        Set(text.split(separator: "{", omittingEmptySubsequences: false).dropFirst().compactMap {
             $0.split(separator: "}").first.map(String.init)
         })
     }

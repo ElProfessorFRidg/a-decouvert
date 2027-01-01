@@ -342,6 +342,9 @@ final class PageTests: XCTestCase {
                     let line = try XCTUnwrap(roast.pick(theme, scene, seen: []), "\(theme) \(hour)")
                     XCTAssertNil(line.n)
                     XCTAssertFalse(Roast.fill(line, scene).contains("{"))
+                    for mark in ["{rue}", "{total}", "{soir}", "{soirv}"] {
+                        XCTAssertFalse(line.text.contains(mark), "\(mark) inconnu : \(line.text)")
+                    }
                 }
             }
         }
