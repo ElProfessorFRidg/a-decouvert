@@ -364,7 +364,8 @@ const vanFig = t => /\d/.test(t);
 let vanWasFig = false;
 // La phrase occupe toujours deux lignes : le début, puis la chute. Ce qui est dessous ne bouge donc
 // jamais. La largeur se calcule, pour trier des centaines de phrases sans toucher à la page.
-let _vanW = 0,
+const VAN_FONT = '600 16px Inter';
+let _vanW = '',
   _vanX;
 const _vanL = new Map();
 function vanRoom() {
@@ -381,13 +382,15 @@ const vanWide = t => {
 function vanTwo(t, W = vanRoom()) {
   // Le navigateur arrondit chaque mot : deux pixels de marge évitent une ligne de plus
   W -= 2;
-  if (W !== _vanW) {
+  // Mesuré avant l'arrivée de la police, tout serait faux : ces mesures-là ne servent plus ensuite
+  const k = W + ' ' + document.fonts.check(VAN_FONT);
+  if (k !== _vanW) {
     _vanL.clear();
-    _vanW = W;
+    _vanW = k;
   }
   if (!_vanL.has(t)) {
     let r = null;
-    for (let s = 16; !r && s >= 14; s -= 0.5) {
+    for (let s = 16; !r && s >= 13; s -= 0.5) {
       const x = vanSplit(t, x => (vanWide(x) * s) / 16 <= W);
       if (x) r = [x, s];
     }
@@ -420,9 +423,11 @@ function vanFit(P) {
 }
 /** Pose la phrase dans son bouton. */
 function vanPut(b, t) {
-  const [x, s] = (frontOn() && vanTwo(t)) || [t];
+  let [x, s] = (frontOn() && vanTwo(t)) || [t];
   b.textContent = x;
   b.style.fontSize = s < 16 ? s + 'px' : '';
+  // Le calcul peut se tromper d'un cheveu selon l'appareil : la page a le dernier mot
+  while (s > 12 && b.isConnected && b.offsetHeight > 46) b.style.fontSize = (s -= 0.5) + 'px';
 }
 function vanHome(F) {
   if (!vanOn() || demo || TX.length < 15) return '';
@@ -527,7 +532,13 @@ function vanBar(d) {
     'afterbegin',
     `<div class="vanw"><button class="vanne" aria-label="${esc(_van)} Une autre" aria-description="Appui long pour partager"></button></div>`,
   );
-  vanPut(d.querySelector('.vanne'), _van);
+  const put = d.querySelector('.vanne');
+  vanPut(put, _van);
+  // Une fois dans la page et la police prête, on vérifie pour de bon
+  document.fonts
+    .load(VAN_FONT)
+    .catch(() => {})
+    .then(() => put.isConnected && vanPut(put, _van));
   vanHold(d.querySelector('.vanne'), () => cardsSheet('phrase', _van));
   festDay();
   if (!peeking)

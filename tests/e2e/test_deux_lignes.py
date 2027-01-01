@@ -47,7 +47,7 @@ with sync_playwright() as p:
         print('    ', w, r['n'], 'gardées sur', r['tout'], '-', r['petit'], 'un peu plus petites')
         ok(f'{w} : deux lignes, texte intact', r['n'] > 300 and not r['bad'], (len(r['bad']), r['bad'][:5]))
         ok(f'{w} : hauteur constante', len(r['h']) == 1, r['h'])
-        ok(f'{w} : jamais sous 14 px', r['min'] >= 14, r['min'])
+        ok(f'{w} : jamais sous 13 px', r['min'] >= 13, r['min'])
         ok(f'{w} : les longues restent', all('Saint Barthelemy' in x for x in r['perdu']) if w >= 390 else r['n'] > 0.85 * r['tout'], r['perdu'][:5])
         T('render()')
         y = lambda: g.evaluate("document.querySelector('.flink').getBoundingClientRect().top")
@@ -60,6 +60,10 @@ with sync_playwright() as p:
         ok(f'{w} : 45 touches, le bas ne bouge pas', len(ys) == 1 and len(seen) > 25, (ys, len(seen)))
         r = T(f"[vanFit({{a:[['k',{json.dumps(LONG)}]]}}).a.length,vanFit({{a:[['k','Court.']]}}).a.length]")
         ok(f'{w} : trop longue, jamais prise', r == [0, 1], r)
+        # Si l'appareil dessine le texte plus large que le calcul, la page rattrape
+        g.add_style_tag(content='.front .vanne{letter-spacing:.1px!important}')
+        r = T("""(()=>{const b=document.querySelector('.front .vanne'),bad=[];let n=0;for(const x of Object.values(vanFit(vanPool())).flat()){vanPut(b,x[1]);n+=b.style.fontSize?1:0;if(__n(b)!==2||b.offsetHeight!==45)bad.push([__n(b),b.offsetHeight,b.style.fontSize,x[1]])}return [n,bad]})()""")
+        ok(f'{w} : texte plus large que prévu, toujours deux lignes', r[0] > 5 and not r[1], (r[0], len(r[1]), r[1][:4]))
         if SHOT:
             g.screenshot(path=f'{SHOT}/deux{w}.png')
         ok(f'{w} : aucune erreur', not errs, errs)
