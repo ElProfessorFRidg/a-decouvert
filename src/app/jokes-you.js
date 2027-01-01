@@ -8,11 +8,11 @@ Y'a des couples qui se voient moins que ça.
 À ce stade, t'es sur la photo de groupe du personnel.
 Demande un double des clés, ce sera plus simple.
 !T'es plus un client, t'es du mobilier.
-!Ta relation la plus sérieuse, c'est un terminal.
+!C'est ta relation la plus sérieuse, et y'a un terminal au milieu.
 !Quand tu pars en vacances, ils font un plan social.
 !C'est plus un endroit, c'est ta garde alternée.
 !Le jour où tu viens pas, ils baissent le rideau en signe de deuil.
-!Le patron a ta photo à côté de son bateau.
+!Le patron a mis ta photo dans son bureau. À côté de son bateau.
 #Y'a des employés qui y vont moins que toi, putain. Et eux, on les paye.
 #Prends un badge, abruti, tu fais déjà les horaires.
 #Ils t'aiment pas. Ils aiment ta carte, espèce de pigeon.
@@ -43,7 +43,7 @@ En gros, t'es bénévole.
 =
 Le toi du matin demande des explications.
 À cette heure-là, même les réverbères te jugeaient.
-!Aucune bonne histoire commence comme ça.
+!Aucune bonne histoire commence comme ça. Aucune finit bien non plus.
 !Personne t'a obligé. Personne t'a retenu non plus.
 !Le mec du terminal a hésité à te border.
 #Qui t'a laissé sortir avec ta carte, bordel ?
@@ -128,7 +128,7 @@ T'avais oublié ta dignité ?
 const TU_LIEU = {
   alcool: {
     une: `« Un verre et je rentre. » Le verre avait des amis.
-!T'as payé pour hurler dans l'oreille d'un sourd.
+!T'as payé pour crier dans l'oreille de quelqu'un qui entendait rien.
 !T'as refait le monde. Il est revenu à la normale à la fermeture.
 !T'as expliqué la vie à un inconnu. Il cherchait juste les toilettes.
 #T'as dansé comme une imprimante qui bourre, putain.
@@ -137,7 +137,7 @@ const TU_LIEU = {
 !Ton tabouret a pris la forme. Toi aussi.
 !Le barman sert dès qu'il entend tes pas.
 !T'as une ardoise, une chaise et un surnom. T'aimeras pas le surnom.
-#Le barman dit plus « comme d'hab », il soupire, putain.
+#Le barman te demande plus « comme d'hab », il soupire, putain.
 #Ils te font la fermeture ET l'inventaire, abruti.`,
   },
   gras: {

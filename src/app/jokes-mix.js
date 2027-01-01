@@ -22,7 +22,7 @@ T'as offert plus de verres que de cadeaux.
 #T'as payé pour devenir plus con, et ça a marché, putain.
 #T'as raconté ta vie à un poteau, et le poteau s'est barré, bordel.
 #Et t'as encore dit « je t'aime » à un videur, abruti.
-#Le videur t'a porté, le barman t'a facturé, putain.
+#Le videur t'a porté, le barman t'a facturé. Belle soirée de merde.
 #Même le karaoké a demandé que t'arrêtes, espèce de catastrophe.`,
   gras: `{v} de fast-food {p}.
 {n} passages au fast-food {p}.

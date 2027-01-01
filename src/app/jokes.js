@@ -377,7 +377,7 @@ const vanWide = t => {
   _vanX.font = '600 16px Inter, system-ui, -apple-system, sans-serif';
   return _vanX.measureText(t).width - t.length * 0.32;
 };
-/** La phrase sur deux lignes, ou '' si elle n'y tient pas. */
+/** [La phrase sur deux lignes, sa taille], ou null. Une longue s'écrit un peu plus petit. */
 function vanTwo(t, W = vanRoom()) {
   // Le navigateur arrondit chaque mot : deux pixels de marge évitent une ligne de plus
   W -= 2;
@@ -385,11 +385,14 @@ function vanTwo(t, W = vanRoom()) {
     _vanL.clear();
     _vanW = W;
   }
-  if (!_vanL.has(t))
-    _vanL.set(
-      t,
-      vanSplit(t, x => vanWide(x) <= W),
-    );
+  if (!_vanL.has(t)) {
+    let r = null;
+    for (let s = 16; !r && s >= 14; s -= 0.5) {
+      const x = vanSplit(t, x => (vanWide(x) * s) / 16 <= W);
+      if (x) r = [x, s];
+    }
+    _vanL.set(t, r);
+  }
   return _vanL.get(t);
 }
 function vanSplit(t, fits) {
@@ -415,7 +418,12 @@ function vanFit(P) {
   const W = vanRoom();
   return Object.fromEntries(Object.entries(P).map(([k, L]) => [k, L.filter(x => vanTwo(x[1], W))]));
 }
-const vanShow = t => (frontOn() && vanTwo(t)) || t;
+/** Pose la phrase dans son bouton. */
+function vanPut(b, t) {
+  const [x, s] = (frontOn() && vanTwo(t)) || [t];
+  b.textContent = x;
+  b.style.fontSize = s < 16 ? s + 'px' : '';
+}
 function vanHome(F) {
   if (!vanOn() || demo || TX.length < 15) return '';
   const t = vanNext(vanFit(vanPool(F)));
@@ -517,8 +525,9 @@ function vanBar(d) {
   if (!_van) return;
   d.insertAdjacentHTML(
     'afterbegin',
-    `<div class="vanw"><button class="vanne" aria-label="${esc(_van)} Une autre" aria-description="Appui long pour partager">${esc(vanShow(_van))}</button></div>`,
+    `<div class="vanw"><button class="vanne" aria-label="${esc(_van)} Une autre" aria-description="Appui long pour partager"></button></div>`,
   );
+  vanPut(d.querySelector('.vanne'), _van);
   vanHold(d.querySelector('.vanne'), () => cardsSheet('phrase', _van));
   festDay();
   if (!peeking)
@@ -536,7 +545,7 @@ function vanBar(d) {
     lifeAsk().catch(() => {});
     b.setAttribute('aria-label', _van + ' Une autre');
     const f = () => {
-      b.textContent = vanShow(_van);
+      vanPut(b, _van);
       if (!RM() && b.animate)
         b.animate(
           [
@@ -754,7 +763,7 @@ async function vanClaude(st, sc) {
     ton = vanTon();
   const r = await ask(
     `Tu écris les vannes d'une app de budget pour un jeune en France. Il vient de jouer à deviner ses propres dépenses. Ton : ${VAN_TON[ton]}, tutoiement, français parlé.
-Écris UNE vanne sur son résultat : compare ce qu'il croyait et la réalité, avec le détail le plus ridicule. Puis 5 vannes de 80 caractères max pour l'écran d'accueil, sans aucun chiffre, sur ses postes de dépenses ci-dessous.
+Écris UNE vanne sur son résultat : compare ce qu'il croyait et la réalité, avec le détail le plus ridicule. Puis 5 vannes courtes pour l'écran d'accueil, sans aucun chiffre, sur ses postes de dépenses ci-dessous.
 Règles : une phrase ou deux courtes, 120 caractères max, une vraie chute. N'invente aucun chiffre, lieu ou événement : seulement les données. Pas d'emoji, pas de tiret long, pas de morale ni de conseil. Moque-toi de ses dépenses et de sa mauvaise foi, jamais de son physique, sa santé, sa famille, ses origines, sa sexualité ou sa pauvreté. N'encourage jamais à boire.
 Exemples du ton : « Tu pensais 50 €, c'est 23. T'es moins fêtard que tu le racontes. » « Ton frigo se sent trompé. »
 Données : ${JSON.stringify(D)}

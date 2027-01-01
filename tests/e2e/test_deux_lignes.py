@@ -26,7 +26,7 @@ SEED = """() => {
   return __T(`(()=>{demo=false;onbShown=true;TX=__L;S={...JSON.parse(JSON.stringify(DEF)),wiped:true,vannes:'hard',onbSteps:ONB_STEPS.slice()};reindex();location.hash='#accueil';render()})()`);
 }"""
 LINES = """window.__n=b=>{const r=document.createRange();r.selectNodeContents(b);return new Set([...r.getClientRects()].filter(x=>x.width>1).map(x=>Math.round(x.top))).size}"""
-LONG = "Ceci est une phrase de Claude beaucoup trop longue pour le haut de l'accueil, avec trois idées, deux virgules et aucune chute."
+LONG = "Ceci est une phrase de Claude beaucoup trop longue pour le haut de l'accueil, avec trois idées, deux virgules, un détour par la banque et toujours aucune chute au bout."
 
 with sync_playwright() as p:
     b = getattr(p, ENG).launch()
@@ -42,12 +42,13 @@ with sync_playwright() as p:
         T(LINES)
         ok(f'{w} : largeur calculée = largeur réelle', abs(T("vanRoom()-document.querySelector('.front .vanne').clientWidth")) < 1.5, T("[vanRoom(),document.querySelector('.front .vanne').clientWidth]"))
         # Toutes les phrases gardées, dans les trois tons, posées dans le vrai bouton
-        r = T("""(()=>{const b=document.querySelector('.front .vanne'),o={n:0,tout:0,bad:[],h:new Set()};for(const lv of['hard','trash','soft']){S.vannes=lv;const P=vanPool(),K=vanFit(P);o.tout+=Object.values(P).flat().length;for(const x of Object.values(K).flat()){o.n++;b.textContent=vanShow(x[1]);const k=__n(b);o.h.add(b.offsetHeight);if(k!==2||b.textContent.replace('\\n',' ')!==x[1])o.bad.push([k,b.textContent])}}S.vannes='hard';return JSON.stringify({...o,h:[...o.h]})})()""")
+        r = T("""(()=>{const b=document.querySelector('.front .vanne'),o={petit:0,min:99,n:0,tout:0,bad:[],perdu:[],h:new Set()};for(const lv of['hard','trash','soft']){S.vannes=lv;const P=vanPool(),K=vanFit(P);o.tout+=Object.values(P).flat().length;o.perdu.push(...Object.values(P).flat().map(x=>x[1]).filter(t=>t&&!vanTwo(t)));for(const x of Object.values(K).flat()){o.n++;vanPut(b,x[1]);o.petit+=b.style.fontSize?1:0;o.min=Math.min(o.min,parseFloat(getComputedStyle(b).fontSize));const k=__n(b);o.h.add(b.offsetHeight);if(k!==2||b.textContent.replace('\\n',' ')!==x[1])o.bad.push([k,b.textContent])}}S.vannes='hard';return JSON.stringify({...o,h:[...o.h]})})()""")
         r = json.loads(r)
-        print('    ', w, r['n'], 'gardées sur', r['tout'])
+        print('    ', w, r['n'], 'gardées sur', r['tout'], '-', r['petit'], 'un peu plus petites')
         ok(f'{w} : deux lignes, texte intact', r['n'] > 300 and not r['bad'], (len(r['bad']), r['bad'][:5]))
         ok(f'{w} : hauteur constante', len(r['h']) == 1, r['h'])
-        ok(f'{w} : presque rien ne se perd', w < 360 or r['n'] > 0.9 * r['tout'], r)
+        ok(f'{w} : jamais sous 14 px', r['min'] >= 14, r['min'])
+        ok(f'{w} : les longues restent', all('Saint Barthelemy' in x for x in r['perdu']) if w >= 390 else r['n'] > 0.85 * r['tout'], r['perdu'][:5])
         T('render()')
         y = lambda: g.evaluate("document.querySelector('.flink').getBoundingClientRect().top")
         ys, seen = {y()}, set()

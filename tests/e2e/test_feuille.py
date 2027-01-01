@@ -1,6 +1,7 @@
 # Tirer une feuille : elle suit le doigt, se rattrape en route, revient si on change d'avis.
 # De vrais doigts, donc Chromium seulement.
 import sys
+import time
 from playwright.sync_api import sync_playwright
 from common import TMP_URL, classique
 
@@ -29,10 +30,16 @@ with sync_playwright() as p:
     pg.goto(TMP_URL + '/feuille.html')
     pg.wait_for_function("window.__T&&!document.getElementById('boot')")
     T = lambda x: pg.evaluate('x=>window.__T(x)', x)
-    W = pg.wait_for_timeout
+    # Chaque geste porte sa propre heure : une machine chargée ne ralentit pas le doigt
+    clk = [time.time()]
+
+    def W(ms):
+        clk[0] += ms / 1000
+        pg.wait_for_timeout(ms)
+
     T("onbShown=true;S.vannes='non';S.onbSteps=ONB_STEPS.slice();TX=[E.derive({id:'o1',src:'import',acct:'x',lbl:'CARTE LIDL',amt:-500,bd:'2026-05-11',ud:'2026-05-11T12:00',created:1,cat:'courses',userCat:true,csrc:'toi',conf:1})];demo=false;reindex();render()")
     cdp = pg.context.new_cdp_session(pg)
-    send = lambda k, pts: cdp.send('Input.dispatchTouchEvent', {'type': k, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, x, y in pts]})
+    send = lambda k, pts: cdp.send('Input.dispatchTouchEvent', {'type': k, 'timestamp': clk[0], 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, x, y in pts]})
     at = lambda s='#sheet': pg.evaluate("s=>{const e=document.querySelector(s);return e?new DOMMatrix(getComputedStyle(e).transform).m42:-1}", s)
     shut = lambda: T('ov.hidden')
     veil = lambda: pg.evaluate("+getComputedStyle(document.getElementById('ov')).backgroundColor.split(',')[3].replace(')','')")

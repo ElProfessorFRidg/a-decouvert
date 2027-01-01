@@ -174,11 +174,11 @@ body[data-view="accueil"] .main {
 .front .vanne {
   margin: 20px 0 0;
   padding: 1px 0;
-  min-height: calc(2.7em + 2px);
+  min-height: 45.2px;
   white-space: pre-line;
   font-size: 16px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 21.6px;
   color: inherit;
 }
 .ftodo {
