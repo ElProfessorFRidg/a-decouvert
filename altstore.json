@@ -43,6 +43,45 @@
           "NSPhotoLibraryAddUsageDescription": "Pour enregistrer ton récap dans Photos."
         }
       }
+    },
+    {
+      "name": "Budget PR 3",
+      "bundleIdentifier": "com.elprofessorfridg.budgetperso.pr3",
+      "developerName": "ElProfessorFRidg",
+      "subtitle": "Importe tes relevés, vois où part ton argent",
+      "localizedDescription": "Tu importes ton relevé bancaire, elle trie tes dépenses et te chambre dessus.\n\nImport CSV ou ZIP sans doublon, abonnements détectés, budgets, espèces, voyages, un jeu sur tes propres chiffres et un bilan par année.\n\nTout reste sur ton iPhone, chiffré si tu crées un code. L'app marche sans réseau.",
+      "iconURL": "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-3-122/ios/Assets.xcassets/AppIcon.appiconset/icon.png",
+      "tintColor": "#2f5bff",
+      "category": "utilities",
+      "screenshots": [
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-3-122/docs/iphone/accueil.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-3-122/docs/iphone/operations.jpg",
+        "https://raw.githubusercontent.com/ElProfessorFRidg/a-decouvert/pr-3-122/docs/iphone/devine.jpg"
+      ],
+      "versions": [
+        {
+          "version": "0.3.122",
+          "buildVersion": "122",
+          "date": "2027-01-01T17:04:02Z",
+          "localizedDescription": "Version 5.35.3\n\n- Une fenêtre fermée en glissant vers le bas descend direct, sans remonter d'un coup\n\nPR 3, commit 58bf03a",
+          "downloadURL": "https://github.com/ElProfessorFRidg/a-decouvert/releases/download/pr-3-122/BudgetPerso-0.3.122.ipa",
+          "size": 1610709,
+          "sha256": "87f7c1350f6d798838dc4b0d03c866e77a36b5b92361294c36c50c79174159fc",
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [
+          "com.apple.security.application-groups"
+        ],
+        "privacy": {
+          "NSCameraUsageDescription": "Pour lire un ticket de caisse en photo.",
+          "NSFaceIDUsageDescription": "Pour montrer la clé de tes données.",
+          "NSLocationAlwaysAndWhenInUseUsageDescription": "Pour noter où tu as payé quand un paiement Apple Pay arrive, app fermée. Jamais entre deux paiements.",
+          "NSLocationWhenInUseUsageDescription": "Pour noter où tu as payé.",
+          "NSPhotoLibraryAddUsageDescription": "Pour enregistrer ton récap dans Photos."
+        }
+      }
     }
   ]
 }
