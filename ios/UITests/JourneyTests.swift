@@ -206,7 +206,10 @@ final class JourneyTests: XCTestCase {
         for _ in 0..<3 {
             browseLocalFiles(in: files)
             XCTAssert(file.waitForExistence(timeout: 15), files.debugDescription)
-            file.press(forDuration: 2)
+            // Présent ne veut pas dire touchable : l'écran d'avant le recouvre encore un instant
+            let end = Date().addingTimeInterval(10)
+            while !file.isHittable, Date() < end { usleep(200_000) }
+            if file.isHittable { file.press(forDuration: 2) }
             if share.waitForExistence(timeout: 10) {
                 share.tap()
                 if target.waitForExistence(timeout: 40) { break }
