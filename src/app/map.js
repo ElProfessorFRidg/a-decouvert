@@ -136,33 +136,50 @@ function mapHeap(P, k, key) {
       c.v += p.v;
     } else C.push({ key: p.key, x: p.x, y: p.y, v: p.v, P: [p], g: p.g });
   }
-  // Un nom seulement là où il ne recouvre personne, les plus chers d'abord
   const box = (c, w) => [c.x * k - w / 2, c.y * k - 40, c.x * k + w / 2, c.y * k],
-    B = C.map(c => {
+    hits = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1],
+    bare = c => {
       const more = c.P.length - 1;
       c.t = f0(c.P[0] === on ? on.v : c.v);
       c.m = !more ? '' : c.P[0] === on ? '+' + more : String(more + 1);
       c.w = 40 + c.t.length * 8 + (more ? 24 : 0);
       return box(c, c.w);
-    });
+    },
+    B = C.map(bare);
+  // Un montant long ou un nombre d'endroits élargit l'étiquette : celles qui se touchent encore se réunissent
+  for (let i = 0; i < C.length; i++) {
+    const j = B.findIndex((b, j) => j > i && hits(B[i], b));
+    if (j < 0) continue;
+    const [c] = C.splice(j, 1);
+    B.splice(j, 1);
+    C[i].P.push(...c.P);
+    C[i].v += c.v;
+    B[i] = bare(C[i]);
+    i = -1;
+  }
+  // Un nom seulement là où il ne recouvre personne, les plus chers d'abord
   C.forEach((c, i) => {
     const p = c.P[0],
       more = c.P.length - 1,
       far = k < MAP_NAMES || p.rough,
-      town = q => (q.rough ? q.name : q.town);
-    let n = far && p !== on ? town(p) : p.name,
+      town = q => (q.rough ? q.name : q.town),
+      // Réunies, plusieurs villes prennent le nom de celle où part le plus d'argent
+      T = {};
+    c.P.forEach(q => (T[town(q)] = (T[town(q)] || 0) + q.v));
+    const top = Object.keys(T).sort((a, b) => T[b] - T[a])[0],
+      max = MAP.W < 340 ? 14 : 18;
+    let n = far && p !== on ? top : p.name,
       m = c.m;
     if (!n) return;
-    if (n.length > 18) n = n.slice(0, 17).trim() + '…';
+    if (n.length > max) n = n.slice(0, max - 1).trim() + '…';
     if (more && p !== on) {
       if (!far) {
         n += ` +${more}`;
         m = '';
-      } else if (c.P.some(q => town(q) !== town(p))) n = 'Vers ' + n;
+      } else if (Object.keys(T).length > 1) n = 'Vers ' + n;
     }
     const b = box(c, 40 + (c.t.length + n.length) * 8 + (m ? 30 : 6));
-    if (B.some((o, j) => j !== i && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]))
-      return;
+    if (B.some((o, j) => j !== i && hits(b, o))) return;
     B[i] = b;
     Object.assign(c, { n, m, w: b[2] - b[0] });
   });
@@ -381,7 +398,10 @@ function mapNames(g, W, H, C) {
     return N.L;
   const [l, t] = [x - W / 2 / k, y - H / 2 / k],
     [rr, bb] = [x + W / 2 / k, y + H / 2 / k],
-    busy = [[W - 64, H - 170, W, H], ...C.map(c => [c.l - 70, c.b - 36, c.l + 70, c.b + 8])],
+    busy = [
+      [W - 64, H - 170, W, H],
+      ...C.map(c => [c.l - c.w / 2 - 8, c.b - 40, c.l + c.w / 2 + 8, c.b + 8]),
+    ],
     L = [];
   for (const c of mapTowns().L) {
     if (c.x < l || c.x > rr || c.y < t || c.y > bb) continue;

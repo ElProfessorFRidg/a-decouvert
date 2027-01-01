@@ -1,5 +1,16 @@
 [
   {
+    "version": "5.31.0",
+    "date": "2027-01-01",
+    "items": [
+      "La carte glisse mieux et garde les photos déjà vues",
+      "De loin la carte dit la ville, de près le commerce",
+      "Un lieu ouvert montre ce qu'il y a à côté",
+      "La liste suit ce que la carte affiche",
+      "Les images à partager sont refaites"
+    ]
+  },
+  {
     "version": "5.30.3",
     "date": "2027-01-01",
     "items": ["Accueil : le nom du mois a toute la place sur un petit écran"]

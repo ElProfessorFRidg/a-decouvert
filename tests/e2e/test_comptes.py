@@ -83,7 +83,8 @@ with sync_playwright() as p:
     t = pg.inner_text('#v-abonnements')
     ok('à part, pas dans le total du mois', 'Essais gratuits' in t and '9,99' in t and T("subs().filter(s=>s.trial).length") == 1 and '0,00' in t.replace('\xa0', ' ')[:80], t[:300])
     home = pg.evaluate("() => { location.hash = '#accueil'; return new Promise(r => setTimeout(() => r(document.getElementById('v-accueil').innerText), 400)); }")
-    ok("hors du total de l'accueil", 'Va tomber' not in home, home[-400:])
+    # Selon la date du jour, la fin de l'essai tombe ou non dans ce mois : rien ne doit tomber avant
+    ok("hors du total de l'accueil avant la fin de l'essai", T("stats(0).upL.every(o=>!o.s.trial||ymd(o.d)>=S.manualSubs[0].next)"), home[-400:])
     ok('hors du total donné au widget et à Claude', T("[stats(0).sb.filter(aboPaid).length, moneyCtx().txt.includes('Ciné+')]") == [0, False])
     r = T("phoneReminders().filter(r=>r.id.startsWith('essai')).map(r=>[r.title,new Date(r.at).getHours()])")
     ok('rappel deux jours avant', r == [['Ton essai Ciné+ se termine', 18]] , r)

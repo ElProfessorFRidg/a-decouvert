@@ -178,6 +178,9 @@
     height: 560px;
   }
 }
+#mapL .card + .card {
+  margin-top: 12px;
+}
 #mapL .fbr i {
   background: var(--acc);
 }

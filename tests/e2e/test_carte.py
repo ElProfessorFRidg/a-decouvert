@@ -111,6 +111,16 @@ with sync_playwright() as p:
       R.forEach((a,i)=>R.slice(i+1).forEach(b=>{if(a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1)bad++}))}Object.assign(MAP,was);mapPaint();return bad})()""")
     ok('aucune étiquette n’en cache une autre, à toute échelle', over == 0, over)
 
+    # Des montants longs, des voisins en nombre : c'est là que les étiquettes s'élargissent
+    over = T("""(()=>{const P=[[0,0,15000],[1,0,12990],[2,.3,129900],[3,0,4500],[.5,1,98000],[1.5,1.2,870],[2.6,1,23000],[0,.1,900]].map(([x,y,v],i)=>({key:'k'+i,name:'Commerce '+i,town:'Ville '+i,x:.5+x/1e4,y:.35+y/1e4,v,g:'courses'})),sum=P.reduce((a,p)=>a+p.v,0);let bad=0;
+      for(let z=9;z<19;z+=.25)for(const key of ['','k3']){const k=2**(z+8),C=mapHeap(P,k,key),R=C.map(c=>[c.x*k-c.w/2,c.y*k-36,c.x*k+c.w/2,c.y*k]);
+      if(C.reduce((a,c)=>a+c.v,0)!==sum||C.reduce((a,c)=>a+c.P.length,0)!==P.length||key&&C[0].key!==key)bad+=100;
+      R.forEach((a,i)=>R.slice(i+1).forEach(b=>{if(a[0]<b[2]-1&&a[2]>b[0]+1&&a[1]<b[3]-1&&a[3]>b[1]+1)bad++}))}return bad})()""")
+    ok('même avec de gros montants, sans rien perdre du total', over == 0, over)
+
+    near = T("mapHeap([['Loin',0,130],['Lille',.3,80],['Lille',.4,80]].map(([town,x,v],i)=>({key:'k'+i,name:'C'+i,town,x:.5+x/1e5,y:.35,v:v*100,g:'courses'})),2**18,'').map(c=>c.n)")
+    ok('un groupe porte le nom de la ville où part le plus d’argent', near == ['Vers Lille'], near)
+
     # Les gestes
     at = T('[MAP.x,MAP.y]')
     cx, cy = B['x'] + 180, B['y'] + 150
