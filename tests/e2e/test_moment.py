@@ -23,7 +23,7 @@ SEED = """() => {
   add('2026-12-31', '15:00', 'CB VIEUX MAGASIN', -999, 'courses');
   add('2026-12-31', '23:10', 'CB BAR DU COIN', -1500, 'bar');
   add('2027-01-01', '02:20', 'CB LE MACUMBA', -3500, 'bar');
-  add('2027-01-01', '10:00', 'CB PHARMACIE TEST', -777, 'pharmacie');
+  add('2027-01-01', '10:00', 'CB PHARMACIE TEST', -777, 'sante');
   add('2027-01-01', '11:40', 'CB MCDO', -1100, 'fastfood');
   window.__L = L; window.__calls = [];
   window.__say = ['[L2] à 2 h, et là tu marches comme un pingouin.', 'T’as claqué 999 € cette nuit.', '[L9] te salue bien bas ce matin.', 'On en reparle demain, champion.', 'Ton burger fait le travail d’un infirmier.'];
